@@ -2058,6 +2058,10 @@ function onAct(e){
   switch(a){
     case 'tab':tab=k;confirmKey=null;$('#mbody').scrollTop=0;if(k==='arena'&&ON.user){AR.err='';arLoad();}if(k==='online'&&ON.user){if(ON.sub==='rank')loadRanks(ON.rk);else if(ON.sub==='market')loadMarket();else{loadMine();mkClaim(true);}}break;
     case 'onlogin':onSignIn();return;
+    case 'emdlg':emailDlg(b.dataset.k);return;
+    case 'emin':emSignIn();return;
+    case 'emup':emSignUp();return;
+    case 'emreset':emReset();return;
     case 'privacy':privacyDlg();return;
     case 'ondel':if(ask('ondel'))return;onDelete();return;
     case 'onrelink':if(ON.user)onLogin(ON.user);return;
@@ -2151,7 +2155,7 @@ bindBtn(hud.menuBtn,()=>openMenu());
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#mbody,.mcard'))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 const keys={};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(AR.on)return;
+addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(AR.on)return;
   if(k==='i'||k==='tab'||k==='escape'){e.preventDefault();if(state==='menu')closeMenu();else if(state==='play')openMenu();return;}
   if(state!=='play')return;keys[k]=true;
   if(k==='1'||k===' '){e.preventDefault();cast1();}else if(k==='2')cast2();else if(k==='3')cast3();else if(k==='q')usePotion();else if(k==='e')tryCapture();else if(k==='r')toggleAuto();
@@ -2181,7 +2185,7 @@ function titleScreen(hot){
   if(cl){h+=`<button class="btn gold" id="tCloud">☁️ 이어하기 · ${info(cl)}</button>`;if(sv&&sv.savedAt!==cl.savedAt)h+=`<button class="btn" id="tLocal">📱 이 기기 기록으로 · ${info(sv)}<br><span style="font-size:12px;font-weight:400">클라우드 기록을 덮어써요</span></button>`;}
   else if(sv)h+=`<button class="btn gold" id="tContinue">이어하기 · ${info(sv)}</button>`;
   h+=`<button class="btn${sv||cl?'':' gold'}" id="tNew">${sv||cl?'새로 시작':'시작하기'}</button>`;
-  if(ON.st==='ready'&&!ON.user)h+=`<button class="btn" id="tLogin">🔑 구글로 로그인 (랭킹·대전·거래소)</button><div class="sub" style="text-align:center">로그인하면 <u id="tPriv" style="cursor:pointer">개인정보 처리방침</u>에 동의하게 돼요 · 만 14세 미만은 보호자 동의가 필요해요</div>`;
+  if(ON.st==='ready'&&!ON.user)h+=`<button class="btn" id="tLogin">🔑 구글로 로그인 (랭킹·대전·거래소)</button><button class="btn" id="tEmail">✉️ 이메일로 로그인·가입</button><div class="sub" style="text-align:center">로그인하면 <u id="tPriv" style="cursor:pointer">개인정보 처리방침</u>에 동의하게 돼요 · 만 14세 미만은 보호자 동의가 필요해요</div>`;
   else if(ON.kind)h+=`<div class="sub" style="text-align:center"><u id="tPriv" style="cursor:pointer">개인정보 처리방침</u></div>`;
   else if(ON.user)h+=ON.ro?`<div class="sub" style="text-align:center">👀 ${esc(ON.name)}님 · 보기 전용으로 열렸어요 (방장에게 편집자 초대를 요청하세요)</div>`:`<div class="sub" style="text-align:center">✅ ${esc(ON.name)}님 ${ON.kind==='ad'?'연결됨':'로그인됨'} · 기록이 클라우드에 저장돼요</div>`;
   if(ON.kind==='ad')h+=`<div class="clrow"><claude-people></claude-people><claude-share></claude-share></div>`;
@@ -2191,7 +2195,7 @@ function titleScreen(hot){
   if(cl)$('#tCloud').onclick=()=>go(cl);
   if($('#tLocal'))$('#tLocal').onclick=()=>go(sv);
   if($('#tContinue'))$('#tContinue').onclick=()=>go(sv);
-  if($('#tLogin'))$('#tLogin').onclick=onSignIn;if($('#tPriv'))$('#tPriv').onclick=privacyDlg;
+  if($('#tLogin'))$('#tLogin').onclick=onSignIn;if($('#tEmail'))$('#tEmail').onclick=()=>emailDlg('in');if($('#tPriv'))$('#tPriv').onclick=privacyDlg;
   let armed=false;$('#tNew').onclick=()=>{if((sv||cl)&&!armed){armed=true;$('#tNew').textContent='한 번 더 누르면 기존 기록이 지워져요';return;}go(null);};}
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveGame();onUpload(false);if(state==='play')resetJoy();}});
 let last=performance.now(),hudT=0,qT=0,qN=0,qSkip=3;
@@ -2240,9 +2244,31 @@ async function adInit(){ON.kind='ad';ON.st='loading';onRefresh();
     ON.db=db;ON.us=us;ON.ro=cw===false;ON.st='ready';ON.user={uid};onLogin(ON.user);}
   catch(e){clearTimeout(slow);ON.st='error';ON.err=e.message||String(e);onRefresh();}}
 async function onSignIn(){if(ON.st!=='ready')return;
-  if(inApp()){toast('카카오톡 같은 앱 안 브라우저에서는 구글 로그인이 막혀요 · 크롬이나 사파리로 열어 주세요','#ff9a9a',true);return;}
+  if(inApp()){toast('카카오톡 같은 앱 안 브라우저에서는 구글 로그인이 막혀요 · 이메일로 로그인하거나 크롬·사파리로 열어 주세요','#ff9a9a',true);return;}
   const pv=new firebase.auth.GoogleAuthProvider();
   try{await ON.auth.signInWithPopup(pv);}catch(e){const c=e.code||'';if(/popup-blocked|operation-not-supported/.test(c))await ON.auth.signInWithRedirect(pv);else if(!/popup-closed|cancelled/.test(c))toast('로그인하지 못했어요 ('+(c||e.message)+')','#ff9a9a');}}
+const AUTH_KO={'auth/invalid-email':'이메일 형식이 맞지 않아요','auth/missing-email':'이메일을 입력해 주세요','auth/missing-password':'비밀번호를 입력해 주세요','auth/weak-password':'비밀번호는 6자 이상으로 해 주세요','auth/email-already-in-use':'이미 가입된 이메일이에요 · 로그인으로 들어와 주세요','auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않아요','auth/invalid-login-credentials':'이메일 또는 비밀번호가 맞지 않아요','auth/wrong-password':'이메일 또는 비밀번호가 맞지 않아요','auth/user-not-found':'이메일 또는 비밀번호가 맞지 않아요','auth/too-many-requests':'시도가 너무 많아요 · 잠시 후 다시 해 주세요','auth/operation-not-allowed':'이메일 로그인이 아직 꺼져 있어요 · 운영자에게 알려 주세요','auth/network-request-failed':'인터넷 연결을 확인해 주세요','auth/user-disabled':'사용이 중지된 계정이에요'};
+const authMsg=e=>AUTH_KO[e&&e.code]||('로그인하지 못했어요 ('+(e&&(e.code||e.message)||'')+')');
+function emailDlg(mode){if(ON.st!=='ready'||ON.kind!=='fb'||ON.user)return;const up=mode==='up';$('#modal').classList.toggle('top',state==='title');
+  openModal(`<div class="iname">✉️ 이메일로 ${up?'가입하기':'로그인'}</div>
+    <div class="sub">구글 계정이 없어도 쓰던 이메일(네이버·다음 등)로 ${up?'가입할':'들어올'} 수 있어요. 이메일은 로그인에만 쓰고 게임 화면에는 나오지 않아요.</div>
+    <input id="emIn" class="inp" type="email" autocomplete="email" placeholder="이메일" style="width:100%;margin-top:8px">
+    <input id="pwIn" class="inp" type="password" autocomplete="${up?'new-password':'current-password'}" placeholder="비밀번호${up?' (6자 이상)':''}" style="width:100%;margin-top:6px">
+    ${up?`<input id="pw2In" class="inp" type="password" autocomplete="new-password" placeholder="비밀번호 한 번 더" style="width:100%;margin-top:6px"><div class="sub" style="margin-top:6px">가입하면 <u data-act="privacy" style="cursor:pointer">개인정보 처리방침</u>에 동의하게 돼요 · 만 14세 미만은 보호자 동의가 필요해요</div>`:''}
+    <div id="emErr" class="sub r" style="min-height:16px;margin-top:4px"></div>
+    <div class="btns"><button class="btn gold" data-act="${up?'emup':'emin'}">${up?'가입하기':'로그인'}</button><button class="btn" data-act="closeModal">닫기</button></div>
+    <div class="btns">${up?'<button class="btn sm" data-act="emdlg" data-k="in">이미 계정이 있어요</button>':'<button class="btn sm" data-act="emdlg" data-k="up">처음이에요 · 가입하기</button><button class="btn sm" data-act="emreset">비밀번호를 잊었어요</button>'}</div>`);
+  setTimeout(()=>{const e=document.getElementById('emIn');if(e)e.focus();},60);}
+const emVal=id=>{const el=document.getElementById(id);return el?el.value:'';};
+const emErr=t=>{const el=document.getElementById('emErr');if(el)el.textContent=t;};
+const emDone=()=>{if(document.getElementById('emIn'))closeModal();};
+async function emSignIn(){const em=emVal('emIn').trim(),pw=emVal('pwIn');if(!em||!pw)return emErr('이메일과 비밀번호를 입력해 주세요');if(ON.abusy)return;ON.abusy=true;emErr('');
+  try{await ON.auth.signInWithEmailAndPassword(em,pw);emDone();}catch(e){emErr(authMsg(e));}finally{ON.abusy=false;}}
+async function emSignUp(){const em=emVal('emIn').trim(),pw=emVal('pwIn'),pw2=emVal('pw2In');if(!em||!pw)return emErr('이메일과 비밀번호를 입력해 주세요');
+  if(pw.length<6)return emErr('비밀번호는 6자 이상으로 해 주세요');if(pw!==pw2)return emErr('비밀번호 두 칸이 서로 달라요');if(ON.abusy)return;ON.abusy=true;emErr('');
+  try{await ON.auth.createUserWithEmailAndPassword(em,pw);emDone();toast('가입했어요! 이제 이 이메일로 어디서든 이어서 할 수 있어요','#7dffb0',true);}catch(e){emErr(authMsg(e));}finally{ON.abusy=false;}}
+async function emReset(){const em=emVal('emIn').trim();if(!em)return emErr('위 칸에 가입한 이메일을 먼저 입력해 주세요');
+  try{await ON.auth.sendPasswordResetEmail(em);emErr('');toast('비밀번호를 바꾸는 메일을 보냈어요 · 안 보이면 스팸함도 확인해 주세요','#7dffb0',true);}catch(e){emErr(authMsg(e));}}
 async function onSignOut(){if(ON.kind!=='fb')return;await onUpload(true);ON.loaded=false;await ON.auth.signOut();toast('로그아웃했어요 · 이 기기에는 기록이 그대로 남아요','#c9a6ff');}
 async function onLogin(u){const db=ON.db;
   try{const us=await tmo(db.collection('users').doc(u.uid).get());ON.name=us.exists?txt(us.data().name,12):'';
@@ -2338,12 +2364,12 @@ function privacyDlg(){const fb=ON.kind==='fb',ad=ON.kind==='ad';$('#modal').clas
   const where=fb?'Google Firebase(Google LLC) 서버':ad?'이 게임이 올라가 있는 Claude 아티팩트 저장소(Anthropic)':'';
   openModal(`<div class="iname">🔒 개인정보 처리방침</div><div class="sub" style="line-height:1.75;margin-top:6px">
     ${!fb&&!ad?'지금은 온라인 기능이 꺼져 있어서, 게임 기록은 이 기기의 브라우저에만 저장되고 서버로 보내지 않아요.':`
-    <b>모으는 정보</b><br>· ${fb?'구글 계정 고유번호(UID)와, 로그인 처리를 위해 Firebase 인증에 저장되는 구글 이메일·이름':'Claude 계정 고유번호(게임은 이름·이메일을 받지 않아요)'}<br>· 게임 닉네임, 게임 기록(레벨·아이템·펫 등), 랭킹·대전·거래소 기록<br>
+    <b>모으는 정보</b><br>· ${fb?'계정 고유번호(UID)와 로그인 정보 — 구글 로그인은 구글 이메일·이름, 이메일 가입은 이메일 주소와 비밀번호(Firebase 인증이 암호화해 보관해서 운영자도 볼 수 없어요)':'Claude 계정 고유번호(게임은 이름·이메일을 받지 않아요)'}<br>· 게임 닉네임, 게임 기록(레벨·아이템·펫 등), 랭킹·대전·거래소 기록<br>
     <b>쓰는 곳</b><br>· 로그인, 클라우드 저장, 랭킹·대전·거래소에만 써요. 광고·분석 도구는 쓰지 않아요.<br>
-    <b>다른 사람에게 보이는 것</b><br>· 닉네임, 레벨, 전투력, 대전 기록, 거래소에 올린 물건만 보여요. ${fb?'구글 이름과 이메일은 게임 화면에 나오지 않아요.':''}<br>
+    <b>다른 사람에게 보이는 것</b><br>· 닉네임, 레벨, 전투력, 대전 기록, 거래소에 올린 물건만 보여요. ${fb?'이름과 이메일은 게임 화면에 나오지 않아요.':''}<br>
     <b>보관</b><br>· ${where}에 보관하고, 직접 지울 때까지 남아 있어요.<br>
-    <b>삭제</b><br>· 온라인 탭 → ‘내 온라인 기록 삭제’를 누르면 바로 지워져요${fb?'(구글 로그인 연결도 함께 끊겨요)':''}. 이 기기의 게임 기록은 상점 → 저장 데이터 초기화로 지울 수 있어요.<br>
-    ${fb?'<b>만 14세 미만</b><br>· 보호자 동의 없이 구글 로그인을 하지 마세요.<br>':''}
+    <b>삭제</b><br>· 온라인 탭 → ‘내 온라인 기록 삭제’를 누르면 바로 지워져요${fb?'(로그인 계정도 함께 지워져요)':''}. 이 기기의 게임 기록은 상점 → 저장 데이터 초기화로 지울 수 있어요.<br>
+    ${fb?'<b>만 14세 미만</b><br>· 보호자 동의 없이 로그인하거나 가입하지 마세요.<br>':''}
     <b>문의</b><br>· 이 게임을 알려 준 운영자에게 연락해 주세요.`}</div>
     <div class="btns"><button class="btn" data-act="closeModal">닫기</button></div>`);}
 async function onDelete(){if(!ON.user||!ON.db||ON.busy)return;const db=ON.db,uid=ON.user.uid;ON.busy=true;let left=0;
@@ -2355,8 +2381,8 @@ async function onDelete(){if(!ON.user||!ON.db||ON.busy)return;const db=ON.db,uid
     for(const r of refs)await tmo(r.delete());
     await new Promise(r=>setTimeout(r,1500));for(const r of refs.slice(0,2))try{await r.delete();}catch(e){}
     AR.list=null;ON.ranks={};ON.market=null;ON.mine=null;ON.cloud=null;
-    if(ON.kind==='fb'){const cu=ON.auth.currentUser;try{await cu.delete();}catch(e){if(e&&e.code==='auth/requires-recent-login'){try{await cu.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await cu.delete();}catch(e2){await ON.auth.signOut();}}else await ON.auth.signOut();}}
-    toast(`온라인 기록을 지웠어요${left?` · 정산 중인 거래 ${left}건은 거래가 끝나면 사라져요`:''} · 이 기기의 게임 기록은 남아 있어요`,'#7dffb0',true);}
+    if(ON.kind==='fb'){const cu=ON.auth.currentUser,gg=(cu.providerData||[]).some(p=>p&&p.providerId==='google.com');try{await cu.delete();}catch(e){if(e&&e.code==='auth/requires-recent-login'&&gg){try{await cu.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await cu.delete();}catch(e2){await ON.auth.signOut();}}else{await ON.auth.signOut();if(!gg)left=-1;}}}
+    toast(left<0?'온라인 기록을 지웠어요 · 로그인 계정까지 지우려면 다시 로그인한 뒤 한 번 더 눌러 주세요':`온라인 기록을 지웠어요${left?` · 정산 중인 거래 ${left}건은 거래가 끝나면 사라져요`:''} · 이 기기의 게임 기록은 남아 있어요`,'#7dffb0',true);}
   catch(e){toast(errTxt('삭제하지 못했어요: ',e),'#ff9a9a');}finally{ON.busy=false;onRefresh();}}
 function onTick(raw){if(!ON.user||!ON.loaded||state==='title')return;ON.tk+=raw;ON.tc=(ON.tc||0)+raw;if(ON.tk>=120){ON.tk=0;onUpload(false);}if(ON.tc>=180){ON.tc=0;mkClaim(true);}}
 function tabOnline(){
@@ -2364,8 +2390,8 @@ function tabOnline(){
     :`<div class="card"><b>온라인 기능 준비 중</b><div class="sub" style="margin-top:6px">랭킹·대전·거래소·클라우드 저장은 Firebase 설정값을 게임 파일에 넣으면 켜져요. 지금은 이 기기에만 저장돼요.</div></div>`;
   if(ON.st==='loading')return`<div class="card sub">서버에 연결하는 중…</div>`;
   if(ON.st==='error')return`<div class="card"><b class="r">서버에 연결하지 못했어요</b><div class="sub">${esc(ON.err)}</div></div>`;
-  if(!ON.user)return`<div class="card"><b>온라인</b><div class="sub" style="margin:6px 0">구글로 로그인하면 기록이 클라우드에 저장되고, 랭킹과 거래소를 쓸 수 있어요. 폰·PC 어디서든 같은 캐릭터로 이어서 할 수 있어요.</div>
-    <button class="btn gold wide" data-act="onlogin">구글로 로그인</button>${inApp()?'<div class="sub r" style="margin-top:6px">카카오톡 같은 앱 안 브라우저에서는 구글 로그인이 막혀요. 오른쪽 위 메뉴에서 “다른 브라우저로 열기”를 눌러 주세요.</div>':''}</div>`;
+  if(!ON.user)return`<div class="card"><b>온라인</b><div class="sub" style="margin:6px 0">로그인하면 기록이 클라우드에 저장되고, 랭킹·대전·거래소를 쓸 수 있어요. 구글 계정이 없으면 이메일로 가입하면 돼요. 폰·PC 어디서든 같은 캐릭터로 이어서 할 수 있어요.</div>
+    <button class="btn gold wide" data-act="onlogin">구글로 로그인</button><button class="btn wide" data-act="emdlg" data-k="in" style="margin-top:6px">✉️ 이메일로 로그인·가입</button>${inApp()?'<div class="sub r" style="margin-top:6px">카카오톡 같은 앱 안 브라우저에서는 구글 로그인이 막혀요. 이메일로 로그인하거나, 오른쪽 위 메뉴에서 “다른 브라우저로 열기”를 눌러 주세요.</div>':''}</div>`;
   let h=`<div class="card"><div class="row"><b>👤 ${esc(ON.name)}</b><span class="sub">${ON.ro?'👀 보기 전용':ON.loaded?(ON.upAt?`☁️ ${new Date(ON.upAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 저장됨`:'☁️ 연결됨'):'기록 선택 대기'}</span></div>
     ${ON.ro?`<div class="sub r" style="margin-top:6px">이 링크로는 랭킹·거래소를 보기만 할 수 있어요. 같이 하려면 방장에게 이 게임의 ‘편집자’로 초대해 달라고 하세요. 게임은 이 기기에 저장돼요.</div>`
     :`<div style="display:flex;gap:6px;margin-top:6px"><input id="onName" class="inp" maxlength="10" value="${esc(ON.name)}" style="flex:1"><button class="btn sm" data-act="onname">닉네임 변경</button></div>
