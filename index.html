@@ -712,7 +712,7 @@ function goFloor(n){S.floor=n;syncDg();genFloor();saveGame();toast(`${flTxt()} �
 
 /* ---------- 펫 ---------- */
 function spawnPet(){const p=S.pets.find(x=>x.id===S.activePet);if(!p){PET=null;S.activePet=0;return;}
-  petStat=petStatsOf(p);PET={x:PL.x+18,y:PL.y+18,r:13,hp:petStat.hp,maxHp:petStat.hp,atkT:0,dead:0,ref:p,lunge:0};}
+  petStat=petStatsOf(p);PET={...petSpot(),r:9,hp:petStat.hp,maxHp:petStat.hp,atkT:0,dead:0,ref:p,lunge:0};}
 function refreshPet(){if(!PET)return;petStat=petStatsOf(PET.ref);const ratio=PET.maxHp?PET.hp/PET.maxHp:1;PET.maxHp=petStat.hp;PET.hp=Math.min(PET.maxHp,PET.maxHp*ratio);}
 function addPet(spId,src){const p=giveDragon(S,spId,src);if(!p){toast(`드래곤 보관함이 가득 찼어요 (최대 ${MAXPET}마리)`,'#ff9a9a');return null;}const sp=SPEC[spId];
   toast(`🐉 ${sp.n} 헤츨링을 얻었어요! · 성장률 ${DSTAT.map(k=>DLBL[k]+' '+p.rt[k].toFixed(1)).join(' ')}`,sp.el?ELM[sp.el].c:'#c9a6ff',true);if(!PET&&S.activePet===p.id)spawnPet();saveGame();return p;}
@@ -1048,21 +1048,29 @@ function autoStep0(dt){const banned=o=>G.ban&&G.ban.get(o)>G.time,ok=o=>!G.stuck
     if(d<TILE*2&&ok(s))return norm(s.x-PL.x,s.y-PL.y);
     const wp=nextStep(s.tx,s.ty);if(wp)return norm(wp.x-PL.x,wp.y-PL.y);}
   return null;}
+function petSpot(){const r=11,ok=(x,y)=>!solidAt(x,y)&&!solidAt(x-r,y)&&!solidAt(x+r,y)&&!solidAt(x,y-r)&&!solidAt(x,y+r)&&los(PL,{x,y});
+  for(const[dx,dy]of[[-22,16],[22,16],[-22,-16],[22,-16],[0,26],[0,-26],[-28,0],[28,0]])if(ok(PL.x+dx,PL.y+dy))return{x:PL.x+dx,y:PL.y+dy};return{x:PL.x,y:PL.y};}
+function petWarp(){const p=petSpot();if(PET){burst(PET.x,PET.y-10,8,'#c9a6ff');PET.x=p.x;PET.y=p.y;PET.stk=0;PET.chk=0;burst(PET.x,PET.y-10,8,'#c9a6ff');}}
+function petMove(dir,sp,dt){const x0=PET.x,y0=PET.y;moveDir(PET,dir,sp,dt);PET.mvd=(PET.mvd||0)+Math.hypot(PET.x-x0,PET.y-y0);PET.want=(PET.want||0)+sp*dt;}
 function updatePet(dt){
   if(!PET)return;
-  if(PET.dead>0){PET.dead-=dt;if(PET.dead<=0){PET.hp=PET.maxHp*.5;PET.x=PL.x+10;PET.y=PL.y+10;}return;}
+  if(PET.dead>0){PET.dead-=dt;if(PET.dead<=0){PET.hp=PET.maxHp*.5;const p=petSpot();PET.x=p.x;PET.y=p.y;}return;}
   PET.hp=Math.min(PET.maxHp,PET.hp+PET.maxHp*.012*dt);PET.atkT-=dt;PET.lunge-=dt;
   const st=petStat,sp=SPEC[PET.ref.sp],rng=1;
   let t=null,bd=1e9;
-  for(const m of G.mons){if(m.dead||m.stun>0)continue;if(dist(m,PL)>360)continue;const d=dist(m,PET);if(d<bd&&(m.aggro||d<170)){bd=d;t=m;}}
-  const spd=Math.max(175,P.ms*1.15);
+  for(const m of G.mons){if(m.dead||m.stun>0)continue;if(dist(m,PL)>360)continue;const d=dist(m,PET);if(d<bd&&(m.aggro||d<170)&&los(PET,m)){bd=d;t=m;}}
+  const spd=Math.max(175,P.ms*1.15),dP=dist(PET,PL),seeP=los(PET,PL);
+  const follow=()=>{const dir=(!seeP||dP>TILE*2)&&flowDir(PET)||norm(PL.x-PET.x,PL.y-PET.y);petMove(dir,spd*(dP>200?1.3:1),dt);};
   if(t){const reach=rng?185:PET.r+t.r+6;
-    if(bd>reach)moveDir(PET,norm(t.x-PET.x,t.y-PET.y),spd,dt);
+    if(bd>reach)petMove(norm(t.x-PET.x,t.y-PET.y),spd,dt);
     else if(PET.atkT<=0){PET.atkT=1/Math.min(3,.8+st.agi*.012);const crit=Math.random()<.1;const d=st.atk*rand(.85,1.15)*(crit?1.5:1);
       if(rng){const a=Math.atan2(t.y-PET.y,t.x-PET.x),em=elMul(sp.el,t.el);G.projs.push({x:PET.x,y:PET.y-6,vx:Math.cos(a)*400,vy:Math.sin(a)*400,r:7+PET.ref.rb,life:.75,from:'pet',dmg:d*em,crit:crit||em>1.1,pierce:0,hit:new Set(),color:sp.el?ELM[sp.el].c:'#e8e4ff',kind:'dbreath',col:sp.el?ELM[sp.el].rgba:'rgba(230,225,255,',efx:sp.el});PET.lunge=.12;}
-      else{hitMon(t,d,crit,'pet');PET.lunge=.12;}}}
-  else{const d=dist(PET,PL);if(d>70){const dir=(d>TILE*2&&flowDir(PET))||norm(PL.x-PET.x,PL.y-PET.y);moveDir(PET,dir,spd*(d>200?1.3:1),dt);}}
-  if(dist(PET,PL)>650){PET.x=PL.x+10;PET.y=PL.y+10;}}
+      else{hitMon(t,d,crit,'pet');PET.lunge=.12;}}
+    else if(!seeP&&dP>120)follow();}
+  else if(dP>70||!seeP)follow();
+  // 벽에 걸렸는지 확인: 움직이려는데 거의 못 움직이면 주인 곁으로 날아와요
+  PET.chk=(PET.chk||0)+dt;if(PET.chk>=.5){const stuck=PET.want>40&&PET.mvd<PET.want*.25;PET.stk=stuck?(PET.stk||0)+1:0;PET.chk=0;PET.mvd=0;PET.want=0;if(PET.stk>=2)petWarp();}
+  if(dP>650||(dP>360&&!seeP&&(PET.far=(PET.far||0)+dt)>1.5)){PET.far=0;petWarp();}else if(seeP||dP<=360)PET.far=0;}
 function dragonFx(m,el){if(m.dead)return;if(el==='ice')ccMon(m,0,1);else if(el==='thunder'&&Math.random()<.12)ccMon(m,.4,0,'기절');else if(el==='poison'&&!m.poison)applyPoison(m,petStat.atk*.5);else if(el==='wind'&&!m.boss){const n=norm(m.x-PET.x,m.y-PET.y);moveDir(m,n,600,.03);}}
 function monShoot(m,tgt,spd,mul,color){const a=Math.atan2(tgt.y-m.y,tgt.x-m.x);G.projs.push({x:m.x,y:m.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:6,life:2.2,from:'mon',dmg:m.dmg*mul,src:m,color});}
 function updateMons(dt){
