@@ -2,6 +2,7 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>그림자 사냥꾼</title>
 <meta name="claude:search" content="사신 낫·그림자 이도류·빙결 술사·뇌전 술사 4가지 직업과 남녀 캐릭터를 골라 노말·나이트메어·헬 난이도의 어두운 동굴 던전을 내려가며 몬스터를 잡고 아이템을 줍는 액션 RPG 파밍 게임. 층을 클리어해 7속성 드래곤을 얻고 성장률을 뽑아 3단계로 진화시키며, 최대 레벨은 99이고, 레벨 60부터 환생해 영구 보너스를 얻는다. 비스듬히 내려다보는 2.5D 쿼터뷰 시점에 횃불 조명과 직접 그린 몬스터가 있고, 가상 조이스틱과 스킬 버튼으로 폰에서 플레이하는 핵앤슬래시 던전 크롤러.">
@@ -41,6 +42,13 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 .info{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 10px;color:#ddd3ea}
 #mm{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);width:98px;height:98px;border-radius:10px;border:1px solid rgba(180,140,255,.35);pointer-events:none}
 #petBtn{position:fixed;top:calc(env(safe-area-inset-top) + 168px);right:calc(env(safe-area-inset-right) + 8px);width:48px;height:48px;border-radius:14px;border:1.5px solid rgba(255,190,90,.55);background:rgba(22,15,32,.88);font-size:22px;touch-action:none}
+#chatBtn{top:calc(env(safe-area-inset-top) + 222px)}#setBtn{top:calc(env(safe-area-inset-top) + 276px)}
+.hb{position:fixed;right:calc(env(safe-area-inset-right) + 8px);width:48px;height:48px;border-radius:14px;border:1.5px solid rgba(150,200,255,.5);background:rgba(22,15,32,.88);font-size:21px;touch-action:none;padding:0}
+.hb .cnt{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#ff4d4d;border:2px solid #120c18;font-size:10px;font-weight:800;line-height:14px;padding:0 4px;color:#fff}
+#miniChat{position:fixed;left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 176px);width:min(64vw,290px);pointer-events:none;display:flex;flex-direction:column;gap:2px;z-index:5}
+#miniChat div{background:rgba(10,6,16,.62);border-radius:7px;padding:2px 7px;font-size:11.5px;line-height:1.4;color:#eee6f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000;transition:opacity .6s}
+#miniChat b{color:#c9a6ff;font-weight:700;margin-right:4px}#miniChat .me b{color:#ffd447}
+@media (max-height:480px) and (orientation:landscape){#chatBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 112px)}#setBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 164px)}#petBtn{top:calc(env(safe-area-inset-top) + 114px)!important;right:calc(env(safe-area-inset-right) + 60px)!important}#miniChat{bottom:calc(env(safe-area-inset-bottom) + 120px)}}
 #menuBtn{position:fixed;top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 8px);width:48px;height:48px;border-radius:14px;border:1.5px solid rgba(180,140,255,.55);background:rgba(22,15,32,.88);font-size:22px;touch-action:none}
 #menuBtn .dot{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#ff4d4d;border:2px solid #120c18}
 #bossbar{position:fixed;top:calc(env(safe-area-inset-top) + 124px);left:50%;transform:translateX(-50%);width:min(58vw,300px);pointer-events:none;text-align:center;font-family:var(--disp);font-size:14px;color:#ffb3a8;text-shadow:0 1px 3px #000}
@@ -59,6 +67,9 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 <canvas id="mm" class="hidden"></canvas>
 <button id="menuBtn" class="hidden" aria-label="메뉴">🎒</button>
 <button id="petBtn" class="hidden" aria-label="드래곤">🐉</button>
+<button id="chatBtn" class="hidden hb" aria-label="채팅">💬<span class="cnt hidden" id="chatCnt">0</span></button>
+<button id="setBtn" class="hidden hb" aria-label="설정">⚙️</button>
+<div id="miniChat" class="hidden"></div>
 <div id="bossbar" class="hidden"><div id="bossName"></div><div class="bar"><i></i></div></div>
 
 <style>
@@ -106,8 +117,8 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 <style>
 #menu{position:fixed;inset:0;background:rgba(9,6,13,.97);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top);z-index:20}
 .mhead{display:flex;align-items:center;border-bottom:1px solid var(--line);padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right)}
-#tabs{display:flex;flex:1;overflow-x:auto;scrollbar-width:none}
-.tab{flex:1 0 auto;min-width:44px;min-height:46px;padding:10px 4px;text-align:center;font-size:13px;color:var(--sub);background:none;border:none;border-bottom:2px solid transparent;position:relative}
+#tabs{display:flex;flex:1;flex-wrap:wrap}
+.tab{flex:1 0 13.5%;min-width:44px;min-height:46px;padding:10px 4px;text-align:center;font-size:13px;color:var(--sub);background:none;border:none;border-bottom:2px solid transparent;position:relative}
 .tab.on{color:#fff;border-bottom-color:var(--acc);font-weight:800}
 .tab .dot{position:absolute;top:8px;right:4px;width:7px;height:7px;border-radius:50%;background:#ff4d4d}
 #mclose{width:48px;height:48px;background:none;border:none;font-size:20px;flex:none}
@@ -144,6 +155,7 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 .dexc.unk{opacity:.55}
 .sw{width:36px;height:36px;border-radius:50%;border:2px solid #4a3d5a;padding:0}
 .sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
+#updBar{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:8px;background:rgba(20,12,30,.96);border:1.5px solid var(--gold);border-radius:12px;padding:6px 8px 6px 12px;font-size:13px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.6);white-space:nowrap}
 .chatbox{height:min(52vh,420px);overflow-y:auto;background:#140e1c;border:1px solid #2a2036;border-radius:10px;padding:6px;margin-top:8px;display:flex;flex-direction:column;gap:4px}.cmsg{padding:5px 8px;border-radius:8px;background:#1f1630;font-size:13px;line-height:1.45;word-break:break-all;cursor:pointer}.cmsg.me{background:#2a1f40}.cn{color:#c9a6ff;font-weight:700;margin-right:6px}.cn small{color:var(--sub);font-weight:400}
 .btn.xs{padding:3px 7px;font-size:11px;min-height:0}
 .dimg{width:52px;height:52px;object-fit:contain;flex:none;image-rendering:auto;background:radial-gradient(#2c2040,transparent 70%);border-radius:10px}.dimg.sm{width:40px;height:40px}.dimg.big{width:120px;height:120px;margin:0 auto 4px;display:block}.rt small{font-size:10px;margin:0 2px 0 1px}.rt b{font-weight:700}
@@ -453,7 +465,7 @@ function newSave(){return{v:1,nid:2,lv:1,xp:0,statPts:0,skillPts:0,stats:{str:5,
   skills:Object.assign(ALL_SK(),{reap:1}),cls:'scy',ss:SEASON,gold:30,potions:5,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:3,hs:3,sex:0},cos:{},soul:0,frag:0,q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
   equip:{weapon:{id:1,slot:'weapon',name:'낡은 카타르',r:0,ilvl:1,minD:5,maxD:10,st:{},icon:'🗡️'},helm:null,armor:null,gloves:null,boots:null,ring:null,amulet:null},
   inv:[],pets:[],activePet:0,dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},
-  opt:{ra:[1,2,0,0,0,0],autoNext:true,autoStat:true,preset:'str',autoSkill:true,autoEquip:true,hq:true,c3d:true},auto:false,kills:0,tut:0};}
+  opt:{ra:[1,2,0,0,0,0],mini:true,autoNext:true,autoStat:true,preset:'str',autoSkill:true,autoEquip:true,hq:true,c3d:true},auto:false,kills:0,tut:0};}
 function saveGame(){if(!S)return;S.savedAt=Date.now();if(!ACC)ACC=newAcct();ACC.slots[ACC.cur]=S;persistAcct();ACC.savedAt=S.savedAt;}
 function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if(!o||o.v!==1||o.ss!==SEASON)return null;const d=newSave(),s=Object.assign(d,o);
   s.opt=Object.assign(newSave().opt,o.opt||{});if(!Array.isArray(s.opt.ra)||s.opt.ra.length<6)s.opt.ra=[1,2,0,0,0,0];
@@ -2346,6 +2358,7 @@ function updateHUD(){
   if(PET){hud.petLine.style.display='';hud.petIc.textContent=SPEC[PET.ref.sp].i;hud.petI.style.width=(PET.dead>0?0:PET.hp/PET.maxHp*100)+'%';hud.petLv.textContent=PET.dead>0?`기절 ${Math.ceil(PET.dead)}초`:`Lv.${PET.ref.lv}`;}
   else hud.petLine.style.display='none';
   hud.floor.textContent=`${flTxt()} · ${G.th.n}`;{const gt=`🪙 ${fmt(S.gold)} · 💎 ${fmt(S.soul)}`;if(hud.gt!==gt){hud.gt=gt;hud.gold.textContent=gt;}}
+  {const c=$('#chatCnt'),n=CH.unread||0;c.classList.toggle('hidden',!n);if(n)c.textContent=n>99?'99+':n;}
   hud.pot.textContent=S.potions;hud.potCd.style.setProperty('--p',(Math.max(0,PL.potCd)*100)+'%');
   if(hud.cls!==S.cls){hud.cls=S.cls;for(const k in skBtn){const sk=slotSk(k),b=skBtn[k];b.querySelector('span').textContent=sk.ic;b.querySelector('small').textContent=SK_SHORT[sk.k];b.setAttribute('aria-label',sk.n);}}
   for(const k in skBtn){const b=skBtn[k],sk=slotSk(k),l=S.skills[sk.k];
@@ -2366,13 +2379,13 @@ function toast(msg,color,big){const el=document.createElement('div');el.classNam
 /* ---------- 메뉴 ---------- */
 const TABS=[['char','캐릭터'],['equip','장비'],['skill','스킬'],['pet','드래곤'],['quest','퀘스트'],['rebirth','환생'],['shop','상점'],['diff','난이도'],['arena','대전'],['online','온라인'],['chat','채팅'],['notice','공지'],['sugg','건의'],['set','설정']];
 function openMenu(t){if(state!=='play')return;state='menu';if(t)tab=t;confirmKey=null;travel=S.floor;resetJoy();$('#menu').classList.remove('hidden');renderMenu();}
-function closeMenu(){$('#menu').classList.add('hidden');closeModal();chatClose();state='play';saveGame();}
+function closeMenu(){$('#menu').classList.add('hidden');closeModal();state='play';saveGame();miniChat();}
 function openModal(h){$('#mcard').innerHTML=h;$('#modal').classList.remove('hidden');}
 function closeModal(){$('#modal').classList.add('hidden');$('#modal').classList.remove('top');}
 function renderMenu(){
   const dots={pet:S.pets.some(p=>p.lv>=MAXLV&&p.rb<3),notice:(S.nv|0)<NOTICE_V,char:S.statPts>0,skill:S.skillPts>0,rebirth:S.lv>=RB_LV&&S.rebirth<RB_MAX,quest:questReady(),arena:!!(ON.loaded&&!ON.ro&&arFix().n===0)};
   $('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="tab${tab===k?' on':''}" data-act="tab" data-k="${k}">${n}${dots[k]?'<span class="dot"></span>':''}</button>`).join('');
-  const f={char:tabChar,equip:tabEquip,skill:tabSkill,pet:tabPet,quest:tabQuest,rebirth:tabRebirth,shop:tabShop,diff:tabDiff,arena:tabArena,online:tabOnline,chat:tabChat,notice:tabNotice,sugg:tabSugg,set:tabSet}[tab]||tabChar;if(tab==='chat')chatOpen();else chatClose();
+  const f={char:tabChar,equip:tabEquip,skill:tabSkill,pet:tabPet,quest:tabQuest,rebirth:tabRebirth,shop:tabShop,diff:tabDiff,arena:tabArena,online:tabOnline,chat:tabChat,notice:tabNotice,sugg:tabSugg,set:tabSet}[tab]||tabChar;if(tab==='chat'){chatOpen();CH.unread=0;}
   const mb=$('#mbody'),sc=mb.scrollTop;mb.innerHTML=f();mb.scrollTop=sc;}
 function tabChar(){
   const rows=[['str','힘','공격력 +1%'],['dex','민첩','치명타·공격 속도·회피·방어'],['vit','활력','생명력 +6'],['ene','에너지','마나 +3, 마나 회복']];
@@ -2564,7 +2577,7 @@ function tabDiff(){return `<div class="card"><b>던전 난이도</b><div class="
     <div class="sub">장비가 떨어질 때의 등급 확률이에요 (정예·보스와 아이템 발견 효과로 더 올라가요).</div></div>
   <div class="card"><b>층 이동</b> <span class="sub">· ${dfD().ic} ${dfD().n} 최고 기록 지하 ${S.maxFloor}층</span><div class="row" style="margin-top:6px"><div style="display:flex;gap:6px;align-items:center"><button class="btn sm" data-act="fl" data-n="-5">-5</button><button class="btn sm" data-act="fl" data-n="-1">-1</button><b style="min-width:64px;text-align:center">지하 ${travel}층</b><button class="btn sm" data-act="fl" data-n="1">+1</button><button class="btn sm" data-act="fl" data-n="5">+5</button></div><button class="btn sm gold" data-act="travel">이동</button></div></div>`;}
 function tabSet(){
-  return `<div class="card"><b>게임</b>${tgOpt('autoNext','자동 사냥 중 다음 층 이동','층을 다 정리하면 포털로 이동')}${tgOpt('hq','고화질 그래픽','바닥·벽 질감과 부드러운 조명 (느리면 끄세요)')}${tgOpt('c3d','3D 캐릭터','캐릭터를 입체로 표시 (끄면 2D 그림)')}<div class="row"><div><b>화면 해상도</b><div class="sub">낮출수록 배터리를 덜 쓰고 빨라져요</div></div><button class="btn sm" data-act="rs">${{2:'높음',1.5:'보통',1:'낮음'}[S.opt.rs||2]}</button></div></div>
+  return `<div class="card"><b>게임</b>${tgOpt('autoNext','자동 사냥 중 다음 층 이동','층을 다 정리하면 포털로 이동')}${tgOpt('mini','화면에 채팅 표시','게임 화면 왼쪽 아래에 최근 채팅 3줄을 보여요')}${tgOpt('hq','고화질 그래픽','바닥·벽 질감과 부드러운 조명 (느리면 끄세요)')}${tgOpt('c3d','3D 캐릭터','캐릭터를 입체로 표시 (끄면 2D 그림)')}<div class="row"><div><b>화면 해상도</b><div class="sub">낮출수록 배터리를 덜 쓰고 빨라져요</div></div><button class="btn sm" data-act="rs">${{2:'높음',1.5:'보통',1:'낮음'}[S.opt.rs||2]}</button></div></div>
   <div class="card"><b>장비 등급별 자동 처리</b><div class="sub">주울 때 등급마다 보관·자동 판매·자동 분해를 골라요. 지금 장비보다 좋은 ▲ 장비는 항상 보관해요.</div>${RAR.map((R,r)=>`<div class="row"><b style="color:${R.c}">● ${R.n}</b><div class="btns" style="margin:0">${RA_N.map((n,v)=>`<button class="btn xs ${raOf({r})===v?'gold':''}" data-act="raput" data-n="${r}" data-k="${v}">${n}</button>`).join('')}</div></div>`).join('')}</div>
   <div class="card"><b>👤 캐릭터</b><div class="sub" style="margin:4px 0">캐릭터는 ${NSLOT}개까지 만들 수 있어요.</div><button class="btn wide" data-act="toslots">캐릭터 선택 화면으로</button></div>
   <div class="card"><b>📦 기록 옮기기</b><div class="sub" style="margin-top:4px">다른 사이트나 기기로 지금 캐릭터를 옮길 때 써요. 여기서 내보낸 코드를 복사해서, 옮길 곳의 같은 메뉴에서 ‘가져오기’에 붙여 넣으면 돼요.</div><div class="btns"><button class="btn sm" data-act="svexp">내보내기</button><button class="btn sm" data-act="svimp">가져오기</button></div></div>
@@ -2595,13 +2608,18 @@ const CH={on:false,msgs:[],unsub:null,poll:0,last:0,err:''};
 const BADW=['씨발','시발','씨바','시바','ㅅㅂ','ㅆㅂ','병신','ㅂㅅ','븅신','좆','존나','졸라','개새','새끼','쌔끼','미친놈','미친년','지랄','ㅈㄹ','닥쳐','꺼져','엿먹','니미','느금','애미','애비','fuck','shit','bitch','asshole'];
 function clean(t){let o=String(t||'');for(const w of BADW){const re=new RegExp(w.split('').map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s*'),'gi');o=o.replace(re,m=>'＊'.repeat(Math.max(1,m.replace(/\s/g,'').length)));}return o;}
 function blocked(){try{return JSON.parse(localStorage.getItem('sh_block')||'[]');}catch(e){return[];}}
-function chatOpen(){if(CH.on||!ON.db||!ON.user)return;CH.on=true;const q=ON.db.collection('chat').orderBy('at','desc').limit(50);
-  const take=snap=>{CH.msgs=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(m=>m.ss===SEASON).reverse();CH.err='';if(state==='menu'&&tab==='chat')chatRender();};
+function chatOpen(){if(CH.on||!ON.db||!ON.user)return;CH.on=true;CH.seen=null;const q=ON.db.collection('chat').orderBy('at','desc').limit(50);
+  const take=snap=>{const L=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(m=>m.ss===SEASON).reverse(),me=ON.user&&ON.user.uid,bl=new Set(blocked());
+    if(CH.seen){const viewing=state==='menu'&&tab==='chat';for(const m of L)if(!CH.seen.has(m.id)&&m.uid!==me&&!bl.has(m.uid)){if(!viewing)CH.unread=(CH.unread||0)+1;CH.fresh=Date.now();}}
+    CH.seen=new Set(L.map(m=>m.id));CH.msgs=L;CH.err='';if(state==='menu'&&tab==='chat')chatRender();miniChat();};
   if(typeof q.onSnapshot==='function')CH.unsub=q.onSnapshot(take,e=>{CH.err=errTxt('채팅을 불러오지 못했어요',e);chatRender();});
   else{const go=()=>tmo(q.get()).then(take).catch(e=>{CH.err=errTxt('채팅을 불러오지 못했어요',e);chatRender();});go();CH.poll=setInterval(go,6000);}}
 function chatClose(){if(!CH.on)return;CH.on=false;if(CH.unsub){try{CH.unsub();}catch(e){}CH.unsub=null;}if(CH.poll){clearInterval(CH.poll);CH.poll=0;}}
 function chatHTML(){const bl=new Set(blocked()),me=ON.user&&ON.user.uid;
   return CH.msgs.filter(m=>m.uid===me||!bl.has(m.uid)).map(m=>`<div class="cmsg${m.uid===me?' me':''}" data-act="chatmsg" data-id="${esc(m.id)}"><span class="cn">${esc((CLS[m.cls]||{}).ic||'')} ${esc(txt(m.name,12))}<small> Lv.${m.lv|0}</small></span><span class="ct">${esc(clean(txt(m.text,100)))}</span></div>`).join('')||'<div class="sub" style="text-align:center;padding:20px">아직 메시지가 없어요. 첫 인사를 남겨 보세요!</div>';}
+function miniChat(){const el=$('#miniChat');if(!el)return;const show=S&&S.opt.mini!==false&&ON.user&&state!=='title'&&CH.msgs.length;el.classList.toggle('hidden',!show);if(!show)return;
+  const me=ON.user.uid,bl=new Set(blocked()),L=CH.msgs.filter(m=>m.uid===me||!bl.has(m.uid)).slice(-3);
+  el.innerHTML=L.map(m=>`<div class="${m.uid===me?'me':''}"><b>${esc(txt(m.name,12))}</b>${esc(clean(txt(m.text,100)))}</div>`).join('');}
 function chatRender(){const box=document.getElementById('chatBox');if(!box)return;const atB=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.innerHTML=chatHTML();if(atB)box.scrollTop=box.scrollHeight;const e=document.getElementById('chatErr');if(e)e.textContent=CH.err;}
 function tabChat(){if(!ON.user||!ON.db)return `<div class="card"><b>💬 전체 채팅</b><div class="sub" style="margin-top:6px">채팅은 로그인하면 쓸 수 있어요. 타이틀 화면이나 온라인 탭에서 로그인해 주세요.</div></div>`;
   setTimeout(()=>{const b=document.getElementById('chatBox');if(b)b.scrollTop=b.scrollHeight;},0);
@@ -2758,7 +2776,7 @@ cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJ
 function bindBtn(el,fn){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state==='play')fn();});}
 bindBtn(skBtn.strike,cast1);bindBtn(skBtn.fan,cast2);bindBtn(skBtn.smoke,cast3);bindBtn(skBtn.buff,cast4);bindBtn($('#potBtn'),usePotion);
 bindBtn(hud.auto,toggleAuto);bindBtn(hud.stair,()=>{if(dist(G.stairs,PL)<80&&!bossAlive())nextFloor();});
-bindBtn(hud.menuBtn,()=>openMenu());bindBtn($('#petBtn'),()=>openMenu('pet'));
+bindBtn(hud.menuBtn,()=>openMenu());bindBtn($('#petBtn'),()=>openMenu('pet'));bindBtn($('#chatBtn'),()=>openMenu('chat'));bindBtn($('#setBtn'),()=>openMenu('set'));
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#mbody,.mcard'))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 const keys={};
@@ -2779,7 +2797,7 @@ function newPL(){return{x:0,y:0,r:14,hp:1,mp:1,face:{x:0,y:1},atkT:0,cds:{strike
 function startGame(save){
   OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();resize();fillRep();if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();calc();PL=newPL();genFloor();state='play';
   if(S.opt.autoEquip){const got=autoEquipAll();if(got.length)setTimeout(()=>toast(`가방의 더 좋은 장비 ${got.length}개를 자동으로 착용했어요`,'#c9a6ff'),600);}
-  $('#title').classList.add('hidden');for(const id of['#hud','#mm','#menuBtn','#petBtn','#ctrls','#joy'])$(id).classList.remove('hidden');
+  $('#title').classList.add('hidden');for(const id of['#hud','#mm','#menuBtn','#petBtn','#chatBtn','#setBtn','#ctrls','#joy'])$(id).classList.remove('hidden');
   toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);
   if(OFFX&&OFFX.xp>0){const o=OFFX,h=Math.floor(o.sec/3600),mi=Math.floor(o.sec%3600/60);setTimeout(()=>openModal(`<div style="text-align:center"><div style="font-size:44px">🌙</div><div class="iname">다녀오셨어요!</div><div class="sub">${h?h+'시간 ':''}${mi}분 동안 캐릭터가 쉬엄쉬엄 사냥했어요 (평소 속도의 1/10 · 최대 12시간 · 드래곤 제외)</div><div style="margin:8px 0">경험치 <b style="color:var(--gold)">+${fmt(o.xp)}</b>${o.n?` · 레벨 업 Lv.${o.lv0} → Lv.${S.lv}`:''}</div><button class="btn gold" data-act="closeModal">확인</button></div>`),500);}
   if(!S.tut){S.tut=1;setTimeout(()=>toast('화면을 끌어서 이동 · 공격, 능력치·스킬 분배, 장비 착용은 자동이에요'),1200);setTimeout(()=>toast('🐉 노멀 드래곤이 함께 싸워요 · 층을 클리어하면 속성 드래곤을 얻어요','#7dffb0'),4200);setTimeout(()=>toast('📅 메뉴 → 퀘스트에서 일일 퀘스트 보상을 받으세요','#ffd447'),7200);}
@@ -2817,7 +2835,7 @@ function slotScreen(){const tb=$('#tbtns');tb.classList.add('wide');$('#title').
       else if(k==='del'){if(armed!==i){armed=i;draw();return;}ACC.slots[i]=null;armed=-1;persistAcct(true);draw();}});
     $('#tBack').onclick=()=>titleScreen();};
   draw();}
-function toTitle(slots){state='title';resetJoy&&resetJoy();for(const id of['#hud','#mm','#menuBtn','#ctrls','#joy','#petBtn'])$(id)&&$(id).classList.add('hidden');$('#title').classList.remove('hidden');if(slots&&ACC)slotScreen();else titleScreen();}
+function toTitle(slots){state='title';resetJoy&&resetJoy();for(const id of['#hud','#mm','#menuBtn','#ctrls','#joy','#petBtn','#chatBtn','#setBtn','#miniChat'])$(id)&&$(id).classList.add('hidden');$('#title').classList.remove('hidden');if(slots&&ACC)slotScreen();else titleScreen();}
 function creScreen(go){const tb=$('#tbtns'),C={sex:0,cls:'scy'};tb.classList.add('wide');$('#title').classList.add('cr');
   const draw=()=>{tb.innerHTML=`<div class="cre"><b>캐릭터 만들기</b><h4>성별</h4><div class="btns">${['여자','남자'].map((n,i)=>`<button class="btn sm ${C.sex===i?'gold':''}" data-c="sex" data-v="${i}">${['👧','👦'][i]} ${n}</button>`).join('')}</div>
     ${Object.entries(BASE).map(([b,B])=>`<h4>${B.ic} ${B.n}</h4><div class="btns">${Object.entries(CLS).filter(([k,c])=>c.base===b).map(([k,c])=>`<button class="btn sm ${C.cls===k?'gold':''}" data-c="cls" data-v="${k}">${c.ic} ${c.n}<br><span style="font-weight:400;font-size:11px">${c.d}</span></button>`).join('')}</div>`).join('')}
@@ -2902,7 +2920,7 @@ async function emSignUp(){const em=emVal('emIn').trim(),pw=emVal('pwIn'),pw2=emV
   try{await ON.auth.createUserWithEmailAndPassword(em,pw);emDone();toast('가입했어요! 이제 이 이메일로 어디서든 이어서 할 수 있어요','#7dffb0',true);}catch(e){emErr(authMsg(e));}finally{ON.abusy=false;}}
 async function emReset(){const em=emVal('emIn').trim();if(!em)return emErr('위 칸에 가입한 이메일을 먼저 입력해 주세요');
   try{await ON.auth.sendPasswordResetEmail(em);emErr('');toast('비밀번호를 바꾸는 메일을 보냈어요 · 안 보이면 스팸함도 확인해 주세요','#7dffb0',true);}catch(e){emErr(authMsg(e));}}
-async function onSignOut(){if(ON.kind!=='fb')return;await onUpload(true);ON.loaded=false;await ON.auth.signOut();toast('로그아웃했어요 · 이 기기에는 기록이 그대로 남아요','#c9a6ff');}
+async function onSignOut(){if(ON.kind!=='fb')return;chatClose();CH.msgs=[];miniChat();await onUpload(true);ON.loaded=false;await ON.auth.signOut();toast('로그아웃했어요 · 이 기기에는 기록이 그대로 남아요','#c9a6ff');}
 async function onLogin(u){const db=ON.db;
   try{const us=await tmo(db.collection('users').doc(u.uid).get());ON.name=us.exists?txt(us.data().name,12):'';
     const real=String(u.displayName||'').replace(/[<>]/g,'').slice(0,10);if(ON.name&&real&&ON.name===real)ON.name='';
@@ -3019,7 +3037,7 @@ async function onDelete(){if(!ON.user||!ON.db||ON.busy)return;const db=ON.db,uid
     if(ON.kind==='fb'){const cu=ON.auth.currentUser,gg=(cu.providerData||[]).some(p=>p&&p.providerId==='google.com');try{await cu.delete();}catch(e){if(e&&e.code==='auth/requires-recent-login'&&gg){try{await cu.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await cu.delete();}catch(e2){await ON.auth.signOut();}}else{await ON.auth.signOut();if(!gg)left=-1;}}}
     toast(left<0?'온라인 기록을 지웠어요 · 로그인 계정까지 지우려면 다시 로그인한 뒤 한 번 더 눌러 주세요':`온라인 기록을 지웠어요${left?` · 정산 중인 거래 ${left}건은 거래가 끝나면 사라져요`:''} · 이 기기의 게임 기록은 남아 있어요`,'#7dffb0',true);}
   catch(e){toast(errTxt('삭제하지 못했어요: ',e),'#ff9a9a');}finally{ON.busy=false;onRefresh();}}
-function onTick(raw){if(!ON.user||!ON.loaded||state==='title')return;ON.tk+=raw;ON.tc=(ON.tc||0)+raw;if(ON.tk>=120){ON.tk=0;onUpload(false);}if(ON.tc>=180){ON.tc=0;mkClaim(true);}}
+function onTick(raw){if(!ON.user||!ON.loaded||state==='title')return;if(!CH.on&&ON.db)chatOpen();ON.tk+=raw;ON.tc=(ON.tc||0)+raw;if(ON.tk>=120){ON.tk=0;onUpload(false);}if(ON.tc>=180){ON.tc=0;mkClaim(true);}}
 function tabOnline(){
   if(ON.st==='off')return ON.kind==='ad'?`<div class="card"><b>온라인 연결 안 됨</b><div class="sub" style="margin-top:6px">${ON.why==='slow'?'서버 응답을 기다리는 중이에요. 잠시 후 다시 열어 보세요.':'Claude에 로그인한 상태로 이 게임 링크를 열면 랭킹·대전·거래소·클라우드 저장을 쓸 수 있어요.'} 지금은 이 기기에만 저장돼요.</div></div>`
     :`<div class="card"><b>온라인 기능 준비 중</b><div class="sub" style="margin-top:6px">랭킹·대전·거래소·클라우드 저장은 Firebase 설정값을 게임 파일에 넣으면 켜져요. 지금은 이 기기에만 저장돼요.</div></div>`;
@@ -3269,7 +3287,14 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   h+=`<div class="card"><div class="row"><b>명예 상점</b><span>🏅 ${a.hon}</span></div>${AR_SHOP.map((x,i)=>`<div class="row"><span>${x[3]}</span><button class="btn sm gold" data-act="arshop" data-n="${i}" ${a.hon>=x[2]?'':'disabled'}>🏅 ${x[2]}</button></div>`).join('')}</div>`;
   return h;}
 
-function boot(d){titleScreen(d||{});requestAnimationFrame(frame);onInit();}
+/* ---------- 새 버전 알림 (홈페이지판) ---------- */
+const BUILD='2026.12.20-7';
+function updCheck(){if(!FB_CONFIG||!/^https?:$/.test(location.protocol)||/claude/i.test(location.hostname))return;const base=location.origin+location.pathname;
+  fetch(base+'?_='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(m&&m[1]!==BUILD)showUpd(m[1],base);}).catch(()=>{});}
+function showUpd(v,base){if(document.getElementById('updBar'))return;const d=document.createElement('div');d.id='updBar';d.innerHTML='<span>🆕 새 버전이 나왔어요</span><button class="btn sm gold">지금 업데이트</button>';
+  d.querySelector('button').onclick=async()=>{d.querySelector('button').disabled=true;try{saveGame();await Promise.race([onUpload(true),new Promise(r=>setTimeout(r,2500))]);}catch(e){}location.replace(base+'?v='+encodeURIComponent(v));};document.body.appendChild(d);}
+setInterval(updCheck,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck();});
+function boot(d){titleScreen(d||{});requestAnimationFrame(frame);onInit();setTimeout(updCheck,2500);}
 window.claude?.hot?.snapshot?.(()=>({ACC:ACC?JSON.stringify(ACC):null}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
 }
