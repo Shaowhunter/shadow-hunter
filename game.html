@@ -99,7 +99,7 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 @keyframes cpulse{from{box-shadow:0 0 6px rgba(125,255,176,.4)}to{box-shadow:0 0 24px rgba(125,255,176,.95)}}
 #capBtn{right:calc(env(safe-area-inset-right) + 156px);bottom:calc(env(safe-area-inset-bottom) + 78px);border-color:var(--good);color:#c8ffe0;box-shadow:0 0 14px rgba(125,255,176,.35)}
 #stairBtn{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 200px);border-color:#c48cff;color:#ecdcff;font-size:15px;padding:11px 18px;box-shadow:0 0 18px rgba(170,110,255,.5)}
-#toasts{position:fixed;top:calc(env(safe-area-inset-top) + 156px);left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:35;padding:0 12px}
+#toasts{position:fixed;top:calc(env(safe-area-inset-top) + 156px);left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:95;padding:0 12px}
 .toast{background:rgba(12,8,18,.9);border:1px solid var(--line);border-radius:10px;padding:7px 14px;font-size:13px;font-weight:700;text-align:center;animation:tin .25s ease-out;max-width:92vw}
 .toast.big{font-size:15px;padding:10px 18px;border-width:2px}
 @keyframes tin{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
@@ -245,7 +245,7 @@ const BASE_NAMES={
   amulet:['나무 부적','은 목걸이','비취 목걸이','흑요석 부적','심연의 목걸이']};
 const DEF_MUL={helm:1,armor:1.7,gloves:.7,boots:.7};
 const RAR=[{n:'일반',c:'#d6d6d6',v:1},{n:'마법',c:'#7b93ff',v:2.5},{n:'희귀',c:'#ffd447',v:6},{n:'세트',c:'#38e070',v:15},{n:'유니크',c:'#d9a256',v:20},{n:'전설',c:'#ff5a3a',v:32}];
-const STAT_LBL={atk:['공격력',''],atkPct:['공격력','%'],crit:['치명타 확률','%'],critDmg:['치명타 피해','%'],aspd:['공격 속도','%'],hp:['생명력',''],hpPct:['생명력','%'],def:['방어력',''],ms:['이동 속도','%'],ll:['생명력 흡수','%'],str:['힘',''],dex:['민첩',''],vit:['활력',''],ene:['에너지',''],mf:['아이템 발견','%'],gold:['골드 획득','%'],xp:['경험치','%'],petAtk:['드래곤 공격력','%'],petHp:['드래곤 생명력','%'],dodge:['회피','%']};
+const STAT_LBL={atk:['공격력',''],atkPct:['공격력','%'],crit:['치명타 확률','%'],critDmg:['치명타 피해','%'],aspd:['공격 속도','%'],hp:['생명력',''],hpPct:['생명력','%'],def:['방어력',''],ms:['이동 속도','%'],ll:['생명력 흡수','%'],str:['힘',''],dex:['민첩',''],vit:['활력',''],ene:['마력',''],mf:['아이템 발견','%'],gold:['골드 획득','%'],xp:['경험치','%'],petAtk:['드래곤 공격력','%'],petHp:['드래곤 생명력','%'],dodge:['회피','%']};
 const AFX=[
   {k:'atk',s:'weapon,gloves,ring,amulet',f:l=>[1+l*.3,3+l*.8]},
   {k:'atkPct',s:'weapon,amulet,gloves',f:l=>[5,10+l*1.2]},
@@ -262,9 +262,10 @@ const AFX=[
   {k:'mf',s:'helm,ring,amulet,boots',f:l=>[5,15+l]},
   {k:'gold',s:'ring,amulet,gloves,boots',f:l=>[10,30+l*2]},
   {k:'xp',s:'amulet,helm,ring',f:l=>[2,6+l*.3]},
+  {k:'ene',s:'all',f:l=>[1,3+l*.45]},
   {k:'petAtk',s:'amulet,ring,gloves,helm',f:l=>[5,15+l]},
   {k:'dodge',s:'boots,armor',f:l=>[1,4]}];
-const ADJ={atk:'날카로운',atkPct:'잔혹한',crit:'치명적인',critDmg:'처형자의',aspd:'신속한',hp:'건강한',def:'견고한',ms:'날렵한',ll:'흡혈의',str:'강인한',dex:'민첩한',vit:'활기찬',mf:'행운의',gold:'탐욕의',xp:'현자의',petAtk:'조련사의',dodge:'환영의'};
+const ADJ={atk:'날카로운',atkPct:'잔혹한',crit:'치명적인',critDmg:'처형자의',aspd:'신속한',hp:'건강한',def:'견고한',ms:'날렵한',ll:'흡혈의',str:'강인한',dex:'민첩한',ene:'신비로운',vit:'활기찬',mf:'행운의',gold:'탐욕의',xp:'현자의',petAtk:'조련사의',dodge:'환영의'};
 const RW1=['피의','폭풍','어둠의','망자의','서리','독사의','광기의','달빛','재앙의','유령','핏빛','침묵의'];
 const RW2={weapon:['송곳니','발톱','가시','칼날','독침'],helm:['왕관','가면','두건','면갑'],armor:['외피','장막','갑주','망토'],gloves:['손아귀','주먹','손길','악력'],boots:['걸음','질주','발굽','도약'],ring:['고리','인장','매듭','눈동자'],amulet:['부적','심장','눈','징표']};
 const UNIQ=[
@@ -277,8 +278,9 @@ const UNIQ=[
   {name:'용기사의 인장',slot:'ring',st:l=>({petAtk:60,petHp:40,gold:30})},
   {name:'황금 탐욕',slot:'ring',st:l=>({gold:80,mf:30,atk:3+Math.round(l*.5)})}];
 const LEGEND=[
+  {name:'천뢰의 마도서',slot:'weapon',st:l=>({atkPct:60+Math.round(l*1.8),ene:12+Math.round(l*.45),critDmg:50,crit:6})},
   {name:'명계의 대낫',slot:'weapon',st:l=>({atkPct:70+Math.round(l*2),critDmg:60,ll:5,str:10+Math.round(l*.4)})},
-  {name:'영겁의 서리관',slot:'helm',st:l=>({hpPct:20,crit:8,mf:40,hp:30+l*4})},
+  {name:'영겁의 서리관',slot:'helm',st:l=>({hpPct:20,crit:8,ene:12+Math.round(l*.4),hp:30+l*4})},
   {name:'천뢰의 성갑',slot:'armor',st:l=>({hpPct:30,def:10+l*3,dodge:6,vit:12+Math.round(l*.4)})},
   {name:'고룡의 비늘장갑',slot:'gloves',st:l=>({aspd:20,petAtk:60,atk:6+Math.round(l*.9),crit:6})},
   {name:'그림자 질주',slot:'boots',st:l=>({ms:30,dodge:10,dex:12+Math.round(l*.4),xp:15})},
@@ -416,8 +418,8 @@ Object.assign(SK_SHORT,{reap:'일격',harvest:'수확',grasp:'손아귀',reaper:
 const BASE={sw:{n:'그림자 검사',ic:'🗡️'},so:{n:'그림자 술사',ic:'🔮'}};
 const CLS={scy:{base:'sw',n:'사신 낫',ic:'🌙',d:'힘 · 영혼 흡수·속박·화려한 광역기',first:'reap',rng:0,hpM:1.15,defM:1.15,dmgM:1.12,asM:.9,wpn:'scythe',pre:'str'},
   dua:{base:'sw',n:'그림자 이도류',ic:'⚔️',d:'민첩 · 그림자 치명타·둔화',first:'gale',rng:0,hpM:1.05,defM:1.05,dmgM:1,asM:1.12,wpn:'ds',pre:'dex'},
-  ice:{base:'so',n:'빙결 술사',ic:'❄️',d:'원거리 · 둔화·빙결',first:'frost',rng:240,hpM:.92,defM:.9,dmgM:1.14,asM:.95,wpn:'staff',pre:'bal'},
-  thu:{base:'so',n:'뇌전 술사',ic:'⚡',d:'원거리 · 기절·연쇄 번개',first:'chain',rng:240,hpM:.9,defM:.9,dmgM:1.1,asM:.98,wpn:'staff',pre:'bal'}};
+  ice:{base:'so',n:'빙결 술사',ic:'❄️',d:'원거리 · 둔화·빙결',first:'frost',rng:240,hpM:.92,defM:.9,dmgM:1.14,asM:.95,wpn:'staff',pre:'mag'},
+  thu:{base:'so',n:'뇌전 술사',ic:'⚡',d:'원거리 · 기절·연쇄 번개',first:'chain',rng:240,hpM:.9,defM:.9,dmgM:1.1,asM:.98,wpn:'staff',pre:'mag'}};
 const CLS_SK={scy:SKILLS_SCY,dua:SKILLS_DUA,ice:SKILLS_ICE,thu:SKILLS_THU},
   CLS_T={scy:['사신 낫꾼','영혼 수확자','망령의 낫','심연의 수확자','명계의 집행자','명계의 사신'],dua:['그림자 이도류','쌍월의 검객','밤의 쌍검','망령 쌍검사','심연의 쌍검','그림자 검성'],
     ice:['빙결 술사','서리 술사','혹한의 술사','망령 빙결사','심연의 빙결사','영겁의 빙제'],thu:['뇌전 술사','번개 술사','폭풍의 술사','망령 뇌전사','심연의 뇌전사','천뢰의 군주']};
@@ -503,15 +505,15 @@ function calc(){
   const g=k=>a[k]||0,sk=S.skills,rb=S.rbUp;
   const str=S.stats.str+g('str'),dex=S.stats.dex+g('dex'),vit=S.stats.vit+g('vit'),ene=S.stats.ene+g('ene');
   const flat=3+S.lv*.8+g('atk');
-  const ds=S.cls==='dua',C=clsD(),sv=k=>sk[k]||0,mult=(1+str*.01+g('atkPct')/100+(sv('dmast')+sv('wmast')+sv('arcane')+sv('bmast'))*.04)*(1+rb.atk*.05)*C.dmgM;
+  const ds=S.cls==='dua',C=clsD(),mag=C.base==='so',prim=mag?ene:str,sv=k=>sk[k]||0,mult=(1+prim*.01+g('atkPct')/100+(sv('dmast')+sv('wmast')+sv('arcane')+sv('bmast'))*.04)*(1+rb.atk*.05)*C.dmgM;
   P={str,dex,vit,ene,add:a,sets:sc,
     minD:Math.round((wmin+flat)*mult),maxD:Math.round((wmax+flat)*mult),
     crit:Math.min(75,5+dex*.15+g('crit')+sv('crit')*2+sv('ignite')*1.5+sv('eagle')*2),
     critDmg:150+g('critDmg')+sv('crit')*5+sv('ignite')*6+sv('eagle')*4,
     aspd:Math.min(4,1.6*(1+dex*.004+g('aspd')/100+sv('speed')*.04+sv('rage')*.02)*C.asM),
-    maxHp:Math.round((60+vit*6+S.lv*5+g('hp'))*(1+g('hpPct')/100+rb.hp*.05+sv('iron')*.02)*C.hpM),
+    maxHp:Math.round((60+vit*6+(mag?str*2:0)+S.lv*5+g('hp'))*(1+g('hpPct')/100+rb.hp*.05+sv('iron')*.02)*C.hpM),
     maxMp:Math.round((30+ene*3+S.lv)*(1+sv('manaf')*.06)),
-    def:Math.round((g('def')+dex*.2)*C.defM*(1+sv('iron')*.06)),
+    def:Math.round((g('def')+dex*.2+(mag?str*.2:0))*C.defM*(1+sv('iron')*.06)),
     ms:150*(1+g('ms')/100+sv('nimble')*.02),
     ll:Math.min(20,g('ll')+sv('vamp')*.6+sv('rage')*.5),cleave:ds?.3+sv('cleave')*.05:S.cls==='scy'?.45:0,
     dodge:Math.min(40,dex*.06+g('dodge')+sv('nimble')),
@@ -534,8 +536,8 @@ function rbCarry(p){if(p.rb>0)return{hp:0,atk:0,def:0,agi:0};const st=petStatsOf
 function resetAcc(p){const sp=SPEC[p.sp],L=p.lv-1;for(const k of DSTAT)p.acc[k]=p.rt[k]*DU[k]*sp.m[k]*L;p.acc.hp=p.rt.def*DU.hp*sp.m.hp*L;}
 
 /* ---------- 아이템 ---------- */
-const DROP_HI=[1,1.5,2.2];
-function rarRates(bonus){const m=(1+P.mf/100)*bonus,h=DROP_HI[S.diff]*Math.sqrt(1+P.mf/100)*bonus;return{lg:.01*h,u:.02*h,s:.03*h,ra:.1*Math.pow(m,.7),mg:.3*Math.pow(m,.4)};}
+const DROP_HI=[1,1.6,2.5],DR_BASE={s:.007,u:.0035,lg:.0006};
+function rarRates(bonus){const m=(1+P.mf/100)*bonus,h=DROP_HI[S.diff]*Math.sqrt(1+P.mf/100)*bonus;return{lg:DR_BASE.lg*h,u:DR_BASE.u*h,s:DR_BASE.s*h,ra:.1*Math.pow(m,.7),mg:.3*Math.pow(m,.4)};}
 function rollRar(bonus){const q=rarRates(bonus),r=Math.random();let c=q.lg;if(r<c)return 5;if(r<(c+=q.u))return 4;if(r<(c+=q.s))return 3;if(r<(c+=q.ra))return 2;if(r<c+q.mg)return 1;return 0;}
 function setBase(it,l,m){
   if(it.slot==='weapon'){const mn=Math.max(2,Math.round((3+l*1.1)*rand(.85,1.15)*m));it.minD=mn;it.maxD=Math.round(mn*rand(1.7,2.2))+2;}
@@ -2447,11 +2449,11 @@ function renderMenu(){
   const f={char:tabChar,equip:tabEquip,skill:tabSkill,pet:tabPet,quest:tabQuest,rebirth:tabRebirth,shop:tabShop,diff:tabDiff,arena:tabArena,online:tabOnline,chat:tabChat,notice:tabNotice,sugg:tabSugg,set:tabSet}[tab]||tabChar;if(tab==='chat'){chatOpen();CH.unread=0;}
   const mb=$('#mbody'),sc=mb.scrollTop;mb.innerHTML=f();mb.scrollTop=sc;}
 function tabChar(){
-  const rows=[['str','힘','공격력 +1%'],['dex','민첩','치명타·공격 속도·회피·방어'],['vit','활력','생명력 +6'],['ene','에너지','마나 +3, 마나 회복']];
+  const MG=clsD().base==='so',rows=MG?[['ene','마력','공격력 +1% · 마나 +3 · 마나 회복'],['dex','민첩','치명타·공격 속도·회피·방어'],['vit','활력','생명력 +6'],['str','힘','생명력 +2 · 방어력 +0.2']]:[['str','힘','공격력 +1%'],['dex','민첩','치명타·공격 속도·회피·방어'],['vit','활력','생명력 +6'],['ene','마력','마나 +3 · 마나 회복']];
   let h=`<div class="card"><div class="row"><span class="h2" style="color:${rbColor()}">${titleOf()}</span><span>Lv.${S.lv}${S.rebirth?` · 환생 ${S.rebirth}회`:''}</span></div>
   <div class="bar" style="height:8px"><i style="width:${S.lv>=MAXLV?100:S.xp/need(S.lv)*100}%;background:var(--gold)"></i></div><div class="sub">전투력 <b style="color:var(--gold)">${powerTxt()}</b> · ${S.lv>=MAXLV?`최대 레벨 ${MAXLV}`:`경험치 ${fmt(S.xp)} / ${fmt(need(S.lv))} · 최대 Lv.${MAXLV}`} · 처치 ${fmt(S.kills)}</div></div>
   <div class="card"><div class="row"><b>능력치</b><button class="btn sm ${S.opt.autoStat?'gold':''}" data-act="opt" data-k="autoStat">자동 분배 ${S.opt.autoStat?'켜짐':'꺼짐'}</button></div>
-  <div class="btns" style="margin-top:4px">${Object.entries(PRESETS).map(([k,p])=>`<button class="btn sm ${S.opt.preset===k?'gold':''}" data-act="preset" data-k="${k}">${p.n}<br><span style="font-weight:400;font-size:11px">${p.d}</span></button>`).join('')}</div>
+  <div class="btns" style="margin-top:4px">${Object.entries(PRESETS).filter(([k,p])=>p[clsD().base]).map(([k,p])=>`<button class="btn sm ${S.opt.preset===k?'gold':''}" data-act="preset" data-k="${k}">${p.n}<br><span style="font-weight:400;font-size:11px">${p.d}</span></button>`).join('')}</div>
   <div class="sub" style="margin:6px 0 4px">${S.opt.autoStat?'레벨업할 때마다 5포인트가 선택한 성향대로 자동으로 분배돼요.':'자동 분배가 꺼져 있어요. 직접 포인트를 찍어 주세요.'} 성향을 바꾸면 지금까지 찍은 포인트도 그 성향으로 다시 분배돼요.</div>`;
   for(const[k,n,d]of rows){const b=P[k]-S.stats[k];h+=`<div class="row"><div><b>${n}</b> ${S.stats[k]}${b?` <span class="g">+${b}</span>`:''}<div class="sub">${d}</div></div>${S.opt.autoStat?'':`<div style="display:flex;gap:6px"><button class="btn sm" data-act="stat" data-k="${k}" data-n="1" ${S.statPts?'':'disabled'}>+1</button><button class="btn sm" data-act="stat" data-k="${k}" data-n="5" ${S.statPts>=5?'':'disabled'}>+5</button></div>`}</div>`;}
   h+=S.opt.autoStat?'':`<div class="row"><span>남은 포인트 <b style="color:var(--gold)">${S.statPts}</b></span><span style="display:flex;gap:6px"><button class="btn sm" data-act="autostat" ${S.statPts?'':'disabled'}>성향대로 분배</button><button class="btn sm" data-act="statreset">초기화</button></span></div>`;
@@ -2637,7 +2639,7 @@ function diffDlg(keep){if(!keep)travel=S.floor;const D=dfD();
   <div class="btns"><button class="btn gold" data-act="qgo" ${travel===S.floor?'disabled':''}>지하 ${travel}층으로 이동</button><button class="btn" data-act="closeModal">닫기</button></div></div>`);}
 function tabDiff(){return `<div class="card"><b>던전 난이도</b><div class="btns" style="margin-top:6px">${DIFF.map((d,i)=>i>S.dUnl?`<button class="btn sm" disabled>🔒 ${d.n}<br><span style="font-weight:400;font-size:11px">${DIFF[i-1].n} 30층 보스 처치</span></button>`:`<button class="btn sm ${S.diff===i?'gold':''}" data-act="diff" data-n="${i}">${d.ic} ${d.n}<br><span style="font-weight:400;font-size:11px">${i?`몬스터 체력 ×${d.hp} · 경험치 ×${d.xp}`:'기본 난이도'}</span></button>`).join('')}</div>
     <div class="sub" style="margin-top:6px">${S.diff===2?'헬은 끝없이 내려갈 수 있어요.':`${dfD().n}${S.diff===1?'는':'은'} 30층까지 있어요. 30층 보스를 잡으면 다음 난이도가 열려요.`} 높은 난이도일수록 몬스터가 강하고 경험치·골드·좋은 장비가 더 나와요. 환생해도 열린 난이도는 그대로예요.</div>
-    <table class="ptab"><tr><th>난이도</th><th>세트</th><th>유니크</th><th>전설</th></tr>${DIFF.map((d,i)=>`<tr><td>${d.n}</td><td>${(3*DROP_HI[i]).toFixed(1)}%</td><td>${(2*DROP_HI[i]).toFixed(1)}%</td><td>${(1*DROP_HI[i]).toFixed(1)}%</td></tr>`).join('')}</table>
+    <table class="ptab"><tr><th>난이도</th><th>세트</th><th>유니크</th><th>전설</th></tr>${DIFF.map((d,i)=>`<tr><td>${d.n}</td><td>${(DR_BASE.s*100*DROP_HI[i]).toFixed(2)}%</td><td>${(DR_BASE.u*100*DROP_HI[i]).toFixed(2)}%</td><td>${(DR_BASE.lg*100*DROP_HI[i]).toFixed(2)}%</td></tr>`).join('')}</table>
     <div class="sub">장비가 떨어질 때의 등급 확률이에요 (정예·보스와 아이템 발견 효과로 더 올라가요).</div></div>
   <div class="card"><b>층 이동</b> <span class="sub">· ${dfD().ic} ${dfD().n} 최고 기록 지하 ${S.maxFloor}층</span><div class="row" style="margin-top:6px"><div style="display:flex;gap:6px;align-items:center"><button class="btn sm" data-act="fl" data-n="-5">-5</button><button class="btn sm" data-act="fl" data-n="-1">-1</button><b style="min-width:64px;text-align:center">지하 ${travel}층</b><button class="btn sm" data-act="fl" data-n="1">+1</button><button class="btn sm" data-act="fl" data-n="5">+5</button></div><button class="btn sm gold" data-act="travel">이동</button></div></div>`;}
 function tabSet(){
@@ -2700,7 +2702,7 @@ function chatMsgDlg(id){const m=CH.msgs.find(x=>x.id===id);if(!m)return;const mi
   <div class="btns">${mine?`<button class="btn sm red" data-act="chatdel" data-k="${esc(id)}">내 메시지 삭제</button>`:`<button class="btn sm red" data-act="chatrep" data-k="${esc(id)}">🚨 신고</button><button class="btn sm" data-act="chatblk" data-k="${esc(m.uid)}">🚫 차단</button>`}<button class="btn sm" data-act="closeModal">닫기</button></div>
   ${mine?'':'<div class="sub">차단하면 이 기기에서 그 사람의 메시지가 보이지 않아요. 신고 내용은 운영자에게 전달돼요.</div>'}`);}
 const STAT_BASE={str:5,dex:10,vit:8,ene:5};
-const PRESETS={str:{n:'힘형',d:'공격력·생명력 위주',r:{str:.5,dex:.15,vit:.3,ene:.05}},dex:{n:'민첩형',d:'치명타·공격 속도 위주',r:{str:.15,dex:.5,vit:.3,ene:.05}},bal:{n:'균형형',d:'고르게',r:{str:.3,dex:.3,vit:.3,ene:.1}},tank:{n:'생존형',d:'생명력 위주',r:{str:.15,dex:.3,vit:.5,ene:.05}}};
+const PRESETS={mag:{n:'마력형',d:'마법 공격력 위주',r:{str:.05,dex:.2,vit:.25,ene:.5},so:1},str:{n:'힘형',d:'공격력·생명력 위주',r:{str:.5,dex:.15,vit:.3,ene:.05},sw:1},dex:{n:'민첩형',d:'치명타·공격 속도 위주',r:{str:.15,dex:.5,vit:.3,ene:.05},sw:1},bal:{n:'균형형',d:'고르게',r:{str:.3,dex:.3,vit:.3,ene:.1},sw:1},balm:{n:'균형형',d:'고르게',r:{str:.1,dex:.3,vit:.3,ene:.3},so:1},tank:{n:'생존형',d:'생명력 위주',r:{str:.15,dex:.3,vit:.5,ene:.05},sw:1},tankm:{n:'생존형',d:'생명력 위주',r:{str:.05,dex:.25,vit:.45,ene:.25},so:1}};
 function autoAlloc(){const r=(PRESETS[S.opt.preset]||PRESETS.dex).r;
   while(S.statPts>0){let tot=0;for(const k in r)tot+=S.stats[k]-STAT_BASE[k];let best='dex',bv=-1e9;
     for(const k in r){const v=r[k]*(tot+1)-(S.stats[k]-STAT_BASE[k]);if(v>bv){bv=v;best=k;}}S.stats[best]++;S.statPts--;}}
@@ -2728,6 +2730,10 @@ function onAct(e){
     case 'emup':emSignUp();return;
     case 'emreset':emReset();return;
     case 'privacy':privacyDlg();return;
+    case 'extopen':extOpen();return;
+    case 'copylink':copyLink();return;
+    case 'emailin':closeModal();emailDlg('in');return;
+    case 'gpop':closeModal();onSignIn();return;
     case 'raput':S.opt.ra[n]=+k;break;
     case 'fbcat':fbCat=k;{const t=document.getElementById('fbText'),v=t?t.value:'';renderMenu();const t2=document.getElementById('fbText');if(t2)t2.value=v;}return;
     case 'fbsend':{const t=document.getElementById('fbText');if(!t)return;fbSend(fbCat,t.value).then(ok=>{if(!ok)return;let a=[];try{a=JSON.parse(localStorage.getItem('sh_fb')||'[]');}catch(e){}a.push({c:(FB_CAT.find(x=>x[0]===fbCat)||[])[1],t:t.value.slice(0,500),at:Date.now()});try{localStorage.setItem('sh_fb',JSON.stringify(a.slice(-20)));}catch(e){}toast('의견을 보냈어요. 고마워요!','#7dffb0',true);if(state==='menu'&&tab==='sugg')renderMenu();});return;}
@@ -2862,7 +2868,7 @@ function resize(){DPR=Math.min(S&&S.opt&&S.opt.rs||2,window.devicePixelRatio||1)
 addEventListener('resize',resize);resize();
 function newPL(){return{x:0,y:0,r:14,hp:1,mp:1,face:{x:0,y:1},atkT:0,cds:{strike:0,fan:0,smoke:0,buff:0},bf:{},shield:0,frenzy:0,spin:null,inv:0,stealth:0,potCd:0,swing:0,swingD:.16,side:1,hurt:0,walk:0,ltx:0,lty:0};}
 function startGame(save){
-  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();resize();fillRep();if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();calc();PL=newPL();genFloor();state='play';
+  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();resize();fillRep();if(!S.mg1){S.mg1=1;if(CLS[S.cls].base==='so'){S.opt.preset=PRESETS[S.opt.preset]&&PRESETS[S.opt.preset].so?S.opt.preset:'mag';resetStats();if(S.opt.autoStat)autoAlloc();calc();}}else if(PRESETS[S.opt.preset]&&!PRESETS[S.opt.preset][CLS[S.cls].base])S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();calc();PL=newPL();genFloor();state='play';
   if(S.opt.autoEquip){const got=autoEquipAll();if(got.length)setTimeout(()=>toast(`가방의 더 좋은 장비 ${got.length}개를 자동으로 착용했어요`,'#c9a6ff'),600);}
   $('#title').classList.add('hidden');for(const id of['#hud','#mm','#menuBtn','#petBtn','#chatBtn','#setBtn','#diffBtn','#ctrls','#joy'])$(id).classList.remove('hidden');
   toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);
@@ -2961,10 +2967,25 @@ async function adInit(){ON.kind='ad';ON.st='loading';onRefresh();
     let cw=null;try{cw=await us.can('data.write');}catch(e){}
     ON.db=db;ON.us=us;ON.ro=cw===false;ON.st='ready';ON.user={uid};onLogin(ON.user);}
   catch(e){clearTimeout(slow);ON.st='error';ON.err=e.message||String(e);onRefresh();}}
-async function onSignIn(){if(ON.st!=='ready')return;
-  if(inApp()){toast('카카오톡 같은 앱 안 브라우저에서는 구글 로그인이 막혀요 · 이메일로 로그인하거나 크롬·사파리로 열어 주세요','#ff9a9a',true);return;}
-  const pv=new firebase.auth.GoogleAuthProvider();
-  try{await ON.auth.signInWithPopup(pv);}catch(e){const c=e.code||'';if(/popup-blocked|operation-not-supported/.test(c))await ON.auth.signInWithRedirect(pv);else if(!/popup-closed|cancelled/.test(c))toast('로그인하지 못했어요 ('+(c||e.message)+')','#ff9a9a');}}
+function extOpen(){const u=location.href.split('#')[0],ua=navigator.userAgent;
+  if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return;}
+  if(/Android/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return;}
+  copyLink();}
+function copyLink(){const u=location.href.split('#')[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('주소를 복사했어요 · 사파리나 크롬 주소창에 붙여 넣어 주세요','#7dffb0',true)).catch(()=>{prompt('이 주소를 복사해서 사파리나 크롬에서 열어 주세요',u);});}
+function inAppDlg(){$('#modal').classList.add('top');const k=/KAKAOTALK/i.test(navigator.userAgent),ios=/iPhone|iPad/i.test(navigator.userAgent);
+  openModal(`<div class="iname">🔑 구글 로그인 안내</div><div class="sub" style="line-height:1.7;margin-top:6px">${k?'카카오톡':'앱'} 안에서 열린 화면에서는 구글이 로그인을 막아요.<br>${k||!ios?'아래 버튼으로 ':'오른쪽 아래(또는 위) 메뉴의 <b>Safari로 열기</b>로 '}브라우저에서 다시 열면 구글 로그인이 돼요. 이메일 로그인은 여기서도 바로 쓸 수 있어요.</div>
+  <div class="btns" style="flex-direction:column">${k||!ios?`<button class="btn gold" data-act="extopen">🌐 ${k?'기본 브라우저로 열기':'크롬으로 열기'}</button>`:''}<button class="btn" data-act="copylink">🔗 주소 복사하기</button><button class="btn" data-act="emailin">✉️ 이메일로 로그인</button><button class="btn" data-act="closeModal">닫기</button></div>`);}
+function loginMsg(t){$('#modal').classList.toggle('top',state==='title');openModal(`<div class="iname">🔑 구글 로그인</div><div class="sub" style="line-height:1.7;margin-top:6px">${t}</div><div class="btns"><button class="btn gold" data-act="gpop">다시 시도</button><button class="btn" data-act="emailin">✉️ 이메일로 로그인</button><button class="btn" data-act="closeModal">닫기</button></div>`);}
+async function onSignIn(){if(ON.st!=='ready'){toast('서버에 연결하는 중이에요 · 잠시 후 다시 눌러 주세요','#ffd447',true);return;}
+  if(inApp()){inAppDlg();return;}
+  const bt=document.getElementById('tLogin'),t0=bt&&bt.textContent;if(bt){bt.disabled=true;bt.textContent='구글 로그인 창을 여는 중…';}
+  try{const pv=new firebase.auth.GoogleAuthProvider();if(pv.setCustomParameters)pv.setCustomParameters({prompt:'select_account'});await ON.auth.signInWithPopup(pv);}catch(e){const c=e.code||'';
+    if(/popup-blocked/.test(c))loginMsg('브라우저가 로그인 창(팝업)을 막았어요. <b>다시 시도</b>를 누르면 창이 열려요. 계속 막히면 브라우저 설정에서 이 사이트의 팝업을 허용해 주세요.');
+    else if(/operation-not-supported|web-storage-unsupported/.test(c))loginMsg('이 브라우저에서는 구글 로그인을 쓸 수 없어요 (개인정보 보호 모드·쿠키 차단). 크롬이나 사파리 일반 창에서 열거나 이메일로 로그인해 주세요.');
+    else if(/unauthorized-domain/.test(c))loginMsg('이 주소는 아직 로그인 허용 목록에 없어요. 운영자에게 알려 주세요. ('+location.hostname+')');
+    else if(/network-request-failed/.test(c))loginMsg('인터넷 연결이 불안정해요. 잠시 후 다시 시도해 주세요.');
+    else if(!/popup-closed|cancelled/.test(c))loginMsg('로그인하지 못했어요. ('+esc(c||e.message||'')+')');}
+  finally{if(bt&&bt.isConnected){bt.disabled=false;bt.textContent=t0;}}}
 const AUTH_KO={'auth/invalid-email':'이메일 형식이 맞지 않아요','auth/missing-email':'이메일을 입력해 주세요','auth/missing-password':'비밀번호를 입력해 주세요','auth/weak-password':'비밀번호는 6자 이상으로 해 주세요','auth/email-already-in-use':'이미 가입된 이메일이에요 · 로그인으로 들어와 주세요','auth/invalid-credential':'이메일 또는 비밀번호가 맞지 않아요','auth/invalid-login-credentials':'이메일 또는 비밀번호가 맞지 않아요','auth/wrong-password':'이메일 또는 비밀번호가 맞지 않아요','auth/user-not-found':'이메일 또는 비밀번호가 맞지 않아요','auth/too-many-requests':'시도가 너무 많아요 · 잠시 후 다시 해 주세요','auth/operation-not-allowed':'이메일 로그인이 아직 꺼져 있어요 · 운영자에게 알려 주세요','auth/network-request-failed':'인터넷 연결을 확인해 주세요','auth/user-disabled':'사용이 중지된 계정이에요'};
 const authMsg=e=>AUTH_KO[e&&e.code]||('로그인하지 못했어요 ('+(e&&(e.code||e.message)||'')+')');
 function emailDlg(mode){if(ON.st!=='ready'||ON.kind!=='fb'||ON.user)return;const up=mode==='up';$('#modal').classList.toggle('top',state==='title');
@@ -3139,7 +3160,7 @@ function tabOnline(){
   return h;}
 /* ---------- 대전 (비동기 PvP: 친구가 저장해 둔 캐릭터와 자동 전투) ---------- */
 const AR_TIX=10,AR_K=32,AR_T=40,AR_TTK=14,AR_FAN=2.8;
-const AR_LV=[20,27,35,42,50,57,65,72,80,90],AR_CF={"scy":[0.846,0.825,0.834,0.824,0.799,0.814,0.814,0.821,0.825,0.825],"dua":[0.896,0.917,0.899,0.864,0.872,0.849,0.813,0.814,0.801,0.758],"ice":[1.096,1.098,1.15,1.161,1.224,1.224,1.305,1.286,1.302,1.412],"thu":[1.1,1.1,1.058,1.105,1.071,1.08,1.059,1.064,1.062,1.034]},arCF=f=>{const c=AR_CF[f.cls]||AR_CF.scy,L=f.lv;if(L<=AR_LV[0])return c[0];for(let i=1;i<AR_LV.length;i++)if(L<=AR_LV[i]){const t=(L-AR_LV[i-1])/(AR_LV[i]-AR_LV[i-1]);return Math.exp(Math.log(c[i-1])*(1-t)+Math.log(c[i])*t);}return c[c.length-1];};
+const AR_LV=[20,27,35,42,50,57,65,72,80,90],AR_CF={"scy":[0.858,0.846,0.82,0.824,0.82,0.809,0.817,0.826,0.844,0.833],"dua":[0.975,0.996,0.991,0.946,0.945,0.923,0.905,0.875,0.824,0.784],"ice":[1.097,1.101,1.115,1.153,1.192,1.239,1.23,1.267,1.284,1.41],"thu":[1.089,1.078,1.103,1.114,1.083,1.08,1.101,1.093,1.12,1.086]},arCF=f=>{const c=AR_CF[f.cls]||AR_CF.scy,L=f.lv;if(L<=AR_LV[0])return c[0];for(let i=1;i<AR_LV.length;i++)if(L<=AR_LV[i]){const t=(L-AR_LV[i-1])/(AR_LV[i]-AR_LV[i-1]);return Math.exp(Math.log(c[i-1])*(1-t)+Math.log(c[i])*t);}return c[c.length-1];};
 const AR_SKL={scy:{n:2,m:1.45,k:'reap'},dua:{n:3,m:.95,k:'spin'},ice:{n:1,m:3,k:'ice'},thu:{n:3,m:1,k:'thunder'},as:{n:1,m:AR_FAN,fc:1,k:'fan',nm:'그림자 부채!'},ds:{n:3,m:.95,k:'spin',nm:'회전 베기!'},war:{n:1,m:2.9,k:'quake',nm:'지진 파동!'},mage:{n:1,m:3.1,k:'fire',nm:'화염구!'},arch:{n:4,m:.75,k:'multi',nm:'다발 사격!'}};
 const AR={on:false,list:null,loading:false,err:'',fight:null,def:[]};
 const arDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
@@ -3355,7 +3376,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.20-11';let UPD=null;
+const BUILD='2026.12.21-1';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 function updCheck(auto){if(!FB_CONFIG||!/^https?:$/.test(location.protocol)||/claude/i.test(location.hostname))return;
