@@ -160,7 +160,7 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
 .grid.eq{grid-template-columns:repeat(4,minmax(0,1fr))}
 .cell{aspect-ratio:1;border-radius:9px;background:#0f0b15;border:1.5px solid #2d2438;display:flex;align-items:center;justify-content:center;font-size:22px;position:relative;padding:0}
 .cell .lbl{position:absolute;bottom:2px;left:0;right:0;font-size:9px;text-align:center;color:var(--sub)}
-.cell .en{position:absolute;bottom:1px;right:3px;font-size:10px;font-weight:800;color:#ffd447;text-shadow:0 1px 2px #000}.enl{color:#ffd447}.enres{text-align:center;font-weight:800;font-size:16px;margin:8px 0;padding:8px;border-radius:10px}.enres.ok{color:#ffd447;background:#3a2a0a}.enres.no{color:#ff9a9a;background:#2a1018}.pn{margin-top:8px}.pn ul{margin:4px 0 0 18px;padding:0;line-height:1.6;color:#d8cfe6;font-size:13px}.cmsg .ctm{float:right;font-size:10px;color:var(--sub);margin-left:6px;font-weight:400}.cmsg.sys{background:#2a1a10;border:1px solid #6a3a20;color:#ffcf9a;text-align:center}#miniChat i{font-style:normal;color:#9a8cae;font-size:10px;margin-right:4px}#miniChat .sys{color:#ffcf9a}.cell .up{position:absolute;top:1px;right:3px;font-size:10px;color:var(--good);font-weight:800}
+.cell .en{position:absolute;bottom:1px;right:3px;font-size:10px;font-weight:800;color:#ffd447;text-shadow:0 1px 2px #000}.enl{color:#ffd447}.enres{text-align:center;font-weight:800;font-size:16px;margin:8px 0;padding:8px;border-radius:10px}.enres.ok{color:#ffd447;background:#3a2a0a}.enres.no{color:#ff9a9a;background:#2a1018}.adm .admi{border-top:1px solid #3a2c48;padding-top:8px;margin-top:8px}.adm .admi.dn{opacity:.55}.adm .admt{white-space:pre-wrap;word-break:break-all;margin-top:4px;line-height:1.55;color:#efe6ff}.pn{margin-top:8px}.pn ul{margin:4px 0 0 18px;padding:0;line-height:1.6;color:#d8cfe6;font-size:13px}.cmsg .ctm{float:right;font-size:10px;color:var(--sub);margin-left:6px;font-weight:400}.cmsg.sys{background:#2a1a10;border:1px solid #6a3a20;color:#ffcf9a;text-align:center}#miniChat i{font-style:normal;color:#9a8cae;font-size:10px;margin-right:4px}#miniChat .sys{color:#ffcf9a}.cell .up{position:absolute;top:1px;right:3px;font-size:10px;color:var(--good);font-weight:800}
 .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:12.5px}
 .stats div{display:flex;justify-content:space-between;border-bottom:1px dashed #2e2539;padding:3px 0}
 .stats b{color:#fff}
@@ -2498,7 +2498,7 @@ function closeModal(){$('#modal').classList.add('hidden');$('#modal').classList.
 function renderMenu(){
   const f={char:tabChar,equip:tabEquip,skill:tabSkill,pet:tabPet,quest:tabQuest,rebirth:tabRebirth,shop:tabShop,diff:tabDiff,arena:tabArena,online:tabOnline,chat:tabChat,notice:tabNotice,patch:tabPatch,chal:tabChal,sugg:tabSugg,set:tabSet}[tab]||tabChar;if(tab==='chat'){chatOpen();CH.unread=0;}
   const body=f();
-  const dots={chal:wbHot()||wbClaimOK()||riftPrevOK(),patch:(S.pv|0)<PATCH_V,pet:S.pets.some(p=>p.lv>=MAXLV&&p.rb<3),notice:(S.nv|0)<NOTICE_V,char:S.statPts>0,skill:S.skillPts>0,rebirth:S.lv>=RB_LV&&S.rebirth<RB_MAX,quest:questReady(),arena:!!(ON.loaded&&!ON.ro&&arFix().n===0)};
+  const dots={sugg:ADM.ok&&admOpen()>0,chal:wbHot()||wbClaimOK()||riftPrevOK(),patch:(S.pv|0)<PATCH_V,pet:S.pets.some(p=>p.lv>=MAXLV&&p.rb<3),notice:(S.nv|0)<NOTICE_V,char:S.statPts>0,skill:S.skillPts>0,rebirth:S.lv>=RB_LV&&S.rebirth<RB_MAX,quest:questReady(),arena:!!(ON.loaded&&!ON.ro&&arFix().n===0)};
   $('#tabs').innerHTML=TABS.map(([k,n])=>`<button class="tab${tab===k?' on':''}${n.length>3?' lg':''}" data-act="tab" data-k="${k}">${n}${dots[k]?'<span class="dot"></span>':''}</button>`).join('');
   const mb=$('#mbody'),sc=mb.scrollTop;mb.innerHTML=body;mb.scrollTop=sc;}
 function tabChar(){
@@ -2906,6 +2906,8 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.21-9',d:'2026.12.21',t:'운영자 건의함',s:'운영자 계정에서만 보이는 건의함이 [건의] 탭에 생겼어요.',L:[
+    ['📥 운영자 건의함',['운영자 계정으로 로그인하면 [건의] 탭 맨 위에 건의함이 보여요. 다른 사람에게는 보이지 않고, 서버 보안 규칙도 운영자 계정만 읽을 수 있게 막혀 있어요.','버그·아이디어·밸런스·기타·채팅 신고가 최신순으로 보이고, 보낸 사람·레벨·날짜·시간이 함께 나와요.','「처리 완료」로 표시하면 미처리 목록에서 빠져요. 사이트판은 건의를 지울 수도 있어요.','미처리 건의가 있으면 [건의] 탭에 빨간 점이 떠요.']]]},
   {v:'2026.12.21-8',d:'2026.12.21',t:'메뉴를 열어도 게임이 계속 진행',s:'상점·설정·장비 등 메뉴를 열어 두는 동안에도 사냥이 멈추지 않고 계속돼요.',L:[
     ['⏯️ 메뉴 중 진행',['상점·설정·장비·드래곤 등 메뉴를 열어도 게임이 멈추지 않아요. 자동 사냥이 켜져 있으면 계속 사냥하고 아이템도 주워요.','메뉴를 보는 동안 사냥 알림(토스트)은 화면을 가리지 않게 숨겨요.','자동 사냥이 꺼져 있어도 메뉴를 보는 중에 체력이 35% 아래로 떨어지면 물약을 알아서 마셔요.','메뉴를 보는 중에 쓰러지면 메뉴가 닫히고 부활 화면이 나와요.','메뉴를 보는 중에 드래곤을 얻으면, 메뉴를 닫을 때 획득 창이 떠요.']]]},
   {v:'2026.12.21-7',d:'2026.12.21',t:'월드 보스 입장 제한 · 드래곤 회복',s:'월드 보스는 보스마다 입장 2회·한 번에 3분으로 바뀌었고, 드래곤이 물약과 숨 고르기로 회복해요.',L:[
@@ -2990,11 +2992,45 @@ function psFrame(raw){
   else if(state==='res'){closeModal();}
   else if(state==='play'){PSACC=Math.min(.25,PSACC+raw);while(PSACC>.004&&state==='play'){const d=Math.min(.05,PSACC);kbVec();update(d);PSACC-=d;}}
   psUI(false);}
+/* ---------- 운영자 건의함 (운영자 계정에서만 보여요) ---------- */
+const ADMIN_UIDS=['wjEAqbSKNAXwV9CfhuA5gdSUOvG3'];
+const ADM={ok:false,list:null,busy:0,err:'',f:'open',at:0};
+const FB_LBL={bug:'🐞 버그',idea:'💡 아이디어',bal:'⚖️ 밸런스',etc:'💬 기타',report:'🚨 채팅 신고'};
+async function admCheck(){ADM.ok=false;ADM.list=null;ADM.err='';if(!ON.user||!ON.db)return;
+  if(ON.kind==='ad'){try{ADM.ok=!!(ON.us&&ON.us.isOwner&&await ON.us.isOwner());}catch(e){ADM.ok=false;}}
+  else ADM.ok=ADMIN_UIDS.includes(ON.user.uid);
+  if(ADM.ok)admLoad();}
+const admDoneL=()=>{try{return JSON.parse(localStorage.getItem('sh_fbdone')||'{}');}catch(e){return{};}};
+async function admLoad(){if(!ADM.ok||ADM.busy)return;ADM.busy=1;ADM.err='';
+  try{let L=[];
+    if(ON.kind==='ad'){const q=await tmo(ON.db.collection('feedback').get());const dn=admDoneL();
+      for(const d of q.docs){const v=d.data()||{};(Array.isArray(v.items)?v.items:[]).forEach((it,i)=>{const id=d.id+'#'+(it.at||i);L.push(Object.assign({},it,{id,uid:v.uid||d.id,done:!!dn[id]}));});}}
+    else{const q=await tmo(ON.db.collection('feedback').orderBy('at','desc').limit(200).get());L=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));}
+    ADM.list=L.sort((a,b)=>(+b.at||0)-(+a.at||0));ADM.at=Date.now();}
+  catch(e){ADM.err=/permission/.test(e.code||String(e.message||''))?'건의함을 읽을 권한이 없어요 · Firebase 보안 규칙을 새 버전으로 바꿔 주세요':errTxt('건의함을 불러오지 못했어요 ',e);}
+  finally{ADM.busy=0;}if(state==='menu'&&tab==='sugg')renderMenu();}
+async function admMark(id,done){const it=(ADM.list||[]).find(x=>x.id===id);if(!it)return;
+  if(ON.kind==='ad'){const dn=admDoneL();if(done)dn[id]=1;else delete dn[id];try{localStorage.setItem('sh_fbdone',JSON.stringify(dn));}catch(e){}it.done=done;}
+  else{try{await tmo(ON.db.collection('feedback').doc(id).update({done,doneAt:Date.now()}));it.done=done;}catch(e){toast(errTxt('표시하지 못했어요 ',e),'#ff9a9a');}}
+  if(state==='menu'&&tab==='sugg')renderMenu();}
+async function admDel(id){if(ON.kind==='ad')return;try{await tmo(ON.db.collection('feedback').doc(id).delete());ADM.list=(ADM.list||[]).filter(x=>x.id!==id);toast('건의를 지웠어요','#c9a6ff');}catch(e){toast(errTxt('지우지 못했어요 ',e),'#ff9a9a');}
+  if(state==='menu'&&tab==='sugg')renderMenu();}
+const admOpen=()=>(ADM.list||[]).filter(x=>!x.done).length;
+function admHTML(){if(!ADM.ok)return '';const L=ADM.list||[],open=admOpen(),show=(ADM.f==='open'?L.filter(x=>!x.done):L).slice(0,60);
+  if(!ADM.list&&!ADM.busy&&!ADM.err)setTimeout(admLoad,0);
+  return `<div class="card act adm"><div class="row"><b>📥 운영자 건의함</b><span class="sub">미처리 <b style="color:${open?'#ffd447':'inherit'}">${open}</b> · 전체 ${L.length}</span></div>
+    <div class="sub" style="margin:2px 0 6px">운영자 계정에서만 보여요${ON.kind==='ad'?' · 클로드 링크판 건의예요 (처리 표시는 이 기기에 저장돼요)':' · 사이트판 건의예요'}</div>
+    <div class="btns"><button class="btn sm ${ADM.f==='open'?'gold':''}" data-act="admf" data-k="open">미처리</button><button class="btn sm ${ADM.f==='all'?'gold':''}" data-act="admf" data-k="all">전체</button><button class="btn sm" data-act="admref">${ADM.busy?'불러오는 중…':'새로고침'}</button></div>
+    ${ADM.err?`<div class="sub r" style="margin-top:6px">${esc(ADM.err)}</div>`:''}
+    ${!ADM.list?(ADM.err?'':'<div class="sub">불러오는 중…</div>'):show.length?show.map(x=>`<div class="admi${x.done?' dn':''}">
+      <div class="row"><span><b>${FB_LBL[x.cat]||esc(String(x.cat||''))}</b> · ${esc(txt(x.name||'',12))}${x.lv?` <small class="sub">Lv.${x.lv|0}</small>`:''}</span><small class="sub">${chatTime(x.at)}</small></div>
+      <div class="admt">${esc(String(x.text||''))}</div>
+      <div class="btns" style="margin-top:4px"><button class="btn sm ${x.done?'':'gold'}" data-act="admdone" data-id="${esc(x.id)}" data-k="${x.done?'0':'1'}">${x.done?'↩ 미처리로':'✅ 처리 완료'}</button>${ON.kind==='ad'?'':`<button class="btn sm" data-act="admdel" data-id="${esc(x.id)}">${confirmKey==='admdel:'+x.id?'한 번 더 누르면 삭제':'🗑 삭제'}</button>`}</div></div>`).join(''):`<div class="sub" style="margin-top:6px">${ADM.f==='open'?'처리할 건의가 없어요 ✅':'아직 들어온 건의가 없어요'}</div>`}</div>`;}
 /* ---------- 건의사항 ---------- */
 const FB_CAT=[['bug','🐞 버그'],['idea','💡 아이디어'],['bal','⚖️ 밸런스'],['etc','💬 기타']];let fbCat='idea';
 function tabSugg(){let sent=[];try{sent=JSON.parse(localStorage.getItem('sh_fb')||'[]');}catch(e){}
   const can=ON.user&&ON.db&&!ON.ro;
-  return `<div class="card"><b>📮 건의사항</b><div class="sub" style="margin:4px 0 8px">버그 제보, 개선 아이디어, 밸런스 의견을 보내 주세요. 보낸 내용은 운영자만 볼 수 있어요.${can?'':' · 보내려면 로그인이 필요해요 (타이틀 화면 또는 온라인 탭)'}</div>
+  return admHTML()+`<div class="card"><b>📮 건의사항</b><div class="sub" style="margin:4px 0 8px">버그 제보, 개선 아이디어, 밸런스 의견을 보내 주세요. 보낸 내용은 운영자만 볼 수 있어요.${can?'':' · 보내려면 로그인이 필요해요 (타이틀 화면 또는 온라인 탭)'}</div>
   <div class="btns">${FB_CAT.map(([k,n])=>`<button class="btn sm ${fbCat===k?'gold':''}" data-act="fbcat" data-k="${k}">${n}</button>`).join('')}</div>
   <textarea id="fbText" class="inp" maxlength="500" placeholder="내용을 적어 주세요 (최대 500자)" style="width:100%;height:120px;margin-top:8px"></textarea>
   <button class="btn wide gold" data-act="fbsend" ${can?'':'disabled'}>보내기</button></div>
@@ -3077,6 +3113,10 @@ function onAct(e){
     case 'chatsend':chatSend();return;
     case 'chatmsg':chatMsgDlg(b.dataset.id);return;
     case 'chatblk':{const a=blocked();if(!a.includes(k))a.push(k);try{localStorage.setItem('sh_block',JSON.stringify(a.slice(-200)));}catch(e){}closeModal();chatRender();toast('차단했어요','#c9a6ff');return;}
+    case 'admf':ADM.f=k;break;
+    case 'admref':admLoad();break;
+    case 'admdone':admMark(b.dataset.id,k==='1');return;
+    case 'admdel':{const fid=b.dataset.id;if(ask('admdel:'+fid))return;admDel(fid);return;}
     case 'chatrep':{const m=CH.msgs.find(x=>x.id===k);if(!m)return;fbSend('report',`[채팅 신고] ${txt(m.name,12)}: ${txt(m.text,100)}`,{target:m.uid,msg:m.id}).then(ok=>{if(ok){closeModal();toast('신고했어요','#c9a6ff');}});return;}
     case 'chatdel':{const m=CH.msgs.find(x=>x.id===k);if(!m||!ON.user||m.uid!==ON.user.uid)return;ON.db.collection('chat').doc(k).delete().then(()=>{CH.msgs=CH.msgs.filter(x=>x.id!==k);closeModal();chatRender();}).catch(e=>toast(errTxt('삭제하지 못했어요',e),'#ff9a9a'));return;}
     case 'ondel':if(ask('ondel'))return;onDelete();return;
@@ -3360,12 +3400,13 @@ async function emSignUp(){const em=emVal('emIn').trim(),pw=emVal('pwIn'),pw2=emV
   try{await ON.auth.createUserWithEmailAndPassword(em,pw);emDone();toast('가입했어요! 이제 이 이메일로 어디서든 이어서 할 수 있어요','#7dffb0',true);}catch(e){emErr(authMsg(e));}finally{ON.abusy=false;}}
 async function emReset(){const em=emVal('emIn').trim();if(!em)return emErr('위 칸에 가입한 이메일을 먼저 입력해 주세요');
   try{await ON.auth.sendPasswordResetEmail(em);emErr('');toast('비밀번호를 바꾸는 메일을 보냈어요 · 안 보이면 스팸함도 확인해 주세요','#7dffb0',true);}catch(e){emErr(authMsg(e));}}
-async function onSignOut(){if(ON.kind!=='fb')return;chatClose();CH.msgs=[];miniChat();await onUpload(true);ON.loaded=false;await ON.auth.signOut();toast('로그아웃했어요 · 이 기기에는 기록이 그대로 남아요','#c9a6ff');}
+async function onSignOut(){if(ON.kind!=='fb')return;ADM.ok=false;ADM.list=null;chatClose();CH.msgs=[];miniChat();await onUpload(true);ON.loaded=false;await ON.auth.signOut();toast('로그아웃했어요 · 이 기기에는 기록이 그대로 남아요','#c9a6ff');}
 async function onLogin(u){const db=ON.db;
   try{const us=await tmo(db.collection('users').doc(u.uid).get());ON.name=us.exists?txt(us.data().name,12):'';
     const real=String(u.displayName||'').replace(/[<>]/g,'').slice(0,10);if(ON.name&&real&&ON.name===real)ON.name='';
     if(!ON.name){ON.name=defName(u.uid);
       if(!ON.ro)try{await db.collection('users').doc(u.uid).set({name:ON.name});}catch(e){if(isRO(e))ON.ro=true;else throw e;}}
+    admCheck();
     if(ON.ro){ON.loaded=false;ON.cloud=null;onRefresh();return;}
     const sv=await tmo(svRef(u.uid).get());ON.cloud=sv.exists?parseAcct(sv.data().data):null;
     if(state==='title'){toast(`${ON.name}님 연결됐어요`,'#7dffb0');onRefresh();return;}
@@ -3730,7 +3771,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.21-8';let UPD=null;
+const BUILD='2026.12.21-9';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 function updCheck(auto){if(!FB_CONFIG||!/^https?:$/.test(location.protocol)||/claude/i.test(location.hostname))return;
