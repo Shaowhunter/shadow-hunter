@@ -549,7 +549,9 @@ function calc(){
 }
 const BAL={hpK:1.4,hpG:.045,dmK:1.5,dmG:.018,xpK:56,xpE:1.72,xpL:.06,goldK:1,petXp:1};
 const need=l=>Math.round((BAL.xpK*Math.pow(l,BAL.xpE)+10)*(l>60?1+(l-60)*BAL.xpL:1));
-let GT=0,DLOG=[],RETR=null,MODE='',RFT=null,WB=null;
+let GT=0,DLOG=[],RETR=null,MODE='',RFT=null,WB=null,SIMQ=0,MQ=[];
+const live=()=>state==='play'||state==='menu';
+const menuOpen=()=>!$('#menu').classList.contains('hidden');
 const petNeed=l=>Math.round(need(l)*.8);
 function petStatsOf(p,raw){const m=1,b=p.rbB||{},v=k=>p.base[k]+(b[k]||0)+p.acc[k],am=raw?1:P.petM,hm=raw?1:P.petHpM;return{
   atk:Math.round(v('atk')*m*am),def:Math.round(v('def')*m),hp:Math.round(v('hp')*m*hm),agi:Math.round(v('agi')*m)};}
@@ -765,11 +767,13 @@ function addPet(spId,src){const p=giveDragon(S,spId,src);if(!p){toast(`드래곤
   toast(`🐉 ${sp.n} 헤츨링을 얻었어요! · 성장률 ${DSTAT.map(k=>DLBL[k]+' '+p.rt[k].toFixed(1)).join(' ')}`,sp.el?ELM[sp.el].c:'#c9a6ff',true);if(!PET&&S.activePet===p.id)spawnPet();saveGame();return p;}
 function grantFloorDragon(f){const el=DRAGON_FL[f];if(!el)return;const key=S.diff+':'+el;if(S.dgot[key])return;
   if(S.pets.length>=MAXPET){toast(`🐉 드래곤 보관함이 가득 차서 ${SPEC[el].n}을(를) 받지 못했어요 · 보관함을 비우고 이 층을 다시 클리어하세요`,'#ff9a9a',true);return;}
-  S.dgot[key]=1;const p=addPet(el,'floor');if(p)setTimeout(()=>openModal(`<div style="text-align:center"><img class="dimg big" src="${drgImg(el,0)}" alt=""><div class="iname" style="color:${ELM[el].c}">${SPEC[el].n} 헤츨링 획득!</div>
+  S.dgot[key]=1;const p=addPet(el,'floor');if(p)setTimeout(()=>mqModal(`<div style="text-align:center"><img class="dimg big" src="${drgImg(el,0)}" alt=""><div class="iname" style="color:${ELM[el].c}">${SPEC[el].n} 헤츨링 획득!</div>
     <div class="sub" style="margin:6px 0">${DIFF[S.diff].n} 지하 ${f}층을 처음 클리어한 보상이에요. 속성: ${ELM[el].ic} ${ELM[el].n}</div>
     <div>${DSTAT.map(k=>`${DLBL[k]} <b style="color:${GRADE_C[p.gd[k]]}">${p.gd[k]} ${p.rt[k].toFixed(2)}</b>`).join(' · ')} · 합계 <b>${rtSum(p).toFixed(2)}</b>${rtSumS(rtSum(p),2)}</div>
     <div class="btns" style="justify-content:center;margin-top:10px"><button class="btn gold" data-act="tab" data-k="pet">드래곤 보러 가기</button><button class="btn" data-act="closeModal">닫기</button></div></div>`),300);}
 function nearestCapturable(){return null;}
+function mqModal(h){if(state==='play'&&!menuOpen())openModal(h);else MQ.push(()=>openModal(h));}
+function mqFlush(){if(MQ.length&&state==='play'){const q=MQ.splice(0);setTimeout(()=>{for(const f of q)f();},250);}}
 
 /* ---------- 전투 ---------- */
 function bm(){const b=PL.bf||{},k=S.skills,o={atk:1,as:1,crit:0,def:1,ms:1,rng:1};
@@ -818,7 +822,7 @@ function dropLoot(m){
   if(Math.random()<(m.boss?.5:m.elite?.05:.004))G.drops.push({...dropPos(m,14),k:'soul',v:m.boss?ri(1,3):1});
   if(m.boss||(m.elite&&Math.random()<.06))G.drops.push({...dropPos(m,14),k:'soul',v:m.boss?2:1});}
 let XPR={a:0,t:0},OFFX=null;
-function xpTick(dt){if(state!=='play')return;XPR.t+=dt;if(XPR.t>=20){const r=XPR.a/XPR.t;S.xpr=S.xpr?S.xpr*.75+r*.25:r;XPR={a:0,t:0};}}
+function xpTick(dt){if(!live())return;XPR.t+=dt;if(XPR.t>=20){const r=XPR.a/XPR.t;S.xpr=S.xpr?S.xpr*.75+r*.25:r;XPR={a:0,t:0};}}
 function offlineXp(sv){const el=(Date.now()-(sv.savedAt||Date.now()))/1000;if(el<120||!(sv.xpr>0)||sv.lv>=MAXLV)return 0;const sec=Math.min(el,12*3600);return{xp:Math.round(sv.xpr*sec/10),sec};}
 function addXpRaw(x){S.xp+=x;let n=0;while(S.lv<MAXLV&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;n++;S.statPts+=5;S.skillPts+=1;}if(S.lv>=MAXLV)S.xp=0;if(n){if(S.opt.autoStat)autoAlloc();if(S.opt.autoSkill)autoSkill();}calc();return n;}
 function gainXp(raw){
@@ -833,7 +837,7 @@ function gainXp(raw){
     while(p.lv<MAXLV&&p.xp>=petNeed(p.lv)){p.xp-=petNeed(p.lv);p.lv++;petGain(p);refreshPet();PET.hp=PET.maxHp;addText(PET.x,PET.y,`드래곤 Lv.${p.lv}!`,'#7dffb0',14,true,50);if(p.lv>=MAXLV)toast(`🐉 ${p.name} Lv.${MAXLV} · 진화할 수 있어요!`,'#ffd447',true);}
     if(p.lv>=MAXLV)p.xp=0;}}
 function damagePlayer(d,src){
-  if(PL.inv>0||state!=='play')return;
+  if(PL.inv>0||!live())return;
   if(Math.random()*100<P.dodge){addText(PL.x,PL.y,'회피','#bbbbbb',12,false,76);return;}
   const df=P.def*bm().def,dr=df/(df+40+src.lv*8);d*=1-dr;if(PL.shield>0){const a=Math.min(PL.shield,d);PL.shield-=a;d-=a;if(d<=0){addText(PL.x+rand(-8,8),PL.y,'보호막','#9fe0ff',11,false,74);return;}}PL.hp-=d;PL.hurt=.2;if(src.boss)G.shake=Math.max(G.shake,.22);
   addText(PL.x+rand(-8,8),PL.y,fmt(d),'#ff6a5a',13,false,74);
@@ -966,7 +970,7 @@ function castClap(){const l=useSk('clap');if(!l)return;swingNow();const R=140,fz
   for(let k=0;k<6;k++){const a=k/6*TAU+Math.random()*.5,r=R*rand(.6,1);G.fx.push({k:'zap',pts:[[PL.x,PL.y-20],[PL.x+Math.cos(a)*r*.5,PL.y+Math.sin(a)*r*.5-10],[PL.x+Math.cos(a)*r,PL.y+Math.sin(a)*r]],life:.25,max:.25});}}
 function castOverload(){const l=useSk('overload');if(!l)return;buffOn('overload',9+l*.3,'#ffe27a','과부하!');}
 const CAST={reap:castReap,harvest:castHarvest,grasp:castGrasp,reaper:castReaper,phantom:castPhantom,frost:castFrost,chain:castChain,storm:castStorm,clap:castClap,overload:castOverload,strike:castStrike,fan:castFan,smoke:castSmoke,shade:castShade,gale:castGale,spin:castSpin,wave:castWave,frenzy:castFrenzy,bash:castBash,quake:castQuake,leap:castLeap,roar:castRoar,fireball:castFireball,blizzard:castBlizzard,nova:castNova,aegis:castAegis,snipe:castSnipe,multi:castMulti,rain:castRain,hawk:castHawk};
-function castSlot(slot){if(!S||!PL||state!=='play')return;const sk=slotSk(slot);if(sk&&sk.slot===slot&&CAST[sk.k])CAST[sk.k]();}
+function castSlot(slot){if(!S||!PL||!live())return;const sk=slotSk(slot);if(sk&&sk.slot===slot&&CAST[sk.k])CAST[sk.k]();}
 const cast1=()=>castSlot('strike'),cast2=()=>castSlot('fan'),cast3=()=>castSlot('smoke'),cast4=()=>castSlot('buff');
 const petNeedsPot=()=>!!(PET&&(PET.dead>0||PET.hp<PET.maxHp*.6));
 function usePotion(){
@@ -988,7 +992,7 @@ function update(dt){xpTick(dt);GT+=dt;effTick(dt);if(G){unstick(PL);if(PET)unsti
   G.time+=dt;
   {const ftx=Math.floor(PL.x/TILE),fty=Math.floor(PL.y/TILE);if((G.flowT-=dt)<=0||ftx!==G.ftx||fty!==G.fty){G.flowT=.25;G.ftx=ftx;G.fty=fty;computeFlow();}}
   if((G.revealT-=dt)<=0)reveal();
-  updatePlayer(dt);if(state!=='play')return;updateZones(dt);
+  updatePlayer(dt);if(!live())return;updateZones(dt);
   updatePet(dt);updateMons(dt);updateProjs(dt);updateFx(dt);
   if(G.anyDead){G.mons=G.mons.filter(m=>!m.dead);G.anyDead=false;}
   if((G.saveT-=dt)<=0){G.saveT=15;saveGame();}
@@ -1016,7 +1020,7 @@ function updatePlayer(dt){
   if(mag>1){jx/=mag;jy/=mag;mag=1;}
   let dir=null,sm=0;
   if(mag>.15){dir=s2w(jx,jy);sm=Math.min(1,mag*1.2);}
-  else if(S.auto){const w=autoStep(dt);if(state!=='play')return;if(w&&(w.x||w.y)){dir=w;sm=1;}}
+  else if(S.auto){const w=autoStep(dt);if(!live())return;if(w&&(w.x||w.y)){dir=w;sm=1;}}
   const trn=terrAt(PL);
   if(S.auto&&trn===1&&(!dir||!(dir.x||dir.y))){const sd=safeDir();if(sd){dir=sd;sm=1;}}
   const BM=bm(),spd=P.ms*(PL.stealth>0?1.3:1)*BM.ms*sm*(trn===2?.6:trn===3?1.12:1);
@@ -1161,7 +1165,7 @@ function updateMons(dt){
       if(d<m.range&&m.atkCd<=0){m.atkCd=1.9;monShoot(m,tgt,230,1,'#c07bff');}}
     else{const reach=m.r+tgt.r+4;
       if(d>reach){const dir=(tgt===PL&&d>TILE*1.6&&flowDir(m))||norm(tgt.x-m.x,tgt.y-m.y);moveDir(m,dir,m.sp*slw*(!m.fly&&terrAt(m)===2?.55:1),dt);}
-      else if(m.atkCd<=0){m.atkCd=m.boss?1:1.3;m.lunge=.12;dealTo(tgt,m.dmg*rand(.85,1.15),m);if(state!=='play')return;}}}
+      else if(m.atkCd<=0){m.atkCd=m.boss?1:1.3;m.lunge=.12;dealTo(tgt,m.dmg*rand(.85,1.15),m);if(!live())return;}}}
   const ms=G.mons,n=ms.length;
   for(let i=0;i<n;i++){const a=ms[i];if(a.dead)continue;
     for(let j=i+1;j<n;j++){const b=ms[j];if(b.dead)continue;const dx=b.x-a.x,dy=b.y-a.y,rr=(a.r+b.r)*.85,d2=dx*dx+dy*dy;
@@ -1173,7 +1177,7 @@ function updateProjs(dt){
   for(const p of G.projs){p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;
     if(p.life<=0||solidAt(p.x,p.y)){p.dead=true;if(p.boom&&p.from==='pl')boomAt(p);continue;}
     if(p.from==='mon'){
-      if(PL.stealth<=0&&dist(p,PL)<PL.r+p.r){p.dead=true;damagePlayer(p.dmg,p.src);if(state!=='play')return;}
+      if(PL.stealth<=0&&dist(p,PL)<PL.r+p.r){p.dead=true;damagePlayer(p.dmg,p.src);if(!live())return;}
       else if(PET&&PET.dead<=0&&dist(p,PET)<PET.r+p.r){p.dead=true;damagePet(p.dmg,p.src);}}
     else{for(const m of G.mons){if(m.dead||m.stun>0||p.hit.has(m))continue;if(dist(p,m)>=m.r+p.r)continue;
         p.hit.add(m);
@@ -2480,17 +2484,17 @@ function updateHUD(){
   const alert=S.statPts>0||S.skillPts>0||(S.lv>=RB_LV&&S.rebirth<RB_MAX)||questReady();
   let dot=hud.menuBtn.querySelector('.dot');if(alert&&!dot){dot=document.createElement('span');dot.className='dot';hud.menuBtn.appendChild(dot);}else if(!alert&&dot)dot.remove();
   drawMini();}
-function toast(msg,color,big){const el=document.createElement('div');el.className='toast'+(big?' big':'');el.textContent=msg;
+function toast(msg,color,big){if(SIMQ)return;const el=document.createElement('div');el.className='toast'+(big?' big':'');el.textContent=msg;
   if(color){el.style.borderColor=color;el.style.color=color;}
   const box=$('#toasts');box.appendChild(el);while(box.children.length>4)box.firstChild.remove();
   setTimeout(()=>{el.style.transition='opacity .4s';el.style.opacity='0';setTimeout(()=>el.remove(),420);},big?2600:1700);}
 
 /* ---------- 메뉴 ---------- */
 const TABS=[['char','캐릭터'],['equip','장비'],['skill','스킬'],['pet','드래곤'],['quest','퀘스트'],['chal','도전'],['rebirth','환생'],['shop','상점'],['diff','난이도'],['arena','대전'],['online','온라인'],['chat','채팅'],['notice','공지'],['patch','패치 노트'],['sugg','건의'],['set','설정']];
-function openMenu(t){if(state!=='play')return;state='menu';if(t)tab=t;confirmKey=null;travel=S.floor;resetJoy();$('#menu').classList.remove('hidden');renderMenu();}
-function closeMenu(){$('#menu').classList.add('hidden');closeModal();state='play';saveGame();miniChat();}
+function openMenu(t){if(state!=='play')return;state='menu';for(const k in keys)keys[k]=false;input.kx=input.ky=0;if(t)tab=t;confirmKey=null;travel=S.floor;resetJoy();$('#menu').classList.remove('hidden');renderMenu();}
+function closeMenu(){$('#menu').classList.add('hidden');closeModal();state='play';saveGame();miniChat();mqFlush();}
 function openModal(h){$('#mcard').innerHTML=h;$('#modal').classList.remove('hidden');}
-function closeModal(){$('#modal').classList.add('hidden');$('#modal').classList.remove('top');if(state==='res')state='play';}
+function closeModal(){$('#modal').classList.add('hidden');$('#modal').classList.remove('top');if(state==='res'){state='play';mqFlush();}}
 function renderMenu(){
   const f={char:tabChar,equip:tabEquip,skill:tabSkill,pet:tabPet,quest:tabQuest,rebirth:tabRebirth,shop:tabShop,diff:tabDiff,arena:tabArena,online:tabOnline,chat:tabChat,notice:tabNotice,patch:tabPatch,chal:tabChal,sugg:tabSugg,set:tabSet}[tab]||tabChar;if(tab==='chat'){chatOpen();CH.unread=0;}
   const body=f();
@@ -2737,7 +2741,7 @@ function sweepLoot(){if(!G)return;for(const d of G.drops){if(d.k==='gold')S.gold
     if(S.inv.length<MAXINV)S.inv.push(it);else S.gold+=itemValue(it);}
   G.items=[];calc();}
 function giveItems(L){for(const it of L){if(S.inv.length<MAXINV)S.inv.push(it);else S.gold+=itemValue(it);lootItem(it,'보상');}}
-function resModal(title,sub,lines,items){state='res';resetJoy();
+function resModal(title,sub,lines,items){if(menuOpen())$('#menu').classList.add('hidden');state='res';resetJoy();
   openModal(`<div class="iname">${title}</div><div class="sub">${sub}</div><div class="cur">${lines.map(l=>`<div style="margin:2px 0">${l}</div>`).join('')}${(items||[]).map(it=>`<div style="color:${RAR[it.r].c};margin-top:3px">${it.icon} ${esc(it.name)} <small class="sub">${RAR[it.r].n}</small></div>`).join('')}</div><div class="btns"><button class="btn gold" data-act="mdone">확인</button></div>`);}
 function modeBlock(){if(!MODE)return false;toast(MODE==='rift'?'균열 안에서는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':'월드 보스 전투 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요','#ff9a9a');return true;}
 function modeDie(){state='res';resetJoy();const m=MODE;setTimeout(()=>{if(m==='rift')riftEnd('dead');else wbEnd('dead');},0);}
@@ -2827,7 +2831,7 @@ function wbAdds(){const b=WB.boss;if(!b||b.dead)return;if(G.mons.filter(x=>!x.de
     const m=makeMon(pick(types),x,y,{elite:i===0&&Math.random()<.4});m.aggro=true;G.mons.push(m);}
   burst(b.x,b.y,24,'#ff6a4a');}
 function wbHp(){if(!WB)return;const m=WB.boss;if(!m||m.dead)return;const rem=Math.max(0,WB_POOL-WB.others-WB.my);m.maxHp=WB_POOL*WB.unit;m.hp=rem*WB.unit;
-  if(rem<=0&&state==='play'){WB.remote=1;killMon(m);}}
+  if(rem<=0&&live()){WB.remote=1;killMon(m);}}
 function wbEnter(){if(MODE)return;const w=wbWin();if(!w.active){toast('지금은 월드 보스가 없어요','#ff9a9a');return;}
   if(!ON.user||!ON.db||!ON.loaded){toast('월드 보스는 로그인해야 참여할 수 있어요','#ff9a9a');return;}if(ON.ro){toast('보기 전용이라 참여할 수 없어요','#ff9a9a');return;}
   if(S.lv<WB_LV){toast(`월드 보스는 Lv.${WB_LV}부터 참여할 수 있어요`,'#ff9a9a');return;}
@@ -2902,6 +2906,8 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.21-8',d:'2026.12.21',t:'메뉴를 열어도 게임이 계속 진행',s:'상점·설정·장비 등 메뉴를 열어 두는 동안에도 사냥이 멈추지 않고 계속돼요.',L:[
+    ['⏯️ 메뉴 중 진행',['상점·설정·장비·드래곤 등 메뉴를 열어도 게임이 멈추지 않아요. 자동 사냥이 켜져 있으면 계속 사냥하고 아이템도 주워요.','메뉴를 보는 동안 사냥 알림(토스트)은 화면을 가리지 않게 숨겨요.','자동 사냥이 꺼져 있어도 메뉴를 보는 중에 체력이 35% 아래로 떨어지면 물약을 알아서 마셔요.','메뉴를 보는 중에 쓰러지면 메뉴가 닫히고 부활 화면이 나와요.','메뉴를 보는 중에 드래곤을 얻으면, 메뉴를 닫을 때 획득 창이 떠요.']]]},
   {v:'2026.12.21-7',d:'2026.12.21',t:'월드 보스 입장 제한 · 드래곤 회복',s:'월드 보스는 보스마다 입장 2회·한 번에 3분으로 바뀌었고, 드래곤이 물약과 숨 고르기로 회복해요.',L:[
     ['🐲 월드 보스',['한 사람이 독점하지 않도록 보스마다 1인당 입장 2회, 한 번 들어가면 3분 동안 싸울 수 있어요.','쓰러지거나 3분이 지나면 전투가 끝나고, 남은 입장이 있으면 다시 들어갈 수 있어요.','혼자서는 잡기 어렵고 2명 이상 모이면 잡을 수 있게 보스 체력을 10% 낮췄어요.','도전 탭과 보스 체력바에 남은 입장 횟수와 이번 입장의 남은 시간이 보여요.']],
     ['🐉 드래곤 회복',['물약을 마시면 드래곤도 최대 체력의 40%를 함께 회복해요.','기절한 드래곤은 물약을 마시면 바로 깨어나요.','자동 사냥 중 드래곤 체력이 30% 아래로 내려가거나 기절하면 물약을 자동으로 써요 (물약이 3개 이상일 때).','체력이 30% 아래로 떨어지면 3초 동안 「숨 고르기」: 공격을 멈추고 주인 곁에서 빠르게 회복하며 받는 피해가 절반이 돼요.','3초 동안 맞지 않으면 초당 6%씩 회복해요 (전투 중에는 2%).','기절 시간 8초 → 5초, 깨어나면 체력 60%로 돌아와요.']]]},
@@ -2949,7 +2955,7 @@ function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
 let EFFX=0,EFFG=0,EFFT=0,EFFS=[],EFFlg=null,LOOT=[],LOOTv='',PSAVE=false,PSACC=0,PSdead=0,PSuiT=0;
 const fmtS=n=>{n=Math.max(0,n);return n>=1e8?(n/1e8).toFixed(n>=1e9?1:2)+'억':n>=1e4?(n/1e4).toFixed(n>=1e5?0:1)+'만':fmt(n);};
 const fmtMin=m=>!isFinite(m)||m<0?'—':m<1?'1분 안':m<60?`${Math.ceil(m)}분`:m<600?`${Math.floor(m/60)}시간 ${Math.round(m%60)}분`:'10시간+';
-function effTick(dt){if(state!=='play'||!S)return;if(EFFlg!=null&&S.gold>EFFlg)EFFG+=S.gold-EFFlg;EFFlg=S.gold;EFFT+=dt;
+function effTick(dt){if(!live()||!S)return;if(EFFlg!=null&&S.gold>EFFlg)EFFG+=S.gold-EFFlg;EFFlg=S.gold;EFFT+=dt;
   if(EFFT>=1){EFFT=0;EFFS.push([GT,EFFX,EFFG]);while(EFFS.length>2&&GT-EFFS[0][0]>120)EFFS.shift();}}
 function effRate(){if(EFFS.length<2)return null;const a=EFFS[0],b=EFFS[EFFS.length-1],dt=b[0]-a[0];if(dt<20)return null;return{xp:(b[1]-a[1])/dt*60,g:(b[2]-a[2])/dt*60};}
 function effReset(){EFFX=0;EFFG=0;EFFT=0;EFFS=[];EFFlg=null;}
@@ -3217,7 +3223,7 @@ function startGame(save){MODE='';RFT=null;WB=null;effReset();LOOT=[];LOOTv='';ps
   if(OFFX&&OFFX.xp>0){const o=OFFX,h=Math.floor(o.sec/3600),mi=Math.floor(o.sec%3600/60);setTimeout(()=>openModal(`<div style="text-align:center"><div style="font-size:44px">🌙</div><div class="iname">다녀오셨어요!</div><div class="sub">${h?h+'시간 ':''}${mi}분 동안 캐릭터가 쉬엄쉬엄 사냥했어요 (평소 속도의 1/10 · 최대 12시간 · 드래곤 제외)</div><div style="margin:8px 0">경험치 <b style="color:var(--gold)">+${fmt(o.xp)}</b>${o.n?` · 레벨 업 Lv.${o.lv0} → Lv.${S.lv}`:''}</div><button class="btn gold" data-act="closeModal">확인</button></div>`),500);}
   if(!S.tut){S.tut=1;setTimeout(()=>toast('화면을 끌어서 이동 · 공격, 능력치·스킬 분배, 장비 착용은 자동이에요'),1200);setTimeout(()=>toast('🐉 노멀 드래곤이 함께 싸워요 · 층을 클리어하면 속성 드래곤을 얻어요','#7dffb0'),4200);setTimeout(()=>toast('📅 메뉴 → 퀘스트에서 일일 퀘스트 보상을 받으세요','#ffd447'),7200);}
   saveGame();}
-function die(){if(MODE){modeDie();return;}state='dead';resetJoy();const lost=Math.floor(Math.min(S.gold*.1,80*(2+EF()*3.2)*P.goldM*dfD().gold)),f=S.floor;
+function die(){if(menuOpen()){$('#menu').classList.add('hidden');closeModal();}if(MODE){modeDie();return;}state='dead';resetJoy();const lost=Math.floor(Math.min(S.gold*.1,80*(2+EF()*3.2)*P.goldM*dfD().gold)),f=S.floor;
   DLOG=DLOG.filter(x=>x.d===S.diff&&x.f===f&&GT-x.t<600);DLOG.push({t:GT,d:S.diff,f});const back=S.auto&&DLOG.length>=2&&f>1;
   $('#deadTxt').textContent=back?`${flTxt()}은(는) 아직 버거워요. 자동 사냥이 두 층 아래에서 장비를 모으고 5분 뒤 다시 도전해요. 골드 ${fmt(lost)}을(를) 잃어요.`:`${flTxt()}을(를) 새로 시작해요. 골드 ${fmt(lost)}을(를) 잃어요.`;$('#dead').classList.remove('hidden');
   $('#reviveBtn').onclick=()=>{S.gold-=lost;if(back){RETR={d:S.diff,f:f-1,t:300};DLOG=[];S.floor=Math.max(1,f-2);syncDg();}$('#dead').classList.add('hidden');calc();genFloor();state='play';saveGame();};}
@@ -3269,7 +3275,9 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;
         else if(rsOk){S.opt.rs=(S.opt.rs||2)>1.5&&dprR>1.5?1.5:1;resize();qSkip=1.5;toast('기기 성능에 맞춰 화면 해상도를 낮췄어요 · 설정 탭에서 바꿀 수 있어요','#c9a6ff',true);}
         else if(S.opt.c3d&&R3.ok&&!S.opt.c3dLock){S.opt.c3d=false;toast('기기 성능에 맞춰 2D 캐릭터로 바꿨어요 · 설정 탭에서 바꿀 수 있어요','#c9a6ff',true);}saveGame();}qT=0;qN=0;}}}
   else if(state!=='play'){qSkip=Math.max(qSkip,1.5);qT=0;qN=0;}
-  if(state==='play'){kbVec();update(dt);}onTick(raw);try{wbClock(raw);}catch(e){}
+  if(state==='play'){kbVec();update(dt);}
+  else if(state==='menu'&&S&&G&&!AR.on){input.kx=input.ky=0;SIMQ=1;try{if(!S.auto&&PL.hp<P.maxHp*.35)usePotion();update(dt);}finally{SIMQ=0;}if(state!=='menu'&&state!=='dead'&&state!=='res'&&menuOpen())$('#menu').classList.add('hidden');}
+  onTick(raw);try{wbClock(raw);}catch(e){}
   const cov=AR.on||state==='menu'||state==='title'||state==='dead';if(!cov||(rT-=raw)<=0){rT=.5;render();}
   if(AR.on)arFrame(raw);else if(state==='menu'&&tab==='char')drawPreview();if((hudT-=dt)<=0&&state==='play'){hudT=.08;updateHUD();}
   requestAnimationFrame(frame);}
@@ -3722,7 +3730,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.21-7';let UPD=null;
+const BUILD='2026.12.21-8';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 function updCheck(auto){if(!FB_CONFIG||!/^https?:$/.test(location.protocol)||/claude/i.test(location.hostname))return;
