@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
+<link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -528,7 +529,7 @@ function calc(){
     poison:sv('poison')*.12};
   P.dps=((P.minD+P.maxD)/2)*(1+P.crit/100*(P.critDmg/100-1))*P.aspd;
 }
-const BAL={hpK:1.4,hpG:.045,dmK:1.5,dmG:.018,xpK:50,xpE:1.72,xpL:.06,goldK:1,petXp:1};
+const BAL={hpK:1.4,hpG:.045,dmK:1.5,dmG:.018,xpK:56,xpE:1.72,xpL:.06,goldK:1,petXp:1};
 const need=l=>Math.round((BAL.xpK*Math.pow(l,BAL.xpE)+10)*(l>60?1+(l-60)*BAL.xpL:1));
 let GT=0,DLOG=[],RETR=null,MODE='',RFT=null,WB=null;
 const petNeed=l=>Math.round(need(l)*.8);
@@ -652,13 +653,17 @@ function flowDir(e){
   return norm((bx+.5)*TILE-e.x,(by+.5)*TILE-e.y);}
 function nextStep(tx,ty){
   const f=G.flow;let cx=tx,cy=ty,d=f[cy*MW+cx];if(d<0)return null;
-  let guard=0;
+  const path=[[cx,cy]];let guard=0;
   while(d>1&&guard++<500){let found=false;
     for(const[dx,dy]of DIRS8){const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=MW||ny>=MH)continue;
       if(f[ny*MW+nx]!==d-1)continue;if(dx&&dy&&(G.map[cy*MW+nx]||G.map[ny*MW+cx]))continue;
       cx=nx;cy=ny;d--;found=true;break;}
-    if(!found)break;}
-  return{x:(cx+.5)*TILE,y:(cy+.5)*TILE};}
+    if(!found)break;path.push([cx,cy]);}
+  const n=path.length,ctr=p=>({x:(p[0]+.5)*TILE,y:(p[1]+.5)*TILE});let pk=path[n-1];
+  for(let k=n-2;k>=Math.max(0,n-5);k--){if(wideLos(PL,ctr(path[k])))pk=path[k];else break;}
+  return ctr(pk);}
+function wideLos(a,b){if(!los(a,b))return false;const d=dist(a,b)||1,r=(PL.r||12)*.9,ox=-(b.y-a.y)/d*r,oy=(b.x-a.x)/d*r;
+  return los({x:a.x+ox,y:a.y+oy},{x:b.x+ox,y:b.y+oy})&&los({x:a.x-ox,y:a.y-oy},{x:b.x-ox,y:b.y-oy});}
 function computeFlow(){
   let tx=Math.floor(PL.x/TILE),ty=Math.floor(PL.y/TILE);
   if(!isFloor(tx,ty)){tx=PL.ltx;ty=PL.lty;}else{PL.ltx=tx;PL.lty=ty;}
@@ -782,7 +787,7 @@ function killMon(m){
   if(MODE){if(m.boss){G.boss=null;qEvent('boss');}modeKill(m);}
   else if(m.boss){G.boss=null;qEvent('boss');if(S.floor>=30)grantFloorDragon(30);toast('보스 처치! 포털이 열렸어요','#ff9b5a',true);
     {const D=dfD();if(D.cap&&S.floor>=D.cap&&S.diff<2&&S.dUnl<=S.diff){S.dUnl=S.diff+1;const nx=DIFF[S.dUnl];setTimeout(()=>toast(`${nx.ic} ${nx.n} 난이도가 열렸어요! 메뉴 → 난이도`,nx.c,true),900);}}saveGame();}
-  if(G.autoTgt===m)G.autoTgt=null;}
+  if(G.autoTgt===m){G.autoTgt=null;G.autoT=0;}}
 function dropPos(m,sp){for(let k=0;k<5;k++){const x=m.x+rand(-sp,sp),y=m.y+rand(-sp,sp);if(!solidAt(x,y))return{x,y};}return{x:m.x,y:m.y};}
 function dropLoot(m){
   const D=dfD(),il=EF()*2+(m.boss?2:0);let n=0,bonus=1;
@@ -956,7 +961,7 @@ function burst(x,y,n,c){for(let i=0;i<n;i++){const a=rand(0,6.28),s=rand(40,220)
 /* ---------- 업데이트 ---------- */
 function update(dt){xpTick(dt);GT+=dt;if(G){unstick(PL);if(PET)unstick(PET);for(const m of G.mons)if(!m.fly&&!m.dead)unstick(m);}if(MODE&&modeTick(dt))return;if(RETR&&(RETR.t-=dt)<=0){RETR=null;if(S.auto)toast('⚔️ 다시 위층에 도전해요','#ffd27a');}
   G.time+=dt;
-  if((G.flowT-=dt)<=0){G.flowT=.25;computeFlow();}
+  {const ftx=Math.floor(PL.x/TILE),fty=Math.floor(PL.y/TILE);if((G.flowT-=dt)<=0||ftx!==G.ftx||fty!==G.fty){G.flowT=.25;G.ftx=ftx;G.fty=fty;computeFlow();}}
   if((G.revealT-=dt)<=0)reveal();
   updatePlayer(dt);if(state!=='play')return;updateZones(dt);
   updatePet(dt);updateMons(dt);updateProjs(dt);updateFx(dt);
@@ -1036,16 +1041,18 @@ function autoStep(dt){const w=autoStep0(dt);G.stT=(G.stT||0)+dt;
     if(G.stuck>=4){const o=G.autoItem||G.autoTgt;if(o){(G.ban||(G.ban=new Map())).set(o,G.time+5);}G.autoItem=null;G.autoTgt=null;G.autoT=0;G.stuck=0;}}
   G.wantMv=!!(w&&(w.x||w.y));return w;}
 function autoStep0(dt){const banned=o=>G.ban&&G.ban.get(o)>G.time,ok=o=>!G.stuck&&los(PL,o);
-  if((G.autoT-=dt)<=0){G.autoT=.25;let best=null,bv=1e9;
-    const wantCap=false;
-    for(const m of G.mons){if(m.dead||(m.stun>0&&!wantCap)||banned(m))continue;const tx=Math.floor(m.x/TILE),ty=Math.floor(m.y/TILE);
-      if(!isFloor(tx,ty))continue;const v=G.flow[ty*MW+tx];if(v<0)continue;const sc=v-(m.aggro?3:0);if(sc<bv){bv=sc;best=m;}}
+  const cT=G.autoTgt,cI=G.autoItem,tGone=cT&&(cT.dead||cT.stun>0),iGone=cI&&(cI.dead||!(G.items.includes(cI)||G.drops.includes(cI))||(cI.k&&dist(cI,PL)<68));
+  if((G.autoT-=dt)<=0||tGone||iGone){G.autoT=.25;let best=null,bv=1e9;
+    const fv=o=>{const tx=Math.floor(o.x/TILE),ty=Math.floor(o.y/TILE);return isFloor(tx,ty)?G.flow[ty*MW+tx]:-1;};
+    for(const m of G.mons){if(m.dead||m.stun>0||banned(m))continue;const v=fv(m);if(v<0)continue;const sc=v-(m.aggro?3:0);if(sc<bv){bv=sc;best=m;}}
+    if(cT&&!tGone&&best&&best!==cT&&!banned(cT)){const v=fv(cT);if(v>=0&&v-(cT.aggro?3:0)<=bv+2){best=cT;bv=v-(cT.aggro?3:0);}}
     G.autoTgt=best;
     let bi=null,biv=1e9;const bag=S.inv.length<MAXINV;
-    const consider=o=>{if(banned(o))return;const tx=Math.floor(o.x/TILE),ty=Math.floor(o.y/TILE);if(!isFloor(tx,ty))return;const v=G.flow[ty*MW+tx];if(v>=0&&v<biv){biv=v;bi=o;}};
+    const consider=o=>{if(banned(o))return;const v=fv(o);if(v>=0&&v<biv){biv=v;bi=o;}};
     for(const gi of G.items)if(bag||sellOK(gi.item)||salvOK(gi.item))consider(gi);
-    for(const d of G.drops)consider(d);
-    G.autoItem=bi&&(!best||biv<bv)?bi:null;}
+    for(const d of G.drops)if(dist(d,PL)>=68)consider(d);
+    if(cI&&!iGone&&bi&&bi!==cI&&!banned(cI)){const v=fv(cI);if(v>=0&&v<=biv+2){bi=cI;biv=v;}}
+    G.autoItem=bi&&(!best||biv<bv+(cI&&!iGone?2:0))?bi:null;}
   if(PL.hp<P.maxHp*.35)usePotion();
   if(nearestVis(PL,isRng()?clsD().rng+60:230)){const V=m=>!m.dead&&!(m.stun>0)&&los(PL,m);
     const near=G.mons.filter(m=>V(m)&&dist(m,PL)<140+m.r).length,boss=G.mons.some(m=>m.boss&&V(m)&&dist(m,PL)<260),bk=slotSk('buff').k;
@@ -2099,7 +2106,7 @@ const SW_T=[0,.2,.44,.66,1],SW_ENV=[{tw:0,L:0},{tw:-1,L:.25},{tw:1,L:1},{tw:.6,L
 function kfI(keys,u){let i=0;while(i<3&&u>SW_T[i+1])i++;const k=clamp((u-SW_T[i])/(SW_T[i+1]-SW_T[i]),0,1),e=i===1?1-(1-k)*(1-k)*(1-k):k*k*(3-2*k),a=keys[i],b=keys[i+1],o={};for(const p in a)o[p]=a[p]+(b[p]-a[p])*e;return o;}
 function swingU(){return PL.swing>0?clamp(1-PL.swing/(PL.swingD||.16),0,1):-1;}
 function drawPlayer(x,y,ghost){
-  const t=G.time,fd=w2sDir(RF().x,RF().y),flip=fd.x<0?-1:1,back=fd.y<-.35;
+  const t=G.time,fd=w2sDir(RF().x,RF().y),flip=PL.rfOff?(fd.x<0?-1:1):(PL.fl2=fd.x<-.18?-1:fd.x>.18?1:(PL.fl2||1)),back=PL.rfOff?fd.y<-.35:(PL.bk2=fd.y<-.42?true:fd.y>-.28?false:!!PL.bk2);
   const lk=S.look||{},ml=lk.sex===1,uni2=(lk.style||0)===2,UC2=LOOK.uni[lk.outfit]||LOOK.uni[0],kyo=(lk.style||0)===4,KY=LOOK.kyo[lk.outfit]||LOOK.kyo[0],wk=WPN(),one=wk!=='dag'&&wk!=='ds',rng=wk==='bow'||wk==='staff',hc=LOOK.hair[lk.hair]||LOOK.hair[0],oc=LOOK.outfit[lk.outfit]||LOOK.outfit[0],ec=LOOK.eye[lk.eye]||LOOK.eye[0],furry=lk.face===1,hood=(lk.style||0)!==1,wux2=(lk.style||0)===3,HD=kyo?{c:KY.c,d:KY.d}:(lk.style||0)===2?{c:'#f3f1f5',d:'#d2cdd8'}:wux2?(LOOK.wux[lk.outfit]||LOOK.wux[0]):LOOK.hood[lk.outfit]||LOOK.hood[0];
   const rc=RB_COL[Math.min(S.rebirth,5)],glow=rc==='#ece6f3'?'#b48cff':rc;
   const mv=PL.moving,mk=clamp(PL.mvk??(mv?1:0),0,1),ph=PL.walk*13,walk=Math.sin(ph)*mk,su=swingU(),aS=one?1:PL.side>0?1:-1,env=su<0?SW_ENV[0]:kfI(SW_ENV,su),Lg=(rng?0:1)*env.L*(mv?.35:1),
@@ -2861,6 +2868,10 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.21-4',d:'2026.12.21',t:'자동 사냥 이동 개선 · 안정성 점검',s:'자동 사냥 중 캐릭터가 갑자기 뒤로 돌았다 돌아오던 문제를 고쳤어요. 길찾기가 매끄러워졌어요.',L:[
+    ['🏃 자동 사냥 이동',['자동 사냥 중 캐릭터가 한 번씩 뒤로 돌았다가 다시 돌아오던 문제를 고쳤어요.','골드·아이템과 몬스터 사이를 번갈아 노리며 왔다 갔다 하지 않아요. 가까운 골드는 저절로 끌려오니 굳이 돌아가지 않아요.','몬스터를 잡은 직후 다음 목표를 바로 정해서, 잠깐 엉뚱한 방향으로 몸을 돌리지 않아요.','길찾기가 더 자주 갱신되고 곧게 걸어서 사냥이 조금 빨라졌어요. 대신 필요한 경험치를 조금 올려서 성장 속도는 전과 비슷해요.']],
+    ['🎨 화면',['2D 캐릭터가 위아래로 움직일 때 좌우로 자꾸 뒤집히던 현상을 줄였어요.']],
+    ['🔧 안정성',['4직업 장시간 자동 사냥, 균열, 월드 보스, 대전, 환생, 저장·불러오기, 메뉴 전체를 다시 점검했어요.']]]},
   {v:'2026.12.21-3',d:'2026.12.21',t:'월드 보스 · 균열 · 장비 강화',s:'월드 보스(짝수 시 정각 30분), 3분 도전 던전 균열, 장비 강화(+15)가 추가됐어요. 패치노트 탭과 채팅 날짜·시간 표시도 생겼어요.',L:[
     ['🐲 월드 보스',['매일 짝수 시 정각(0·2·4…22시)에 나타나 30분 동안 머물러요.','모든 사냥꾼이 보스 체력 하나를 함께 깎아요. 기여도는 내 전투력 기준이라 레벨이 낮아도 똑같이 도울 수 있어요.','쓰러뜨리면 참여자 모두 골드·영혼석·희귀 이상 장비를 받아요. 기여 1~3위는 영혼석을 더 받고, 1위는 장비를 1개 더 받아요.','못 잡고 시간이 끝나도 참여 보상을 받아요.','쓰러져도 15초 뒤 다시 들어갈 수 있고, 기여도는 그대로 남아요.','출현 10분 전·출현·처치 소식이 채팅에 떠요.','로그인해야 참여할 수 있어요 (Lv.10부터).']],
     ['🌀 균열',['3분 동안 최대한 깊이 내려가는 도전 던전이에요.','몬스터를 잡아 게이지를 채우면 균열 수호자가 나타나고, 수호자를 잡으면 다음 단계로 넘어가요.','시작 단계는 역대 최고 기록+1단계까지 고를 수 있어요.','하루 3번 무료, 그다음부터는 💎3이 들어요 (Lv.10부터).','돌파한 단계만큼 골드·영혼석·장비를 받고, 이번 주 최고 기록을 넘으면 💎3을 더 받아요.','주간 랭킹이 있고, 다음 주에 지난주 순위 보상을 받아요 (1위 💎30·전설급 장비, 2위 💎20, 3위 💎15, 그 외 💎5+기록÷5).']],
@@ -3628,7 +3639,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.21-3';let UPD=null;
+const BUILD='2026.12.21-4';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 function updCheck(auto){if(!FB_CONFIG||!/^https?:$/.test(location.protocol)||/claude/i.test(location.hostname))return;
