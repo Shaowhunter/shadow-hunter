@@ -290,14 +290,14 @@ const ADJ={atk:'날카로운',atkPct:'잔혹한',crit:'치명적인',critDmg:'�
 const RW1=['피의','폭풍','어둠의','망자의','서리','독사의','광기의','달빛','재앙의','유령','핏빛','침묵의'];
 const RW2={weapon:['송곳니','발톱','가시','칼날','독침'],helm:['왕관','가면','두건','면갑'],armor:['외피','장막','갑주','망토'],gloves:['손아귀','주먹','손길','악력'],boots:['걸음','질주','발굽','도약'],ring:['고리','인장','매듭','눈동자'],amulet:['부적','심장','눈','징표']};
 const UNIQ=[
-  {name:'달그림자',slot:'weapon',st:l=>({atkPct:40+Math.round(l*1.5),crit:6,aspd:15,ll:4})},
+  {name:'달그림자',slot:'weapon',st:l=>({atkPct:45+Math.round(l*1.75),crit:6,aspd:15,ll:4,critDmg:Math.round(l*.25)})},
   {name:'피의 계약',slot:'gloves',st:l=>({atk:4+Math.round(l*.8),ll:6,aspd:10,str:8})},
   {name:'바람걸음',slot:'boots',st:l=>({ms:25,dodge:8,dex:6+Math.round(l*.3),hp:10+l*3})},
   {name:'밤의 장막',slot:'armor',st:l=>({hpPct:20,dodge:6,vit:10,hp:10+l*3})},
-  {name:'천리안 복면',slot:'helm',st:l=>({mf:50,crit:5,hp:15+l*3})},
+  {name:'천리안 복면',slot:'helm',st:l=>({mf:50,crit:7,hp:20+Math.round(l*3.5),hpPct:8})},
   {name:'망자의 속삭임',slot:'amulet',st:l=>({critDmg:50+l,crit:5,xp:12})},
-  {name:'용기사의 인장',slot:'ring',st:l=>({petAtk:60,petHp:40,gold:30})},
-  {name:'황금 탐욕',slot:'ring',st:l=>({gold:80,mf:30,atk:3+Math.round(l*.5)})}];
+  {name:'용기사의 인장',slot:'ring',st:l=>({petAtk:60+Math.round(l*.5),petHp:40,gold:30,critDmg:20+Math.round(l*.7),hpPct:8})},
+  {name:'황금 탐욕',slot:'ring',st:l=>({gold:80,mf:30,atk:3+Math.round(l*.5),critDmg:15+Math.round(l*.75)})}];
 const LEGEND=[
   {name:'천뢰의 마도서',slot:'weapon',st:l=>({atkPct:60+Math.round(l*1.8),ene:12+Math.round(l*.45),critDmg:50,crit:6})},
   {name:'명계의 대낫',slot:'weapon',st:l=>({atkPct:70+Math.round(l*2),critDmg:60,ll:5,str:10+Math.round(l*.4)})},
@@ -305,18 +305,24 @@ const LEGEND=[
   {name:'천뢰의 성갑',slot:'armor',st:l=>({hpPct:30,def:10+l*3,dodge:6,vit:12+Math.round(l*.4)})},
   {name:'고룡의 비늘장갑',slot:'gloves',st:l=>({aspd:20,petAtk:60,atk:6+Math.round(l*.9),crit:6})},
   {name:'그림자 질주',slot:'boots',st:l=>({ms:30,dodge:10,dex:12+Math.round(l*.4),xp:15})},
-  {name:'에인션트의 심장',slot:'amulet',st:l=>({petAtk:80,petHp:80,critDmg:50,xp:20})},
-  {name:'시간을 삼킨 반지',slot:'ring',st:l=>({atkPct:35,aspd:15,gold:60,mf:40})}];
+  {name:'에인션트의 심장',slot:'amulet',st:l=>({petAtk:80+Math.round(l*.5),petHp:80,critDmg:60+Math.round(l*1.35),hpPct:12,xp:20})},
+  {name:'시간을 삼킨 반지',slot:'ring',st:l=>({atkPct:35+Math.round(l*.2),aspd:15,critDmg:25+Math.round(l*1.15),crit:5,gold:60,mf:40})}];
+// 세트 효과는 착용한 세트 장비의 평균 아이템 레벨(L)에 따라 커져요
 const SETS={
-  shadow:{name:'어둠추적자',bonus:[[2,{aspd:15}],[3,{crit:8,critDmg:80}]],desc:['2세트: 공격 속도 +15%','3세트: 치명타 확률 +8%, 치명타 피해 +80%']},
-  beast:{name:'용기사',bonus:[[2,{petAtk:50}],[3,{petAtk:80,petHp:80,xp:15}]],desc:['2세트: 드래곤 공격력 +50%','3세트: 드래곤 공격력 +80%, 드래곤 생명력 +80%, 경험치 +15%']}};
+  shadow:{name:'어둠추적자',bonus:[[2,L=>({aspd:15,hpPct:5})],[3,L=>({crit:8,critDmg:80+Math.round(L*.2),hpPct:5})]],desc:[L=>'2세트: 공격 속도 +15%, 생명력 +5%',L=>`3세트: 치명타 확률 +8%, 치명타 피해 +${80+Math.round(L*.2)}%, 생명력 +5%`]},
+  beast:{name:'용기사',bonus:[[2,L=>({petAtk:50,hpPct:10})],[3,L=>({petAtk:80,petHp:80,xp:15,atkPct:35+Math.round(L*1.05)})]],desc:[L=>'2세트: 드래곤 공격력 +50%, 생명력 +10%',L=>`3세트: 드래곤 공격력 +80%, 드래곤 생명력 +80%, 경험치 +15%, 공격력 +${35+Math.round(L*1.05)}%`]}};
+const setL=id=>{let n=0,t=0;for(const sl of SLOT_KEYS){const it=S.equip[sl];if(it&&it.set===id){n++;t+=it.ilvl;}}return n?Math.round(t/n):0;};
 const SET_PIECES=[
-  {set:'shadow',slot:'helm',name:'어둠추적자의 두건',st:l=>({dex:5+Math.round(l*.3),hp:10+l*2})},
-  {set:'shadow',slot:'armor',name:'어둠추적자의 경갑',st:l=>({dodge:5,hp:8+l*2})},
-  {set:'shadow',slot:'gloves',name:'어둠추적자의 손길',st:l=>({crit:4,atk:2+Math.round(l*.5)})},
-  {set:'beast',slot:'ring',name:'용기사의 고리',st:l=>({petAtk:20,str:4+Math.round(l*.2)})},
-  {set:'beast',slot:'amulet',name:'용기사의 송곳니',st:l=>({petHp:30,vit:5+Math.round(l*.3)})},
-  {set:'beast',slot:'boots',name:'용기사의 발자국',st:l=>({ms:12,hp:10+l*2})}];
+  {set:'shadow',slot:'helm',name:'어둠추적자의 두건',st:l=>({dex:5+Math.round(l*.3),hp:12+Math.round(l*3)})},
+  {set:'shadow',slot:'armor',name:'어둠추적자의 경갑',st:l=>({dodge:5,hp:12+Math.round(l*3),def:5+Math.round(l*1.5),hpPct:8})},
+  {set:'shadow',slot:'gloves',name:'어둠추적자의 손길',st:l=>({crit:4,atk:4+Math.round(l*.6),aspd:6})},
+  {set:'beast',slot:'ring',name:'용기사의 고리',st:l=>({petAtk:20+Math.round(l*.3),str:4+Math.round(l*.2),critDmg:15+Math.round(l*.6)})},
+  {set:'beast',slot:'amulet',name:'용기사의 송곳니',st:l=>({petHp:30,vit:5+Math.round(l*.3),critDmg:25+Math.round(l*.8)})},
+  {set:'beast',slot:'boots',name:'용기사의 발자국',st:l=>({ms:18,hp:15+Math.round(l*2.8),dex:6+Math.round(l*.3)})}];
+// 이름이 정해진 장비(세트·유니크·전설)는 불러올 때 새 수치로 맞춰요: 약해지는 능력치는 없고, 따로 붙은 옵션도 그대로 남아요
+const TPL={};for(const [r,L] of [[3,SET_PIECES],[4,UNIQ],[5,LEGEND]])for(const x of L)TPL[r+'|'+x.name]=x;
+function itemFix(it){if(!it||!it.st)return it;if(it.rd)return raidFix(it);const x=TPL[it.r+'|'+String(it.name||'').replace(/^고대 /,'')];if(!x||x.slot!==it.slot)return it;
+  const st=x.st(it.ilvl),m=it.anc?1.3:1;for(const k in st)it.st[k]=Math.max(it.st[k]||0,Math.round(st[k]*m));return it;}
 
 const MON=[
   {d:'skel',n:'해골 병사',i:'💀',hp:1,dmg:1,sp:70,r:0,sz:16,f:1},
@@ -574,6 +580,7 @@ function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if
   s.q=Object.assign({day:'',daily:[],dbonus:0,main:0,ach:{}},o.q||{});s.q.ach=Object.assign({},s.q.ach||{});s.rebirth=clamp(s.rebirth|0,0,RB_MAX);{const g=o.pg||{};s.pg={lv:Math.max(0,g.lv|0),xp:Math.max(0,+g.xp||0),pts:Math.max(0,g.pts|0),a:{}};for(const c of PG_C)s.pg.a[c.k]=clamp((g.a||{})[c.k]|0,0,c.max);}
   s.pets=(o.pets||[]).map(cleanDragon).filter(Boolean);if(!s.pets.some(p=>p.id===s.activePet))s.activePet=s.pets[0]?s.pets[0].id:0;if(Array.isArray(o.sup))supClean(s);else supAuto(s);
   s.diff=clamp(s.diff|0,0,2);s.dUnl=clamp(s.dUnl|0,0,2);if(s.diff>s.dUnl)s.diff=s.dUnl;s.dg=[0,1,2].map(d=>{const g=(o.dg||[])[d]||{};return{f:Math.max(1,g.f|0),m:Math.max(1,g.m|0)};});s.dg[s.diff]={f:s.floor,m:s.maxFloor};s.best=[0,1,2].map(d=>Math.max(1,((o.best||[])[d])|0,s.dg[d].m));s.deep=Math.max(0,o.deep|0);s.hw={w:Math.max(0,(o.hw&&o.hw.w)|0),f:Math.max(0,(o.hw&&o.hw.f)|0)};
+  {const f=it=>{if(!it||!it.st)return;if(it.rd)raidFix(it,it.rd.t===2?raidLv(2,s):0);else itemFix(it);};(s.inv||[]).forEach(f);for(const k in s.equip||{})f(s.equip[k]);}
   s.skills=Object.assign(newSave().skills,o.skills||{});{const own=new Set(CLS_SK[s.cls].map(x=>x.k)),f=CLS[s.cls].first;let rf=0;for(const k in s.skills){const v=+s.skills[k];if(!isFinite(v)||v<0){s.skills[k]=0;continue;}s.skills[k]=v;if(!own.has(k)&&v>0){rf+=v;s.skills[k]=0;}}if(!(s.skills[f]>0)){s.skills[f]=1;rf--;}s.skillPts=Math.max(0,(+s.skillPts||0)+rf);}
   return s;}catch(e){}return null;}
 function newAcct(){return{v:3,ss:SEASON,cur:0,slots:Array(NSLOT).fill(null),savedAt:0};}
@@ -599,7 +606,7 @@ function calc(){
     for(const k in it.st)add(k,it.st[k]*am);
     if(it.rf&&it.rf.k)add(it.rf.k,it.rf.v*am);
     if(it.set)sc[it.set]=(sc[it.set]||0)+1;}
-  for(const id in sc){SETS[id].bonus.forEach(([n,st])=>{if(sc[id]>=n)for(const k in st)add(k,st[k]);});}
+  for(const id in sc){const L=setL(id);SETS[id].bonus.forEach(([n,f])=>{if(sc[id]>=n){const st=f(L);for(const k in st)add(k,st[k]);}});}
   const g=k=>a[k]||0,sk=S.skills,rb=S.rbUp,pa=k=>(S.pg&&S.pg.a&&S.pg.a[k])|0;
   const str=S.stats.str+g('str'),dex=S.stats.dex+g('dex'),vit=S.stats.vit+g('vit'),ene=S.stats.ene+g('ene');
   const flat=3+S.lv*.8+g('atk');
@@ -2915,7 +2922,7 @@ function tabChar(){
   h+=`<div class="card"><b>세부 능력치</b><div class="stats" style="margin-top:6px">${D.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>`;
   return h;}
 function setSummary(){const ids=Object.keys(P.sets||{});if(!ids.length)return'';
-  return ids.map(id=>{const s=SETS[id],n=P.sets[id];return `<div class="setinfo"><b style="color:${RAR[3].c}">${s.name} 세트 ${n}/${s.n||3}</b>${s.desc.map((d,i)=>`<div class="${n>=s.bonus[i][0]?'g':'sub'}">${d}</div>`).join('')}</div>`;}).join('');}
+  return ids.map(id=>{const s=SETS[id],n=P.sets[id];return `<div class="setinfo"><b style="color:${RAR[3].c}">${s.name} 세트 ${n}/${s.n||3}</b>${s.desc.map((d,i)=>`<div class="${n>=s.bonus[i][0]?'g':'sub'}">${d(setL(id))}</div>`).join('')}</div>`;}).join('');}
 function isUp(it){return scoreWith(it.slot,it)>gearScore()*1.005;}
 function tabEquip(){
   let h=`<div class="card"><div class="row"><b>착용 장비</b><span>전투력 <b style="color:var(--gold)">${powerTxt()}</b></span></div><div class="sub">초당 피해 ${P.dps.toFixed(1)} · 생명력 ${fmt(P.maxHp)}</div>
@@ -2941,7 +2948,7 @@ function itemHTML(it){
   if(it.def)h+=`<div class="ibase">방어력 ${Math.round(it.def*em)}${en?` <small class="g">(+${en*6}%)</small>`:''}</div>`;
   for(const k in it.st)h+=`<div class="aff">${statLine(k,en?r1(it.st[k]*am):it.st[k])}</div>`;
   if(it.rf&&it.rf.k)h+=`<div class="aff rfl">🔁 ${statLine(it.rf.k,en?r1(it.rf.v*am):it.rf.v)}${it.rf.top?' <b>최상급</b>':''}</div>`;
-  if(it.set){const s=SETS[it.set],n=P.sets[it.set]||0;h+=`<div class="setinfo"><b style="color:${RAR[3].c}">${s.name} 세트 (착용 ${n}/${s.n||3})</b>${s.desc.map((d,i)=>`<div class="${n>=s.bonus[i][0]?'g':'sub'}">${d}</div>`).join('')}</div>`;}
+  if(it.set){const s=SETS[it.set],n=P.sets[it.set]||0,L=setL(it.set)||it.ilvl;h+=`<div class="setinfo"><b style="color:${RAR[3].c}">${s.name} 세트 (착용 ${n}/${s.n||3})</b>${s.desc.map((d,i)=>`<div class="${n>=s.bonus[i][0]?'g':'sub'}">${d(L)}</div>`).join('')}</div>`;}
   return h+'</div>';}
 function showItem(id){
   const eq=SLOT_KEYS.find(s=>S.equip[s]&&S.equip[s].id===id),it=eq?S.equip[eq]:S.inv.find(x=>x.id===id);if(!it)return;
@@ -3241,7 +3248,7 @@ const WB_D={n:'월드 보스',ic:'🐲',c:'#ff7a5a',off:0,hp:1.3,dmg:1.2,xp:1.5,
 let WBI={bid:0,docs:[],tot:0,at:0,err:''};
 function wbWin(t){t=t||Date.now();const k=Math.floor((t+9*3600e3)/WB_EVERY),bid=k*WB_EVERY-9*3600e3;
   return{k,bid,end:bid+WB_LEN,active:t<bid+WB_LEN,next:bid+WB_EVERY,boss:WB_LIST[k%WB_LIST.length],nboss:WB_LIST[(k+1)%WB_LIST.length]};}
-const wbDeadNow=w=>(WBI.bid===w.bid&&WBI.tot>=WB_POOL)||!!(S&&S.wb&&S.wb.bid===w.bid&&S.wb.k);
+const wbDeadNow=w=>(WBI.bid===w.bid&&WBI.tot>=WB_POOL-.005)||!!(S&&S.wb&&S.wb.bid===w.bid&&S.wb.k);
 const wbHot=()=>{const w=wbWin();return w.active&&!wbDeadNow(w);};
 const wbClaimOK=()=>{const W=S&&S.wb;return!!(W&&!W.cl&&W.u>=WB_MIN&&(W.k||Date.now()>=W.bid+WB_LEN)&&!(MODE==='wb'));};
 function genArena(){const m=new Uint8Array(MW*MH).fill(1),cx=MW>>1,cy=MH>>1;
@@ -3287,7 +3294,7 @@ async function wbPush(force){const W=S&&S.wb;if(!W||!ON.user||!ON.db||ON.ro||!ON
 async function wbPoll(){if(!ON.db||!ON.user||WBI.busy)return;const w=wbWin();WBI.busy=1;
   try{const q=await tmo(ON.db.collection('wbd').where('bid','==',w.bid).get());const L=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.bid===w.bid).sort((a,b)=>(+b.u||0)-(+a.u||0));
     WBI={bid:w.bid,docs:L,tot:L.reduce((a,x)=>a+(+x.u||0),0),at:Date.now(),err:''};
-    if(WBI.tot>=WB_POOL&&S.wb&&S.wb.bid===w.bid)S.wb.k=1;
+    if(WBI.tot>=WB_POOL-.005&&S.wb&&S.wb.bid===w.bid)S.wb.k=1;
     if(MODE==='wb'&&WB.bid===w.bid){WB.others=L.filter(x=>x.id!==ON.user.uid).reduce((a,x)=>a+(+x.u||0),0);wbHp();}}
   catch(e){WBI.err=/permission/.test(e.code||'')?'월드 보스 서버 설정이 아직 안 됐어요 · 운영자에게 알려 주세요 (보안 규칙 업데이트)':errTxt('월드 보스 정보를 불러오지 못했어요 ',e);}finally{WBI.busy=0;}
   bgRender('chal');}
@@ -3314,24 +3321,38 @@ const RAID_T=[
 const RAID_B={water:{n:'심해의 고룡',pre:'심해',am:'눈물'},fire:{n:'홍염의 고룡',pre:'홍염',am:'심장'},earth:{n:'대지의 고룡',pre:'대지',am:'핵'},wind:{n:'폭풍의 고룡',pre:'폭풍',am:'깃털'}};
 const RAID_D={n:'레이드',ic:'⚔️',c:'#ffb347',off:0,hp:1.6,dmg:.75,hz:4,xp:2,gold:2,mf:120,cap:0};
 const RAID_ETIME=300e3,RAID_REW=2,RAID_MIN=.004,RAID_SLOTS=['weapon','helm','armor','amulet'];
+const R4=L=>15+Math.round(L*.25);
 for(const e of RAID_EL){const B=RAID_B[e],E=ELM[e],W=ELM[BEATS[e]];
   STAT_LBL['res_'+e]=[E.n+' 속성 저항','%'];STAT_LBL['el_'+e]=[E.n+' 속성 공격',''];
-  SETS['r_'+e]={name:B.n,n:4,bonus:[[2,{['res_'+e]:20,hpPct:10}],[4,{['el_'+e]:1,atkPct:15}]],
-    desc:[`2세트: ${E.n} 속성 저항 +20%, 생명력 +10%`,`4세트: 공격에 ${E.ic} ${E.n} 속성 부여 (${W.ic} ${W.n} 몬스터에게 피해 +60%), 공격력 +15%`]};}
+  SETS['r_'+e]={name:B.n,n:4,bonus:[[2,L=>({['res_'+e]:20,hpPct:10})],[4,L=>({['el_'+e]:1,atkPct:R4(L)})]],
+    desc:[L=>`2세트: ${E.n} 속성 저항 +20%, 생명력 +10%`,L=>`4세트: 공격에 ${E.ic} ${E.n} 속성 부여 (${W.ic} ${W.n} 몬스터에게 피해 +60%), 공격력 +${R4(L)}%`]};}
 let RD=null,RDI={w:0,docs:[],tot:{},at:0,busy:0,err:''},RSEL='fire',RDcl=0;
 const raidKey=(e,t,k)=>`${e}_${t}_${k}`;
 function raidBossHp(ef){const lv=ef*2;return (12+lv*10)*(1+lv*BAL.hpG)*BAL.hpK*20*RAID_D.hp;}
-const raidPool=t=>raidBossHp(RAID_T[t].ef)*RAID_T[t].N;
+// 장비 상향에 맞춘 보스 체력: 진행 중인 주를 건드리지 않게 2026.12.28(월) 0시 초기화부터 적용
+const RAID_N2=[1200,4000,16000],RAID_W2=2974;
+const raidPool=t=>Math.round(raidBossHp(RAID_T[t].ef)*(kstWeek()>=RAID_W2?RAID_N2[t]:RAID_T[t].N));
+// 기여도는 정수로 올리기 때문에 합계가 아주 조금 모자랄 수 있어요: 그만큼은 토벌로 봐요
+const raidDown1=(tot,p)=>tot>=p-Math.max(50,p*1e-6);
 function raidS(){const w=kstWeek();let R=S.raid;if(!R||R.w!==w){R=S.raid={w,c:{},rw:{},got:{},pend:[]};}if(!S.rfr)S.rfr={};return R;}
 function raidInst(e,t){const p=raidPool(t),t1=(RDI.w===kstWeek()&&RDI.tot[raidKey(e,t,1)])||0,t2=(RDI.w===kstWeek()&&RDI.tot[raidKey(e,t,2)])||0;
-  if(t1<p)return{k:1,tot:t1,pool:p};if(t2<p)return{k:2,tot:t2,pool:p};return{k:0,tot:p,pool:p};}
+  if(!raidDown1(t1,p))return{k:1,tot:t1,pool:p};if(!raidDown1(t2,p))return{k:2,tot:t2,pool:p};return{k:0,tot:p,pool:p};}
 function raidSlotName(e,slot){const B=RAID_B[e];return slot==='weapon'?`${B.pre}의 송곳니`:slot==='helm'?`${B.pre}의 왕관`:slot==='armor'?`${B.pre}의 비늘갑옷`:`${B.pre}의 ${B.am}`;}
-function genRaidItem(e,t,slot){const T=RAID_T[t],l=T.ilvl,q=T.q,it={id:S.nid++,ilvl:l,r:3,st:{},slot,icon:SLOT_ICON[slot],set:'r_'+e,rd:{el:e,t}};
-  it.name=`${T.n} · ${raidSlotName(e,slot)}`;setBase(it,l,1.25*q);const R=v=>Math.round(v*q);
-  if(slot==='weapon')Object.assign(it.st,{atkPct:R(50+l*.2),critDmg:R(40),str:R(8+l*.06),dex:R(8+l*.06),ene:R(8+l*.06)});
-  else if(slot==='helm')Object.assign(it.st,{hp:R(40+l*5),crit:R(5),vit:R(8+l*.05),['res_'+e]:R(12)});
-  else if(slot==='armor')Object.assign(it.st,{hpPct:R(18),vit:R(10+l*.08),['res_'+e]:R(15)});
-  else Object.assign(it.st,{critDmg:R(50),atkPct:R(20),petAtk:R(40),['res_'+e]:R(8)});
+// 레이드 장비는 고대 전설과 같은 기준(1.3배, 신화는 1.36배)으로 만들고, 신화는 내 헬 최고 층에 맞춰 아이템 레벨이 올라가요 (최소 150층)
+const RAID_Q=[1.3,1.3,1.36],RAID_BM=1.82;
+const hellTop=s=>{s=s||S;return Math.max((s.best&&s.best[2])|0,(s.dg&&s.dg[2]&&s.dg[2].m)|0);};
+const raidLv=(t,s)=>t===2?Math.max(RAID_T[2].ilvl,(hellTop(s)+60)*2):RAID_T[t].ilvl;
+function raidSt(e,slot,l,t){const o=slot==='weapon'?{atkPct:55+l*1.85,critDmg:50,crit:3,str:8+l*.32,ene:10+l*.42}
+  :slot==='helm'?{hp:30+l*4,hpPct:14,crit:7,vit:8+l*.3,str:4+l*.12,ene:8+l*.36,['res_'+e]:12}
+  :slot==='armor'?{hpPct:25,def:10+l*2.8,vit:10+l*.35,dodge:5,['res_'+e]:15}
+  :{critDmg:50+l*1.15,atkPct:20+l*.15,petAtk:40+l*.3,hpPct:6,['res_'+e]:8};
+  for(const k in o)o[k]=Math.round(o[k]*(k.startsWith('res_')?1:RAID_Q[t]));return o;}
+// 예전 레이드 장비를 새 수치로 (강화·재련·고대 옵션은 그대로)
+function raidFix(it,lv){if(!it||!it.rd||it.rv===2)return it;const {el,t}=it.rd,l0=it.ilvl,l=Math.max(l0,lv||0),oq=[1,1.2,1.45][t],m=RAID_BM/(1.25*oq);
+  if(it.minD){const k=m*(3+l*1.1)/(3+l0*1.1);it.minD=Math.round(it.minD*k);it.maxD=Math.round(it.maxD*k);}if(it.def)it.def=Math.round(it.def*m*(2+l*.9)/(2+l0*.9));
+  it.ilvl=l;const st=raidSt(el,it.slot,l,t),a=it.anc?1.3:1;for(const k in st)it.st[k]=Math.max(it.st[k]||0,Math.round(st[k]*a));it.rv=2;return it;}
+function genRaidItem(e,t,slot){const T=RAID_T[t],l=raidLv(t),it={id:S.nid++,ilvl:l,r:3,st:{},slot,icon:SLOT_ICON[slot],set:'r_'+e,rd:{el:e,t},rv:2};
+  it.name=`${T.n} · ${raidSlotName(e,slot)}`;setBase(it,l,RAID_BM);Object.assign(it.st,raidSt(e,slot,l,t));
   if(Math.random()<ANC_P)makeAnc(it);return it;}
 function raidEnter(e,t){if(MODE)return;const T=RAID_T[t],R=raidS();
   if(!ON.user||!ON.db||!ON.loaded){toast('레이드는 로그인해야 참여할 수 있어요','#ff9a9a');return;}if(ON.ro){toast('보기 전용이라 참여할 수 없어요','#ff9a9a');return;}
@@ -3345,7 +3366,7 @@ function raidEnter(e,t){if(MODE)return;const T=RAID_T[t],R=raidS();
 function spawnRaid(){const cx=((MW>>1)+.5)*TILE,cy=((MH>>1)+.5)*TILE,e=RD.e;
   const m=makeMon({n:RD.name,i:ELM[e].ic,d:'dr_'+e+'_3',hp:1,dmg:1,sp:44,r:0,sz:56},cx,cy,{boss:true});m.rd=1;m.el=e;m.r=58;m.ps=1.15;m.burstT=3;
   G.mons.push(m);G.boss=m;RD.boss=m;raidHp();G.haz=[];}
-function raidHp(){if(!RD)return;const m=RD.boss;if(!m||m.dead)return;m.maxHp=RD.pool;m.hp=Math.max(0,RD.pool-RD.others-RD.my);if(m.hp<=0&&live()){RD.remote=1;killMon(m);}}
+function raidHp(){if(!RD)return;const m=RD.boss;if(!m||m.dead)return;m.maxHp=RD.pool;m.hp=Math.max(0,RD.pool-RD.others-RD.my);if(raidDown1(RD.others+RD.my,RD.pool))m.hp=0;if(m.hp<=0&&live()){RD.remote=1;killMon(m);}}
 function raidAdds(){const b=RD.boss;if(!b||b.dead)return;if(G.mons.filter(x=>!x.dead&&!x.rd).length>=12)return;const types=MON.filter(t=>t.f<=EF()).slice(-5);
   for(let i=0;i<4;i++){const a=Math.random()*6.283,r=rand(150,240);let x=b.x+Math.cos(a)*r,y=b.y+Math.sin(a)*r;if(solidAt(x,y)){x=b.x;y=b.y+70;}
     const m=makeMon(pick(types),x,y,{elite:i===0});m.el=RD.e;m.aggro=true;G.mons.push(m);}burst(b.x,b.y,20,ELM[RD.e].c);}
@@ -3397,9 +3418,9 @@ function raidReward(key){const R=raidS();if(R.got[key])return null;const[e,ts]=k
   S.rfr[e]=(S.rfr[e]|0)+frag;const gold=Math.round(120*(2+T.ef*3.2)*P.goldM*(1+t*.5)),soul=T.soul+(mvp?5:0);S.gold+=gold;S.soul+=soul;giveItems(items);S.st.raid=(S.st.raid||0)+1;saveGame();
   return{items,lines:[`이번 주 ${ELM[e].n} ${T.n} 레이드 보상 ${R.rw[rk]}/${RAID_REW}${rank<99?` · 기여 ${rank}위${mvp?' 🏅 MVP':''}`:''}`,`🧩 ${ELM[e].n} 조각 +${frag} (보유 ${S.rfr[e]})`,`🪙 +${fmt(gold)} · 💎 +${soul}`,items.length?'<b class="g">✨ 속성 세트 장비 획득!</b>':'<span class="sub">장비가 안 나와서 조각을 더 받았어요</span>']};}
 function raidClaims(){const R=raidS();return R.pend.filter(key=>{if(R.got[key])return false;const[e,ts,ks]=key.split('_'),t=+ts,k=+ks,p=raidPool(t);
-  return RDI.w===R.w&&(RDI.tot[key]||0)>=p&&(R.c[key]||0)>=p*RAID_MIN&&(R.rw[e+'_'+ts]|0)<RAID_REW&&!(MODE==='raid'&&RD&&RD.key===key);});}
+  return RDI.w===R.w&&raidDown1(RDI.tot[key]||0,p)&&(R.c[key]||0)>=p*RAID_MIN&&(R.rw[e+'_'+ts]|0)<RAID_REW&&!(MODE==='raid'&&RD&&RD.key===key);});}
 async function raidPush(force){const R=S&&S.raid;if(!R||!ON.user||!ON.db||ON.ro||!ON.loaded)return;if(MODE==='raid'&&RD)R.c[RD.key]=RD.my;
-  const c={};for(const k in R.c)c[k]=Math.round(R.c[k]);const sig=JSON.stringify(c);if(!force&&sig===RDI.ps)return;RDI.ps=sig;
+  const c={};for(const k in R.c)c[k]=Math.ceil(R.c[k]);const sig=JSON.stringify(c);if(!force&&sig===RDI.ps)return;RDI.ps=sig;
   try{await tmo(ON.db.collection('rdd').doc(ON.user.uid).set({w:R.w,c,name:ON.name,cls:S.cls,lv:S.lv,at:Date.now()}));}catch(e){RDI.err=/permission/.test(e.code||'')?'레이드 서버 설정이 아직 안 됐어요 · 운영자에게 알려 주세요 (보안 규칙 업데이트)':errTxt('레이드 기록을 올리지 못했어요 ',e);}}
 async function raidPoll(){if(!ON.db||!ON.user||RDI.busy)return;const w=kstWeek();RDI.busy=1;
   try{const q=await tmo(ON.db.collection('rdd').where('w','==',w).get());const L=q.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.w===w&&x.c&&typeof x.c==='object');
@@ -3427,8 +3448,8 @@ function raidHTML(){const R=raidS(),e=RSEL,E=ELM[e],W=ELM[BEATS[e]],L=ELM[Object
   const cl=raidClaims();if(cl.length)h+=`<div class="btns"><button class="btn gold" data-act="rdclaim">🎁 레이드 보상 받기 (${cl.length})</button></div>`;
   if(RDI.err)h+=`<div class="sub r">${esc(RDI.err)}</div>`;if(!on)h+=`<div class="sub r" style="margin-top:4px">레이드는 로그인해야 참여할 수 있어요</div>`;
   h+=`<details style="margin-top:8px"><summary><b>🧩 ${E.n} 조각 교환</b> <span class="sub">(보유 ${S.rfr[e]|0})</span></summary>
-    <div class="sub" style="margin:4px 0">${SETS['r_'+e].desc.join('<br>')}</div>
-    ${RAID_T.map((T,t)=>`<div class="row" style="margin-top:6px"><b style="color:${T.c}">${T.ic} ${T.n}</b><span class="sub">조각 ${T.cost}개 · 아이템 레벨 ${T.ilvl}</span></div>
+    <div class="sub" style="margin:4px 0">${SETS['r_'+e].desc.map(d=>d(setL('r_'+e)||raidLv(2))).join('<br>')}</div>
+    ${RAID_T.map((T,t)=>`<div class="row" style="margin-top:6px"><b style="color:${T.c}">${T.ic} ${T.n}</b><span class="sub">조각 ${T.cost}개 · 아이템 레벨 ${raidLv(t)}${t===2?' (내 헬 최고 층 기준)':''}</span></div>
       <div class="btns">${RAID_SLOTS.map(sl=>`<button class="btn sm" data-act="rdbuy" data-k="${e}" data-n="${t}" data-s="${sl}" ${(S.rfr[e]|0)>=T.cost?'':'disabled'}>${SLOT_ICON[sl]} ${raidSlotName(e,sl).split('의 ')[1]}</button>`).join('')}</div>`).join('')}</details>
     <div class="sub" style="margin-top:8px;line-height:1.6">상성: 💧물 → 🔥불 → 🌪️바람 → 🪨대지 → 💧물 (화살표 쪽을 이겨요). 4세트를 맞추면 그 속성 공격이 붙어서 약한 고룡에게 피해가 크게 늘어요. 상성 속성 드래곤을 데려가도 유리해요. 고룡은 장판 공격을 써요: 🔥화염 낙하 · 💧해일(고룡 가까이 또는 멀리 피하기) · 🪨지진 · 🌪️쫓아오는 회오리.</div></div>`;
   return h;}
@@ -3458,6 +3479,11 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.23-1',d:'2026.12.23',t:'장비 밸런스 (레이드 장비 상향·세트·유니크·전설)',s:'레이드 장비를 크게 올리고, 층이 올라가도 약하게 남던 전설·유니크·세트 장비를 다시 맞췄어요. 갖고 있던 장비도 함께 바뀌어요.',L:[
+    ['⚔️ 레이드 장비 상향',['일반은 헬 30층, 영웅은 헬 80층 고대 전설과 비슷해졌어요.','신화는 4세트를 모으면 같은 아이템 레벨의 고대 전설보다 좋아요.','신화 장비의 아이템 레벨은 내 헬 최고 층에 맞춰 올라가요 (최소 헬 150층).','갖고 있던 레이드 장비도 새 수치로 바뀌고, 신화는 지금 내 최고 층에 맞춰졌어요.']],
+    ['💍 전설·유니크 상향',['시간을 삼킨 반지: 치명타 피해가 아이템 레벨에 따라 크게 올라요. 치명타 확률 +5%도 붙었어요.','에인션트의 심장: 치명타 피해와 드래곤 공격력이 아이템 레벨에 따라 올라요.','달그림자 · 천리안 복면 · 용기사의 인장 · 황금 탐욕도 올렸어요.']],
+    ['🟢 세트 장비 상향',['어둠추적자·용기사 세트의 장비 수치를 올렸어요.','3세트 효과가 착용한 세트 장비의 아이템 레벨에 따라 커져요.','어둠추적자는 공격형, 용기사는 드래곤과 생명력을 함께 챙기는 세트예요.']],
+    ['📌 알아 두세요',['약해진 장비는 없어요. 강화·재련·고대 옵션도 그대로예요.','장비가 강해진 만큼 레이드 보스 체력이 12월 28일(월) 0시 초기화부터 올라요 (일반 2배, 영웅 2.7배, 신화 4배).','레이드 보스를 토벌했는데 마지막 일격을 넣은 사람 말고는 보상 버튼이 안 뜰 때가 있던 문제를 고쳤어요.','거래소에서 헬 240층보다 깊은 곳에서 나온 장비의 아이템 레벨이 600으로 깎이던 문제를 고쳤어요.']]]},
   {v:'2026.12.22-6',d:'2026.12.22',t:'드래곤 개편 (연동 공격력·보조 드래곤·먹이기)',s:'드래곤이 주인과 함께 강해지고, 출전하지 않는 드래곤도 보조로 도와요. 남는 드래곤은 먹여서 성장률을 올릴 수 있어요.',L:[
     ['🐉 주인과 함께 강해지는 드래곤',['출전 드래곤이 주인의 초당 피해와 생명력 일부를 이어받아요. 공격·방어 성장률, 진화 단계, 레벨이 높을수록 많이 받아요.','4초마다 브레스를 뿜어 넓은 범위에 2.5배 피해를 줘요. 일반 공격도 터지면서 주변 적에게 절반 피해를 주고, 진화할수록 범위가 넓어져요.','레이드 보스에게는 드래곤 피해가 40%만 들어가요. 월드 보스와 대전도 드래곤이 강해진 만큼 맞춰 조정했어요.']],
     ['🤝 보조 드래곤 3칸',['출전하지 않는 드래곤을 3마리까지 보조로 둘 수 있어요. 같은 종은 한 마리만 돼요.','🔥 공격력 · 💧 생명력 · 🪨 방어력 · 🌪️ 이동 속도와 회피 · ❄️ 받는 피해 감소 · ⚡ 치명타 확률과 피해 · ☠️ 보스 피해(레이드 제외) · 🐲 경험치와 골드','성장률·레벨·진화가 높을수록 효과가 커지고, 보조 드래곤도 경험치를 40% 받아요.','쓰던 드래곤은 자동으로 배치해 뒀어요. 드래곤 탭에서 바꿀 수 있어요.']],
@@ -4045,13 +4071,13 @@ async function loadMarket(){if(!ON.user)return;
 async function loadMine(){if(!ON.user)return;
   try{const q=await tmo(ON.db.collection('market').where('seller','==',ON.user.uid).limit(50).get());ON.mine=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.status!=='claimed'&&x.ss===SEASON).sort((a,b)=>(b.ts||0)-(a.ts||0));}catch(e){ON.err='거래소 오류: '+(e.code||e.message);}onRefresh();}
 const num=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?clamp(v,a,b):d;},txt=(v,n)=>String(v??'').replace(/[<>&"']/g,'').slice(0,n);
-function cleanItem(o){if(!o||!SLOT_KEYS.includes(o.slot))return null;const it={id:0,slot:o.slot,name:txt(o.name,40)||'장비',r:Math.round(num(o.r,0,5,0)),ilvl:Math.round(num(o.ilvl,1,600,1)),icon:txt(o.icon,4)||SLOT_ICON[o.slot],st:{}};
+function cleanItem(o){if(!o||!SLOT_KEYS.includes(o.slot))return null;const it={id:0,slot:o.slot,name:txt(o.name,40)||'장비',r:Math.round(num(o.r,0,5,0)),ilvl:Math.round(num(o.ilvl,1,4000,1)),icon:txt(o.icon,4)||SLOT_ICON[o.slot],st:{}};
   if(o.minD!=null){it.minD=Math.round(num(o.minD,1,1e5,1));it.maxD=Math.max(it.minD,Math.round(num(o.maxD,1,1e5,it.minD)));}
   if(o.def!=null)it.def=Math.round(num(o.def,0,1e5,0));
-  for(const k in(o.st||{}))if(STAT_LBL[k])it.st[k]=Math.round(num(o.st[k],0,['hp','def','atk'].includes(k)?1e5:2000,0));
+  for(const k in(o.st||{}))if(STAT_LBL[k])it.st[k]=Math.round(num(o.st[k],0,['hp','def','atk'].includes(k)?1e6:2e4,0));
   if(o.set&&SETS[o.set])it.set=o.set;const en=Math.round(num(o.en,0,15,0));if(en)it.en=en;
   if(o.rd&&RAID_EL.includes(o.rd.el)&&[0,1,2].includes(o.rd.t))it.rd={el:o.rd.el,t:o.rd.t};if(o.anc)it.anc=1;
-  if(o.rf&&STAT_LBL[o.rf.k])it.rf={k:o.rf.k,v:Math.round(num(o.rf.v,0,['hp','def','atk'].includes(o.rf.k)?1e5:2000,0)),top:o.rf.top?1:0};return it;}
+  if(o.rf&&STAT_LBL[o.rf.k])it.rf={k:o.rf.k,v:Math.round(num(o.rf.v,0,['hp','def','atk'].includes(o.rf.k)?1e6:2e4,0)),top:o.rf.top?1:0};if(o.rv===2)it.rv=2;return itemFix(it);}
 function cleanPet(o){return null;if(!o||!Object.prototype.hasOwnProperty.call(SPEC,o.sp))return null;const sp=SPEC[o.sp],st4=x=>({atk:num(x&&x.atk,0,1e5,0),def:num(x&&x.def,0,1e5,0),hp:num(x&&x.hp,0,1e6,0),agi:num(x&&x.agi,0,1e5,0)});
   const p={id:0,sp:o.sp,name:txt(o.name,12)||sp.n,lv:Math.round(num(o.lv,1,MAXLV,1)),xp:0,rb:Math.round(num(o.rb,0,1,0)),rbG:Math.round(num(o.rbG,0,.4,0)*100)/100,grade:['S','A','B','C'].includes(o.grade)?o.grade:'C',base:st4(o.base),rbB:st4(o.rbB),gr:st4(o.gr),
     ups:Math.round(num(o.ups,0,999,0)),good:Math.round(num(o.good,0,999,0)),gsum:num(o.gsum,0,1e5,0)};
@@ -4381,7 +4407,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.22-6';let UPD=null;
+const BUILD='2026.12.23-1';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 function updCheck(auto){if(!FB_CONFIG||!/^https?:$/.test(location.protocol)||/claude/i.test(location.hostname))return;
