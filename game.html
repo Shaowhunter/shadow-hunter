@@ -174,6 +174,8 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
 .dexc{background:#120d18;border:1px solid #2d2438;border-radius:9px;text-align:center;padding:6px 2px;font-size:11px}
 .dexc span{display:block;font-size:24px}
 .dexc.unk{opacity:.55}
+.sqg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0}.sqb{background:#120d18;border:1.5px solid #2d2438;border-radius:10px;color:inherit;font:inherit;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:92px;font-size:11.5px}.sqb.on{border-color:var(--good)}.sqb small{color:var(--sub);font-size:11px}.sqp{font-size:24px;color:#6a5a80;height:40px;line-height:40px}
+.fdr{border-bottom:1px solid #2a2036;padding:7px 4px;align-items:center}.fdr.on{background:rgba(255,212,71,.08)}.fdb{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom));background:var(--panel);padding:10px 0 calc(16px + env(safe-area-inset-bottom));margin-bottom:calc(-16px - env(safe-area-inset-bottom));z-index:1}
 .sw{width:36px;height:36px;border-radius:50%;border:2px solid #4a3d5a;padding:0}
 .sw.on{border-color:#fff;box-shadow:0 0 0 2px var(--acc)}
 #updBar{position:fixed;top:calc(env(safe-area-inset-top) + 6px);left:50%;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:8px;background:rgba(20,12,30,.96);border:1.5px solid var(--gold);border-radius:12px;padding:6px 8px 6px 12px;font-size:13px;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.6);white-space:nowrap}
@@ -347,16 +349,35 @@ const GRADE_C=Object.fromEntries(GRD.map(x=>[x.g,x.c]));
 const DU={atk:2.2,def:1.4,agi:1.1,hp:9},DBASE={hp:60,atk:10,def:6,agi:12},DFIX=[{hp:350,atk:50,def:30,agi:15},{hp:550,atk:80,def:50,agi:25},{hp:800,atk:120,def:75,agi:35}];
 const DRAGON_FL={4:'earth',8:'water',12:'wind',16:'fire',24:'ice',28:'thunder',30:'poison'};
 const RR_MAX=10,RR_COST=2,RR_PLUS=5,DR_COST={normal:15,el:40},DSTAT=['atk','def','agi'],DLBL={atk:'공',def:'방',agi:'순'};
+const gradeOf=v=>(GRD.find(x=>v>=x.lo-1e-9)||GRD[GRD.length-1]).g;
 function rollGrade(){let r=Math.random()*100;for(const x of GRD){r-=x.w;if(r<0)return x;}return GRD[GRD.length-1];}
 function rollRates(){const rt={},gd={};for(const k of DSTAT){const x=rollGrade();gd[k]=x.g;rt[k]=Math.round(rand(x.lo,x.hi-.001)*100)/100;}return{rt,gd};}
 const rtSum=p=>Math.round((p.rt.atk+p.rt.def+p.rt.agi)*100)/100,S_RT=6;
 const rtSumS=(v,dec)=>{const d=+(v-S_RT).toFixed(dec);return ` <small class="${d>0?'g':d<0?'r':'sub'}" style="font-size:10.5px">(S급 ${S_RT.toFixed(dec)} 기준 ${d>0?'+':d<0?'':'±'}${d.toFixed(dec)})</small>`;};
 function mkDragon(id,s){const sp=SPEC[id],r=rollRates(),base={};for(const k of['hp','atk','def','agi'])base[k]=Math.round(DBASE[k]*sp.m[k]*rand(.7,1)*10)/10;
-  return{id:s.nid++,sp:id,name:sp.n,lv:1,xp:0,rb:0,rt:r.rt,gd:r.gd,base,rbB:{hp:0,atk:0,def:0,agi:0},acc:{hp:0,atk:0,def:0,agi:0},rr:0,rrMax:RR_MAX};}
-function giveDragon(s,id,src){if(s.pets.length>=MAXPET)return null;const p=mkDragon(id,s);s.pets.push(p);s.dex[id]=1;if(!s.activePet)s.activePet=p.id;return p;}
+  return{id:s.nid++,sp:id,name:sp.n,lv:1,xp:0,rb:0,rt:r.rt,gd:r.gd,base,rbB:{hp:0,atk:0,def:0,agi:0},acc:{hp:0,atk:0,def:0,agi:0},rr:0,rrMax:RR_MAX,lk:0,fd:{atk:0,def:0,agi:0}};}
+function giveDragon(s,id,src){if(s.pets.length>=MAXPET)return null;const p=mkDragon(id,s);s.pets.push(p);s.dex[id]=1;if(!s.activePet)s.activePet=p.id;supTry(s,p);return p;}
+// 보조 드래곤: 출전하지 않아도 속성마다 다른 효과를 줘요 (같은 종은 한 마리만)
+const SUP_N=3,SUP_XP=.4,SUPE={fire:{k:'atk',n:'공격력',v:5},water:{k:'hp',n:'생명력',v:6},earth:{k:'def',n:'방어력',v:8},wind:{k:'ms',n:'이동 속도',v:4,k2:'dodge',n2:'회피',v2:1.2},ice:{k:'dr',n:'받는 피해',v:3,neg:1},thunder:{k:'cr',n:'치명타 확률',v:2,k2:'cd',n2:'치명타 피해',v2:8},poison:{k:'boss',n:'보스 피해(레이드 제외)',v:5},normal:{k:'xp',n:'경험치·골드',v:5}};
+const supQ=p=>(rtSum(p)/S_RT)*(.5+.5*p.lv/MAXLV)*(1+.25*p.rb);
+function supTry(s,p){if(!Array.isArray(s.sup))s.sup=[];if(p.id===s.activePet||s.sup.length>=SUP_N||s.sup.includes(p.id))return false;const used=s.sup.map(id=>(s.pets.find(x=>x.id===id)||{}).sp);if(used.includes(p.sp))return false;s.sup.push(p.id);return true;}
+function supAuto(s){s.sup=[];for(const p of [...s.pets].sort((a,b)=>supQ(b)-supQ(a)))if(s.sup.length<SUP_N)supTry(s,p);}
+function supClean(s){const seen=new Set();s.sup=(Array.isArray(s.sup)?s.sup:[]).map(x=>x|0).filter(id=>{const p=s.pets.find(x=>x.id===id);if(!p||id===s.activePet||seen.has(p.sp))return false;seen.add(p.sp);return true;}).slice(0,SUP_N);}
+function supSum(){const o={};for(const id of S.sup||[]){const p=S.pets.find(x=>x.id===id);if(!p||id===S.activePet)continue;const e=SUPE[p.sp],q=supQ(p);o[e.k]=(o[e.k]||0)+e.v*q;if(e.k2)o[e.k2]=(o[e.k2]||0)+e.v2*q;}return o;}
+const supTxt=p=>{const e=SUPE[p.sp],q=supQ(p),f=(n,v,neg)=>`${n} ${neg?'-':'+'}${(v*q).toFixed(1)}%`;return f(e.n,e.v,e.neg)+(e.k2?' · '+f(e.n2,e.v2):'');};
+// 먹이기: 남는 드래곤을 먹이면 성장률이 올라요. 재설정해도 먹인 몫(fd)은 남아요
+const FEED_K=.02,FEED_CAP=.6,FEED_MAX=2.2,FEED_XP=.5,DR_FREE={normal:3,el:8};
+const feedable=(t,f)=>f.id!==t.id&&f.id!==S.activePet&&!f.lk&&!(S.sup||[]).includes(f.id),feedDear=f=>f.rb>0||f.lv>=30||DSTAT.some(k=>f.gd[k]==='S');
+const petXpSum=p=>{let x=p.xp;for(let l=1;l<p.lv;l++)x+=petNeed(l);return x;};
+function feedCalc(t,L){const g={atk:0,def:0,agi:0},rt={},fd=t.fd||{};let xp=0;for(const f of L){const w=FEED_K*(f.sp===t.sp?2:1)*(1+f.rb);for(const k of DSTAT)g[k]+=f.rt[k]*w;xp+=petXpSum(f)*FEED_XP;}
+  for(const k of DSTAT){g[k]=Math.max(0,Math.min(g[k],FEED_CAP-(fd[k]||0)));rt[k]=Math.max(t.rt[k],Math.min(FEED_MAX,Math.round((t.rt[k]+g[k])*1000)/1000));}return{g,rt,xp:Math.round(xp)};}
+function feedDo(t,L){const c=feedCalc(t,L),sp=SPEC[t.sp],n=t.lv-1;t.fd=t.fd||{atk:0,def:0,agi:0};
+  for(const k of DSTAT){const d=c.rt[k]-t.rt[k];t.fd[k]=Math.round((t.fd[k]+c.g[k])*1000)/1000;t.acc[k]+=d*DU[k]*sp.m[k]*n;if(k==='def')t.acc.hp+=d*DU.hp*sp.m.hp*n;t.rt[k]=c.rt[k];t.gd[k]=gradeOf(c.rt[k]);}
+  const ids=new Set(L.map(f=>f.id));S.pets=S.pets.filter(x=>!ids.has(x.id));const l0=t.lv;if(t.lv<MAXLV){t.xp+=c.xp;petLvUp(t);}return{c,lv:t.lv-l0};}
+function petLvUp(p){let n=0;while(p.lv<MAXLV&&p.xp>=petNeed(p.lv)){p.xp-=petNeed(p.lv);p.lv++;petGain(p);n++;}if(p.lv>=MAXLV)p.xp=0;return n;}
 function cleanDragon(o){if(!o||!SPEC[o.sp])return null;const n=num,st4=x=>({hp:n(x&&x.hp,0,1e6,0),atk:n(x&&x.atk,0,1e6,0),def:n(x&&x.def,0,1e6,0),agi:n(x&&x.agi,0,1e6,0)}),rt={},gd={};
   for(const k of DSTAT){rt[k]=n(o.rt&&o.rt[k],.3,2.5,1);gd[k]=GRADE_C[o.gd&&o.gd[k]]?o.gd[k]:'D';}
-  return{id:o.id|0,sp:o.sp,name:txt(o.name||SPEC[o.sp].n,12),lv:clamp(o.lv|0,1,MAXLV),xp:n(o.xp,0,1e9,0),rb:clamp(o.rb|0,0,3),rt,gd,base:st4(o.base),rbB:st4(o.rbB),acc:st4(o.acc),rr:clamp(o.rr|0,0,999),rrMax:clamp(o.rrMax|0,0,999)||RR_MAX};}
+  return{id:o.id|0,sp:o.sp,name:txt(o.name||SPEC[o.sp].n,12),lv:clamp(o.lv|0,1,MAXLV),xp:n(o.xp,0,1e9,0),rb:clamp(o.rb|0,0,3),rt,gd,base:st4(o.base),rbB:st4(o.rbB),acc:st4(o.acc),rr:clamp(o.rr|0,0,999),rrMax:clamp(o.rrMax|0,0,999)||RR_MAX,lk:o.lk?1:0,fd:{atk:n(o.fd&&o.fd.atk,0,FEED_CAP,0),def:n(o.fd&&o.fd.def,0,FEED_CAP,0),agi:n(o.fd&&o.fd.agi,0,FEED_CAP,0)}};}
 const THEMES=[
   {n:'흙빛 동굴',el:'earth',floor:'#3e3329',floor2:'#46392e',top:'#221a14',wl:'#6c5642',wr:'#4c3c2e',mortar:'#261d16',moss:'rgba(95,115,62,.28)',dk:.9,dc:'8,5,10',amb:'dust',pk:['rock','bones','pebble','rock','stal','skull'],mons:['skel','wolf','bat','spider','ghoul','dokk'],gm:{cave:4,hall:2,rooms:1}},
   {n:'망자의 묘실',el:'poison',floor:'#2f333c',floor2:'#363b47',top:'#16181f',wl:'#5a647c',wr:'#3e4658',mortar:'#1a1d26',moss:null,dk:.92,dc:'4,6,14',amb:'fog',pk:['skull','candle','urn','bones','skull','candle'],mons:['skel','ghoul','wraith','bat','demon'],gm:{rooms:4,maze:2,radial:1}},
@@ -543,7 +564,7 @@ let memStore=null;
 function newSave(){return{v:1,nid:2,lv:1,xp:0,statPts:0,skillPts:0,stats:{str:5,dex:10,vit:8,ene:5},
   skills:Object.assign(ALL_SK(),{reap:1}),cls:'scy',ss:SEASON,gold:30,potions:5,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:3,hs:3,sex:0},cos:{},soul:0,frag:0,q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
   equip:{weapon:{id:1,slot:'weapon',name:'낡은 카타르',r:0,ilvl:1,minD:5,maxD:10,st:{},icon:'🗡️'},helm:null,armor:null,gloves:null,boots:null,ring:null,amulet:null},
-  inv:[],pets:[],activePet:0,dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},
+  inv:[],pets:[],activePet:0,sup:[],dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},
   opt:{ra:[1,2,0,0,0,0],mini:true,autoNext:true,autoStat:true,preset:'str',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true},auto:false,kills:0,tut:0};}
 function saveGame(){if(!S)return;S.savedAt=Date.now();if(!ACC)ACC=newAcct();ACC.slots[ACC.cur]=S;persistAcct();ACC.savedAt=S.savedAt;}
 function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if(!o||o.v!==1||o.ss!==SEASON)return null;const d=newSave(),s=Object.assign(d,o);
@@ -551,7 +572,7 @@ function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if
   s.look=Object.assign({hair:0,outfit:0,eye:0,face:0,style:0,hs:0,sex:0},o.look||{});if(!s.look.sex&&s.look.hs>3)s.look.hs=0;s.cos=Object.assign({},o.cos||{});if(s.look.style===4&&!s.cos.kyo)s.look.style=0;
   s.cls=CLS[o.cls]?o.cls:'scy';s.rbUp=Object.assign(newSave().rbUp,o.rbUp||{});s.soul=o.soul||0;s.frag=o.frag||0;s.st=Object.assign({},o.st||{});s.dgot=Object.assign({},o.dgot||{});
   s.q=Object.assign({day:'',daily:[],dbonus:0,main:0,ach:{}},o.q||{});s.q.ach=Object.assign({},s.q.ach||{});s.rebirth=clamp(s.rebirth|0,0,RB_MAX);{const g=o.pg||{};s.pg={lv:Math.max(0,g.lv|0),xp:Math.max(0,+g.xp||0),pts:Math.max(0,g.pts|0),a:{}};for(const c of PG_C)s.pg.a[c.k]=clamp((g.a||{})[c.k]|0,0,c.max);}
-  s.pets=(o.pets||[]).map(cleanDragon).filter(Boolean);if(!s.pets.some(p=>p.id===s.activePet))s.activePet=s.pets[0]?s.pets[0].id:0;
+  s.pets=(o.pets||[]).map(cleanDragon).filter(Boolean);if(!s.pets.some(p=>p.id===s.activePet))s.activePet=s.pets[0]?s.pets[0].id:0;if(Array.isArray(o.sup))supClean(s);else supAuto(s);
   s.diff=clamp(s.diff|0,0,2);s.dUnl=clamp(s.dUnl|0,0,2);if(s.diff>s.dUnl)s.diff=s.dUnl;s.dg=[0,1,2].map(d=>{const g=(o.dg||[])[d]||{};return{f:Math.max(1,g.f|0),m:Math.max(1,g.m|0)};});s.dg[s.diff]={f:s.floor,m:s.maxFloor};s.best=[0,1,2].map(d=>Math.max(1,((o.best||[])[d])|0,s.dg[d].m));s.deep=Math.max(0,o.deep|0);s.hw={w:Math.max(0,(o.hw&&o.hw.w)|0),f:Math.max(0,(o.hw&&o.hw.f)|0)};
   s.skills=Object.assign(newSave().skills,o.skills||{});{const own=new Set(CLS_SK[s.cls].map(x=>x.k)),f=CLS[s.cls].first;let rf=0;for(const k in s.skills){const v=+s.skills[k];if(!isFinite(v)||v<0){s.skills[k]=0;continue;}s.skills[k]=v;if(!own.has(k)&&v>0){rf+=v;s.skills[k]=0;}}if(!(s.skills[f]>0)){s.skills[f]=1;rf--;}s.skillPts=Math.max(0,(+s.skillPts||0)+rf);}
   return s;}catch(e){}return null;}
@@ -601,6 +622,8 @@ function calc(){
     petHpM:1+g('petHp')/100+rb.pet*.1,
     mpRegen:(2+ene*.08)*(1+sv('manaf')*.1),
     poison:sv('poison')*.12};
+  {const U=supSum(),m=k=>1+(U[k]||0)/100;P.minD=Math.round(P.minD*m('atk'));P.maxD=Math.round(P.maxD*m('atk'));P.maxHp=Math.round(P.maxHp*m('hp'));P.def=Math.round(P.def*m('def'));P.ms=Math.min(MS_CAP,P.ms*m('ms'));P.dodge=Math.min(40,P.dodge+(U.dodge||0));
+   P.crit=Math.min(75,P.crit+(U.cr||0));P.critDmg+=U.cd||0;P.xpM+=(U.xp||0)/100;P.goldM+=(U.xp||0)/100;P.supDr=Math.min(25,U.dr||0);P.supBoss=U.boss||0;}
   P.dps=((P.minD+P.maxD)/2)*(1+P.crit/100*(P.critDmg/100-1))*P.aspd;
   P.res={};for(const e of ['water','fire','earth','wind'])P.res[e]=Math.min(60,g('res_'+e));P.atkEl=['water','fire','earth','wind'].find(e=>g('el_'+e)>0)||null;
 }
@@ -610,8 +633,13 @@ let GT=0,DLOG=[],RETR=null,MODE='',RFT=null,WB=null,SIMQ=0,MQ=[];
 const live=()=>state==='play'||state==='menu';
 const menuOpen=()=>!$('#menu').classList.contains('hidden');
 const petNeed=l=>Math.round(need(l)*.8);
+// 드래곤은 주인의 초당 피해 일부를 이어받아요: 공격 성장률·진화·레벨이 높을수록 많이 (레벨이 낮아도 절반은 받아요)
+const PET_INH=.27,PET_INHP=.25,PET_EV=[1,1.12,1.24,1.36],PET_BR=4,PET_SPL=[30,40,50,60],PET_PW=.25,PET_RAID=.4,petRate=agi=>Math.min(3,.8+agi*.012);
+const petInhQ=(p,k)=>(p.rt[k]/2)*PET_EV[p.rb]*(.5+.5*Math.min(1,p.lv/Math.max(20,S.lv)));
+const petInh=p=>P.dps*PET_INH*petInhQ(p,'atk')*Math.min(2,Math.sqrt(P.petM))/2,petInhH=p=>P.maxHp*PET_INHP*petInhQ(p,'def');
+const petDpsOf=p=>{const st=petStatsOf(p);return st.atk*petRate(st.agi);};
 function petStatsOf(p,raw){const m=1,b=p.rbB||{},v=k=>p.base[k]+(b[k]||0)+p.acc[k],am=raw?1:P.petM,hm=raw?1:P.petHpM;return{
-  atk:Math.round(v('atk')*m*am),def:Math.round(v('def')*m),hp:Math.round(v('hp')*m*hm),agi:Math.round(v('agi')*m)};}
+  atk:Math.round(v('atk')*m*am+(raw?0:petInh(p))),def:Math.round(v('def')*m),hp:Math.round(v('hp')*m*hm+(raw?0:petInhH(p))),agi:Math.round(v('agi')*m)};}
 function petGain(p){const sp=SPEC[p.sp],o={};for(const k of DSTAT){const e=p.rt[k]*DU[k]*sp.m[k]*rand(.85,1.15);o[k]=e;p.acc[k]+=e;}const h=p.rt.def*DU.hp*sp.m.hp*rand(.85,1.15);p.acc.hp+=h;o.hp=h;p.last=o;return o;}
 function petSRef(p){const sp=SPEC[p.sp],L=p.lv-1,b=p.rbB||{},r={};for(const k of DSTAT)r[k]=Math.round(DBASE[k]*sp.m[k]+(b[k]||0)+2*DU[k]*sp.m[k]*L);r.hp=Math.round(DBASE.hp*sp.m.hp+(b.hp||0)+2*DU.hp*sp.m.hp*L);return r;}
 function rbCarry(p){if(p.rb>0)return{hp:0,atk:0,def:0,agi:0};const st=petStatsOf(p,true),ref=petSRef(p),o={};for(const k of['hp','atk','def','agi'])o[k]=Math.max(0,st[k]-ref[k]);return o;}
@@ -638,10 +666,10 @@ function genItem(l,r){
   it.icon=SLOT_ICON[it.slot];return it;}
 const itemValue=it=>Math.round((4+it.ilvl*1.5)*RAR[it.r].v*(1+(it.en|0)*.2)*(it.anc?2:1));
 function statLine(k,v){const L=STAT_LBL[k]||[k,''];return `${L[0]} +${v}${L[1]}`;}
-function power(){let pd=0;const p=S.pets.find(x=>x.id===S.activePet);if(p){const st=petStatsOf(p);pd=st.atk*Math.min(3,.8+st.agi*.012)*.7;}return(P.dps+pd)*Math.pow(P.maxHp,.6);}
+function power(){let pd=0;const p=S.pets.find(x=>x.id===S.activePet);if(p)pd=petDpsOf(p)*PET_PW;return(P.dps+pd)*Math.pow(P.maxHp,.6);}
 const powerTxt=()=>fmt(power()/10);
 // 자동 장착용 점수: 전투력에 방어력(현재 층 몬스터 기준 피해 감소)과 회피까지 넣어 실제로 버티는 힘을 반영해요
-function gearScore(){let pd=0;const p=S.pets.find(x=>x.id===S.activePet);if(p){const st=petStatsOf(p);pd=st.atk*Math.min(3,.8+st.agi*.012)*.7;}
+function gearScore(){let pd=0;const p=S.pets.find(x=>x.id===S.activePet);if(p)pd=petDpsOf(p)*PET_PW;
   let lv=40;try{lv=Math.max(20,EF()*2);}catch(e){}const df=P.def,dr=df/(df+40+lv*8),eh=P.maxHp/Math.max(.05,(1-dr)*(1-Math.min(40,P.dodge)/100));
   return(P.dps+pd)*Math.pow(eh,.6);}
 function scoreWith(slot,item,fn){const old=S.equip[slot];S.equip[slot]=item;calc();const sc=(fn||gearScore)();S.equip[slot]=old;calc();return sc;}
@@ -827,7 +855,7 @@ function spawnPet(){const p=S.pets.find(x=>x.id===S.activePet);if(!p){PET=null;S
   petStat=petStatsOf(p);PET={...petSpot(),r:9,hp:petStat.hp,maxHp:petStat.hp,atkT:0,dead:0,ref:p,lunge:0};}
 function refreshPet(){if(!PET)return;petStat=petStatsOf(PET.ref);const ratio=PET.maxHp?PET.hp/PET.maxHp:1;PET.maxHp=petStat.hp;PET.hp=Math.min(PET.maxHp,PET.maxHp*ratio);}
 function addPet(spId,src){const p=giveDragon(S,spId,src);if(!p){toast(`드래곤 보관함이 가득 찼어요 (최대 ${MAXPET}마리)`,'#ff9a9a');return null;}const sp=SPEC[spId];
-  toast(`🐉 ${sp.n} 헤츨링을 얻었어요! · 성장률 ${DSTAT.map(k=>DLBL[k]+' '+p.rt[k].toFixed(1)).join(' ')}`,sp.el?ELM[sp.el].c:'#c9a6ff',true);if(!PET&&S.activePet===p.id)spawnPet();saveGame();return p;}
+  toast(`🐉 ${sp.n} 헤츨링을 얻었어요! · 성장률 ${DSTAT.map(k=>DLBL[k]+' '+p.rt[k].toFixed(1)).join(' ')}${S.sup.includes(p.id)?' · 빈 보조 칸에 배치했어요':''}`,sp.el?ELM[sp.el].c:'#c9a6ff',true);if(!PET&&S.activePet===p.id)spawnPet();if(S.sup.includes(p.id)){calc();refreshPet();}saveGame();return p;}
 function grantFloorDragon(f){const el=DRAGON_FL[f];if(!el)return;const key=S.diff+':'+el;if(S.dgot[key])return;
   if(S.pets.length>=MAXPET){toast(`🐉 드래곤 보관함이 가득 차서 ${SPEC[el].n}을(를) 받지 못했어요 · 보관함을 비우고 이 층을 다시 클리어하세요`,'#ff9a9a',true);return;}
   S.dgot[key]=1;const p=addPet(el,'floor');if(p)setTimeout(()=>mqModal(`<div style="text-align:center"><img class="dimg big" src="${drgImg(el,0)}" alt=""><div class="iname" style="color:${ELM[el].c}">${SPEC[el].n} 헤츨링 획득!</div>
@@ -856,6 +884,7 @@ function hitMon(m,d,crit,src){
   if(m.pet){if(m.stun>0)return;if(m.hp-d<=m.maxHp*.2){d=Math.max(1,m.hp-m.maxHp*.15);m.hp-=d;m.hitFlash=.12;addText(m.x,m.y,fmt(d),crit?'#ffd447':'#ffffff',crit?17:12,crit,m.r*2+10);stunBeast(m);return;}}
   if(src==='pl'){if(S.skills.chill&&(m.slw>0||m.frz>0))d*=1+S.skills.chill*.04;if(S.cls==='dua'&&!m.boss)m.slw=Math.max(m.slw||0,1.2);}
   if(P.atkEl&&m.el&&src!=='pet'){if(BEATS[P.atkEl]===m.el)d*=1.6;else if(BEATS[m.el]===P.atkEl)d*=.85;}
+  if(m.boss&&P.supBoss&&!m.rd)d*=1+P.supBoss/100;if(m.rd&&src==='pet')d*=PET_RAID;
   if(m.rd&&RD){if(RD.dead)return;RD.my+=Math.min(d,Math.max(0,m.hp));}
   if(m.wb&&WB){if(WB.dead)return;WB.my+=Math.min(d,Math.max(0,m.hp))/WB.unit;}
   m.hp-=d;m.hitFlash=.12;
@@ -901,6 +930,7 @@ function gainXp(raw){
     if(S.lv===rbLv()&&S.rebirth<RB_MAX)toast(rbOK()?'환생할 수 있어요! 메뉴 → 환생':`환생 레벨 달성! 이번 생에서 헬 ${rbHell()}층까지 내려가면 환생할 수 있어요`,'#ff9ff0',true);
     for(let d=1;d<=S.dUnl;d++)if(S.lv===diffLv(d))toast(`${DIFF[d].ic} ${DIFF[d].n}에 들어갈 수 있어요! 메뉴 → 난이도`,DIFF[d].c,true);
     if(S.lv>=MAXLV){S.xp=0;toast(`최대 레벨 ${MAXLV} 달성!`,'#ff9ff0',true);}}
+  {const px=raw*.9*BAL.petXp*(1+S.rbUp.pet*.1)*pen*SUP_XP;let up=0;for(const id of S.sup||[]){const q=S.pets.find(x=>x.id===id);if(!q||q.lv>=MAXLV)continue;q.xp+=px;if(petLvUp(q)){up=1;if(q.lv>=MAXLV)toast(`🐉 ${q.name} Lv.${MAXLV} · 진화할 수 있어요!`,'#ffd447',true);}}if(up){calc();refreshPet();}}
   if(PET&&PET.dead<=0&&PET.ref.lv<MAXLV){const p=PET.ref;p.xp+=raw*.9*BAL.petXp*(1+S.rbUp.pet*.1)*pen;
     while(p.lv<MAXLV&&p.xp>=petNeed(p.lv)){p.xp-=petNeed(p.lv);p.lv++;petGain(p);refreshPet();PET.hp=PET.maxHp;addText(PET.x,PET.y,`드래곤 Lv.${p.lv}!`,'#7dffb0',14,true,50);if(p.lv>=MAXLV)toast(`🐉 ${p.name} Lv.${MAXLV} · 진화할 수 있어요!`,'#ffd447',true);}
     if(p.lv>=MAXLV)p.xp=0;}}
@@ -908,7 +938,7 @@ function damagePlayer(d,src){
   if(PL.inv>0||!live())return;
   if(Math.random()*100<P.dodge){addText(PL.x,PL.y,'회피','#bbbbbb',12,false,76);return;}
   if(src&&src.el&&P.res&&P.res[src.el])d*=1-P.res[src.el]/100;
-  const df=P.def*bm().def,dr=df/(df+40+src.lv*8);d*=1-dr;if(PL.shield>0){const a=Math.min(PL.shield,d);PL.shield-=a;d-=a;if(d<=0){addText(PL.x+rand(-8,8),PL.y,'보호막','#9fe0ff',11,false,74);return;}}PL.hp-=d;PL.hurt=.2;if(src.boss)G.shake=Math.max(G.shake,.22);
+  const df=P.def*bm().def,dr=df/(df+40+src.lv*8);d*=(1-dr)*(1-(P.supDr||0)/100);if(PL.shield>0){const a=Math.min(PL.shield,d);PL.shield-=a;d-=a;if(d<=0){addText(PL.x+rand(-8,8),PL.y,'보호막','#9fe0ff',11,false,74);return;}}PL.hp-=d;PL.hurt=.2;if(src.boss)G.shake=Math.max(G.shake,.22);
   addText(PL.x+rand(-8,8),PL.y,fmt(d),'#ff6a5a',13,false,74);
   if(PL.hp<=0){PL.hp=0;die();}}
 function damagePet(d,src){
@@ -1191,7 +1221,7 @@ function updatePet(dt){
   if(PET.dead>0){PET.dead-=dt;if(PET.dead<=0){PET.hp=PET.maxHp*.6;const p=petSpot();PET.x=p.x;PET.y=p.y;addText(PET.x,PET.y-12,'회복!','#9dffc4',12,true,48);}return;}
   {const ooc=G.time-(PET.hitT??-9)>3;PET.restCd=(PET.restCd||0)-dt;if(PET.rest>0){PET.rest-=dt;if(PET.hp>=PET.maxHp*.65)PET.rest=0;}
    PET.hp=Math.min(PET.maxHp,PET.hp+PET.maxHp*(PET.rest>0?.08:ooc?.06:.02)*dt);}
-  PET.atkT-=dt;PET.lunge-=dt;
+  PET.atkT-=dt;PET.lunge-=dt;PET.brT=(PET.brT??2)-dt;
   const st=petStat,sp=SPEC[PET.ref.sp],rng=1;
   let t=null,bd=1e9;
   if(!(PET.rest>0))for(const m of G.mons){if(m.dead||m.stun>0)continue;if(dist(m,PL)>360)continue;const d=dist(m,PET);if(d<bd&&(m.aggro||d<170)&&los(PET,m)){bd=d;t=m;}}
@@ -1199,14 +1229,16 @@ function updatePet(dt){
   const follow=()=>{const dir=(!seeP||dP>TILE*2)&&flowDir(PET)||norm(PL.x-PET.x,PL.y-PET.y);petMove(dir,spd*(dP>200?1.3:1),dt);};
   if(t){const reach=rng?185:PET.r+t.r+6;
     if(bd>reach)petMove(norm(t.x-PET.x,t.y-PET.y),spd,dt);
-    else if(PET.atkT<=0){PET.atkT=1/Math.min(3,.8+st.agi*.012);const crit=Math.random()<.1;const d=st.atk*rand(.85,1.15)*(crit?1.5:1);
-      if(rng){const a=Math.atan2(t.y-PET.y,t.x-PET.x),em=elMul(sp.el,t.el);G.projs.push({x:PET.x,y:PET.y-6,vx:Math.cos(a)*400,vy:Math.sin(a)*400,r:7+PET.ref.rb,life:.75,from:'pet',dmg:d*em,crit:crit||em>1.1,pierce:0,hit:new Set(),color:sp.el?ELM[sp.el].c:'#e8e4ff',kind:'dbreath',col:sp.el?ELM[sp.el].rgba:'rgba(230,225,255,',efx:sp.el});PET.lunge=.12;}
+    else if(PET.atkT<=0){PET.atkT=1/petRate(st.agi);const br=PET.brT<=0,rb=PET.ref.rb;if(br){PET.brT=PET_BR;addText(PET.x,PET.y-14,'브레스!',sp.el?ELM[sp.el].c:'#e8e4ff',12,true,50);}const crit=Math.random()<.1;const d=st.atk*rand(.85,1.15)*(crit?1.5:1);
+      if(rng){const a=Math.atan2(t.y-PET.y,t.x-PET.x),em=elMul(sp.el,t.el);G.projs.push({x:PET.x,y:PET.y-6,vx:Math.cos(a)*400,vy:Math.sin(a)*400,r:br?12+rb*2:7+rb,life:.75,from:'pet',spl:br?84+rb*12:PET_SPL[rb],br,dmg:d*em*(br?2.5:1),crit:crit||em>1.1,pierce:0,hit:new Set(),color:sp.el?ELM[sp.el].c:'#e8e4ff',kind:'dbreath',col:sp.el?ELM[sp.el].rgba:'rgba(230,225,255,',efx:sp.el});PET.lunge=.12;}
       else{hitMon(t,d,crit,'pet');PET.lunge=.12;}}
     else if(!seeP&&dP>120)follow();}
   else if(dP>70||!seeP)follow();
   // 벽에 걸렸는지 확인: 움직이려는데 거의 못 움직이면 주인 곁으로 날아와요
   PET.chk=(PET.chk||0)+dt;if(PET.chk>=.5){const stuck=PET.want>40&&PET.mvd<PET.want*.25;PET.stk=stuck?(PET.stk||0)+1:0;PET.chk=0;PET.mvd=0;PET.want=0;if(PET.stk>=2)petWarp();}
   if(dP>650||(dP>360&&!seeP&&(PET.far=(PET.far||0)+dt)>1.5)){PET.far=0;petWarp();}else if(seeP||dP<=360)PET.far=0;}
+function petSplash(p,m0){const k=p.br?1:.5;for(const m of G.mons){if(m===m0||m.dead||m.stun>0||p.hit.has(m)||dist(p,m)>=p.spl+m.r)continue;p.hit.add(m);hitMon(m,p.dmg*k,p.crit,'pet');if(p.br&&p.efx)dragonFx(m,p.efx);if(!G)return;}
+  if(p.br)G.fx.push({k:'boom',x:p.x,y:p.y,R:p.spl,life:.4,max:.4,c:p.col});else fxRing(p.x,p.y,p.spl,p.col,.22);}
 function dragonFx(m,el){if(m.dead)return;if(el==='ice')ccMon(m,0,1);else if(el==='thunder'&&Math.random()<.12)ccMon(m,.4,0,'기절');else if(el==='poison'&&!m.poison)applyPoison(m,petStat.atk*.5);else if(el==='wind'&&!m.boss){const n=norm(m.x-PET.x,m.y-PET.y);moveDir(m,n,600,.03);}}
 function monShoot(m,tgt,spd,mul,color){const a=Math.atan2(tgt.y-m.y,tgt.x-m.x);G.projs.push({x:m.x,y:m.y,vx:Math.cos(a)*spd,vy:Math.sin(a)*spd,r:6,life:2.2,from:'mon',dmg:m.dmg*mul,src:m,color});}
 function updateMons(dt){
@@ -1254,7 +1286,7 @@ function updateProjs(dt){
     else{for(const m of G.mons){if(m.dead||m.stun>0||p.hit.has(m))continue;if(dist(p,m)>=m.r+p.r)continue;
         p.hit.add(m);
         if(p.from==='pl'&&p.boom){p.dead=true;boomAt(p);break;}
-        if(p.from==='pl'){const[d,c]=roll(p.mul);hitMon(m,d,c,'pl');if(p.slw)ccMon(m,0,p.slw);if(p.stn&&Math.random()<p.stn)ccMon(m,.5*stunM(),0,'기절');}else{hitMon(m,p.dmg,p.crit,'pet');if(p.efx)dragonFx(m,p.efx);}
+        if(p.from==='pl'){const[d,c]=roll(p.mul);hitMon(m,d,c,'pl');if(p.slw)ccMon(m,0,p.slw);if(p.stn&&Math.random()<p.stn)ccMon(m,.5*stunM(),0,'기절');}else{hitMon(m,p.dmg,p.crit,'pet');if(p.efx)dragonFx(m,p.efx);if(p.spl)petSplash(p,m);}
         if(--p.pierce<0){p.dead=true;break;}}}}
   G.projs=G.projs.filter(p=>!p.dead);}
 function updateZones(dt){if(!G.zones)G.zones=[];for(const z of G.zones){z.t+=dt;
@@ -2778,7 +2810,7 @@ function drawMini(){
   dot(PL.x,PL.y,4,'#ffffff');}
 
 /* ---------- 퀘스트 ---------- */
-const MAXPET=20;
+const MAXPET=30;
 const QDESC={kill:n=>`몬스터 ${n}마리 처치`,elite:n=>`정예 몬스터 ${n}마리 처치`,boss:n=>`보스 ${n}회 처치`,item:n=>`마법 등급 이상 장비 ${n}개 줍기`,floor:n=>`다음 층으로 ${n}번 내려가기`,arena:n=>`대전 ${n}회 하기`};
 const QDAY=[{k:'kill',t:'몬스터 소탕',n:()=>ri(80,150)},{k:'elite',t:'정예 토벌',n:()=>ri(5,10)},{k:'item',t:'보물 사냥',n:()=>ri(8,15)},{k:'floor',t:'심층 탐사',n:()=>ri(3,5)},{k:'boss',t:'보스 사냥',n:()=>ri(1,2)}];
 const MAINQ=[];for(let d=0;d<3;d++)for(const f of(d<2?[5,10,15,20,25,30]:[10,20,30,40,50,60]))MAINQ.push({d,f,soul:d*3+2+Math.floor(f/10),gold:(60+f*20)*(d+1)});
@@ -2943,29 +2975,52 @@ const elTag=sp=>sp.el?`<span class="badge" style="background:${ELM[sp.el].c};col
 const stgTag=p=>`<span class="badge" style="background:${['#6f6680','#4a8ad0','#9a5ad0','#d0a020'][p.rb]}">${STAGE[p.rb]}</span>`;
 function tabPet(){
   let h=`<div class="card"><div class="row"><b>🐉 드래곤 둥지 ${S.pets.length}/${MAXPET}</b><span>💎 ${S.soul}</span></div>
-  <div class="sub" style="line-height:1.6">드래곤은 한 마리만 출전해요. 레벨이 오를 때마다 성장률만큼 공격·방어·순발이 오르고, 생명력은 방어 성장률을 따라요. 성장률 등급은 F ~ S이고, S는 1%예요.<br>속성 드래곤은 각 난이도에서 처음 클리어하면 받아요 (난이도마다 속성별 1마리) · ${Object.entries(DRAGON_FL).map(([f,e])=>`${ELM[e].ic}${f}층${f==30?' 보스':''}`).join(' · ')}</div>
+  <div class="sub" style="line-height:1.6">한 마리가 출전하고, 세 마리가 보조로 도와요. 출전 드래곤은 주인의 공격력 일부를 이어받아 함께 강해져요. 성장률 등급은 F ~ S이고, S는 1%예요. 남는 드래곤은 먹여서 성장률을 올릴 수 있어요.<br>속성 드래곤은 각 난이도에서 처음 클리어하면 받아요 (난이도마다 속성별 1마리) · ${Object.entries(DRAGON_FL).map(([f,e])=>`${ELM[e].ic}${f}층${f==30?' 보스':''}`).join(' · ')}</div>
   <div class="btns"><button class="btn sm" data-act="dprob">📊 확률표</button><button class="btn sm" data-act="delem">🔥 속성 상성</button><button class="btn sm" data-act="dshop">🥚 헤츨링 구매</button></div>
-  <div class="btns">${PSORT.map(([k,n])=>`<button class="btn sm ${petSort===k?'gold':''}" data-act="psort" data-k="${k}">${n}</button>`).join('')}</div></div>`;
+  <div class="btns" style="margin-top:4px">${PSORT.map(([k,n])=>`<button class="btn sm ${petSort===k?'gold':''}" data-act="psort" data-k="${k}">${n}</button>`).join('')}</div></div>`;
+  h+=squadHTML();
   const list=[...S.pets];
   if(petSort==='lv')list.sort((a,b)=>b.rb-a.rb||b.lv-a.lv);else if(petSort==='sum')list.sort((a,b)=>rtSum(b)-rtSum(a));
-  list.sort((a,b)=>(b.id===S.activePet)-(a.id===S.activePet));
+  const pr=p=>p.id===S.activePet?2:S.sup.includes(p.id)?1:0;list.sort((a,b)=>pr(b)-pr(a));
   const openId=petOpen===-1?S.activePet:petOpen;
-  for(const p of list){const sp=SPEC[p.sp],st=petStatsOf(p,true),ref=petSRef(p),act=p.id===S.activePet,open=openId===p.id;
-    h+=`<div class="card${act?' act':''}"><div class="row" data-act="popen" data-id="${p.id}" style="cursor:pointer;align-items:center"><div style="display:flex;gap:8px;align-items:center;min-width:0"><img class="dimg" src="${drgImg(p.sp,p.rb)}" alt=""><div style="min-width:0"><b>${esc(p.name)}</b> ${act?'<span class="badge" style="background:var(--good);color:#102018">출전</span>':''}<div class="sub">${stgTag(p)} ${elTag(sp)} Lv.${p.lv}</div><div class="sub">${rtHTML(p.rt,p.gd)}</div></div></div><span class="sub">${open?'▲':'▼'}</span></div>`;
-    if(open){const gs=petStatsOf(p),gear=gs.atk!==st.atk||gs.hp!==st.hp,left=p.rrMax-p.rr;
+  for(const p of list){const sp=SPEC[p.sp],st=petStatsOf(p,true),ref=petSRef(p),act=p.id===S.activePet,su=S.sup.includes(p.id),open=openId===p.id;
+    h+=`<div class="card${act?' act':''}"><div class="row" data-act="popen" data-id="${p.id}" style="cursor:pointer;align-items:center"><div style="display:flex;gap:8px;align-items:center;min-width:0"><img class="dimg" src="${drgImg(p.sp,p.rb)}" alt=""><div style="min-width:0"><b>${esc(p.name)}</b> ${act?'<span class="badge" style="background:var(--good);color:#102018">출전</span>':su?'<span class="badge" style="background:#7fb8ff;color:#10182a">보조</span>':''}${p.lk?' 🔒':''}<div class="sub">${stgTag(p)} ${elTag(sp)} Lv.${p.lv}</div><div class="sub">${rtHTML(p.rt,p.gd)}</div></div></div><span class="sub">${open?'▲':'▼'}</span></div>`;
+    if(open){const gs=petStatsOf(p),left=p.rrMax-p.rr;
       h+=`<div class="bar" style="height:6px;margin:6px 0"><i style="width:${p.lv>=MAXLV?100:p.xp/petNeed(p.lv)*100}%;background:#7dffb0"></i></div>
       <div class="pst"><span>체력<b>${st.hp}</b>${sdiff(st.hp,ref.hp)}</span><span>공격<b>${st.atk}</b>${sdiff(st.atk,ref.atk)}</span><span>방어<b>${st.def}</b>${sdiff(st.def,ref.def)}</span><span>순발<b>${st.agi}</b>${sdiff(st.agi,ref.agi)}</span><span class="tot">합계<b>${fmt(st.hp+st.atk+st.def+st.agi)}</b>${sdiff(st.hp+st.atk+st.def+st.agi,ref.hp+ref.atk+ref.def+ref.agi)}</span></div>
       <div class="sub">작은 숫자는 같은 레벨 S급(성장률 2.0) 기준과 비교한 값이에요. 성장률 합계의 S급 기준은 6.0이에요.${p.rb?` · 진화 보너스 체력 +${Math.round(p.rbB.hp)} 공격 +${Math.round(p.rbB.atk)} 방어 +${Math.round(p.rbB.def)} 순발 +${Math.round(p.rbB.agi)}`:''}</div>
-      ${gear?`<div class="sub">장비·환생 효과 포함: 체력 ${gs.hp} · 공격 ${gs.atk}</div>`:''}
+      <div class="sub">출전하면: 체력 ${fmt(gs.hp)} · 공격 ${fmt(gs.atk)} <span class="g">(주인에게서 이어받은 공격 +${fmt(Math.round(petInh(p)))})</span><br>보조로 두면: <span class="g">${supTxt(p)}</span></div>
       <div class="btns"><button class="btn sm" data-act="${act?'petrest':'petgo'}" data-id="${p.id}">${act?'휴식':'출전'}</button>
+      ${act?'':`<button class="btn sm" data-act="supone" data-id="${p.id}">${su?'보조 해제':'보조로 배치'}</button>`}
+      <button class="btn sm gold" data-act="fdopen" data-id="${p.id}">🍖 먹이기</button>
+      <button class="btn sm" data-act="petlock" data-id="${p.id}">${p.lk?'🔒 잠금 해제':'🔓 잠금'}</button>
       <button class="btn sm" data-act="petrr" data-id="${p.id}">성장률 재설정 (남은 ${left}/${p.rrMax})</button>
       ${p.rb<3?`<button class="btn sm ${p.lv>=MAXLV?'gold':''}" data-act="petrb" data-id="${p.id}" ${p.lv>=MAXLV?'':'disabled'}>${p.lv>=MAXLV?`${STAGE[p.rb+1]}(으)로 진화`:`진화 Lv.${MAXLV}`}</button>`:'<span class="badge" style="background:#d0a020">최종 진화</span>'}
-      ${confirmBtn('petfree:'+p.id,'보내주기','한 번 더 누르면 보내요','red',act)}</div>`;}
+      ${confirmBtn('petfree:'+p.id,`보내주기 (💎+${DR_FREE[p.sp==='normal'?'normal':'el']})`,'한 번 더 누르면 보내요','red',act||p.lk)}</div>`;}
     h+='</div>';}
   if(!S.pets.length)h+=`<div class="card sub" style="text-align:center">드래곤이 없어요. 상점에서 헤츨링을 구매할 수 있어요.</div>`;
   h+=`<div class="card"><b>드래곤 도감 ${SPECIES.filter(x=>S.dex[x.id]).length}/${SPECIES.length}</b><div class="dex">${SPECIES.map(x=>S.dex[x.id]?`<div class="dexc"><img class="dimg sm" src="${drgImg(x.id,0)}" alt=""><b>${x.n}</b><br><small style="color:${x.el?ELM[x.el].c:'#c0b8d8'}">${x.el?ELM[x.el].ic+' '+ELM[x.el].n:'무속성'}</small></div>`:`<div class="dexc unk"><span>❓</span><b>???</b></div>`).join('')}</div>
   <div class="sub" style="margin-top:6px">획득 현황 · ${DIFF.map((D,d)=>`${D.n} ${Object.values(DRAGON_FL).filter(el=>S.dgot[d+':'+el]).length}/7`).join(' · ')}</div></div>`;
   return h;}
+function squadHTML(){const box=(p,t,i)=>`<button class="sqb${i<0?' on':''}" data-act="${i<0?'sqact':'supslot'}" data-n="${i}">${p?`<img class="dimg sm" src="${drgImg(p.sp,p.rb)}" alt=""><b>${SPEC[p.sp].el?ELM[SPEC[p.sp].el].ic:'🐲'} Lv.${p.lv}</b>`:'<span class="sqp">＋</span><b>비어 있음</b>'}<small>${t}</small></button>`;
+  const ap=S.pets.find(x=>x.id===S.activePet),sp=[0,1,2].map(i=>S.pets.find(x=>x.id===S.sup[i])),on=sp.filter(Boolean);
+  return `<div class="card"><div class="row"><b>출전 · 보조</b><button class="btn sm" data-act="supauto">보조 자동 배치</button></div><div class="sqg">${box(ap,'출전',-1)}${sp.map((p,i)=>box(p,`보조 ${i+1}`,i)).join('')}</div>
+  <div class="sub" style="line-height:1.7">${on.length?on.map(p=>`${SPEC[p.sp].el?ELM[SPEC[p.sp].el].ic:'🐲'} ${supTxt(p)}`).join('<br>'):'보조 칸에 드래곤을 넣으면 속성마다 다른 효과를 줘요.'}</div>
+  <div class="sub" style="margin-top:4px">같은 종은 한 마리만 보조로 둘 수 있어요. 보조 드래곤도 경험치를 ${Math.round(SUP_XP*100)}% 받아요.</div></div>`;}
+const dRow=(p,r,x)=>`<div class="row fdr${x?' '+x:''}"><div style="display:flex;gap:8px;align-items:center;min-width:0"><img class="dimg sm" src="${drgImg(p.sp,p.rb)}" alt=""><div style="min-width:0"><b>${esc(p.name)}</b>${p.lk?' 🔒':''} <span class="sub">${p.rb?STAGE[p.rb]+' ':''}Lv.${p.lv}</span>${r[0]}</div></div>${r[1]}</div>`;
+function supDlg(i){const cur=S.sup[i],L=S.pets.filter(p=>p.id!==S.activePet).sort((a,b)=>supQ(b)-supQ(a));
+  openModal(`<div class="iname">보조 ${i+1}번 칸</div><div class="sub">출전하지 않아도 효과를 줘요. 성장률·레벨·진화가 높을수록 커져요.</div>
+  ${L.length?L.map(p=>{const at=S.sup.indexOf(p.id),dup=S.sup.some((id,j)=>j!==i&&id!==p.id&&(S.pets.find(x=>x.id===id)||{}).sp===p.sp);return dRow(p,[`<div class="sub g">${supTxt(p)}</div>`,at===i?`<button class="btn sm" data-act="supset" data-id="0" data-n="${i}">빼기</button>`:at>=0?'<span class="sub">다른 칸</span>':dup?'<span class="sub">같은 종<br>배치 중</span>':`<button class="btn sm gold" data-act="supset" data-id="${p.id}" data-n="${i}">배치</button>`]);}).join(''):'<div class="sub" style="padding:14px 0;text-align:center">배치할 드래곤이 없어요.</div>'}
+  <div class="btns"><button class="btn" data-act="closeModal">닫기</button></div>`);}
+let FD=null;
+function feedDlg(id,keep){const t=S.pets.find(x=>x.id===id);if(!t)return;if(!keep||!FD||FD.id!==id)FD={id,s:new Set(),cf:0};
+  const L=S.pets.filter(f=>feedable(t,f)).sort((a,b)=>feedDear(a)-feedDear(b)||(b.sp===t.sp)-(a.sp===t.sp)||rtSum(a)-rtSum(b));FD.s=new Set([...FD.s].filter(i=>L.some(f=>f.id===i)));
+  const P1=L.filter(f=>FD.s.has(f.id)),c=feedCalc(t,P1),mb=$('#mcard'),sc=keep?mb.scrollTop:0,fd=t.fd||{},full=DSTAT.every(k=>(fd[k]||0)>=FEED_CAP-1e-9||t.rt[k]>=FEED_MAX-1e-9);
+  openModal(`<div class="iname">🍖 ${esc(t.name)}에게 먹이기</div><div class="sub" style="line-height:1.6">먹인 드래곤은 사라지고, 성장률의 ${FEED_K*100}%만큼 이 드래곤의 성장률이 올라요. 같은 종은 2배, 진화한 드래곤은 더 많이 올라요. 지금까지 오른 레벨에도 바로 적용되고, 성장률을 재설정해도 남아요 (능력치마다 최대 +${FEED_CAP.toFixed(1)}).</div>
+  <div class="cur">${DSTAT.map(k=>`<div class="row" style="padding:2px 0"><span>${({atk:'공격',def:'방어',agi:'순발'})[k]} 성장률</span><span><b style="color:${GRADE_C[t.gd[k]]}">${t.rt[k].toFixed(2)} ${t.gd[k]}</b>${P1.length?` → <b style="color:${GRADE_C[gradeOf(c.rt[k])]}">${c.rt[k].toFixed(2)} ${gradeOf(c.rt[k])}</b>`:''} <small class="sub">먹인 몫 ${(fd[k]||0).toFixed(2)}</small></span></div>`).join('')}${P1.length&&t.lv<MAXLV&&c.xp>0?`<div class="sub g">경험치 +${fmt(c.xp)}</div>`:''}${full?'<div class="sub" style="color:#ffd447">먹이기로 올릴 수 있는 만큼 다 올렸어요. 더 먹여도 성장률은 오르지 않아요.</div>':''}</div>
+  <div class="btns"><button class="btn sm" data-act="fdall" data-id="${id}">평범한 드래곤 모두 선택</button><button class="btn sm" data-act="fdnone" data-id="${id}">선택 해제</button></div>
+  ${L.length?L.map(f=>dRow(f,[`<div class="sub">${DSTAT.map(k=>`${DLBL[k]} <b style="color:${GRADE_C[f.gd[k]]}">${f.rt[k].toFixed(1)}${f.gd[k]}</b>`).join(' ')}${f.sp===t.sp?' · <span class="g">같은 종 ×2</span>':''}${feedDear(f)?' · <span style="color:#ffb347">아까운 드래곤</span>':''}</div>`,`<button class="btn sm ${FD.s.has(f.id)?'gold':''}" data-act="fdtg" data-id="${f.id}">${FD.s.has(f.id)?'✓ 선택':'선택'}</button>`],FD.s.has(f.id)?'on':'')).join(''):'<div class="sub" style="padding:14px 0;text-align:center">먹일 수 있는 드래곤이 없어요. 출전·보조·잠금 드래곤은 나오지 않아요.</div>'}
+  <div class="btns fdb"><button class="btn ${FD.cf?'red':'gold'}" data-act="fdgo" data-id="${id}" ${P1.length?'':'disabled'}>${FD.cf?`한 번 더 누르면 ${P1.length}마리를 먹여요`:`${P1.length}마리 먹이기`}</button><button class="btn" data-act="closeModal">닫기</button></div>`);mb.scrollTop=sc;}
 function dProbDlg(){openModal(`<div class="iname">📊 성장률 확률표</div><div class="sub">공격·방어·순발 성장률을 각각 따로 뽑아요. 헤츨링을 얻을 때와 재설정할 때 확률은 같아요.</div>
   <table class="ptab"><tr><th>등급</th><th>성장률</th><th>확률</th></tr>${GRD.map(x=>`<tr><td><b style="color:${x.c}">${x.g}</b></td><td>${x.lo.toFixed(1)} ~ ${(x.hi-.01).toFixed(2)}</td><td>${x.w}%</td></tr>`).join('')}</table>
   <div class="sub">레벨업 1번에 오르는 양 = 성장률 × 기본치(공 ${DU.atk} · 방 ${DU.def} · 순 ${DU.agi} · 체력 ${DU.hp}) × 종족 보정 × 0.85~1.15</div>
@@ -3007,7 +3062,7 @@ function petRebirth(id){const p=S.pets.find(x=>x.id===id);if(!p||p.rb>=3||p.lv<M
   for(const k of['hp','atk','def','agi'])p.rbB[k]+=c[k]+f[k];p.rb++;p.lv=1;p.xp=0;p.acc={hp:0,atk:0,def:0,agi:0};DIMG.clear();
   if(S.activePet===id)spawnPet();calc();saveGame();closeModal();
   toast(`🐉 ${p.name}이(가) ${STAGE[p.rb]}(으)로 진화했어요!`,'#ffd447',true);qEvent('evolve');if(state==='menu')renderMenu();}
-function rrDo(p){p.rr++;S.soul-=RR_COST;const r=rollRates();return r;}
+function rrDo(p){p.rr++;S.soul-=RR_COST;const r=rollRates(),fd=p.fd||{};for(const k of DSTAT)if(fd[k]>0){r.rt[k]=Math.max(r.rt[k],Math.min(FEED_MAX,Math.round((r.rt[k]+fd[k])*1000)/1000));r.gd[k]=gradeOf(r.rt[k]);}return r;}
 function showReroll(id){const p=S.pets.find(x=>x.id===id);if(!p)return;const sp=SPEC[p.sp],left=p.rrMax-p.rr,can=left>0&&S.soul>=RR_COST;
   let h=`<div class="iname">${sp.i} ${esc(p.name)} 성장률 재설정</div><div class="sub">공격·방어·순발 성장률을 다시 뽑아요. 레벨·진화·지금까지 오른 능력치는 그대로이고, 앞으로의 레벨업에 새 성장률이 적용돼요. 드래곤마다 ${p.rrMax}회까지 · 1회 💎${RR_COST}</div>
   <div class="cur"><div class="sub">현재</div>${rtHTML(p.rt,p.gd)}</div>`;
@@ -3115,7 +3170,7 @@ function modeTick(dt){
   if(MODE==='rift'){if(Date.now()>=RFT.end){riftEnd('time');return true;}if(RFT.next>0){RFT.next-=dt;if(RFT.next<=0){riftLevel();return true;}}return false;}
   if(MODE==='wb'){if(S.wb)S.wb.u=WB.my;if(WB.endT>0){WB.endT-=dt;if(WB.endT<=0){wbEnd('kill');return true;}}else if(Date.now()>=WB.bid+WB_LEN){wbEnd('time');return true;}else if(Date.now()>=WB.eEnd){wbEnd('etime');return true;}
     if(!WB.dead&&(WB.addT-=dt)<=0){WB.addT=16;wbAdds();}
-    const u=25*P.dps;if(u>WB.unit*1.02){WB.unit=u;wbHp();}}
+    const u=wbU();if(u>WB.unit*1.02){WB.unit=u;wbHp();}}
   return false;}
 function modeKill(m){
   if(MODE==='rift'){if(m.rg)riftClear();else if(!RFT.guard){RFT.g+=m.elite?4:1;if(RFT.g>=RFT.need)riftGuard();}}
@@ -3181,6 +3236,7 @@ function riftRankHTML(){if(!ON.db||!ON.user)return `<div class="card"><b>🏆 �
 const WB_POOL=36,WB_LEN=30*60e3,WB_EVERY=2*3600e3,WB_LV=10,WB_MIN=.3,WB_ENT=2,WB_ETIME=180e3;
 const wbLeft=w=>WB_ENT-((S&&S.wb&&S.wb.bid===w.bid)?(S.wb.n|0):0);
 const WB_LIST=[{n:'심연의 고룡',i:'🐲',d:'bdragon'},{n:'망자의 군주',i:'💀',d:'lord'},{n:'파멸의 악마',i:'👿',d:'demonlord'},{n:'늪의 여왕',i:'🐍',d:'serp'}];
+const wbU=()=>{const p=S.pets.find(x=>x.id===S.activePet);return 25*(P.dps+(p?petDpsOf(p)*PET_PW*2:0));};
 const WB_D={n:'월드 보스',ic:'🐲',c:'#ff7a5a',off:0,hp:1.3,dmg:1.2,xp:1.5,gold:2,mf:100,cap:0};
 let WBI={bid:0,docs:[],tot:0,at:0,err:''};
 function wbWin(t){t=t||Date.now();const k=Math.floor((t+9*3600e3)/WB_EVERY),bid=k*WB_EVERY-9*3600e3;
@@ -3207,7 +3263,7 @@ function wbEnter(){if(MODE)return;const w=wbWin();if(!w.active){toast('지금은
   if(S.wbCd&&Date.now()<S.wbCd){toast(`${Math.ceil((S.wbCd-Date.now())/1000)}초 뒤에 다시 들어갈 수 있어요`,'#ff9a9a');return;}
   if(wbLeft(w)<=0){toast(`이번 보스는 입장 ${WB_ENT}회를 다 썼어요 · 다음 보스는 ${fmtHM(w.next)}`,'#ff9a9a');return;}
   if(!S.wb||S.wb.bid!==w.bid)S.wb={bid:w.bid,u:0,cl:0,k:0,n:0};S.wb.n=(S.wb.n|0)+1;RETR=null;saveGame();
-  MODE='wb';WB={bid:w.bid,name:w.boss.n,b:w.boss,ef:Math.max(3,Math.round(GP()*.8)),unit:Math.max(60,25*P.dps),my:S.wb.u,others:0,pushT:0,pu:-1,addT:10,endT:0,dead:0,remote:0,boss:null,eEnd:Math.min(Date.now()+WB_ETIME,w.bid+WB_LEN)};
+  MODE='wb';WB={bid:w.bid,name:w.boss.n,b:w.boss,ef:Math.max(3,Math.round(GP()*.8)),unit:Math.max(60,wbU()),my:S.wb.u,others:0,pushT:0,pu:-1,addT:10,endT:0,dead:0,remote:0,boss:null,eEnd:Math.min(Date.now()+WB_ETIME,w.bid+WB_LEN)};
   if(WBI.bid===w.bid)WB.others=WBI.docs.filter(x=>x.id!==ON.user.uid).reduce((a,x)=>a+(+x.u||0),0);
   closeMenu();genFloor();toast(`${w.boss.i} 월드 보스 「${w.boss.n}」 전투 시작! · ${Math.round(WB_ETIME/60e3)}분 (입장 ${S.wb.n}/${WB_ENT})`,'#ff9b5a',true);wbPoll();}
 function wbDown(last){WB.dead=1;S.wb.u=WB.my;S.wb.k=1;WB.endT=3;G.shake=1;burst(WB.boss.x,WB.boss.y,60,'#ffb35a');
@@ -3402,6 +3458,11 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.22-6',d:'2026.12.22',t:'드래곤 개편 (연동 공격력·보조 드래곤·먹이기)',s:'드래곤이 주인과 함께 강해지고, 출전하지 않는 드래곤도 보조로 도와요. 남는 드래곤은 먹여서 성장률을 올릴 수 있어요.',L:[
+    ['🐉 주인과 함께 강해지는 드래곤',['출전 드래곤이 주인의 초당 피해와 생명력 일부를 이어받아요. 공격·방어 성장률, 진화 단계, 레벨이 높을수록 많이 받아요.','4초마다 브레스를 뿜어 넓은 범위에 2.5배 피해를 줘요. 일반 공격도 터지면서 주변 적에게 절반 피해를 주고, 진화할수록 범위가 넓어져요.','레이드 보스에게는 드래곤 피해가 40%만 들어가요. 월드 보스와 대전도 드래곤이 강해진 만큼 맞춰 조정했어요.']],
+    ['🤝 보조 드래곤 3칸',['출전하지 않는 드래곤을 3마리까지 보조로 둘 수 있어요. 같은 종은 한 마리만 돼요.','🔥 공격력 · 💧 생명력 · 🪨 방어력 · 🌪️ 이동 속도와 회피 · ❄️ 받는 피해 감소 · ⚡ 치명타 확률과 피해 · ☠️ 보스 피해(레이드 제외) · 🐲 경험치와 골드','성장률·레벨·진화가 높을수록 효과가 커지고, 보조 드래곤도 경험치를 40% 받아요.','쓰던 드래곤은 자동으로 배치해 뒀어요. 드래곤 탭에서 바꿀 수 있어요.']],
+    ['🍖 먹이기',['남는 드래곤을 먹이면 그 드래곤 성장률의 2%만큼 성장률이 올라요. 같은 종은 2배, 진화한 드래곤은 더 많이 올라요 (능력치마다 최대 +0.6, 성장률은 2.2까지).','이미 오른 레벨에도 바로 적용되고, 성장률을 재설정해도 먹인 몫은 남아요.','「평범한 드래곤 모두 선택」으로 한 번에 먹일 수 있어요. Lv.30 이상, 진화한 드래곤, S급이 있는 드래곤은 여기서 빠져요.']],
+    ['🏠 둥지 정리',['둥지가 20칸에서 30칸으로 늘었어요.','🔒 잠금을 걸면 먹이기와 보내주기에서 빠져요.','드래곤을 보내주면 💎 영혼석을 받아요 (노멀 3개, 속성 8개).']]]},
   {v:'2026.12.22-5',d:'2026.12.22',t:'그래픽 새 단장 (캐릭터·몬스터·던전)',s:'캐릭터를 버츄얼 스타일로 다듬고, 몬스터 9종과 던전 벽·바닥을 새로 그렸어요.',L:[
     ['🧍 캐릭터 (버츄얼 스타일)',['화면 속 캐릭터가 20% 커졌어요.','머리를 살짝 키우고 얼굴이 카메라 쪽을 보도록 들어 올려서 표정이 잘 보여요.','눈을 크게 그리고 눈동자 반짝임을 키웠어요.','몸 가장자리에 은은한 테두리 빛을 넣었어요.','앞머리에 가려 남자 캐릭터 눈이 안 보이던 문제를 고쳤어요.']],
     ['👾 몬스터 9종 새로 그리기',['해골 전사: 뼈마디가 살아 있는 몸, 나무 방패와 녹슨 칼 (해골 군주는 보라 망토와 왕관).','늑대: 털결이 보이는 몸통과 갈기, 노란 눈과 송곳니.','박쥐: 날개막과 날개뼈, 귀 안쪽까지 그렸어요.','거미: 다리 8개가 앞뒤로 벌어지고, 배에 붉은 무늬가 있어요.','구울·망령·도깨비·전갈·악마 술사도 근육·옷 주름·껍질 광택까지 새로 그렸어요. 마왕은 날개와 뿔 세 개를 달았어요.']],
@@ -3700,11 +3761,23 @@ function onAct(e){
       toast(`${RAR[r].n} ${L.length}개 ${k==='sell'?'판매':'분해'} · +${fmt(v)}G${f?` · 💎 조각 +${f}`:''}`,'#ffd447');saveGame();break;}
     case 'sellbulk':{let v=0,c=0,d=0,f=0;S.inv=S.inv.filter(it=>{if(it.r===0){v+=itemValue(it);c++;return false;}if(it.r===1){const r=salvage(it,1);v+=r[0];f+=r[1];d++;return false;}return true;});S.gold+=v;toast(c+d?`판매 ${c}개 · 분해 ${d}개 · +${v}G${f?` · 조각 +${f}`:''}`:'정리할 아이템이 없어요','#ffd447');break;}
     case 'raset':{const r=n;S.opt.ra[r]=((S.opt.ra[r]|0)+1)%3;toast(`${RAR[r].n}: 주울 때 ${RA_N[S.opt.ra[r]]}${S.opt.ra[r]?' (▲ 더 좋은 장비는 보관)':''}`,RAR[r].c);break;}
-    case 'petgo':S.activePet=id;spawnPet();break;
+    case 'petgo':{const old=S.activePet,i=S.sup.indexOf(id);S.activePet=id;if(i>=0)S.sup.splice(i,1);const o=S.pets.find(x=>x.id===old);if(o&&i>=0)supTry(S,o);calc();spawnPet();break;}
     case 'petrest':S.activePet=0;PET=null;break;
+    case 'sqact':petOpen=S.activePet;renderMenu();return;
+    case 'supslot':supDlg(n);return;
+    case 'supset':{if(id)S.sup[n]=id;else S.sup.splice(n,1);S.sup=S.sup.filter(Boolean);supClean(S);closeModal();break;}
+    case 'supone':{const i=S.sup.indexOf(id);if(i>=0)S.sup.splice(i,1);else{const p=S.pets.find(x=>x.id===id),j=p?S.sup.findIndex(q=>(S.pets.find(x=>x.id===q)||{}).sp===p.sp):-1;if(!p)return;if(j>=0)S.sup[j]=id;else if(!supTry(S,p)){toast('보조 칸이 가득 찼어요 · 위의 보조 칸을 눌러 바꿔 주세요','#ff9a9a');return;}}break;}
+    case 'supauto':supAuto(S);toast('보조 드래곤을 자동으로 배치했어요','#7dffb0');break;
+    case 'petlock':{const p=S.pets.find(x=>x.id===id);if(p)p.lk=p.lk?0:1;break;}
+    case 'fdopen':feedDlg(id);return;
+    case 'fdtg':if(!FD)return;FD.s.has(id)?FD.s.delete(id):FD.s.add(id);FD.cf=0;feedDlg(FD.id,1);return;
+    case 'fdall':{const t=S.pets.find(x=>x.id===id);if(!t||!FD)return;for(const f of S.pets)if(feedable(t,f)&&!feedDear(f))FD.s.add(f.id);FD.cf=0;feedDlg(id,1);return;}
+    case 'fdnone':if(!FD)return;FD.s.clear();FD.cf=0;feedDlg(id,1);return;
+    case 'fdgo':{const t=S.pets.find(x=>x.id===id);if(!t||!FD||FD.id!==id)return;const L=S.pets.filter(f=>FD.s.has(f.id)&&feedable(t,f));if(!L.length)return;if(!FD.cf){FD.cf=1;feedDlg(id,1);return;}
+      const s0=rtSum(t),r=feedDo(t,L);FD=null;closeModal();toast(`🍖 ${t.name} 성장률 합계 ${s0.toFixed(2)} → ${rtSum(t).toFixed(2)}${r.lv?` · Lv.+${r.lv}`:''}`,'#ffd447',true);break;}
     case 'petrb':petRbDlg(id);return;
     case 'petrbgo':petRebirth(id);return;
-    case 'petfree':{if(ask('petfree:'+id))return;const i=S.pets.findIndex(x=>x.id===id);if(i<0||S.activePet===id)break;const p=S.pets[i];S.pets.splice(i,1);toast(`${p.name}을(를) 보내줬어요`);break;}
+    case 'petfree':{if(ask('petfree:'+id))return;const i=S.pets.findIndex(x=>x.id===id);if(i<0||S.activePet===id||S.pets[i].lk)break;const p=S.pets[i],g=DR_FREE[p.sp==='normal'?'normal':'el'];S.pets.splice(i,1);S.sup=S.sup.filter(x=>x!==id);S.soul+=g;toast(`${p.name}을(를) 보내줬어요 · 💎 +${g}`,'#c9a6ff');break;}
     case 'rebirth':if(!rbOK()||modeBlock())break;if(ask('rebirth'))return;doRebirth();closeMenu();return;
     case 'rbup':{const l=S.rbUp[k],c=rbCost(l);if(l<10&&S.rbPts>=c){S.rbPts-=c;S.rbUp[k]++;}break;}
     case 'buy':{if(k!=='pot'&&k!=='soul')return;const pr=k==='pot'?potPrice():soulPrice(),tot=pr*n;if(S.gold>=tot){S.gold-=tot;if(k==='pot')S.potions+=n;else if(k==='soul')S.soul+=n;else S.orbs+=n;}break;}
@@ -4100,7 +4173,7 @@ function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^
 const agoTxt=t=>{const s=(Date.now()-t)/1000;return s<60?'방금':s<3600?Math.floor(s/60)+'분 전':s<86400?Math.floor(s/3600)+'시간 전':Math.floor(s/86400)+'일 전';};
 function arFix(){S.ar=Object.assign({ap:1000,w:0,l:0,day:'',n:0,hon:0,seen:Date.now(),dfw:0,rec:[]},S.ar||{});const t=arDay();if(S.ar.day!==t){S.ar.day=t;S.ar.n=0;S.ar.dfw=0;}if(!Array.isArray(S.ar.rec))S.ar.rec=[];return S.ar;}
 function arSnap(){calc();const p=S.pets.find(x=>x.id===S.activePet);let pt=null;
-  if(p){const st=petStatsOf(p);pt={sp:p.sp,n:txt(p.name,12),rb:p.rb,lv:p.lv,atk:st.atk,def:st.def,hp:st.hp,agi:st.agi};}
+  if(p){const st=petStatsOf(p);pt={sp:p.sp,n:txt(p.name,12),rb:p.rb,lv:p.lv,atk:Math.round(st.atk-petInh(p)*.65),def:st.def,hp:st.hp,agi:st.agi};}
   return{v:1,lv:S.lv,rb:S.rebirth,cls:S.cls||'scy',look:Object.assign({},S.look),hp:P.maxHp,mn:P.minD,mx:P.maxD,cr:+P.crit.toFixed(1),cd:Math.round(P.critDmg),as:+P.aspd.toFixed(2),df:P.def,dg:+P.dodge.toFixed(1),ll:P.ll,pw:Math.round(power()/10),pet:pt};}
 const OUTS=()=>[LOOK.hood,LOOK.outfit,LOOK.uni,LOOK.wux,LOOK.kyo];
 function arClean(o){if(!o||typeof o!=='object')return null;const n=num,lk=o.look&&typeof o.look==='object'?o.look:{},st=Math.round(n(lk.style,0,4,3)),R=v=>Math.round(v);
@@ -4108,7 +4181,7 @@ function arClean(o){if(!o||typeof o!=='object')return null;const n=num,lk=o.look
     look:{hair:R(n(lk.hair,0,LOOK.hair.length-1,0)),eye:R(n(lk.eye,0,LOOK.eye.length-1,0)),face:R(n(lk.face,0,2,2)),style:st,sex:R(n(lk.sex,0,1,0)),hs:R(n(lk.hs,0,4,0)),outfit:R(n(lk.outfit,0,OUTS()[st].length-1,0))},
     hp:R(n(o.hp,1,1e7,100)),mn:R(n(o.mn,1,1e6,5)),mx:1,cr:n(o.cr,0,75,5),cd:n(o.cd,100,1000,150),as:n(o.as,.3,4,1.6),df:R(n(o.df,0,1e6,0)),dg:n(o.dg,0,40,0),ll:n(o.ll,0,20,0),pw:R(n(o.pw,0,1e9,0)),pet:null};
   f.mx=Math.max(f.mn,R(n(o.mx,1,1e6,f.mn)));
-  const p=o.pet;if(p&&typeof p==='object'&&Object.prototype.hasOwnProperty.call(SPEC,p.sp))f.pet={sp:p.sp,n:txt(p.n,12)||SPEC[p.sp].n,rb:clamp(p.rb|0,0,3),lv:R(n(p.lv,1,MAXLV,1)),atk:R(n(p.atk,0,1e6,0)),def:R(n(p.def,0,1e6,0)),hp:R(n(p.hp,0,1e7,0)),agi:R(n(p.agi,0,1e5,0))};
+  const p=o.pet;if(p&&typeof p==='object'&&Object.prototype.hasOwnProperty.call(SPEC,p.sp))f.pet={sp:p.sp,n:txt(p.n,12)||SPEC[p.sp].n,rb:clamp(p.rb|0,0,3),lv:R(n(p.lv,1,MAXLV,1)),atk:R(n(p.atk,0,1e8,0)),def:R(n(p.def,0,1e6,0)),hp:R(n(p.hp,0,1e8,0)),agi:R(n(p.agi,0,1e5,0))};
   return f;}
 function arDelta(me,op,win){const E=1/(1+Math.pow(10,(op-me)/400));let d=Math.round(AR_K*((win?1:0)-E));if(win&&d<1)d=1;if(!win&&d>-1)d=-1;return d;}
 /* 전투 계산: 시작할 때 끝까지 미리 계산하고, 화면은 그 기록을 재생해요 */
@@ -4308,7 +4381,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.22-5';let UPD=null;
+const BUILD='2026.12.22-6';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 function updCheck(auto){if(!FB_CONFIG||!/^https?:$/.test(location.protocol)||/claude/i.test(location.hostname))return;
