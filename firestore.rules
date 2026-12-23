@@ -122,14 +122,14 @@ service cloud.firestore {
             && d().status == 'sold'
             && prev().seller != request.auth.uid
             && d().buyer == request.auth.uid
-            && d().diff(prev()).affectedKeys().hasOnly(['status','buyer','buyerName','soldAt'])
+            && diffKeys().hasOnly(['status','buyer','buyerName','soldAt'])
             && okStr(d().buyerName, 0, 12)
             && okTs(d().soldAt))
           ||
           (prev().status == 'sold'
             && d().status == 'claimed'
             && prev().seller == request.auth.uid
-            && d().diff(prev()).affectedKeys().hasOnly(['status','claimedAt'])
+            && diffKeys().hasOnly(['status','claimedAt'])
             && okTs(d().claimedAt))
         );
 
@@ -174,7 +174,7 @@ service cloud.firestore {
         && (!('msg' in d()) || okStr(d().msg, 0, 64));
       // 운영자 처리 표시만 허용(처리 여부 + 시각)
       allow update: if isAdmin()
-        && d().diff(prev()).affectedKeys().hasOnly(['done', 'doneAt'])
+        && diffKeys().hasOnly(['done', 'doneAt'])
         && d().done is bool
         && okTs(d().doneAt);
       allow delete: if isAdmin();
