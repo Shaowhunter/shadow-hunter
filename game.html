@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.23-30' -->
+<!-- const BUILD='2026.12.24-1' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -313,6 +313,7 @@ button .riic.sm-ic{vertical-align:-5px}
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;background:#120c1a;border:1px solid #3a2d4a;border-radius:11px;padding:3px;margin-top:8px}
 .seg .btn{background:none;border-color:transparent;min-height:36px;padding:3px 2px;font-size:12.5px;color:#b5a6cc;border-radius:8px;white-space:nowrap}
 .seg .btn.on{background:#5b3a9c;border-color:#b995ff;color:#fff}
+.bagseg{margin-top:4px}.bagseg .btn{font-size:11.5px;letter-spacing:-.3px;padding:3px 1px}.lockbtn{opacity:.75}
 .swt{flex:none;display:inline-block;position:relative;width:44px;height:26px;border-radius:13px;background:#33283f;border:1px solid #584a6c;transition:background .15s}
 .swt::after{content:'';position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#a99cc0;transition:left .15s}
 .swt.on{background:#3f9a68;border-color:#7dffb0}.swt.on::after{left:20px;background:#fff}
@@ -748,7 +749,7 @@ const RB_TITLE=['암살자','그림자 암살자','밤의 암살자','망령 암
 const RB_COL=['#ece6f3','#8fd3ff','#7dffb0','#ffd447','#ff9b5a','#ff6ad5'];
 
 /* ---------- 저장 ---------- */
-const KEY='shadow_hunter_v1',KEY3='shadow_hunter_v3',SEASON=3,NSLOT=4,MAXINV=60,SV=2,BAK_KEY='shadow_hunter_backup';let ACC=null;
+const KEY='shadow_hunter_v1',KEY3='shadow_hunter_v3',SEASON=3,NSLOT=4,MAXINV=100,MAXSTASH=60,MAXASTASH=60,AST_KEY='shadow_hunter_astash',SV=2,BAK_KEY='shadow_hunter_backup';let ACC=null,AST=null,BAGV='inv';
 const DIFF=[{n:'노말',ic:'🌙',lv:0,off:0,hp:1,dmg:1,xp:1,gold:1,mf:0,cap:30,c:'#c9a6ff'},
   {n:'나이트메어',ic:'🩸',lv:40,off:30,hp:1.28,dmg:1.18,xp:1.55,gold:1.55,mf:55,cap:30,c:'#ff7a8a'},
   {n:'헬',ic:'🔥',lv:60,off:60,hp:1.62,dmg:1.38,xp:2.3,gold:2.3,mf:130,cap:0,c:'#ffa04a'}];
@@ -764,13 +765,14 @@ let memStore=null;
 function newSave(){return{v:1,sv:SV,nid:2,lv:1,xp:0,statPts:0,skillPts:0,stats:{str:5,dex:10,vit:8,ene:5,luk:5},statVer:2,statFree:0,
   skills:Object.assign(ALL_SK(),{reap:1}),cls:'scy',ss:SEASON,gold:30,potions:5,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:0,hs:3,sex:0},cos:{},soul:0,frag:0,rfr:{water:0,fire:0,earth:0,wind:0},q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
   equip:{weapon:{id:1,slot:'weapon',name:'낡은 카타르',r:0,ilvl:1,minD:5,maxD:10,st:{},icon:'🗡️'},helm:null,armor:null,gloves:null,boots:null,ring:null,amulet:null},
-  inv:[],pets:[],activePet:0,sup:[],dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},
+  inv:[],stash:[],pets:[],activePet:0,sup:[],dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},
   opt:{ra:[1,2,0,0,0,0],raAnc:0,mini:true,autoNext:true,autoStat:true,preset:'scy',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true,fx:true},auto:false,kills:0,tut:0};}
 function saveGame(){if(!S)return;S.savedAt=Date.now();if(!ACC)ACC=newAcct();ACC.slots[ACC.cur]=S;persistAcct();ACC.savedAt=S.savedAt;cloudMarkDirty();}
 function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)return null;const d=newSave(),s=Object.assign(d,o);
   // [SV2] 세이브 스키마 v2: 예전 시즌(ss) 값이 달라도 기록을 지우지 않고 지금 시즌으로 안전하게 옮겨요 (캐릭터·레벨·의상·장비·드래곤 보존)
   s.v=1;s.sv=SV;s.ss=SEASON;
-  if(!Array.isArray(s.inv))s.inv=[];if(!s.equip||typeof s.equip!=='object')s.equip=newSave().equip;if(!Array.isArray(s.pets))s.pets=[];
+  if(!Array.isArray(s.inv))s.inv=[];{const SK=typeof SLOT_KEYS!=='undefined'?SLOT_KEYS:['weapon','helm','armor','gloves','boots','ring','amulet'],ms=typeof MAXSTASH==='number'?MAXSTASH:60;if(!Array.isArray(s.stash))s.stash=[];else s.stash=s.stash.filter(it=>it&&typeof it==='object'&&!Array.isArray(it)&&SK.includes(it.slot)).slice(0,ms);}
+  if(!s.equip||typeof s.equip!=='object')s.equip=newSave().equip;if(!Array.isArray(s.pets))s.pets=[];
   s.opt=Object.assign(newSave().opt,o.opt||{});if(!Array.isArray(s.opt.ra)||s.opt.ra.length<6)s.opt.ra=[1,2,0,0,0,0];{const a=+s.opt.raAnc;s.opt.raAnc=(a===1||a===2)?a:0;} // [PR20] 고대 자동 처리 0 보관(기본) · 1 판매 · 2 분해
   s.look=Object.assign({hair:0,outfit:0,eye:0,face:0,style:0,hs:0,sex:0},o.look||{});if(!s.look.sex&&s.look.hs>3)s.look.hs=0;s.cos=Object.assign({},o.cos||{});s.look.style=costNorm(s.look.style);if(s.look.style===4&&!s.cos.kyo)s.look.style=0;
   s.cls=CLS[o.cls]?o.cls:'scy';s.rbUp=Object.assign(newSave().rbUp,o.rbUp||{});s.soul=o.soul||0;s.frag=o.frag||0;s.st=Object.assign({},o.st||{});s.dgot=Object.assign({},o.dgot||{});
@@ -788,21 +790,96 @@ function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if
     if(it.rd&&!(it.rd&&typeof it.rd==='object'&&RL.includes(it.rd.el)&&[0,1,2].includes(it.rd.t)))delete it.rd;
     if(it.set&&(typeof SETS==='undefined'||!SETS[it.set]))delete it.set;
     if(it.ec&&typeof it.ec==='object'){const eg=Math.round(nc(it.ec.g,0,1e12,0)),es=Math.round(nc(it.ec.s,0,1e9,0));if(eg||es)it.ec={g:eg,s:es};else delete it.ec;}else delete it.ec;
-    if(!it.st)return;if(it.rd)raidFix(it,it.rd.t===2?raidLv(2,s):0);else itemFix(it);};(s.inv||[]).forEach(f);for(const k in s.equip||{})f(s.equip[k]);}
+    if(!it.st)return;if(it.rd)raidFix(it,it.rd.t===2?raidLv(2,s):0);else itemFix(it);};(s.inv||[]).forEach(f);for(const k in s.equip||{})f(s.equip[k]);(s.stash||[]).forEach(f);
+    // [PR21] 아이템 ID 정리: 장비·가방·개인 창고에서 ID가 겹치거나 빠지면 새 ID를 줘요 (창고 이동·중복 방지)
+    {let mx=Math.max(1,(+s.nid|0)||2);const seen=new Set();const take=it=>{if(!it||typeof it!=='object'||Array.isArray(it))return;let id=Math.round(+it.id||0);if(!(id>0)||seen.has(id))id=mx++;seen.add(id);it.id=id;if(id>=mx)mx=id+1;};const SK=typeof SLOT_KEYS!=='undefined'?SLOT_KEYS:['weapon','helm','armor','gloves','boots','ring','amulet'];
+      for(const k of SK)take(s.equip&&s.equip[k]);(s.inv||[]).forEach(take);(s.stash||[]).forEach(take);s.nid=mx;}}
   s.skills=Object.assign(newSave().skills,o.skills||{});{const own=new Set(CLS_SK[s.cls].map(x=>x.k)),f=CLS[s.cls].first;let rf=0;for(const k in s.skills){const v=+s.skills[k];if(!isFinite(v)||v<0){s.skills[k]=0;continue;}s.skills[k]=v;if(!own.has(k)&&v>0){rf+=v;s.skills[k]=0;}}if(!(s.skills[f]>0)){s.skills[f]=1;rf--;}s.skillPts=Math.max(0,(+s.skillPts||0)+rf);}
   return s;}catch(e){}return null;}
-function newAcct(){return{v:3,sv:SV,ss:SEASON,cur:0,slots:Array(NSLOT).fill(null),savedAt:0};}
+function newAcct(){return{v:3,sv:SV,ss:SEASON,cur:0,slots:Array(NSLOT).fill(null),astash:[],savedAt:0};}
 function saveBackup(raw,src){try{if(!raw||localStorage.getItem(BAK_KEY))return;localStorage.setItem(BAK_KEY,JSON.stringify({at:Date.now(),from:src||'local',raw:String(raw)}));}catch(e){}}
 function parseAcct(raw,src){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==3||!Array.isArray(o.slots))return null;
   const need=(+o.sv||0)<SV||o.ss!==SEASON,rawStr=typeof raw==='string'?raw:JSON.stringify(raw);
   if(need)saveBackup(rawStr,src); // [SV2] 큰 마이그레이션 전 원본 스냅샷을 localStorage(BAK_KEY)에 남겨요
   const a=newAcct();a.cur=clamp(o.cur|0,0,NSLOT-1);a.savedAt=+o.savedAt||0;let broken=false;
   for(let i=0;i<NSLOT;i++){const x=o.slots[i];if(x==null){a.slots[i]=null;continue;}const p=parseSave(x);if(!p)broken=true;a.slots[i]=p;}
+  a.astash=typeof cleanItem==='function'?sanitizeAst(o.astash):[]; // [PR21] 계정 창고(모든 캐릭터 공용) — 저장 JSON 문자열 안에 함께 보관해 규칙 변경 없이 클라우드 동기화
   if(broken&&!need)saveBackup(rawStr,src); // 깨진 슬롯을 버리기 전에도 원본을 남겨요
   return a;}catch(e){return null;}}
-function loadAcct(){let raw=null;try{raw=localStorage.getItem(KEY3);}catch(e){}if(!raw)raw=memStore;return raw?parseAcct(raw,'local'):null;}
-function persistAcct(up){if(!ACC)return;ACC.savedAt=Date.now();const raw=JSON.stringify(ACC);memStore=raw;try{localStorage.setItem(KEY3,raw);}catch(e){}
+function loadAcct(){let raw=null;try{raw=localStorage.getItem(KEY3);}catch(e){}if(!raw)raw=memStore;if(!raw)return null;const a=parseAcct(raw,'local');if(a&&Array.isArray(a.astash)&&a.astash.length)astashMerge(a.astash);return a;}
+function persistAcct(up){if(!ACC)return;if(AST)ACC.astash=AST;ACC.savedAt=Date.now();const raw=JSON.stringify(ACC);memStore=raw;try{localStorage.setItem(KEY3,raw);}catch(e){}
   if(up&&ON.user&&ON.loaded&&!ON.ro)tmo(svRef(ON.user.uid).set({data:raw,lv:0,at:FV()})).catch(()=>{});}
+/* ---------- [PR21] 장비 착용 레벨 · 개인/계정 창고 ---------- */
+// 장비 착용 레벨: 아이템 레벨이 오를수록 필요한 레벨이 오르고, 최대 레벨(99)을 넘지 않아요.
+// · 일반 층 드롭(ilvl = EF×2, 보스 +2): reqLv ≤ EF → 자기 층/레벨의 드롭은 항상 착용 가능
+// · 레이드 장비(rd): 해당 난이도 입장 레벨(일반 50 · 영웅 70 · 신화 90)을 넘지 않게 보정
+// · 122(헬 1층) → Lv.60, 180 → 67, 280 → 80, 300 → 83, 420 → 99
+function reqLv(it){
+  if(!it||typeof it!=='object')return 1;
+  const ML=(typeof MAXLV==='number'?MAXLV:99),il=Math.max(1,Math.round(+it.ilvl||1));let lv;
+  if(il<=120)lv=Math.max(1,Math.ceil(il/2)-1);
+  else lv=60+Math.floor((il-122)*39/298);
+  if(lv>ML)lv=ML;
+  if(it.rd&&typeof RAID_T!=='undefined'&&RAID_T[it.rd.t]&&RAID_T[it.rd.t].lv)lv=Math.min(lv,RAID_T[it.rd.t].lv);
+  return clamp(lv,1,ML);
+}
+function astAid(){return 'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+function cleanAstItem(o){
+  const it=cleanItem(o);if(!it)return null;
+  const rawId=Math.round(+o.id||0);it.id=rawId>0?rawId:0;
+  it.aid=(typeof o.aid==='string'&&o.aid.length>=1&&o.aid.length<=40)?o.aid:astAid();
+  return it;
+}
+function sanitizeAst(list){
+  if(!Array.isArray(list))return[];
+  const out=[],seenAid=new Set(),seenId=new Set();let mx=0;const src=[];
+  for(const o of list){if(!o||typeof o!=='object'||Array.isArray(o))continue;const it=cleanAstItem(o);if(!it)continue;if(seenAid.has(it.aid))it.aid=astAid();seenAid.add(it.aid);if(it.id>mx)mx=it.id;src.push(it);if(src.length>=MAXASTASH)break;}
+  if(mx<1)mx=1;
+  for(const it of src){let id=it.id;if(!(id>0)||seenId.has(id))id=mx++;seenId.add(id);it.id=id;out.push(it);}
+  return out;
+}
+function astashLoad(){if(AST)return AST;let L=null;try{const raw=localStorage.getItem(AST_KEY);if(raw)L=JSON.parse(raw);}catch(e){}AST=sanitizeAst(L);return AST;}
+function astashSave(){if(!AST)AST=[];try{localStorage.setItem(AST_KEY,JSON.stringify(AST));}catch(e){}if(ACC)ACC.astash=AST;}
+function astashMerge(list){const A=astashLoad(),src=sanitizeAst(list),seen=new Set(A.map(x=>x.aid));let ch=false;
+  for(const it of src){if(seen.has(it.aid))continue;if(A.length>=MAXASTASH)break;seen.add(it.aid);it.id=A.reduce((m,x)=>Math.max(m,+x.id||0),0)+1;A.push(it);ch=true;}
+  if(ch)astashSave();return A;}
+function nextSId(){let mx=Math.max(1,(+S.nid|0)||2);const scan=a=>{if(!Array.isArray(a))return;for(const it of a)if(it&&+it.id>mx)mx=+it.id;};scan(S.inv);scan(S.stash);for(const k of SLOT_KEYS){const it=S.equip&&S.equip[k];if(it&&+it.id>mx)mx=+it.id;}S.nid=mx+1;return S.nid++;}
+function sIdUsed(id){if(!(id>0))return true;if(Array.isArray(S.inv)&&S.inv.some(x=>x.id===id))return true;if(Array.isArray(S.stash)&&S.stash.some(x=>x.id===id))return true;for(const k of SLOT_KEYS)if(S.equip&&S.equip[k]&&S.equip[k].id===id)return true;return false;}
+function stashDeposit(id){
+  if(!S||!Array.isArray(S.inv))return false;if(!Array.isArray(S.stash))S.stash=[];
+  const i=S.inv.findIndex(x=>x.id===id);if(i<0)return false;
+  if(S.stash.length>=MAXSTASH){toast(`개인 창고가 가득 찼어요 (${MAXSTASH}칸)`,'#ff9a9a');return false;}
+  const it=S.inv[i];S.inv.splice(i,1);
+  let nid=+it.id||0;if(!(nid>0)||sIdUsed(nid))nid=nextSId();
+  it.id=nid;S.stash.push(it);toast(`📦 개인 창고에 보관 · ${it.name}`,'#c9a6ff');saveGame();return true;
+}
+function stashWithdraw(id){
+  if(!S||!Array.isArray(S.stash))return false;if(!Array.isArray(S.inv))S.inv=[];
+  const i=S.stash.findIndex(x=>x.id===id);if(i<0)return false;
+  if(S.inv.length>=MAXINV){toast(`가방이 가득 찼어요 (${MAXINV}칸)`,'#ff9a9a');return false;}
+  const it=S.stash[i];S.stash.splice(i,1);
+  let nid=+it.id||0;if(!(nid>0)||sIdUsed(nid))nid=nextSId();
+  it.id=nid;S.inv.push(it);toast(`🎒 가방으로 꺼냈어요 · ${it.name}`,'#7dffb0');saveGame();return true;
+}
+function astashDepositFromArr(arr,id){
+  const A=astashLoad();if(!Array.isArray(arr))return false;
+  if(A.length>=MAXASTASH){toast(`계정 창고가 가득 찼어요 (${MAXASTASH}칸)`,'#ff9a9a');return false;}
+  const i=arr.findIndex(x=>x.id===id);if(i<0)return false;
+  const it=cleanAstItem(arr[i]);if(!it){toast('보관할 수 없는 장비예요','#ff9a9a');return false;}
+  it.id=A.reduce((m,x)=>Math.max(m,+x.id||0),0)+1;
+  arr.splice(i,1);A.push(it);astashSave();saveGame();toast(`🏦 계정 창고에 보관 · ${it.name}`,'#c9a6ff');return true;
+}
+function astDepositFromInv(id){return astashDepositFromArr(S&&S.inv,id);}
+function astDepositFromStash(id){return astashDepositFromArr(S&&S.stash,id);}
+function astashWithdrawToArr(id,arr){
+  const A=astashLoad();if(!Array.isArray(arr))return false;
+  const i=A.findIndex(x=>x.id===id);if(i<0)return false;
+  const it=A[i];A.splice(i,1);
+  let nid=+it.id||0;if(!(nid>0)||sIdUsed(nid))nid=nextSId();
+  delete it.aid;it.id=nid;arr.push(it);astashSave();saveGame();return it;
+}
+function astWithdrawToInv(id){if(S.inv.length>=MAXINV){toast(`가방이 가득 찼어요 (${MAXINV}칸)`,'#ff9a9a');return false;}const it=astashWithdrawToArr(id,S.inv);if(!it)return false;toast(`🎒 가방으로 꺼냈어요 · ${it.name}`,'#7dffb0');return true;}
+function astWithdrawToStash(id){if(S.stash.length>=MAXSTASH){toast(`개인 창고가 가득 찼어요 (${MAXSTASH}칸)`,'#ff9a9a');return false;}const it=astashWithdrawToArr(id,S.stash);if(!it)return false;toast(`📦 개인 창고로 꺼냈어요 · ${it.name}`,'#7dffb0');return true;}
 
 /* ---------- 상태 ---------- */
 let S=null,P={},G=null,PL=null,PET=null,petStat=null;
@@ -901,7 +978,7 @@ function gearScore(){let pd=0;const p=S.pets.find(x=>x.id===S.activePet);if(p)pd
 function scoreWith(slot,item,fn){const old=S.equip[slot];S.equip[slot]=item;calc();const sc=(fn||gearScore)();S.equip[slot]=old;calc();return sc;}
 function autoEquipAll(){const got=[];calc();
   for(let pass=0;pass<2;pass++)for(const sl of SLOT_KEYS){let best=null,bs=gearScore()*1.005;
-    for(const it of S.inv){if(it.slot!==sl)continue;const sc=scoreWith(sl,it);if(sc>bs){bs=sc;best=it;}}
+    for(const it of S.inv){if(it.slot!==sl||S.lv<reqLv(it))continue;const sc=scoreWith(sl,it);if(sc>bs){bs=sc;best=it;}}
     if(best){equipItem(best.id);calc();got.push(best);}}
   if(got.length){refreshPet();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);}
   return got;}
@@ -1385,7 +1462,7 @@ function updatePlayer(dt){
   if(G.drops.some(d=>d.dead))G.drops=G.drops.filter(d=>!d.dead);
   for(let i=G.items.length-1;i>=0;i--){const gi=G.items[i];if(dist(gi,PL)>30)continue;
     const it=gi.item;
-    if(S.opt.autoEquip){const base=gearScore();if(scoreWith(it.slot,it)>base*1.005){const old=S.equip[it.slot];S.equip[it.slot]=it;G.items.splice(i,1);calc();refreshPet();PL.hp=Math.min(PL.hp,P.maxHp);
+    if(S.opt.autoEquip&&S.lv>=reqLv(it)){const base=gearScore();if(scoreWith(it.slot,it)>base*1.005){const old=S.equip[it.slot];S.equip[it.slot]=it;G.items.splice(i,1);calc();refreshPet();PL.hp=Math.min(PL.hp,P.maxHp);
       toast(`자동 장착: ${it.name}`,RAR[it.r].c,it.r>=3);lootItem(it,'장착');if(it.r>=1)qEvent('item');burst(PL.x,PL.y,10,RAR[it.r].c);
       if(old){const okOld=!old.en&&!old.rf&&!old.rd;if(okOld&&raOf(old)===2)salvage(old);else if(okOld&&(raOf(old)===1||S.inv.length>=MAXINV)){const v=itemValue(old);S.gold+=v;pickText(`이전 장비 판매 +${v}G`,'#ffd447',11);}else S.inv.push(old);}
       continue;}}
@@ -3774,12 +3851,20 @@ function setSummary(){const ids=Object.keys(P.sets||{});if(!ids.length)return'';
   return ids.map(id=>{const s=SETS[id],n=P.sets[id];return `<div class="setinfo"><b style="color:${RAR[3].c}">${s.name} 세트 ${n}/${s.n||3}</b>${s.desc.map((d,i)=>`<div class="${n>=s.bonus[i][0]?'g':'sub'}">${d(setL(id))}</div>`).join('')}</div>`;}).join('');}
 function isUp(it){return scoreWith(it.slot,it)>gearScore()*1.005;}
 const cellStyle=(it,al)=>{const ec=raidElC(it);if(ec)return `border-color:${ec};background:${ec}${al};box-shadow:0 0 8px ${ec}8c,inset 0 0 10px ${ec}40${it.anc?',inset 0 0 0 2px '+ANC_C+'99':''}`;return `border-color:${RAR[it.r].c};background:${RAR[it.r].c}${al}${it.anc?';box-shadow:0 0 0 2px '+ANC_C+'99 inset':''}`;};
+function bagSegHTML(){
+  const A=astashLoad(),v=(BAGV==='stash'||BAGV==='ast')?BAGV:'inv';
+  const b=(k,n)=>`<button class="btn${v===k?' on':''}" data-act="bagv" data-k="${k}">${n}</button>`;
+  return `<div class="seg bagseg" role="tablist" aria-label="가방과 창고">${b('inv',`가방 ${S.inv.length}/${MAXINV}`)}${b('stash',`개인 창고 ${S.stash.length}/${MAXSTASH}`)}${b('ast',`계정 창고 ${A.length}/${MAXASTASH}`)}</div>`;
+}
 function tabEquip(){
+  const A=astashLoad(),v=(BAGV==='stash'||BAGV==='ast')?BAGV:'inv';
+  const L=v==='inv'?S.inv:v==='stash'?S.stash:A,cap=v==='inv'?MAXINV:v==='ast'?MAXASTASH:MAXSTASH;
+  const nm=v==='inv'?'가방':v==='stash'?'개인 창고':'계정 창고';
   let h=`<div class="card"><div class="row"><b>착용 장비</b><span>전투력 <b style="color:var(--gold)">${powerTxt()}</b></span></div><div class="sub">초당 피해 ${P.dps.toFixed(1)} · 생명력 ${fmt(P.maxHp)}</div>
   <div class="g2">${swBtn('autoEquip','자동 장착')}<button class="btn" data-act="bestequip">최고 장비 착용</button></div><div class="grid eq">`;
   for(const sl of SLOT_KEYS){const it=S.equip[sl];h+=it?`<button class="cell rc${it.r}" data-act="item" data-id="${it.id}" style="${cellStyle(it,'33')}">${icoHTML(it)}${it.anc?'<span class="anc">✦</span>':''}${it.en?`<span class="en">+${it.en}</span>`:''}<span class="lbl">${SLOT_NAME[sl]}</span></button>`:`<div class="cell" style="opacity:.35">${SLOT_ICON[sl]}<span class="lbl">${SLOT_NAME[sl]}</span></div>`;}
-  h+=`</div>${setSummary()}</div><div class="card"><div class="row"><b>가방 ${S.inv.length}/${MAXINV}</b><span style="display:flex;gap:6px;flex:none"><button class="btn sm" data-act="sort">정렬</button><button class="btn sm gold" data-act="bagopen">판매·분해</button></span></div><div class="sub"><span class="g">▲</span> 지금보다 좋은 장비 · 장비를 누르면 자세히 볼 수 있어요</div><div class="grid">`;
-  for(let i=0;i<MAXINV;i++){const it=S.inv[i];h+=it?`<button class="cell rc${it.r}" data-act="item" data-id="${it.id}" style="${cellStyle(it,'2b')}">${icoHTML(it)}${it.anc?'<span class="anc">✦</span>':''}${isUp(it)?'<span class="up">▲</span>':''}${it.en?`<span class="en">+${it.en}</span>`:''}</button>`:`<div class="cell"></div>`;}
+  h+=`</div>${setSummary()}</div><div class="card"><div class="row"><b>${nm} ${L.length}/${cap}</b><span style="display:flex;gap:6px;flex:none">${v==='inv'?'<button class="btn sm" data-act="sort">정렬</button><button class="btn sm gold" data-act="bagopen">판매·분해</button>':'<button class="btn sm" data-act="bagv" data-k="inv">가방 보기</button>'}</span></div>${bagSegHTML()}<div class="sub" style="margin-top:6px">${v==='inv'?'<span class="g">▲</span> 지금보다 좋은 장비 · 장비를 누르면 자세히 볼 수 있어요':v==='stash'?'캐릭터 전용 보관함 · 장비를 누르면 꺼낼 수 있어요':'계정 공용 보관함 · 같은 계정의 모든 캐릭터가 함께 써요'}</div><div class="grid">`;
+  for(let i=0;i<cap;i++){const it=L[i];h+=it?`<button class="cell rc${it.r}" data-act="item" data-id="${it.id}" data-src="${v}" style="${cellStyle(it,'2b')}">${icoHTML(it)}${it.anc?'<span class="anc">✦</span>':''}${v==='inv'&&isUp(it)?'<span class="up">▲</span>':''}${it.en?`<span class="en">+${it.en}</span>`:''}</button>`:`<div class="cell"></div>`;}
   return h+`</div></div>`;}
 // [PR20] 일괄 정리: 고대 장비는 기본 제외(BG.anc=false) · 켜면 고른 등급의 고대 장비도 함께 정리해요
 function bulkSet(r,incAnc=BG.anc){return S.inv.filter(it=>it.r===r&&!isUp(it)&&!it.en&&!it.rd&&!it.rf&&(incAnc||!it.anc));}
@@ -3807,7 +3892,7 @@ function bagDlg(v){if(v)BG.v=v;const now=BG.v==='now',sell=BG.m==='sell',w=sell?
   openModal(h);}
 function itemHTML(it){
   const en=it.en|0,em=1+en*.06,am=1+en*.025,r1=v=>Math.round(v*10)/10,el=raidElOf(it);
-  let h=`<div class="${it.r===5?'lg':it.r===4?'uq':it.r===3?'st':''}${it.anc?' ancb':''}"><div class="iname" style="color:${RAR[it.r].c}">${icoHTML(it,'iname-ic')} ${en?`<span class="enl">+${en}</span> `:''}${esc(it.name)}${it.anc?' <span class="ancg">✦고대</span>':''}</div><div class="sub">${it.anc?'고대 ':''}${RAR[it.r].n} ${SLOT_NAME[it.slot]} · 아이템 레벨 ${it.ilvl}${en?` · 강화 +${en}`:''}${el?` · <b style="color:${raidElC(it)}">${RAID_ELB[el]} ${ELM[el].n} 속성</b>`:''}</div>`;
+  let h=`<div class="${it.r===5?'lg':it.r===4?'uq':it.r===3?'st':''}${it.anc?' ancb':''}"><div class="iname" style="color:${RAR[it.r].c}">${icoHTML(it,'iname-ic')} ${en?`<span class="enl">+${en}</span> `:''}${esc(it.name)}${it.anc?' <span class="ancg">✦고대</span>':''}</div><div class="sub">${it.anc?'고대 ':''}${RAR[it.r].n} ${SLOT_NAME[it.slot]} · 아이템 레벨 ${it.ilvl}${en?` · 강화 +${en}`:''}${el?` · <b style="color:${raidElC(it)}">${RAID_ELB[el]} ${ELM[el].n} 속성</b>`:''} · <b style="color:${(!S||(S.lv|0)>=reqLv(it))?'var(--gold)':'#ff7b7b'}">착용 Lv.${reqLv(it)}</b></div>`;
   if(it.minD)h+=`<div class="ibase">피해 ${Math.round(it.minD*em)} - ${Math.round(it.maxD*em)}${en?` <small class="g">(+${en*6}%)</small>`:''}</div>`;
   if(it.def)h+=`<div class="ibase">방어력 ${Math.round(it.def*em)}${en?` <small class="g">(+${en*6}%)</small>`:''}</div>`;
   for(const k in it.st)h+=`<div class="aff">${statLine(k,en?r1(it.st[k]*am):it.st[k])}</div>`;
@@ -3815,16 +3900,40 @@ function itemHTML(it){
   if(it.set){const s=SETS[it.set],n=P.sets[it.set]||0,L=setL(it.set)||it.ilvl;h+=`<div class="setinfo"><b style="color:${RAR[3].c}">${s.name} 세트 (착용 ${n}/${s.n||3})</b>${s.desc.map((d,i)=>`<div class="${n>=s.bonus[i][0]?'g':'sub'}">${d(L)}</div>`).join('')}</div>`;}
   return h+'</div>';}
 let ITC='';
-function showItem(id,kc){if(!kc)ITC='';
-  const eq=SLOT_KEYS.find(s=>S.equip[s]&&S.equip[s].id===id),it=eq?S.equip[eq]:S.inv.find(x=>x.id===id);if(!it)return;
+function itemRef(id,src){
+  if(src==='stash'){const i=(S.stash||[]).findIndex(x=>x.id===id);return i<0?null:{it:S.stash[i],src:'stash'};}
+  if(src==='ast'){const A=astashLoad(),i=A.findIndex(x=>x.id===id);return i<0?null:{it:A[i],src:'ast'};}
+  if(src==='inv'){const i=S.inv.findIndex(x=>x.id===id);return i<0?null:{it:S.inv[i],src:'inv'};}
+  const eq=SLOT_KEYS.find(s=>S.equip[s]&&S.equip[s].id===id);
+  if(eq)return{it:S.equip[eq],src:'equip',slot:eq};
+  const i=S.inv.findIndex(x=>x.id===id);if(i>=0)return{it:S.inv[i],src:'inv'};
+  const si=(S.stash||[]).findIndex(x=>x.id===id);if(si>=0)return{it:S.stash[si],src:'stash'};
+  const A=astashLoad(),ai=A.findIndex(x=>x.id===id);if(ai>=0)return{it:A[ai],src:'ast'};
+  return null;
+}
+function showItem(id,kc,src){if(!kc)ITC='';
+  const ref=itemRef(id,src);if(!ref)return;const it=ref.it,eq=ref.src==='equip',A=astashLoad();
   let h=itemHTML(it)+rfPreviewHTML(it);
-  if(!eq){const pw0=power(),pw1=scoreWith(it.slot,it,power),[dd,dh,df]=cmpItem(it);const f=(v,n)=>`<b class="${v>=0?'g':'r'}">${v>=0?'▲':'▼'} ${Math.abs(v).toFixed(n)}</b>`;
+  if(ref.src==='stash'){
+    h+=`<div class="cmp">개인 창고에 보관 중인 장비예요 · 자동 판매·분해에서 지켜져요.</div>
+      <div class="g2" style="margin-top:12px"><button class="btn gold big w" data-act="stashout" data-id="${it.id}">🎒 가방으로 꺼내기<small>가방 ${S.inv.length}/${MAXINV}</small></button>
+      <button class="btn" data-act="stash2ast" data-id="${it.id}">🏦 계정 창고로 보관<small>${A.length}/${MAXASTASH}</small></button>
+      <button class="btn ghost w" data-act="closeModal">닫기</button></div>`;
+  } else if(ref.src==='ast'){
+    h+=`<div class="cmp">계정 창고에 보관 중인 장비예요 · 같은 계정의 모든 캐릭터가 함께 써요.</div>
+      <div class="g2" style="margin-top:12px"><button class="btn gold big w" data-act="astout" data-id="${it.id}">🎒 가방으로 꺼내기<small>가방 ${S.inv.length}/${MAXINV}</small></button>
+      <button class="btn" data-act="ast2stash" data-id="${it.id}">📦 개인 창고로 보관<small>${S.stash.length}/${MAXSTASH}</small></button>
+      <button class="btn ghost w" data-act="closeModal">닫기</button></div>`;
+  } else if(!eq){
+    const pw0=power(),pw1=scoreWith(it.slot,it,power),[dd,dh,df]=cmpItem(it);const f=(v,n)=>`<b class="${v>=0?'g':'r'}">${v>=0?'▲':'▼'} ${Math.abs(v).toFixed(n)}</b>`;
     h+=`<div class="cmp">장착하면 전투력 ${f((pw1-pw0)/10,0)} · 초당 피해 ${f(dd,1)} · 생명력 ${f(dh,0)}${Math.round(df)?` · 방어력 ${f(df,0)}`:''}${pw1<pw0&&isUp(it)?'<br><span class="g">▲ 전투력은 조금 낮아도 방어력·회피 덕분에 더 오래 버텨요 (자동 장착 기준)</span>':''}</div>`;
     const cur=S.equip[it.slot];if(cur)h+=`<div class="cur"><div class="sub">현재 착용 중</div>${itemHTML(cur)}</div>`;
-    const sc=salvCalc(it),cs=ITC==='sell'+id,cd=ITC==='salv'+id;
+    const sc=salvCalc(it),cs=ITC==='sell'+id,cd=ITC==='salv'+id,rl=reqLv(it),lok=(S.lv|0)>=rl;
     if(sc.refundG||sc.refundS)h+=`<div class="cur"><div class="sub">강화 +${it.en|0} · 분해하면 강화 투자 30% 회수 <b class="g">🪙 +${fmt(sc.refundG)}</b>${sc.refundS?` · <b class="g">💎 +${sc.refundS}</b>`:''}${sc.rfr?` · 🧩 ${sc.elName} 조각 +${sc.rfr}`:''}</div></div>`;
-    h+=`<div class="g2" style="margin-top:12px"><button class="btn gold big w" data-act="equip" data-id="${it.id}">장착하기</button>${enBtn(it)}${rfBtn(it)}
+    const eqBtn=lok?`<button class="btn gold big w" data-act="equip" data-id="${it.id}">장착하기</button>`:`<button class="btn big w lockbtn" data-act="equip" data-id="${it.id}" aria-disabled="true" style="color:#ff7b7b;border-color:#ff7b7b">🔒 착용 Lv.${rl}<small>Lv.${rl} 이상 착용할 수 있어요</small></button>`;
+    h+=`<div class="g2" style="margin-top:12px">${eqBtn}${enBtn(it)}${rfBtn(it)}
       <button class="btn ${cs?'red':''}" data-act="sell" data-id="${it.id}">🪙 판매<small>${cs?'한 번 더 누르면 판매':`+${fmt(itemValue(it))}G`}</small></button><button class="btn ${cd?'red':''}" data-act="salv1" data-id="${it.id}">💎 분해<small>${cd?'한 번 더 누르면 분해':salvTxt(sc)}</small></button>
+      <button class="btn" data-act="inv2stash" data-id="${it.id}">📦 개인 보관<small>${S.stash.length}/${MAXSTASH}</small></button><button class="btn" data-act="inv2ast" data-id="${it.id}">🏦 계정 보관<small>${A.length}/${MAXASTASH}</small></button>
       ${ON.user&&ON.loaded?`<button class="btn w" data-act="mksell" data-k="item" data-id="${it.id}">🛒 거래소에 올리기</button>`:''}<button class="btn ghost w" data-act="closeModal">닫기</button></div>`;}
   else h+=`<div class="g2" style="margin-top:12px">${enBtn(it)}${rfBtn(it)}<button class="btn" data-act="unequip" data-id="${it.id}">장착 해제</button><button class="btn ghost" data-act="closeModal">닫기</button></div>`;
   openModal(h);}
@@ -4035,7 +4144,7 @@ function enhGo(id){const it=enFind(id);if(!it)return;const n=it.en|0;if(n>=EN_MA
 /* ---------- 모드 공통 (균열·월드 보스) ---------- */
 function sweepLoot(){if(!G)return;for(const d of G.drops){if(d.k==='gold')S.gold+=d.v;else if(d.k==='pot')S.potions++;else if(d.k==='soul')S.soul+=d.v;}G.drops=[];
   for(const gi of G.items){const it=gi.item;
-    if(S.opt.autoEquip&&isUp(it)){const old=S.equip[it.slot];S.equip[it.slot]=it;calc();if(old){if(S.inv.length<MAXINV||old.en||old.rf||old.rd)S.inv.push(old);else S.gold+=itemValue(old);}continue;}
+    if(S.opt.autoEquip&&S.lv>=reqLv(it)&&isUp(it)){const old=S.equip[it.slot];S.equip[it.slot]=it;calc();if(old){if(S.inv.length<MAXINV||old.en||old.rf||old.rd)S.inv.push(old);else S.gold+=itemValue(old);}continue;}
     if(salvOK(it)){salvage(it,1);continue;}if(sellOK(it)){S.gold+=itemValue(it);continue;}
     if(S.inv.length<MAXINV)S.inv.push(it);else S.gold+=itemValue(it);}
   G.items=[];calc();}
@@ -4408,6 +4517,10 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.24-1',d:'2026.12.24',t:'📦 가방 100칸 · 개인/계정 창고 · 장비 착용 레벨',s:'가방이 100칸으로 늘어나고, 캐릭터 전용 개인 창고(60칸)와 계정의 모든 캐릭터가 함께 쓰는 계정 창고(60칸)가 생겼어요. 높은 아이템 레벨의 장비는 정해진 레벨 이상이어야 착용할 수 있어요.',L:[
+    ['🎒 가방 100칸 확장',['가방이 60칸에서 100칸으로 늘어나요. 미니맵의 가방 표시와 가득 참 안내도 100칸 기준으로 바뀌어요.']],
+    ['📦 개인 창고 · 🏦 계정 창고',['장비 탭 위쪽에서 가방 · 개인 창고 · 계정 창고를 오가며 장비를 한 번에 보관하고 꺼낼 수 있어요.','개인 창고(60칸)는 캐릭터마다 따로이고, 계정 창고(60칸)는 같은 계정의 모든 캐릭터가 함께 써요. 창고에 넣은 장비는 자동 판매·분해와 가방 정리에서 안전하게 지켜져요.','장비 상세 창에서 보관·꺼내기 버튼으로 이동할 수 있어요.']],
+    ['⚖️ 장비 착용 레벨',['장비마다 착용 레벨이 생겨요. 아이템 설명에 「착용 Lv.N」이 표시되고, 내 레벨이 낮으면 빨간색으로 보이며 착용할 수 없어요.','이미 착용 중인 장비는 그대로 유지돼요. 자동 장착도 착용할 수 있는 레벨의 장비만 골라 착용해요.']]]},
   {v:'2026.12.23-30',d:'2026.12.23',t:'✨ 전설·고대 일괄·자동 분해/판매 (기본 보관)',s:'전설과 고대 장비도 일괄 정리와 주울 때 자동 처리에서 판매·분해를 고를 수 있게 됐어요. 기본값은 보관이고, 더 좋은 ▲ 장비와 강화·재련·레이드 장비는 항상 지켜요.',L:[
     ['✨ 고대 장비 자동 처리',['주울 때 자동 처리에 ✨ 고대 줄이 생겼어요. 고대·고대 전설 장비를 보관(기본) · 판매 · 분해 중에 고를 수 있어요.','설정 탭의 「주울 때 자동 처리」에서도 같은 줄을 바꿀 수 있어요.']],
     ['🧹 일괄 정리에 ✨ 고대 포함 추가',['장비 → 판매·분해의 지금 정리에서 「✨ 고대 포함」을 켜면 고른 등급의 고대 장비도 함께 집계돼요. 기본은 꺼짐이라 고대 장비는 그대로 보관돼요.','고대나 전설 장비가 정리 대상에 들어가면 ⚠️ 개수와 함께 한 번 더 확인한 뒤 정리해요.']],
@@ -4447,7 +4560,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=13;
+const PATCH_V=14;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -4591,7 +4704,7 @@ function autoSkill(){while(S.skillPts>0){let best=null,bv=1e9;
 function resetSkills(){let n=-1;for(const k in S.skills)n+=S.skills[k]||0;S.skills=ALL_SK();S.skills[clsD().first]=1;S.skillPts+=Math.max(0,n);}
 function setClass(c){if(S.cls===c||!CLS[c])return;S.cls=c;resetSkills();if(S.opt.autoSkill)autoSkill();calc();if(PL){PL.cds.strike=PL.cds.fan=PL.cds.smoke=PL.cds.buff=0;PL.frenzy=0;PL.spin=null;PL.bf={};PL.shield=0;PL.hp=Math.min(PL.hp,P.maxHp);}if(window.R3)R3.cls=null;}
 function resetStats(){for(const k in STAT_BASE){S.statPts+=Math.max(0,S.stats[k]-STAT_BASE[k]);S.stats[k]=STAT_BASE[k];}}
-function equipItem(id){const i=S.inv.findIndex(x=>x.id===id);if(i<0)return;const it=S.inv[i],old=S.equip[it.slot];S.equip[it.slot]=it;S.inv.splice(i,1);if(old)S.inv.splice(i,0,old);}
+function equipItem(id){const i=S.inv.findIndex(x=>x.id===id);if(i<0)return false;const it=S.inv[i];if((S.lv|0)<reqLv(it)){toast(`Lv.${reqLv(it)} 이상 착용할 수 있어요`,'#ff9a9a');return false;}const old=S.equip[it.slot];S.equip[it.slot]=it;S.inv.splice(i,1);if(old)S.inv.splice(i,0,old);return true;}
 function doRebirth(){
   const g=rbGain();S.rebirth++;S.rbPts+=g;S.lv=1;S.xp=0;S.stats={str:5,dex:10,vit:8,ene:5,luk:5};S.statFree=0;S.statPts=S.rebirth*10;
   S.skills=Object.assign(ALL_SK(),{[clsD().first]:1});S.skillPts=S.rebirth*2;syncDg();S.best=S.dg.map((g,d)=>Math.max(g.m,(S.best||[])[d]|0));S.diff=0;for(const g of S.dg){g.f=1;g.m=1;}S.floor=1;S.maxFloor=1;
@@ -4656,7 +4769,14 @@ function onAct(e){
     case 'statfree':S.statFree=0;S.opt.preset=CLS[S.cls].pre;resetStats();autoAlloc();calc();saveGame();toast(`★ ${CLS[S.cls].statN} 주 스탯에 맞춰 다시 분배했어요`,'#ffd447');break;
     case 'skill':if(S.skillPts>0&&(S.skills[k]||0)<SKM[k].max&&S.lv>=SKM[k].req){S.skills[k]=(S.skills[k]||0)+1;S.skillPts--;}break;
     case 'skilldn':if((S.skills[k]||0)>(k===clsD().first?1:0)){S.skills[k]--;S.skillPts++;}break;
-    case 'item':showItem(id);return;
+    case 'item':showItem(id,0,b.dataset.src);return;
+    case 'bagv':if(k==='inv'||k==='stash'||k==='ast')BAGV=k;break;
+    case 'inv2stash':if(stashDeposit(id))closeModal();break;
+    case 'stashout':if(stashWithdraw(id))closeModal();break;
+    case 'inv2ast':if(astDepositFromInv(id))closeModal();break;
+    case 'stash2ast':if(astDepositFromStash(id))closeModal();break;
+    case 'astout':if(astWithdrawToInv(id))closeModal();break;
+    case 'ast2stash':if(astWithdrawToStash(id))closeModal();break;
     case 'enh':enDlg(id);return;
     case 'refm':reforge(id);return;
     case 'refundo':reforgeUndo(id);return;
@@ -4678,7 +4798,7 @@ function onAct(e){
     case 'rdbuy':raidBuy(k,n,b.dataset.s);break;
     case 'rdclaim':{const L=raidClaims();if(!L.length)break;const res=L.map(raidReward).filter(Boolean);if(!res.length)break;closeMenu();resModal('🎁 레이드 토벌 보상',`${res.length}건의 토벌 보상을 받았어요`,res.flatMap(r=>r.lines),res.flatMap(r=>r.items));return;}
     case 'mdone':closeModal();return;
-    case 'equip':equipItem(id);closeModal();break;
+    case 'equip':if(equipItem(id))closeModal();break;
     case 'unequip':{const sl=SLOT_KEYS.find(s=>S.equip[s]&&S.equip[s].id===id);if(!sl)break;if(S.inv.length>=MAXINV){toast('가방이 가득 찼어요');return;}S.inv.push(S.equip[sl]);S.equip[sl]=null;closeModal();break;}
     case 'salv1':{const i=S.inv.findIndex(x=>x.id===id);if(i<0){closeModal();break;}const it=S.inv[i];if((it.r>=2||it.en||it.anc||it.rd)&&ITC!=='salv'+id){ITC='salv'+id;showItem(id,1);return;}const x=salvage(it,1);S.inv.splice(i,1);toast(`분해 · 🪙 +${fmt(x.gold)}${x.frag?` · 💎 조각 +${x.frag}`:''}${x.rfr?` · 🧩 ${x.elName} 조각 +${x.rfr}`:''}${x.refundS?` · 💎 +${x.refundS}`:''}`,'#9fd8ff');closeModal();break;}
     case 'sell':{const i=S.inv.findIndex(x=>x.id===id);if(i>=0){const it=S.inv[i];if((it.r>=2||it.en||it.anc||it.rd)&&ITC!=='sell'+id){ITC='sell'+id;showItem(id,1);return;}const v=itemValue(S.inv[i]);S.gold+=v;S.inv.splice(i,1);toast(`+${v}G`,'#ffd447');}closeModal();break;}
@@ -4723,7 +4843,7 @@ function onAct(e){
     case 'qdiff':if(n<=S.dUnl&&n!==S.diff){if(S.lv<diffLv(n)){setDiff(n);return;}closeModal();setDiff(n);}return;
     case 'qfl':travel=clamp(travel+n,1,S.maxFloor);diffDlg(true);return;
     case 'qgo':closeModal();if(travel!==S.floor)goFloor(travel);return;
-    case 'reset':if(ask('reset'))return;try{localStorage.removeItem(KEY3);localStorage.removeItem(KEY);localStorage.removeItem(BAK_KEY);}catch(err){}memStore=null;S=null;ACC=null;location.reload();return;
+    case 'reset':if(ask('reset'))return;try{localStorage.removeItem(KEY3);localStorage.removeItem(KEY);localStorage.removeItem(BAK_KEY);localStorage.removeItem(AST_KEY);}catch(err){}memStore=null;S=null;ACC=null;AST=null;location.reload();return;
     case 'toslots':saveGame();onUpload(true);closeMenu();toTitle(1);return;
     case 'look':{const v=+b.dataset.i;if(k==='style'&&(!COST_BY_ST[v]||(v===4&&!S.cos.kyo)))break;S.look[k]=v;if(k==='sex'&&!v&&S.look.hs>3)S.look.hs=0;if(k==='style'&&S.look.outfit>=OUTS()[v].length)S.look.outfit=0;break;}
     case 'look5':S.look.style=6;closeModal();toast('🌌 「성좌 기사」 외형으로 바꿨어요 · [캐릭터] 탭에서 되돌릴 수 있어요','#c9b0ff',true);saveGame();return;
@@ -4796,7 +4916,7 @@ function resize(){hudPlace();DPR=Math.min(S&&S.opt&&S.opt.rs||2,window.devicePix
 addEventListener('resize',resize);resize();
 function newPL(){return{x:0,y:0,r:14,hp:1,mp:1,face:{x:0,y:1},atkT:0,cds:{strike:0,fan:0,smoke:0,buff:0},bf:{},shield:0,frenzy:0,spin:null,inv:0,stealth:0,potCd:0,swing:0,swingD:.16,side:1,hurt:0,walk:0,ltx:0,lty:0};}
 function startGame(save){MODE='';RFT=null;WB=null;RD=null;effReset();fxReset();LOOT=[];LOOTv='';psOff();
-  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();calc();PL=newPL();genFloor();state='play';
+  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();astashLoad();if(ACC&&Array.isArray(ACC.astash)&&ACC.astash.length)astashMerge(ACC.astash);fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();calc();PL=newPL();genFloor();state='play';
   if(S.opt.autoEquip){const got=autoEquipAll();if(got.length)setTimeout(()=>toast(`가방의 더 좋은 장비 ${got.length}개를 자동으로 착용했어요`,'#c9a6ff'),600);}
   $('#title').classList.add('hidden');setMore(false);for(const id of['#hud','#mm','#hudSide','#ctrls','#joy'])$(id).classList.remove('hidden');hud.ck=null;hud.pv=null;hud.ml=null;hud.rd=null;updateMoreDot();updateRaidDot();
   toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);
@@ -4822,7 +4942,7 @@ function titleScreen(hot){
   h+=`<div class="beta">🧪 베타 테스트 기간이에요 · 업데이트로 데이터가 초기화될 수 있어요</div>`;
   if(!cnt(cl||loc)){let old=null;try{old=localStorage.getItem(KEY)||localStorage.getItem(KEY3);}catch(e){}if(old)h+=`<div class="sub" style="text-align:center;line-height:1.6">🐉 대규모 업데이트로 드래곤·직업 4종·캐릭터 슬롯이 생겼어요.<br>베타 기간이라 이전 기록은 새로 시작돼요.</div>`;}
   tb.innerHTML=h;
-  const pickA=(a,up)=>{ACC=a||newAcct();if(ON.user&&!ON.ro)ON.loaded=true;if(up)persistAcct(true);slotScreen();};
+  const pickA=(a,up)=>{ACC=a||newAcct();if(ON.user&&!ON.ro)ON.loaded=true;astashMerge(ACC.astash);ACC.astash=astashLoad();if(up)persistAcct(true);slotScreen();};
   if($('#tCloud'))$('#tCloud').onclick=()=>pickA(cl);
   if($('#tLocal'))$('#tLocal').onclick=()=>pickA(loc,1);
   if($('#tStart'))$('#tStart').onclick=()=>pickA(cl||loc);
@@ -4973,7 +5093,7 @@ async function onLogin(u){const db=ON.db;
       if(!ON.ro)try{await db.collection('users').doc(u.uid).set({name:ON.name});}catch(e){if(isRO(e))ON.ro=true;else throw e;}}
     admCheck();
     if(ON.ro){ON.loaded=false;ON.cloud=null;onRefresh();return;}
-    const sv=await tmo(svRef(u.uid).get());ON.cloud=sv.exists?parseAcct(sv.data().data,'cloud'):null;
+    const sv=await tmo(svRef(u.uid).get());ON.cloud=sv.exists?parseAcct(sv.data().data,'cloud'):null;if(ON.cloud&&Array.isArray(ON.cloud.astash)&&ON.cloud.astash.length)astashMerge(ON.cloud.astash);
     if(state==='title'){toast(`${ON.name}님 연결됐어요`,'#7dffb0');onRefresh();return;}
     if(!ON.cloud||!ACC||ON.cloud.savedAt===ACC.savedAt){ON.loaded=true;await onUpload(true);mkClaim(true);toast(ON.cloud?'클라우드 기록과 연결했어요':'지금 기록을 클라우드에 저장했어요','#7dffb0');onRefresh();return;}
     const c=ON.cloud;openModal(`<div class="iname">어떤 기록으로 할까요?</div><div class="sub">이 계정에 저장된 기록과 지금 기록이 달라요. 고르지 않은 쪽은 사라져요.</div>
@@ -4982,7 +5102,7 @@ async function onLogin(u){const db=ON.db;
       <div class="btns"><button class="btn gold" data-act="oncloud">클라우드 기록 불러오기</button><button class="btn" data-act="onlocal">지금 기록으로 덮어쓰기</button></div>`);}
   catch(e){ON.err=errTxt('서버 연결 오류: ',e);toast(ON.err,'#ff9a9a');onRefresh();}}
 function acctSum(a){const L=a.slots.filter(Boolean);return L.length?L.map(s=>`${(CLS[s.cls]||CLS.scy).ic} Lv.${s.lv}${s.rebirth?`·환생${s.rebirth}`:''}`).join(' · '):'캐릭터 없음';}
-function useCloud(){const c=ON.cloud;if(!c)return;closeModal();$('#menu').classList.add('hidden');ON.loaded=true;ACC=c;const s=ACC.slots[ACC.cur]||ACC.slots.find(Boolean);if(s){ACC.cur=ACC.slots.indexOf(s);startGame(s);mkClaim(true);}else toTitle();}
+function useCloud(){const c=ON.cloud;if(!c)return;closeModal();$('#menu').classList.add('hidden');ON.loaded=true;ACC=c;astashMerge(c.astash);ACC.astash=astashLoad();astashSave();const s=ACC.slots[ACC.cur]||ACC.slots.find(Boolean);if(s){ACC.cur=ACC.slots.indexOf(s);startGame(s);mkClaim(true);}else toTitle();}
 async function useLocal(){closeModal();ON.loaded=true;await onUpload(true);mkClaim(true);toast('지금 기록을 클라우드에 저장했어요','#7dffb0');onRefresh();}
 /* ---------- 클라우드 수시 자동 저장: 변경 후 8초 디바운스 · 30초 주기 확인 · 백그라운드/종료 시 즉시 저장 ---------- */
 const CLOUD_AUTO_MS=8000,CLOUD_PERIOD_MS=30000;
@@ -5375,7 +5495,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.23-30';let UPD=null;
+const BUILD='2026.12.24-1';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
