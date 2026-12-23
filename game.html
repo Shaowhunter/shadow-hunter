@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.23-29' -->
+<!-- const BUILD='2026.12.23-30' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -765,13 +765,13 @@ function newSave(){return{v:1,sv:SV,nid:2,lv:1,xp:0,statPts:0,skillPts:0,stats:{
   skills:Object.assign(ALL_SK(),{reap:1}),cls:'scy',ss:SEASON,gold:30,potions:5,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:0,hs:3,sex:0},cos:{},soul:0,frag:0,rfr:{water:0,fire:0,earth:0,wind:0},q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
   equip:{weapon:{id:1,slot:'weapon',name:'낡은 카타르',r:0,ilvl:1,minD:5,maxD:10,st:{},icon:'🗡️'},helm:null,armor:null,gloves:null,boots:null,ring:null,amulet:null},
   inv:[],pets:[],activePet:0,sup:[],dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},
-  opt:{ra:[1,2,0,0,0,0],mini:true,autoNext:true,autoStat:true,preset:'scy',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true,fx:true},auto:false,kills:0,tut:0};}
+  opt:{ra:[1,2,0,0,0,0],raAnc:0,mini:true,autoNext:true,autoStat:true,preset:'scy',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true,fx:true},auto:false,kills:0,tut:0};}
 function saveGame(){if(!S)return;S.savedAt=Date.now();if(!ACC)ACC=newAcct();ACC.slots[ACC.cur]=S;persistAcct();ACC.savedAt=S.savedAt;cloudMarkDirty();}
 function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)return null;const d=newSave(),s=Object.assign(d,o);
   // [SV2] 세이브 스키마 v2: 예전 시즌(ss) 값이 달라도 기록을 지우지 않고 지금 시즌으로 안전하게 옮겨요 (캐릭터·레벨·의상·장비·드래곤 보존)
   s.v=1;s.sv=SV;s.ss=SEASON;
   if(!Array.isArray(s.inv))s.inv=[];if(!s.equip||typeof s.equip!=='object')s.equip=newSave().equip;if(!Array.isArray(s.pets))s.pets=[];
-  s.opt=Object.assign(newSave().opt,o.opt||{});if(!Array.isArray(s.opt.ra)||s.opt.ra.length<6)s.opt.ra=[1,2,0,0,0,0];
+  s.opt=Object.assign(newSave().opt,o.opt||{});if(!Array.isArray(s.opt.ra)||s.opt.ra.length<6)s.opt.ra=[1,2,0,0,0,0];{const a=+s.opt.raAnc;s.opt.raAnc=(a===1||a===2)?a:0;} // [PR20] 고대 자동 처리 0 보관(기본) · 1 판매 · 2 분해
   s.look=Object.assign({hair:0,outfit:0,eye:0,face:0,style:0,hs:0,sex:0},o.look||{});if(!s.look.sex&&s.look.hs>3)s.look.hs=0;s.cos=Object.assign({},o.cos||{});s.look.style=costNorm(s.look.style);if(s.look.style===4&&!s.cos.kyo)s.look.style=0;
   s.cls=CLS[o.cls]?o.cls:'scy';s.rbUp=Object.assign(newSave().rbUp,o.rbUp||{});s.soul=o.soul||0;s.frag=o.frag||0;s.st=Object.assign({},o.st||{});s.dgot=Object.assign({},o.dgot||{});
   {const rf=o.rfr&&typeof o.rfr==='object'?o.rfr:{};const nr={};for(const e of['water','fire','earth','wind']){const v=+rf[e];nr[e]=isFinite(v)?Math.min(1e6,Math.max(0,Math.round(v))):0;}s.rfr=nr;}
@@ -1387,7 +1387,7 @@ function updatePlayer(dt){
     const it=gi.item;
     if(S.opt.autoEquip){const base=gearScore();if(scoreWith(it.slot,it)>base*1.005){const old=S.equip[it.slot];S.equip[it.slot]=it;G.items.splice(i,1);calc();refreshPet();PL.hp=Math.min(PL.hp,P.maxHp);
       toast(`자동 장착: ${it.name}`,RAR[it.r].c,it.r>=3);lootItem(it,'장착');if(it.r>=1)qEvent('item');burst(PL.x,PL.y,10,RAR[it.r].c);
-      if(old){if(raOf(old)===2)salvage(old);else if(raOf(old)===1||S.inv.length>=MAXINV){const v=itemValue(old);S.gold+=v;pickText(`이전 장비 판매 +${v}G`,'#ffd447',11);}else S.inv.push(old);}
+      if(old){const okOld=!old.en&&!old.rf&&!old.rd;if(okOld&&raOf(old)===2)salvage(old);else if(okOld&&(raOf(old)===1||S.inv.length>=MAXINV)){const v=itemValue(old);S.gold+=v;pickText(`이전 장비 판매 +${v}G`,'#ffd447',11);}else S.inv.push(old);}
       continue;}}
     if(salvOK(it)){salvage(it);G.items.splice(i,1);qEvent('item');continue;}
     if(sellOK(it)){const v=itemValue(it);S.gold+=v;pickText(`+${v}G 자동판매`,'#ffd447',11);G.items.splice(i,1);if(it.r>=1)qEvent('item');continue;}
@@ -1396,7 +1396,8 @@ function updatePlayer(dt){
     if(it.r>=2)toast(`${RAR[it.r].n}: ${it.name}`,RAR[it.r].c,it.r>=3);
     else pickText(it.name,RAR[it.r].c,11);}}
 function addFrag(n,q){if(!n)return;S.frag=(S.frag||0)+n;const k=Math.floor(S.frag/10);if(!k)return;S.frag-=k*10;S.soul+=k;if(!q)toast(`영혼석 조각 ${k*10}개 → 💎 영혼석 ${k}개`,'#7fe8ff');}
-const raOf=it=>it.rd||it.anc?0:(S.opt.ra||[])[it.r]|0,salvOK=it=>raOf(it)===2&&!isUp(it),sellOK=it=>raOf(it)===1&&!isUp(it);
+// [PR20] 자동 처리: 레이드(rd)는 항상 보관 · 고대(anc)는 ✨ 고대 설정(raAnc, 기본 0 보관) · 그 외는 등급별 설정(ra)
+const raOf=it=>it.rd?0:it.anc?(S.opt.raAnc|0):((S.opt.ra||[])[it.r]|0),salvOK=it=>raOf(it)===2&&!isUp(it)&&!it.en&&!it.rf&&!it.rd,sellOK=it=>raOf(it)===1&&!isUp(it)&&!it.en&&!it.rf&&!it.rd;
 const RA_N=['보관','자동 판매','자동 분해'];
 // [PR16] 분해 보상 공용 계산 — 미리보기·토스트·실제 지급이 모두 이 함수 하나를 사용해요
 const RAID_SALV_SHARD=[2,5,8]; // 일반 2 · 영웅 5 · 신화 8 (교환가 6/14/24의 약 33%), 고대(anc)는 +2
@@ -3780,21 +3781,28 @@ function tabEquip(){
   h+=`</div>${setSummary()}</div><div class="card"><div class="row"><b>가방 ${S.inv.length}/${MAXINV}</b><span style="display:flex;gap:6px;flex:none"><button class="btn sm" data-act="sort">정렬</button><button class="btn sm gold" data-act="bagopen">판매·분해</button></span></div><div class="sub"><span class="g">▲</span> 지금보다 좋은 장비 · 장비를 누르면 자세히 볼 수 있어요</div><div class="grid">`;
   for(let i=0;i<MAXINV;i++){const it=S.inv[i];h+=it?`<button class="cell rc${it.r}" data-act="item" data-id="${it.id}" style="${cellStyle(it,'2b')}">${icoHTML(it)}${it.anc?'<span class="anc">✦</span>':''}${isUp(it)?'<span class="up">▲</span>':''}${it.en?`<span class="en">+${it.en}</span>`:''}</button>`:`<div class="cell"></div>`;}
   return h+`</div></div>`;}
-function bulkSet(r){return S.inv.filter(it=>it.r===r&&!isUp(it)&&!it.en&&!it.rd&&!it.anc&&!it.rf);}
+// [PR20] 일괄 정리: 고대 장비는 기본 제외(BG.anc=false) · 켜면 고른 등급의 고대 장비도 함께 정리해요
+function bulkSet(r,incAnc=BG.anc){return S.inv.filter(it=>it.r===r&&!isUp(it)&&!it.en&&!it.rd&&!it.rf&&(incAnc||!it.anc));}
 // 가방 정리 창: 지금 정리(등급 선택 → 판매·분해) / 주울 때 자동 처리
-let BG={v:'now',m:'salv',s:new Set([0,1]),cf:0};
-function bagPick(){const L=[...BG.s].flatMap(r=>bulkSet(r));let v=0,f=0,hi=0;for(const it of L){if(BG.m==='sell')v+=itemValue(it);else{const c=salvCalc(it);v+=c.gold;f+=c.frag;}if(it.r>=2)hi++;}return{L,v,f,hi};}
-const raHTML=()=>RAR.map((R,r)=>`<div class="rar"><b style="color:${R.c}">${R.n}</b>${segB([[0,'보관'],[1,'판매'],[2,'분해']],raOf({r}),'raput',`data-n="${r}"`)}</div>`).join('');
+let BG={v:'now',m:'salv',s:new Set([0,1]),cf:0,anc:false};
+function bagPick(){const L=[...BG.s].flatMap(r=>bulkSet(r));let v=0,f=0,hi=0,anc=0,lg=0,ancN=0;
+  for(const r of BG.s)for(const it of bulkSet(r,true))if(it.anc)ancN++;
+  for(const it of L){if(BG.m==='sell')v+=itemValue(it);else{const c=salvCalc(it);v+=c.gold;f+=c.frag;}if(it.r>=2)hi++;if(it.anc)anc++;if(it.r===5)lg++;}
+  return{L,v,f,hi,anc,lg,ancN};}
+const raHTML=()=>RAR.map((R,r)=>`<div class="rar"><b style="color:${R.c}">${R.n}</b>${segB([[0,'보관'],[1,'판매'],[2,'분해']],raOf({r}),'raput',`data-n="${r}"`)}</div>`).join('')
+  +`<div class="rar" style="margin-top:8px;padding-top:6px;border-top:1px dashed #3a2d4a"><b style="color:${ANC_C}">✨ 고대</b>${segB([[0,'보관'],[1,'판매'],[2,'분해']],S.opt.raAnc|0,'raanc')}</div><div class="sub" style="margin:2px 0 0;font-size:11px;line-height:1.5;text-align:right">고대 · 고대 전설 포함 (기본 보관)</div>`;
 const bagOn=()=>!$('#modal').classList.contains('hidden')&&!!document.getElementById('bagDlg');
 function bagDlg(v){if(v)BG.v=v;const now=BG.v==='now',sell=BG.m==='sell',w=sell?'판매':'분해';
   let h=`<div id="bagDlg"><div class="row" style="padding-top:0"><span class="iname">가방 정리</span><span class="sub">가방 ${S.inv.length}/${MAXINV}</span></div>${segB([['now','지금 정리'],['auto','주울 때 자동 처리']],BG.v,'bgv')}`;
-  if(!now){openModal(h+`<div class="sub" style="margin:10px 0 2px;line-height:1.6">새로 줍는 장비를 등급마다 어떻게 할지 골라요. 지금보다 좋은 ▲ 장비와 고대·레이드 장비는 항상 보관해요.</div>${raHTML()}</div><div class="btns"><button class="btn" data-act="closeModal">닫기</button></div>`);return;}
+  if(!now){openModal(h+`<div class="sub" style="margin:10px 0 2px;line-height:1.6">새로 줍는 장비를 등급마다 어떻게 할지 골라요. 지금보다 좋은 ▲ 장비와 레이드·강화·재련 장비는 항상 보관하고, 고대 장비는 아래 ✨ 고대 줄에서 따로 정해요 (기본 보관).</div>${raHTML()}</div><div class="btns"><button class="btn" data-act="closeModal">닫기</button></div>`);return;}
   const p=bagPick(),n=p.L.length,keep=S.inv.length-RAR.reduce((a,R,r)=>a+bulkSet(r).length,0);
   h+=`<div class="g2">${[['salv','💎 분해','영혼석 조각 + 골드 조금'],['sell','🪙 판매','골드를 더 많이']].map(([k,t,d])=>`<button class="btn ${BG.m===k?'on':''}" data-act="bgm" data-k="${k}">${t}<small>${d}</small></button>`).join('')}</div>
     <div class="sub" style="margin-top:12px">정리할 등급을 고르세요</div>
     <div class="g3 l6" style="margin-top:5px">${RAR.map((R,r)=>{const c=bulkSet(r).length;return `<button class="btn gr${c&&BG.s.has(r)?' on':''}" style="--c:${R.c}" data-act="bgr" data-n="${r}" ${c?'':'disabled'}><b>${R.n}</b><small>${c}개</small></button>`;}).join('')}</div>
-    <div class="sumbx"><span>${n?`${n}개 ${w}${p.hi?` <small class="r">희귀 이상 ${p.hi}개</small>`:''}`:'고른 장비가 없어요'}</span><span style="color:var(--gold)">${n?`🪙 +${fmt(p.v)}${p.f?` · 💎 조각 +${p.f}`:''}`:''}</span></div>
-    <div class="sub" style="margin-top:6px;line-height:1.6">${keep?`${keep}개는 지켜요 · `:''}▲ 더 좋은 장비와 강화·재련·고대·레이드 장비는 빼고 정리해요.</div></div>
+    <button class="btn gr${BG.anc?' on':''}" role="switch" aria-checked="${BG.anc}" style="--c:${ANC_C};margin-top:6px;width:100%;display:flex;justify-content:space-between;align-items:center;text-align:left;gap:8px" data-act="bganc"><b>✨ 고대 포함</b><small>${BG.anc?`켜짐 · 고대 ${p.ancN}개 포함`:`꺼짐 · 고대 장비 ${p.ancN}개는 보관`}</small></button>
+    <div class="sumbx"><span>${n?`${n}개 ${w}${p.hi?` <small class="r">희귀 이상 ${p.hi}개</small>`:''}${p.anc?` <small class="r">⚠️ 고대 ${p.anc}개 포함</small>`:''}${p.lg?` <small class="r">⚠️ 전설 ${p.lg}개 포함</small>`:''}`:'고른 장비가 없어요'}</span><span style="color:var(--gold)">${n?`🪙 +${fmt(p.v)}${p.f?` · 💎 조각 +${p.f}`:''}`:''}</span></div>
+    ${(p.anc||p.lg)&&n?`<div class="sub r" style="margin-top:5px;line-height:1.6">⚠️ ${p.anc?`고대 ${p.anc}개`:''}${p.anc&&p.lg?' · ':''}${p.lg?`전설 ${p.lg}개`:''}가 정리 대상에 포함돼 있어요.${BG.cf?' 한 번 더 누르면 정리해요.':' 한 번 더 눌러 확인한 뒤 정리해요.'}</div>`:''}
+    <div class="sub" style="margin-top:6px;line-height:1.6">${keep?`${keep}개는 지켜요 · `:''}▲ 더 좋은 장비와 강화·재련·레이드 장비는 빼고 정리해요.${BG.anc?' 고대 장비도 함께 정리해요.':' 고대 장비는 빼고 정리해요 (✨ 고대 포함을 켜면 함께 정리).'}</div></div>
     <div class="btns"><button class="btn ${BG.cf?'red':'gold'}" style="flex:3 1 0" data-act="bggo" ${n?'':'disabled'}>${BG.cf?`한 번 더 누르면 ${w}`:n?`${n}개 ${w}하기`:`${w}하기`}</button><button class="btn" style="flex:1 1 0" data-act="closeModal">닫기</button></div>`;
   openModal(h);}
 function itemHTML(it){
@@ -3986,7 +3994,7 @@ function tabDiff(){return `<div class="card"><div class="row" style="padding-top
     장비가 떨어질 때의 등급 확률이에요 (정예·보스와 아이템 발견 효과로 더 올라가요).`)}</div>`;}
 function tabSet(){
   return `<div class="card"><b>게임</b>${tgOpt('autoNext','자동 사냥 중 다음 층 이동','층을 다 정리하면 포털로 이동')}${tgOpt('mini','화면에 채팅 표시','게임 화면 왼쪽 아래에 최근 채팅 3줄을 보여요')}${tgOpt('hq','고화질 그래픽','바닥·벽 질감과 부드러운 조명 (느리면 끄세요)')}${tgOpt('fx','타격 연출','치명타·보스 타격 때 짧은 멈칫과 미세한 화면 줌 (고화질 그래픽을 끄면 함께 꺼져요)')}${tgOpt('c3d','3D 드래곤','드래곤을 입체로 움직여요 (끄면 그림으로 표시)')}<div class="opt" style="cursor:default"><b>화면 해상도</b><div class="sub">낮출수록 배터리를 덜 쓰고 빨라져요</div>${segB([[1,'낮음'],[1.5,'보통'],[2,'높음']],S.opt.rs||2,'rs')}</div></div>
-  <div class="card"><b>주울 때 자동 처리</b><div class="sub">지금보다 좋은 ▲ 장비와 고대·레이드 장비는 항상 보관해요.</div>${raHTML()}</div>
+  <div class="card"><b>주울 때 자동 처리</b><div class="sub">지금보다 좋은 ▲ 장비와 레이드·강화·재련 장비는 항상 보관해요. 고대 장비는 ✨ 고대 줄에서 따로 정해요 (기본 보관).</div>${raHTML()}</div>
   <div class="card"><b>👤 캐릭터</b><div class="sub" style="margin:4px 0">캐릭터는 ${NSLOT}개까지 만들 수 있어요.</div><button class="btn wide" data-act="toslots">캐릭터 선택 화면으로</button></div>
   <div class="card"><b>📦 기록 옮기기</b><div class="sub" style="margin-top:4px">다른 사이트나 기기로 지금 캐릭터를 옮길 때 써요. 여기서 내보낸 코드를 복사해서, 옮길 곳의 같은 메뉴에서 ‘가져오기’에 붙여 넣으면 돼요.</div><div class="g2"><button class="btn" data-act="svexp">📤 내보내기</button><button class="btn" data-act="svimp">📥 가져오기</button></div></div>
   <div class="card"><div class="g2" style="margin-top:0"><button class="btn" data-act="privacy">개인정보 처리방침</button><button class="btn red" data-act="reset">${confirmKey==='reset'?'한 번 더 누르면<br>모든 캐릭터 삭제':'저장 데이터 초기화'}</button></div><div class="sub" style="margin-top:8px">캐릭터 「홍련」·드래곤 3D 모델: Tripo Studio로 제작</div><div class="sub" style="margin-top:6px">진행 상황은 이 기기의 브라우저에 자동 저장돼요. 로그인하면 클라우드에도 몇 초 안에 자동으로 저장돼요.</div></div>`;}
@@ -4027,7 +4035,7 @@ function enhGo(id){const it=enFind(id);if(!it)return;const n=it.en|0;if(n>=EN_MA
 /* ---------- 모드 공통 (균열·월드 보스) ---------- */
 function sweepLoot(){if(!G)return;for(const d of G.drops){if(d.k==='gold')S.gold+=d.v;else if(d.k==='pot')S.potions++;else if(d.k==='soul')S.soul+=d.v;}G.drops=[];
   for(const gi of G.items){const it=gi.item;
-    if(S.opt.autoEquip&&isUp(it)){const old=S.equip[it.slot];S.equip[it.slot]=it;calc();if(old){if(S.inv.length<MAXINV)S.inv.push(old);else S.gold+=itemValue(old);}continue;}
+    if(S.opt.autoEquip&&isUp(it)){const old=S.equip[it.slot];S.equip[it.slot]=it;calc();if(old){if(S.inv.length<MAXINV||old.en||old.rf||old.rd)S.inv.push(old);else S.gold+=itemValue(old);}continue;}
     if(salvOK(it)){salvage(it,1);continue;}if(sellOK(it)){S.gold+=itemValue(it);continue;}
     if(S.inv.length<MAXINV)S.inv.push(it);else S.gold+=itemValue(it);}
   G.items=[];calc();}
@@ -4247,7 +4255,7 @@ function raidEnter(e,t){if(MODE)return;const T=RAID_T[t],R=raidS();
   const key=raidKey(e,t,I.k);if(!R.pend.includes(key))R.pend.push(key);RETR=null;
   MODE='raid';RD={e,t,k:I.k,key,ef:T.ef,pool:I.pool,name:RAID_B[e].n,my:R.c[key]||0,others:Math.max(0,I.tot-(R.c[key]||0)),pu:-1,addT:12,hzT:5,endT:0,dead:0,remote:0,boss:null,eEnd:Date.now()+RAID_ETIME};
   closeMenu();genFloor();toast(`${ELM[e].ic} ${T.n} 레이드 · ${RD.name} (${I.k}번째 토벌) · 한 번에 ${Math.round(RAID_ETIME/60e3)}분`,'#ffb347',true);raidPoll();saveGame();}
-// [PR19] 운영자 전용 레이드 테스트 입장 — ADM.ok 일 때만 열리고, 서버(rdd)·주간 기록·보상은 건드리지 않아요
+// [PR20] 운영자 전용 레이드 테스트 입장 — ADM.ok 일 때만 열리고, 서버(rdd)·주간 기록은 건드리지 않고 토벌 보상만 로컬로 지급해요
 function raidTestEnter(e,t){
   if(!ADM.ok){toast('운영자만 사용할 수 있어요','#ff9a9a');return;}
   if(MODE||!ELM[e]||!RAID_T[t])return;
@@ -4255,7 +4263,7 @@ function raidTestEnter(e,t){
   MODE='raid';
   RD={e,t,k,key:'test',test:1,ef:T.ef,pool:Math.round(raidPool(t)),name:RAID_B[e].n,my:0,others:0,pu:-1,addT:12,hzT:5,endT:0,dead:0,remote:0,boss:null,eEnd:Date.now()+RAID_ETIME};
   closeMenu();genFloor();
-  toast('🧪 운영자 테스트 입장 (서버 기록 안 함)','#ffd447',true);
+  toast('🧪 운영자 테스트 입장 (보상 지급 · 서버 기록 안 함)','#ffd447',true);
   saveGame();
 }
 // 🔥 레이드 바로가기 점: 받을 보상이 있거나, 깎여 있는 진행 중 보스가 있으면 켜져요
@@ -4313,24 +4321,25 @@ function raidTick(dt){
   updateHaz(dt);return !live();}
 function raidDown(last){RD.dead=1;RD.endT=3;G.shake=1;camPunch(.04,0,-5,.32);hitStop(55);G.haz=[];const TST=!!RD.test;
   if(!TST){const R=raidS();R.c[RD.key]=RD.my;}burst(RD.boss.x,RD.boss.y,70,ELM[RD.e].c);
-  if(TST){toast(`🧪 운영자 테스트 · ${ELM[RD.e].ic} ${RAID_T[RD.t].n} 레이드 「${RD.name}」 토벌 (서버 기록 안 함)`,'#ffd447',true);return;}
+  if(TST){toast(`🧪 운영자 테스트 · ${ELM[RD.e].ic} ${RAID_T[RD.t].n} 레이드 「${RD.name}」 토벌 (보상 지급 · 서버 기록 안 함)`,'#ffd447',true);return;}
   toast(`${ELM[RD.e].ic} ${RAID_T[RD.t].n} 레이드 「${RD.name}」 토벌!${last?' 마지막 일격!':''}`,'#ffb347',true);raidPush(true);
   if(last)chatPost(`${ELM[RD.e].ic} ${RAID_T[RD.t].n} 레이드 「${RD.name}」 ${RD.k}번째 토벌! 마지막 일격: ${ON.name}`,'wb');}
 function raidEnd(why){if(MODE!=='raid')return;const TST=!!RD.test;if(!TST)sweepLoot();const R=TST?null:raidS(),key=RD.key,e=RD.e,t=RD.t,name=RD.name;if(!TST)R.c[key]=RD.my;const pool=RD.pool,my=RD.my,killed=why==='kill';
   MODE='';RD=null;G.haz=[];hud.boss.classList.add('hidden');if(G){G.drops=[];G.items=[];}if(!TST){raidPush(true);if(why==='dead')S.raidCd=Date.now()+10000;}
-  const r=!TST&&killed?raidReward(key):null;genFloor();if(!TST)saveGame();const pct=(my/pool*100).toFixed(2);
-  if(TST)resModal('🧪 운영자 테스트 입장 (서버 기록 안 함)',`${ELM[e].ic} ${RAID_T[t].n} 레이드 「${name}」 · ${why==='kill'?'토벌 완료':why==='dead'?'쓰러짐':why==='etime'?'전투 시간 종료':why==='week'?'주간 초기화':'종료'}`,['서버 기록(rdd)·기여도·보상·주간 횟수는 바뀌지 않았어요',`내 기여 ${pct}% (테스트)`],[]);
+  const r=killed?(TST?raidReward(e+'_'+t+'_test',true):raidReward(key)):null;genFloor();if(!TST)saveGame();const pct=(my/pool*100).toFixed(2);
+  if(TST)resModal(killed?'🧪 운영자 테스트 입장 (보상 지급 · 서버 기록 안 함)':'🧪 운영자 테스트 입장 (서버 기록 안 함)',`${ELM[e].ic} ${RAID_T[t].n} 레이드 「${name}」 · ${why==='kill'?'토벌 완료':why==='dead'?'쓰러짐':why==='etime'?'전투 시간 종료':why==='week'?'주간 초기화':'종료'}`,r?[...r.lines,'<span class="sub">서버 기록(rdd)·기여도·주간 횟수는 바뀌지 않았어요</span>',`내 기여 ${pct}% (테스트)`]:['서버 기록(rdd)·기여도·주간 횟수는 바뀌지 않았어요',`내 기여 ${pct}% (테스트)`],r?r.items:[]);
   else if(r)resModal(`${ELM[e].ic} 레이드 토벌 보상`,`${RAID_T[t].n} · 「${name}」을(를) 모두 함께 쓰러뜨렸어요!`,[`내 기여 ${pct}%`,...r.lines],r.items);
   else resModal(`${ELM[e].ic} ${RAID_T[t].n} 레이드`,(why==='dead'?'쓰러졌어요 · 10초 뒤 다시 들어갈 수 있어요':why==='etime'?`전투 시간 ${Math.round(RAID_ETIME/60e3)}분이 끝났어요`:why==='week'?'주간 초기화로 레이드가 새로 시작됐어요':killed?`「${name}」이(가) 토벌됐어요!`:'레이드에서 나왔어요'),
     [`내 기여 ${pct}% (기여도는 그대로 남아요)`,killed?'<span class="sub">기여가 0.4%보다 적거나 이번 주 보상을 다 받아서 보상이 없어요</span>':my<pool*RAID_MIN?`<span class="sub">보상을 받으려면 기여 ${(RAID_MIN*100).toFixed(1)}% 이상이 필요해요</span>`:'<span class="sub">레이드 보스가 쓰러지면 도전 탭에서 보상을 받을 수 있어요</span>'],[]);}
-function raidReward(key){const R=raidS();if(R.got[key])return null;const[e,ts]=key.split('_'),t=+ts,T=RAID_T[t];
-  const pool=raidPool(t),my=R.c[key]||0;const rk=e+'_'+t,cap=raidCap(e,t);if(my<pool*RAID_MIN||(R.rw[rk]|0)>=cap)return null;
-  R.got[key]=1;R.rw[rk]=(R.rw[rk]|0)+1;R.pend=R.pend.filter(x=>x!==key);
-  let rank=99;if(RDI.w===R.w){const me=ON.user?ON.user.uid:'',L=RDI.docs.filter(d=>d.id!==me).map(d=>({id:d.id,v:+((d.c||{})[key])||0}));L.push({id:me,v:my});L.sort((a,b)=>b.v-a.v);rank=L.findIndex(x=>x.id===me)+1;}
-  const items=[],mvp=rank===1;let frag=T.frag[0];
+// [PR20] test=true면 서버·주간 기록(R.c/R.rw/R.got/R.pend)은 건드리지 않고 보상(조각·장비·골드·영혼석)만 로컬로 지급해요 (운영자 RD.test 전용)
+function raidReward(key,test){const R=raidS();if(!test&&R.got[key])return null;const[e,ts]=key.split('_'),t=+ts,T=RAID_T[t];
+  const pool=raidPool(t),my=test?pool:R.c[key]||0;const rk=e+'_'+t,cap=raidCap(e,t);if(!test&&(my<pool*RAID_MIN||(R.rw[rk]|0)>=cap))return null;
+  if(!test){R.got[key]=1;R.rw[rk]=(R.rw[rk]|0)+1;R.pend=R.pend.filter(x=>x!==key);}
+  let rank=99;if(!test&&RDI.w===R.w){const me=ON.user?ON.user.uid:'',L=RDI.docs.filter(d=>d.id!==me).map(d=>({id:d.id,v:+((d.c||{})[key])||0}));L.push({id:me,v:my});L.sort((a,b)=>b.v-a.v);rank=L.findIndex(x=>x.id===me)+1;}
+  const items=[],mvp=!test&&rank===1;let frag=T.frag[0];
   if(Math.random()<T.drop*(mvp?1.5:1))items.push(genRaidItem(e,t,pick(RAID_SLOTS)));else frag+=T.frag[1];if(mvp)frag++;
   S.rfr[e]=(S.rfr[e]|0)+frag;const gold=Math.round(120*(2+T.ef*3.2)*P.goldM*(1+t*.5)),soul=T.soul+(mvp?5:0);S.gold+=gold;S.soul+=soul;giveItems(items);S.st.raid=(S.st.raid||0)+1;saveGame();
-  return{items,lines:[`이번 주 ${ELM[e].n} ${T.n} 레이드 보상 ${R.rw[rk]}/${cap}${rank<99?` · 기여 ${rank}위${mvp?' 🏅 MVP':''}`:''}`,`🧩 ${ELM[e].n} 조각 +${frag} (보유 ${S.rfr[e]})`,`🪙 +${fmt(gold)} · 💎 +${soul}`,items.length?'<b class="g">✨ 속성 세트 장비 획득!</b>':'<span class="sub">장비가 안 나와서 조각을 더 받았어요</span>']};}
+  return{items,lines:[`${test?'🧪 테스트 보상':'이번 주 '+ELM[e].n+' '+T.n+' 레이드 보상'}${test?' (서버 기록 제외)':` ${R.rw[rk]}/${cap}`}${rank<99?` · 기여 ${rank}위${mvp?' 🏅 MVP':''}`:''}`,`🧩 ${ELM[e].n} 조각 +${frag} (보유 ${S.rfr[e]})`,`🪙 +${fmt(gold)} · 💎 +${soul}`,items.length?'<b class="g">✨ 속성 세트 장비 획득!</b>':'<span class="sub">장비가 안 나와서 조각을 더 받았어요</span>']};}
 function raidClaims(){const R=raidS();return R.pend.filter(key=>{if(R.got[key])return false;const[e,ts,ks]=key.split('_'),t=+ts,k=+ks,p=raidPool(t);
   return RDI.w===R.w&&raidDown1(RDI.tot[key]||0,p)&&(R.c[key]||0)>=p*RAID_MIN&&(R.rw[e+'_'+ts]|0)<raidCap(e,t)&&!(MODE==='raid'&&RD&&RD.key===key);});}
 async function raidPush(force){const R=S&&S.raid;if(!R||!ON.user||!ON.db||ON.ro||!ON.loaded)return;if(MODE==='raid'&&RD&&RD.test)return;if(MODE==='raid'&&RD)R.c[RD.key]=RD.my;
@@ -4399,6 +4408,10 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.23-30',d:'2026.12.23',t:'✨ 전설·고대 일괄·자동 분해/판매 (기본 보관)',s:'전설과 고대 장비도 일괄 정리와 주울 때 자동 처리에서 판매·분해를 고를 수 있게 됐어요. 기본값은 보관이고, 더 좋은 ▲ 장비와 강화·재련·레이드 장비는 항상 지켜요.',L:[
+    ['✨ 고대 장비 자동 처리',['주울 때 자동 처리에 ✨ 고대 줄이 생겼어요. 고대·고대 전설 장비를 보관(기본) · 판매 · 분해 중에 고를 수 있어요.','설정 탭의 「주울 때 자동 처리」에서도 같은 줄을 바꿀 수 있어요.']],
+    ['🧹 일괄 정리에 ✨ 고대 포함 추가',['장비 → 판매·분해의 지금 정리에서 「✨ 고대 포함」을 켜면 고른 등급의 고대 장비도 함께 집계돼요. 기본은 꺼짐이라 고대 장비는 그대로 보관돼요.','고대나 전설 장비가 정리 대상에 들어가면 ⚠️ 개수와 함께 한 번 더 확인한 뒤 정리해요.']],
+    ['🛡️ 안전 규칙 그대로',['지금보다 좋은 ▲ 장비 · 강화(+) · 재련(🔁) · 레이드 장비는 자동·일괄 분해/판매에서 항상 제외돼요.']]]},
   {v:'2026.12.23-29',d:'2026.12.23',t:'🗂️ 메뉴 4탭 정리 · 🔥 레이드 바로가기',s:'메뉴 위쪽 분류를 캐릭터·장비·모험·기타 4개로 정리하고, 드래곤·공지·패치·건의·설정을 안쪽으로 합쳤어요. 메인 화면 오른쪽에 🔥 레이드 바로가기 버튼이 생겨 한 번에 레이드로 이동할 수 있어요.',L:[
     ['🗂️ 메뉴 4탭 정리',['메뉴 위쪽 분류가 👤 캐릭터 · 🎒 장비 · ⚔️ 모험 · ☰ 기타 4개로 줄어들어요.','🐉 드래곤은 캐릭터 안으로, 랭킹·거래소와 채팅은 기타 안으로 들어가요. 공지는 패치노트와 「공지·패치」 한 화면에, 설정은 건의와 「설정·건의」 한 화면에 모여요.','알림 점은 새 분류와 탭에 그대로 이어져서, 확인할 알림이 있으면 위쪽 분류에도 점이 떠요.']],
     ['🔥 레이드 바로가기',['메인 화면 오른쪽 버튼 줄(가방 · 레이드 · 대전 · 채팅 · ⋯)에 🔥 레이드 버튼이 생겨요. 누르면 도전 탭의 주간 속성 레이드로 한 번에 이동해요.','받을 레이드 보상이 있거나 깎여 있는 진행 중 레이드 보스가 있으면 버튼에 빨간 점이 표시돼요.']]]},
@@ -4434,7 +4447,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=12;
+const PATCH_V=13;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -4600,6 +4613,7 @@ function onAct(e){
     case 'emailin':closeModal();emailDlg('in');return;
     case 'gpop':closeModal();onSignIn();return;
     case 'raput':S.opt.ra[n]=+k;if(bagOn()){saveGame();if(state==='menu')renderMenu();bagDlg();return;}break;
+    case 'raanc':S.opt.raAnc=+k;if(bagOn()){saveGame();if(state==='menu')renderMenu();bagDlg();return;}break;
     case 'fbcat':fbCat=k;{const t=document.getElementById('fbText'),v=t?t.value:'';renderMenu();const t2=document.getElementById('fbText');if(t2)t2.value=v;}return;
     case 'fbsend':{const t=document.getElementById('fbText');if(!t)return;fbSend(fbCat,t.value).then(ok=>{if(!ok)return;let a=[];try{a=JSON.parse(localStorage.getItem('sh_fb')||'[]');}catch(e){}a.push({c:(FB_CAT.find(x=>x[0]===fbCat)||[])[1],t:t.value.slice(0,500),at:Date.now()});try{localStorage.setItem('sh_fb',JSON.stringify(a.slice(-20)));}catch(e){}toast('의견을 보냈어요. 고마워요!','#7dffb0',true);if(state==='menu'&&tabAlias(tab)==='set')renderMenu();});return;}
     case 'chatsend':chatSend();return;
@@ -4669,13 +4683,14 @@ function onAct(e){
     case 'salv1':{const i=S.inv.findIndex(x=>x.id===id);if(i<0){closeModal();break;}const it=S.inv[i];if((it.r>=2||it.en||it.anc||it.rd)&&ITC!=='salv'+id){ITC='salv'+id;showItem(id,1);return;}const x=salvage(it,1);S.inv.splice(i,1);toast(`분해 · 🪙 +${fmt(x.gold)}${x.frag?` · 💎 조각 +${x.frag}`:''}${x.rfr?` · 🧩 ${x.elName} 조각 +${x.rfr}`:''}${x.refundS?` · 💎 +${x.refundS}`:''}`,'#9fd8ff');closeModal();break;}
     case 'sell':{const i=S.inv.findIndex(x=>x.id===id);if(i>=0){const it=S.inv[i];if((it.r>=2||it.en||it.anc||it.rd)&&ITC!=='sell'+id){ITC='sell'+id;showItem(id,1);return;}const v=itemValue(S.inv[i]);S.gold+=v;S.inv.splice(i,1);toast(`+${v}G`,'#ffd447');}closeModal();break;}
     case 'sort':S.inv.sort((x,y)=>y.r-x.r||SLOT_KEYS.indexOf(x.slot)-SLOT_KEYS.indexOf(y.slot)||y.ilvl-x.ilvl);break;
-    case 'bagopen':BG.cf=0;for(const r of[...BG.s])if(r>1)BG.s.delete(r);bagDlg('now');return;
+    case 'bagopen':BG.cf=0;BG.anc=false;for(const r of[...BG.s])if(r>1)BG.s.delete(r);bagDlg('now');return;
     case 'bgv':BG.cf=0;bagDlg(k);return;
     case 'bgm':BG.m=k;BG.cf=0;bagDlg();return;
     case 'bgr':BG.s.has(n)?BG.s.delete(n):BG.s.add(n);BG.cf=0;bagDlg();return;
-    case 'bggo':{const p=bagPick();if(!p.L.length)return;if(p.hi&&!BG.cf){BG.cf=1;bagDlg();return;}BG.cf=0;const ids=new Set(p.L.map(it=>it.id));let v=0,f=0;
+    case 'bganc':BG.anc=!BG.anc;BG.cf=0;bagDlg();return;
+    case 'bggo':{const p=bagPick();if(!p.L.length)return;if((p.hi||p.anc||p.lg)&&!BG.cf){BG.cf=1;bagDlg();return;}BG.cf=0;const ids=new Set(p.L.map(it=>it.id));let v=0,f=0;
       v=p.v;f=p.f;S.inv=S.inv.filter(it=>!ids.has(it.id));S.gold+=v;const s0=S.soul;if(f)addFrag(f,1);const sg=S.soul-s0;
-      for(const r of[...BG.s])if(r>1)BG.s.delete(r);toast(`${p.L.length}개 ${BG.m==='sell'?'판매':'분해'} · 🪙 +${fmt(v)}${f?` · 💎 조각 +${f}${sg?` (영혼석 +${sg})`:''}`:''}`,'#ffd447');saveGame();if(state==='menu')renderMenu();bagDlg();return;}
+      for(const r of[...BG.s])if(r>1)BG.s.delete(r);BG.anc=false;toast(`${p.L.length}개 ${BG.m==='sell'?'판매':'분해'} · 🪙 +${fmt(v)}${f?` · 💎 조각 +${f}${sg?` (영혼석 +${sg})`:''}`:''}`,'#ffd447');saveGame();if(state==='menu')renderMenu();bagDlg();return;}
     case 'petgo':{const old=S.activePet,i=S.sup.indexOf(id);S.activePet=id;if(i>=0)S.sup.splice(i,1);const o=S.pets.find(x=>x.id===old);if(o&&i>=0)supTry(S,o);calc();spawnPet();break;}
     case 'petrest':S.activePet=0;PET=null;break;
     case 'sqact':petOpen=S.activePet;renderMenu();return;
@@ -5360,7 +5375,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.23-29';let UPD=null;
+const BUILD='2026.12.23-30';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
