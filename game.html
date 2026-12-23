@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.23-11' -->
+<!-- const BUILD='2026.12.23-12' -->
 <link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -646,7 +646,7 @@ function newSave(){return{v:1,nid:2,lv:1,xp:0,statPts:0,skillPts:0,stats:{str:5,
   equip:{weapon:{id:1,slot:'weapon',name:'낡은 카타르',r:0,ilvl:1,minD:5,maxD:10,st:{},icon:'🗡️'},helm:null,armor:null,gloves:null,boots:null,ring:null,amulet:null},
   inv:[],pets:[],activePet:0,sup:[],dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},
   opt:{ra:[1,2,0,0,0,0],mini:true,autoNext:true,autoStat:true,preset:'str',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true},auto:false,kills:0,tut:0};}
-function saveGame(){if(!S)return;S.savedAt=Date.now();if(!ACC)ACC=newAcct();ACC.slots[ACC.cur]=S;persistAcct();ACC.savedAt=S.savedAt;}
+function saveGame(){if(!S)return;S.savedAt=Date.now();if(!ACC)ACC=newAcct();ACC.slots[ACC.cur]=S;persistAcct();ACC.savedAt=S.savedAt;cloudMarkDirty();}
 function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if(!o||o.v!==1||o.ss!==SEASON)return null;const d=newSave(),s=Object.assign(d,o);
   s.opt=Object.assign(newSave().opt,o.opt||{});if(!Array.isArray(s.opt.ra)||s.opt.ra.length<6)s.opt.ra=[1,2,0,0,0,0];
   s.look=Object.assign({hair:0,outfit:0,eye:0,face:0,style:0,hs:0,sex:0},o.look||{});if(!s.look.sex&&s.look.hs>3)s.look.hs=0;s.cos=Object.assign({},o.cos||{});if(s.look.style===4&&!s.cos.kyo)s.look.style=0;
@@ -3729,7 +3729,7 @@ function tabSet(){
   <div class="card"><b>주울 때 자동 처리</b><div class="sub">지금보다 좋은 ▲ 장비와 고대·레이드 장비는 항상 보관해요.</div>${raHTML()}</div>
   <div class="card"><b>👤 캐릭터</b><div class="sub" style="margin:4px 0">캐릭터는 ${NSLOT}개까지 만들 수 있어요.</div><button class="btn wide" data-act="toslots">캐릭터 선택 화면으로</button></div>
   <div class="card"><b>📦 기록 옮기기</b><div class="sub" style="margin-top:4px">다른 사이트나 기기로 지금 캐릭터를 옮길 때 써요. 여기서 내보낸 코드를 복사해서, 옮길 곳의 같은 메뉴에서 ‘가져오기’에 붙여 넣으면 돼요.</div><div class="g2"><button class="btn" data-act="svexp">📤 내보내기</button><button class="btn" data-act="svimp">📥 가져오기</button></div></div>
-  <div class="card"><div class="g2" style="margin-top:0"><button class="btn" data-act="privacy">개인정보 처리방침</button><button class="btn red" data-act="reset">${confirmKey==='reset'?'한 번 더 누르면<br>모든 캐릭터 삭제':'저장 데이터 초기화'}</button></div><div class="sub" style="margin-top:8px">캐릭터 「홍련」·드래곤 3D 모델: Tripo Studio로 제작</div><div class="sub" style="margin-top:6px">진행 상황은 이 기기의 브라우저에 자동 저장돼요.</div></div>`;}
+  <div class="card"><div class="g2" style="margin-top:0"><button class="btn" data-act="privacy">개인정보 처리방침</button><button class="btn red" data-act="reset">${confirmKey==='reset'?'한 번 더 누르면<br>모든 캐릭터 삭제':'저장 데이터 초기화'}</button></div><div class="sub" style="margin-top:8px">캐릭터 「홍련」·드래곤 3D 모델: Tripo Studio로 제작</div><div class="sub" style="margin-top:6px">진행 상황은 이 기기의 브라우저에 자동 저장돼요. 로그인하면 클라우드에도 몇 초 안에 자동으로 저장돼요.</div></div>`;}
 const NOTICE_V=4,NOTICES=[
   {t:'🧪 베타 테스트 안내',d:'지금은 베타 테스트 기간이에요. 밸런스 조정이나 큰 업데이트가 있으면 캐릭터·아이템·드래곤 데이터가 초기화될 수 있어요. 버그나 의견은 [건의] 탭으로 보내 주세요.',hot:1},
   {t:'🐲 월드 보스 일정',d:'매일 짝수 시 정각(0·2·4·6·8·10·12·14·16·18·20·22시)에 나타나 30분 동안 머물러요. 출현 10분 전과 출현 때 채팅으로 알려 드려요.'},
@@ -4080,6 +4080,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.23-12',d:'2026.12.23',t:'📱 기기로 기본 시작 + ☁️ 클라우드 수시 자동 저장',s:'처음 열면 로그인 없이 이 기기에 바로 저장하며 시작하고, 로그인한 상태에서는 기록이 바뀔 때마다 몇 초 안에 클라우드에 자동으로 저장돼요.',L:[
+    ['📱 기기로 기본 연결',['처음 실행하면 로그인 없이 「이 기기에서 시작하기」가 기본으로 보여요. 기록은 이 브라우저에 자동으로 저장돼요.','로그인은 타이틀 화면이나 [온라인] 탭에서 언제든 할 수 있어요. 이미 로그인된 계정은 그대로 유지돼요.']],
+    ['☁️ 클라우드 수시 자동 저장',['로그인한 상태에서는 레벨업·층 클리어·장비 획득·강화 등 기록이 바뀌면 약 8초 안에 클라우드에 자동으로 저장돼요.','30초마다 한 번 더 확인하고, 앱을 백그라운드로 내리거나 탭을 닫을 때는 바로 저장해요.','바뀐 내용이 없으면 중복으로 올리지 않아요. [온라인] 탭에서 마지막 저장 시각을 볼 수 있어요.']]]},
   {v:'2026.12.23-11',d:'2026.12.23',t:'🌹 홍련 새 일러스트 + [캐릭터]→외형 남/여 전환',s:'「홍련」이 붉은 쌍검과 검은 드레스의 전용 일러스트로 다듬어졌어요. 새 일러스트 모드에서도 [캐릭터] → 외형에서 남/여를 바로 바꿀 수 있어요.',L:[
     ['🌹 홍련 새 일러스트',['참조 영상의 홍련 모습(긴 분홍빛 머리·엘프 귀·검은 코르셋 드레스·붉은 쌍검)을 직업 캐릭터와 같은 화풍의 semi-SD 일러스트로 만들었어요.','대기 숨쉬기·걷기 바운스·공격 대시와 쌍검 베기 궤적·피격 번짐·좌우 반전에 붉은 장미 꽃잎 연출이 함께 돌아요.','그림을 불러오는 동안이나 못 불러오면 기존 홍련 3D 모델로 그대로 보여요.']],
     ['🧑‍🤝‍🧑 외형 화면 남/여 전환',['새 일러스트 모드에서도 [캐릭터] → 외형에서 남/여 버튼이 보이고, 누르면 미리보기 그림이 바로 바뀌어요.']]]},
@@ -4548,10 +4551,11 @@ function die(){if(menuOpen()){$('#menu').classList.add('hidden');closeModal();}i
 function titleScreen(hot){
   const loc=loadAcct()||(hot&&hot.ACC?parseAcct(hot.ACC):null),cl=ON.user?ON.cloud:null,cnt=a=>a?a.slots.filter(Boolean).length:0;
   const tb=$('#tbtns');tb.classList.remove('wide');$('#title').classList.remove('cr');let h='';
-  if(cl&&loc&&cnt(loc)&&loc.savedAt!==cl.savedAt)h+=`<button class="btn gold" id="tCloud">☁️ 클라우드 기록으로 · ${acctSum(cl)}</button><button class="btn" id="tLocal">📱 이 기기 기록으로 · ${acctSum(loc)}<br><span style="font-size:12px;font-weight:400">클라우드 기록을 덮어써요</span></button>`;
-  else h+=`<button class="btn gold" id="tStart">${cnt(cl||loc)?'캐릭터 선택':'시작하기'}</button>`;
-  if(ON.st==='ready'&&!ON.user)h+=`<button class="btn" id="tLogin">🔑 구글로 로그인 (랭킹·대전·채팅)</button><button class="btn" id="tEmail">✉️ 이메일로 로그인·가입</button><div class="sub" style="text-align:center">로그인하면 <u id="tPriv" style="cursor:pointer">개인정보 처리방침</u>에 동의하게 돼요 · 만 14세 미만은 보호자 동의가 필요해요</div>`;
-  else if(ON.user)h+=ON.ro?`<div class="sub" style="text-align:center">👀 ${esc(ON.name)}님 · 보기 전용으로 열렸어요 (방장에게 편집자 초대를 요청하세요)</div>`:`<div class="sub" style="text-align:center">✅ ${esc(ON.name)}님 ${ON.kind==='ad'?'연결됨':'로그인됨'} · 기록이 클라우드에 저장돼요</div>`;
+  if(cl&&loc&&cnt(loc)&&loc.savedAt!==cl.savedAt)h+=`<button class="btn gold" id="tLocal">📱 이 기기 기록으로 · ${acctSum(loc)}<br><span style="font-size:12px;font-weight:400">이 기기에 자동 저장돼요 · 클라우드 기록은 덮어써요</span></button><button class="btn" id="tCloud">☁️ 클라우드 기록으로 · ${acctSum(cl)}</button>`;
+  else if(ON.user&&cl)h+=`<button class="btn gold" id="tStart">☁️ ${cnt(cl)?'캐릭터 선택':'시작하기'}</button>`;
+  else h+=`<button class="btn gold" id="tStart">📱 ${cnt(loc)?`이 기기 기록으로 계속하기 · ${acctSum(loc)}`:'이 기기에서 시작하기'}</button>`;
+  if(ON.st==='ready'&&!ON.user)h+=`<button class="btn" id="tLogin">☁️ 구글로 로그인 (클라우드 저장·랭킹)</button><button class="btn" id="tEmail">✉️ 이메일로 로그인·가입</button><div class="sub" style="text-align:center;line-height:1.6">로그인 없이도 이 기기에 자동 저장돼요.<br>로그인하면 클라우드에 수시로 자동 저장되고, 다른 기기에서도 이어서 할 수 있어요.<br>로그인하면 <u id="tPriv" style="cursor:pointer">개인정보 처리방침</u>에 동의하게 돼요 · 만 14세 미만은 보호자 동의가 필요해요</div>`;
+  else if(ON.user)h+=ON.ro?`<div class="sub" style="text-align:center">👀 ${esc(ON.name)}님 · 보기 전용으로 열렸어요 (방장에게 편집자 초대를 요청하세요)</div>`:`<div class="sub" style="text-align:center">✅ ${esc(ON.name)}님 ${ON.kind==='ad'?'연결됨':'로그인됨'} · 기록이 클라우드에 자동 저장돼요</div>`;
   if(ON.kind==='ad')h+=`<div class="clrow"><claude-people></claude-people><claude-share></claude-share></div>`;
   else if(ON.st==='loading')h+=`<div class="sub" style="text-align:center">서버에 연결하는 중…</div>`;
   h+=`<div class="beta">🧪 베타 테스트 기간이에요 · 업데이트로 데이터가 초기화될 수 있어요</div>`;
@@ -4605,7 +4609,7 @@ function frame(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;CSB=
 /* ---------- 온라인 (Firebase: 구글 로그인 · 클라우드 저장 · 랭킹 · 거래소) ---------- */
 // Firebase 웹 앱 설정을 아래에 넣으면 온라인 기능이 켜져요. null 이면 지금처럼 오프라인으로만 동작해요.
 const FB_CONFIG={apiKey:"AIzaSyBj6TxXCggxFKa9mjox1HvKC_pjhgA6zM0",authDomain:"shadowhunter-c6529.firebaseapp.com",projectId:"shadowhunter-c6529",storageBucket:"shadowhunter-c6529.firebasestorage.app",messagingSenderId:"652350460569",appId:"1:652350460569:web:bc87d30b2282b727ed1e08"};
-const ON={st:'off',kind:'',ro:false,why:'',us:null,user:null,name:'',db:null,auth:null,err:'',sub:'rank',rk:'lv',mk:'item',ranks:{},market:null,mine:null,busy:false,loaded:false,cloud:null,upAt:0,upSv:0,tk:0};
+const ON={st:'off',kind:'',ro:false,why:'',us:null,user:null,name:'',db:null,auth:null,err:'',sub:'rank',rk:'lv',mk:'item',ranks:{},market:null,mine:null,busy:false,loaded:false,cloud:null,upAt:0,upSv:0,tk:0,upBusy:false,dTim:0,failAt:0,needFlush:0};
 const MK_FEE=.05,MK_MAX=5,FBV='10.12.5';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inApp=()=>/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
@@ -4700,18 +4704,44 @@ async function onLogin(u){const db=ON.db;
 function acctSum(a){const L=a.slots.filter(Boolean);return L.length?L.map(s=>`${(CLS[s.cls]||CLS.scy).ic} Lv.${s.lv}${s.rebirth?`·환생${s.rebirth}`:''}`).join(' · '):'캐릭터 없음';}
 function useCloud(){const c=ON.cloud;if(!c)return;closeModal();$('#menu').classList.add('hidden');ON.loaded=true;ACC=c;const s=ACC.slots[ACC.cur]||ACC.slots.find(Boolean);if(s){ACC.cur=ACC.slots.indexOf(s);startGame(s);mkClaim(true);}else toTitle();}
 async function useLocal(){closeModal();ON.loaded=true;await onUpload(true);mkClaim(true);toast('지금 기록을 클라우드에 저장했어요','#7dffb0');onRefresh();}
-async function onUpload(force){if(!ON.user||!ON.loaded||ON.ro||!S)return;saveGame();if(!force&&S.savedAt===ON.upSv)return;
-  if(!ACC)ACC=newAcct();ACC.slots[ACC.cur]=S;const db=ON.db,uid=ON.user.uid,sv=S.savedAt,raw=JSON.stringify(ACC);
-  if(raw.length>(ON.kind==='ad'?240000:780000)){ON.err='저장 데이터가 너무 커서 클라우드에 올리지 못했어요';return;}
-  const a=arFix();
-  try{await tmo(svRef(uid).set({data:raw,lv:S.lv,at:FV()}));
+/* ---------- 클라우드 수시 자동 저장: 변경 후 8초 디바운스 · 30초 주기 확인 · 백그라운드/종료 시 즉시 저장 ---------- */
+const CLOUD_AUTO_MS=8000,CLOUD_PERIOD_MS=30000;
+function cloudMarkDirty(){if(!S||!ON.user||!ON.loaded||ON.ro)return;if(ON.upBusy||ON.dTim)return;ON.dTim=setTimeout(()=>{ON.dTim=0;cloudFlush();},CLOUD_AUTO_MS);}
+function cloudFlush(){
+  if(ON.dTim){clearTimeout(ON.dTim);ON.dTim=0;}
+  if(!S||!ON.user||!ON.loaded||ON.ro)return;
+  if(S.savedAt===ON.upSv)return;
+  if(ON.upBusy){ON.needFlush=1;return;}
+  onUpload(false);
+}
+setInterval(()=>{if(!S||!ON.user||!ON.loaded||ON.ro||ON.upBusy)return;if(S.savedAt===ON.upSv)return;if(ON.failAt&&Date.now()-ON.failAt<CLOUD_PERIOD_MS)return;cloudFlush();},CLOUD_PERIOD_MS);
+async function onUpload(force){
+  if(!ON.user||!ON.loaded||ON.ro||!S)return;
+  if(!force&&(ON.upBusy||S.savedAt===ON.upSv))return;
+  ON.upBusy=true;let ok=false;
+  try{
+    saveGame();
+    if(!ACC)ACC=newAcct();ACC.slots[ACC.cur]=S;const db=ON.db,uid=ON.user.uid,sv=S.savedAt,raw=JSON.stringify(ACC);
+    if(raw.length>(ON.kind==='ad'?240000:780000)){ON.err='저장 데이터가 너무 커서 클라우드에 올리지 못했어요';ON.failAt=Date.now();return;}
+    const a=arFix();
+    await tmo(svRef(uid).set({data:raw,lv:S.lv,at:FV()}));
     const rk={name:ON.name,lv:S.lv,rb:S.rebirth,score:S.rebirth*100+S.lv+Math.min(9000,(S.pg&&S.pg.lv)|0),floor:GP(),power:Math.round(power()/10),cls:S.cls||'scy',ss:SEASON,ap:Math.round(a.ap),aw:a.w,al:a.l,ar:arSnap(),rec:a.rec.slice(0,10),rift:riftRk(),at:FV()};if(S.pg&&S.pg.lv)rk.pg=Math.min(100000,S.pg.lv);if(S.hw&&S.hw.f&&S.hw.w===kstWeek())rk.hw=S.hw.w*100000+Math.min(99999,S.hw.f);
     if(ON.noRift)delete rk.rift;if(ON.rkLite){delete rk.pg;delete rk.hw;}
     try{await tmo(db.collection('ranks').doc(uid).set(rk));}catch(e){if(!/permission/.test(e.code||''))throw e;
       if(('pg' in rk)||('hw' in rk)){ON.rkLite=1;delete rk.pg;delete rk.hw;try{await tmo(db.collection('ranks').doc(uid).set(rk));e=null;}catch(e2){e=e2;}}
       if(e){if(!rk.rift||!/permission/.test(e.code||''))throw e;ON.noRift=1;delete rk.rift;await tmo(db.collection('ranks').doc(uid).set(rk));}}
-    ON.upSv=sv;ON.upAt=Date.now();ON.err='';}
-  catch(e){if(isRO(e)){ON.ro=true;ON.loaded=false;ON.err='';onRefresh();}else ON.err=errTxt('저장 오류: ',e);}}
+    if(!ON.upSv||sv>=ON.upSv){ON.upSv=sv;ON.upAt=Date.now();}
+    ON.err='';ON.failAt=0;ok=true;
+  }catch(e){
+    ON.failAt=Date.now();
+    if(isRO(e)){ON.ro=true;ON.loaded=false;ON.err='';onRefresh();}else ON.err=errTxt('저장 오류: ',e);
+  }finally{
+    ON.upBusy=false;const nf=ON.needFlush;ON.needFlush=0;
+    if(ok&&S&&ON.user&&ON.loaded&&!ON.ro&&S.savedAt!==ON.upSv){
+      if(nf)cloudFlush();else if(!ON.dTim)cloudMarkDirty();
+    }
+  }
+}
 async function onSetName(){const el=document.getElementById('onName');if(!el||!ON.user)return;if(ON.ro){toast('보기 전용이라 바꿀 수 없어요','#ff9a9a');return;}const v=el.value.replace(/[<>]/g,'').trim().slice(0,10);if(!v){toast('닉네임을 입력해 주세요','#ff9a9a');return;}
   try{await ON.db.collection('users').doc(ON.user.uid).set({name:v});ON.name=v;await onUpload(true);toast('닉네임을 바꿨어요','#7dffb0');}catch(e){toast('바꾸지 못했어요 ('+(e.code||e.message)+')','#ff9a9a');}onRefresh();}
 async function loadRanks(k){if(!ON.db)return;const f={lv:'score',floor:'floor',power:'power',arena:'ap',hw:'hw'}[k];
@@ -4813,7 +4843,7 @@ function tabOnline(){
   if(ON.st==='error')return`<div class="card"><b class="r">서버에 연결하지 못했어요</b><div class="sub">${esc(ON.err)}</div></div>`;
   if(!ON.user)return`<div class="card"><b>온라인</b><div class="sub" style="margin:6px 0">로그인하면 기록이 클라우드에 저장되고, 랭킹·대전·거래소를 쓸 수 있어요. 구글 계정이 없으면 이메일로 가입하면 돼요. 폰·PC 어디서든 같은 캐릭터로 이어서 할 수 있어요.</div>
     <button class="btn gold wide" data-act="onlogin">구글로 로그인</button><button class="btn wide" data-act="emdlg" data-k="in" style="margin-top:6px">✉️ 이메일로 로그인·가입</button>${inApp()?'<div class="sub r" style="margin-top:6px">카카오톡 같은 앱 안 브라우저에서는 구글 로그인이 막혀요. 이메일로 로그인하거나, 오른쪽 위 메뉴에서 “다른 브라우저로 열기”를 눌러 주세요.</div>':''}</div>`;
-  let h=`<div class="card"><div class="row"><b>👤 ${esc(ON.name)}</b><span class="sub">${ON.ro?'👀 보기 전용':ON.loaded?(ON.upAt?`☁️ ${new Date(ON.upAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit'})} 저장됨`:'☁️ 연결됨'):'기록 선택 대기'}</span></div>
+  let h=`<div class="card"><div class="row"><b>👤 ${esc(ON.name)}</b><span class="sub">${ON.ro?'👀 보기 전용':ON.loaded?(ON.upAt?`☁️ ${new Date(ON.upAt).toLocaleTimeString('ko-KR',{hour:'2-digit',minute:'2-digit',second:'2-digit'})} 자동 저장됨`:'☁️ 연결됨'):'기록 선택 대기'}</span></div>
     ${ON.ro?`<div class="sub r" style="margin-top:6px">이 링크로는 랭킹·거래소를 보기만 할 수 있어요. 같이 하려면 방장에게 이 게임의 ‘편집자’로 초대해 달라고 하세요. 게임은 이 기기에 저장돼요.</div>`
     :`<div style="display:flex;gap:6px;margin-top:6px"><input id="onName" class="inp" maxlength="10" value="${esc(ON.name)}" style="flex:1"><button class="btn sm" data-act="onname">닉네임 변경</button></div>
     <div class="btns">${ON.loaded?'<button class="btn" data-act="onsave">☁️ 지금 저장</button>':'<button class="btn gold" data-act="onrelink">온라인 다시 연결</button>'}${ON.kind==='fb'?'<button class="btn" data-act="onlogout">로그아웃</button>':''}</div>`}${ON.err?`<div class="sub r">${esc(ON.err)}</div>`:''}
@@ -5056,7 +5086,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.23-11';let UPD=null;
+const BUILD='2026.12.23-12';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -5067,7 +5097,8 @@ function updCheck(auto){if(!FB_CONFIG||!/^https?:$/.test(location.protocol)||/cl
 function showUpd(){if(document.getElementById('updBar'))return;const d=document.createElement('div');d.id='updBar';d.innerHTML='<span>🆕 새 버전이 나왔어요</span><button class="btn sm gold">지금 업데이트</button>';
   d.querySelector('button').onclick=async()=>{d.querySelector('button').disabled=true;try{saveGame();await Promise.race([onUpload(true),new Promise(r=>setTimeout(r,2500))]);}catch(e){}applyUpd();};document.body.appendChild(d);}
 setInterval(()=>updCheck(false),3*60*1000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(UPD)applyUpd();else updCheck(true);}else if(S){try{saveGame();}catch(e){}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(UPD)applyUpd();else updCheck(true);}else if(S){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}});
+addEventListener('pagehide',()=>{if(S){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}});
 function boot(d){titleScreen(d||{});requestAnimationFrame(frame);onInit();setTimeout(()=>updCheck(false),1500);}
 window.claude?.hot?.snapshot?.(()=>({ACC:ACC?JSON.stringify(ACC):null}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
