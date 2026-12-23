@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.23-19' -->
+<!-- const BUILD='2026.12.23-21' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -354,7 +354,7 @@ const AFX=[
   {k:'luk',s:'all',f:l=>[1,3+l*.45]},
   {k:'petAtk',s:'amulet,ring,gloves,helm',f:l=>[5,15+l]},
   {k:'dodge',s:'boots,armor',f:l=>[1,4]}];
-const ADJ={atk:'날카로운',atkPct:'잔혹한',crit:'치명적인',critDmg:'처형자의',aspd:'신속한',hp:'건강한',def:'견고한',ms:'날렵한',ll:'흡혈의',str:'강인한',dex:'민첩한',ene:'신비로운',luk:'행운의',vit:'활기찬',mf:'행운의',gold:'탐욕의',xp:'현자의',petAtk:'조련사의',dodge:'환영의'};
+const ADJ={atk:'날카로운',atkPct:'잔혹한',crit:'치명적인',critDmg:'처형자의',aspd:'신속한',hp:'건강한',def:'견고한',ms:'날렵한',ll:'흡혈의',str:'강인한',dex:'민첩한',ene:'신비로운',luk:'행운의',vit:'활기찬',mf:'풍요의',gold:'탐욕의',xp:'현자의',petAtk:'조련사의',dodge:'환영의'};
 const RW1=['피의','폭풍','어둠의','망자의','서리','독사의','광기의','달빛','재앙의','유령','핏빛','침묵의'];
 const RW2={weapon:['송곳니','발톱','가시','칼날','독침'],helm:['왕관','가면','두건','면갑'],armor:['외피','장막','갑주','망토'],gloves:['손아귀','주먹','손길','악력'],boots:['걸음','질주','발굽','도약'],ring:['고리','인장','매듭','눈동자'],amulet:['부적','심장','눈','징표']};
 const UNIQ=[
@@ -362,15 +362,15 @@ const UNIQ=[
   {name:'피의 계약',slot:'gloves',st:l=>({atk:4+Math.round(l*.8),ll:6,aspd:10,str:8})},
   {name:'바람걸음',slot:'boots',st:l=>({ms:25,dodge:8,dex:6+Math.round(l*.3),hp:10+l*3})},
   {name:'밤의 장막',slot:'armor',st:l=>({hpPct:20,dodge:6,vit:10,hp:10+l*3})},
-  {name:'천리안 복면',slot:'helm',st:l=>({mf:50,crit:7,hp:20+Math.round(l*3.5),hpPct:8})},
+  {name:'천리안 복면',slot:'helm',st:l=>({mf:50,crit:7,hp:20+Math.round(l*3.5),hpPct:8,luk:6+Math.round(l*.3)})},
   {name:'망자의 속삭임',slot:'amulet',st:l=>({critDmg:50+l,crit:5,xp:12})},
   {name:'용기사의 인장',slot:'ring',st:l=>({petAtk:60+Math.round(l*.5),petHp:40,gold:30,critDmg:20+Math.round(l*.7),hpPct:8})},
   {name:'황금 탐욕',slot:'ring',st:l=>({gold:80,mf:30,atk:3+Math.round(l*.5),critDmg:15+Math.round(l*.75)})}];
 const LEGEND=[
-  {name:'천뢰의 마도서',slot:'weapon',st:l=>({atkPct:60+Math.round(l*1.8),ene:12+Math.round(l*.45),critDmg:50,crit:6})},
+  {name:'천뢰의 마도서',slot:'weapon',st:l=>({atkPct:60+Math.round(l*1.8),ene:12+Math.round(l*.45),luk:12+Math.round(l*.45),critDmg:50,crit:6})},
   {name:'명계의 대낫',slot:'weapon',st:l=>({atkPct:70+Math.round(l*2),critDmg:60,ll:5,str:10+Math.round(l*.4)})},
   {name:'영겁의 서리관',slot:'helm',st:l=>({hpPct:20,crit:8,ene:12+Math.round(l*.4),hp:30+l*4})},
-  {name:'천뢰의 성갑',slot:'armor',st:l=>({hpPct:30,def:10+l*3,dodge:6,vit:12+Math.round(l*.4)})},
+  {name:'천뢰의 성갑',slot:'armor',st:l=>({hpPct:30,def:10+l*3,dodge:6,vit:12+Math.round(l*.4),luk:12+Math.round(l*.4)})},
   {name:'고룡의 비늘장갑',slot:'gloves',st:l=>({aspd:20,petAtk:60,atk:6+Math.round(l*.9),crit:6})},
   {name:'그림자 질주',slot:'boots',st:l=>({ms:30,dodge:10,dex:12+Math.round(l*.4),xp:15})},
   {name:'에인션트의 심장',slot:'amulet',st:l=>({petAtk:80+Math.round(l*.5),petHp:80,critDmg:60+Math.round(l*1.35),hpPct:12,xp:20})},
@@ -383,7 +383,7 @@ const setL=id=>{let n=0,t=0;for(const sl of SLOT_KEYS){const it=S.equip[sl];if(i
 const SET_PIECES=[
   {set:'shadow',slot:'helm',name:'어둠추적자의 두건',st:l=>({dex:5+Math.round(l*.3),hp:12+Math.round(l*3)})},
   {set:'shadow',slot:'armor',name:'어둠추적자의 경갑',st:l=>({dodge:5,hp:12+Math.round(l*3),def:5+Math.round(l*1.5),hpPct:8})},
-  {set:'shadow',slot:'gloves',name:'어둠추적자의 손길',st:l=>({crit:4,atk:4+Math.round(l*.6),aspd:6})},
+  {set:'shadow',slot:'gloves',name:'어둠추적자의 손길',st:l=>({crit:4,atk:4+Math.round(l*.6),aspd:6,luk:4+Math.round(l*.25)})},
   {set:'beast',slot:'ring',name:'용기사의 고리',st:l=>({petAtk:20+Math.round(l*.3),str:4+Math.round(l*.2),critDmg:15+Math.round(l*.6)})},
   {set:'beast',slot:'amulet',name:'용기사의 송곳니',st:l=>({petHp:30,vit:5+Math.round(l*.3),critDmg:25+Math.round(l*.8)})},
   {set:'beast',slot:'boots',name:'용기사의 발자국',st:l=>({ms:18,hp:15+Math.round(l*2.8),dex:6+Math.round(l*.3)})}];
@@ -699,7 +699,7 @@ function calc(){
   const flat=3+S.lv*.8+g('atk');
   const ds=S.cls==='dua',C=clsD(),cl=S.cls,sv=k=>sk[k]||0;
   // PR #9 직업별 고유 주 스탯: 주 스탯 1pt가 가장 큰 화력 상승(힘1.1%·민첩0.6%·지능1.4%·행운0.58%), 나머지 공격 스탯은 0.2% — PR #10: 민첩→치명피해·행운 효율 보강
-  const dmgStat=(str*(cl==='scy'?1.1:.2)+dex*(cl==='dua'?.6:.2)+ene*(cl==='ice'?1.4:.2)+luk*(cl==='thu'?.58:0))/100;
+  const dmgStat=(str*(cl==='scy'?1.1:.2)+dex*(cl==='dua'?.6:.2)+ene*(cl==='ice'?1.4:.2)+luk*(cl==='thu'?.58:.2))/100;
   const mult=(1+dmgStat+g('atkPct')/100+(sv('dmast')+sv('wmast')+sv('arcane')+sv('bmast'))*.04)*(1+rb.atk*.05)*C.dmgM*(1+pa('atk')*.01);
   P={str,dex,vit,ene,luk,add:a,sets:sc,
     minD:Math.round((wmin+flat)*mult),maxD:Math.round((wmax+flat)*mult),
@@ -3576,7 +3576,7 @@ function renderMenu(){
   const mb=$('#mbody'),sc=mb.scrollTop;mb.innerHTML=body;mb.scrollTop=sc;}
 function statRows(){
   const cl=S.cls,pk=clsD().stat,T={str:['힘','STR'],dex:['민첩','DEX'],ene:['지능','INT'],luk:['행운','LUK'],vit:['활력','VIT']};
-  const G={str:'공격력 +0.2%',dex:'치명타 확률 +0.13% · 공격 속도 +0.15% · 회피 +0.06% · 방어력 +0.2',ene:'공격력 +0.2% · 마나 +3 · 마나 회복 +0.08',luk:'치명타 확률 +0.03% · 치명타 피해 +0.05%',vit:'생명력 +6'};
+  const G={str:'공격력 +0.2%',dex:'치명타 확률 +0.13% · 공격 속도 +0.15% · 회피 +0.06% · 방어력 +0.2',ene:'공격력 +0.2% · 마나 +3 · 마나 회복 +0.08',luk:'공격력 +0.2% · 치명타 확률 +0.03% · 치명타 피해 +0.05%',vit:'생명력 +6'};
   const P={scy:{str:'공격력 +1.1% · 치명타 피해 +0.15% · 생명력 +1.5 · 방어력 +0.15'},dua:{dex:'공격력 +0.60% · 치명타 확률 +0.06% · 공격 속도 +0.15% · 치명타 피해 +0.25% · 회피 +0.06% · 방어력 +0.2'},ice:{ene:'공격력 +1.4% · 치명타 피해 +0.25% · 생명력 +2 · 마나 +3 · 마나 회복 +0.08'},thu:{luk:'공격력 +0.58% · 치명타 확률 +0.06% · 치명타 피해 +0.16%'}};
   return [pk,'vit','str','dex','ene','luk'].filter((k,i,a)=>a.indexOf(k)===i).map(k=>[k,(k===pk?'★ ':'')+T[k][0]+'('+T[k][1]+')',(P[cl]&&P[cl][k])||G[k]]);}
 function tabChar(){
@@ -4033,16 +4033,19 @@ function raidSlotName(e,slot){const B=RAID_B[e];return slot==='weapon'?`${B.pre}
 const RAID_Q=[1.3,1.3,1.36],RAID_BM=1.82;
 const hellTop=s=>{s=s||S;return Math.max((s.best&&s.best[2])|0,(s.dg&&s.dg[2]&&s.dg[2].m)|0);};
 const raidLv=(t,s)=>t===2?Math.max(RAID_T[2].ilvl,(hellTop(s)+60)*2):RAID_T[t].ilvl;
-function raidSt(e,slot,l,t){const o=slot==='weapon'?{atkPct:55+l*1.85,critDmg:50,crit:3,str:8+l*.32,ene:10+l*.42}
-  :slot==='helm'?{hp:30+l*4,hpPct:14,crit:7,vit:8+l*.3,str:4+l*.12,ene:8+l*.36,['res_'+e]:12}
-  :slot==='armor'?{hpPct:25,def:10+l*2.8,vit:10+l*.35,dodge:5,['res_'+e]:15}
-  :{critDmg:50+l*1.15,atkPct:20+l*.15,petAtk:40+l*.3,hpPct:6,['res_'+e]:8};
+// rv3: 네 부위 모두 민첩(dex)·행운(luk) 추가 — scy(str)·ice(ene)는 기존 무기·투구에서 받던 것을 유지
+function raidSt(e,slot,l,t){const o=slot==='weapon'?{atkPct:55+l*1.85,critDmg:50,crit:3,str:8+l*.32,dex:8+l*.32,ene:10+l*.42,luk:10+l*.42}
+  :slot==='helm'?{hp:30+l*4,hpPct:14,crit:7,vit:8+l*.3,str:4+l*.12,dex:6+l*.3,ene:8+l*.36,luk:8+l*.36,['res_'+e]:12}
+  :slot==='armor'?{hpPct:25,def:10+l*2.8,vit:10+l*.35,dex:6+l*.28,luk:6+l*.28,dodge:5,['res_'+e]:15}
+  :{critDmg:50+l*1.15,atkPct:20+l*.15,petAtk:40+l*.3,dex:8+l*.35,luk:8+l*.35,hpPct:6,['res_'+e]:8};
   for(const k in o)o[k]=Math.round(o[k]*(k.startsWith('res_')?1:RAID_Q[t]));return o;}
-// 예전 레이드 장비를 새 수치로 (강화·재련·고대 옵션은 그대로)
-function raidFix(it,lv){if(!it||!it.rd||it.rv===2)return it;const {el,t}=it.rd,l0=it.ilvl,l=Math.max(l0,lv||0),oq=[1,1.2,1.45][t],m=RAID_BM/(1.25*oq);
-  if(it.minD){const k=m*(3+l*1.1)/(3+l0*1.1);it.minD=Math.round(it.minD*k);it.maxD=Math.round(it.maxD*k);}if(it.def)it.def=Math.round(it.def*m*(2+l*.9)/(2+l0*.9));
-  it.ilvl=l;const st=raidSt(el,it.slot,l,t),a=it.anc?1.3:1;for(const k in st)it.st[k]=Math.max(it.st[k]||0,Math.round(st[k]*a));it.rv=2;return it;}
-function genRaidItem(e,t,slot){const T=RAID_T[t],l=raidLv(t),it={id:S.nid++,ilvl:l,r:3,st:{},slot,icon:SLOT_ICON[slot],set:'r_'+e,rd:{el:e,t},rv:2};
+// 예전 레이드 장비를 새 수치로 (강화·재련·고대 옵션은 그대로). rv<2는 기본 수치·레벨을 함께 재조정(기존 마이그레이션),
+// rv2는 rv3에서 추가된 dex/luk만 Math.max로 채워요 — 이미 조정된 무기 공격력·방어력을 다시 올리지 않아요
+function raidFix(it,lv){if(!it||!it.rd)return it;const rv=it.rv|0;if(rv>=3)return it;const {el,t}=it.rd,l0=it.ilvl;let l=l0;
+  if(rv<2){const oq=[1,1.2,1.45][t],m=RAID_BM/(1.25*oq);l=Math.max(l0,lv||0);
+    if(it.minD){const k=m*(3+l*1.1)/(3+l0*1.1);it.minD=Math.round(it.minD*k);it.maxD=Math.round(it.maxD*k);}if(it.def)it.def=Math.round(it.def*m*(2+l*.9)/(2+l0*.9));}
+  it.ilvl=l;const st=raidSt(el,it.slot,l,t),a=it.anc?1.3:1;for(const k in st)it.st[k]=Math.max(it.st[k]||0,Math.round(st[k]*a));it.rv=3;return it;}
+function genRaidItem(e,t,slot){const T=RAID_T[t],l=raidLv(t),it={id:S.nid++,ilvl:l,r:3,st:{},slot,icon:SLOT_ICON[slot],set:'r_'+e,rd:{el:e,t},rv:3};
   it.name=`${T.n} · ${raidSlotName(e,slot)}`;setBase(it,l,RAID_BM);Object.assign(it.st,raidSt(e,slot,l,t));
   if(Math.random()<ANC_P)makeAnc(it);return it;}
 function raidEnter(e,t){if(MODE)return;const T=RAID_T[t],R=raidS();
@@ -4168,12 +4171,16 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.23-21',d:'2026.12.23',t:'🎲 레이드·명명 장비 행운(LUK)·민첩(DEX) 보강',s:'레이드 장비 네 부위와 천뢰 계열 등 명명 장비에 빠져 있던 행운·민첩 능력치를 채우고, 행운의 공격력 기여를 다른 보조 스탯과 같게 맞췄어요.',L:[
+    ['⚔️ 레이드 장비',['무기·투구·갑옷·목걸이 네 부위 모두에 민첩(DEX)과 행운(LUK)이 붙어, 행운 술사와 그림자 이도류도 레이드 풀세트의 주 스탯 혜택을 받아요.','이미 가지고 있는 레이드 장비도 불러올 때 새 수치로 자동으로 바뀌어요.']],
+    ['✨ 명명 장비',['천뢰의 마도서·천뢰의 성갑에 행운(LUK)이 추가되고, 천리안 복면과 어둠추적자의 손길에도 행운을 더했어요.','이미 가진 장비도 새 능력치가 자동으로 채워져요.']],
+    ['📊 행운 보조 효과',['행운 술사가 아닌 직업도 행운 1pt에 공격력 +0.2%를 받게 되어 다른 공격 스탯과 형평을 맞췄어요.','아이템 발견 접두사는 "풍요의"로 표시되고, 행운 접두사 "행운의"와 구분돼요.']]]},
   {v:'2026.12.23-19',d:'2026.12.23',t:'⚖️ 대전 밸런스 재조정 · 고스펙·스킬 밸런스',s:'지난 능력치 개편 뒤 대전모드 직업별 보정이 빠져 있던 부분을 바로잡고, 고스펙 구간의 네 직업 화력과 스킬 화력을 더 고르게 맞췄어요.',L:[
     ['⚔️ 대전모드',['지난 업데이트에서 새 능력치에 맞춘 대전 보정이 일부 빠져 있어 직업별 승률 차이가 컸어요. 이를 바로잡아 낮은 레벨부터 최고 레벨 구간까지 네 직업이 비슷한 승률을 내도록 다시 맞췄어요.','초월·고대 장비를 갖춘 최고 레벨 구간에는 전용 보정을 더해 승률을 고르게 다듬었어요.']],
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=3;
+const PATCH_V=4;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -4758,7 +4765,7 @@ function cleanItem(o){if(!o||!SLOT_KEYS.includes(o.slot))return null;const it={i
   for(const k in(o.st||{}))if(STAT_LBL[k])it.st[k]=Math.round(num(o.st[k],0,['hp','def','atk'].includes(k)?1e6:2e4,0));
   if(o.set&&SETS[o.set])it.set=o.set;const en=Math.round(num(o.en,0,15,0));if(en)it.en=en;
   if(o.rd&&RAID_EL.includes(o.rd.el)&&[0,1,2].includes(o.rd.t))it.rd={el:o.rd.el,t:o.rd.t};if(o.anc)it.anc=1;
-  if(o.rf&&STAT_LBL[o.rf.k])it.rf={k:o.rf.k,v:Math.round(num(o.rf.v,0,['hp','def','atk'].includes(o.rf.k)?1e6:2e4,0)),top:o.rf.top?1:0};if(o.rv===2)it.rv=2;return itemFix(it);}
+  if(o.rf&&STAT_LBL[o.rf.k])it.rf={k:o.rf.k,v:Math.round(num(o.rf.v,0,['hp','def','atk'].includes(o.rf.k)?1e6:2e4,0)),top:o.rf.top?1:0};if(o.rv===2||o.rv===3)it.rv=o.rv;return itemFix(it);}
 function cleanPet(o){return null;if(!o||!Object.prototype.hasOwnProperty.call(SPEC,o.sp))return null;const sp=SPEC[o.sp],st4=x=>({atk:num(x&&x.atk,0,1e5,0),def:num(x&&x.def,0,1e5,0),hp:num(x&&x.hp,0,1e6,0),agi:num(x&&x.agi,0,1e5,0)});
   const p={id:0,sp:o.sp,name:txt(o.name,12)||sp.n,lv:Math.round(num(o.lv,1,MAXLV,1)),xp:0,rb:Math.round(num(o.rb,0,1,0)),rbG:Math.round(num(o.rbG,0,.4,0)*100)/100,grade:['S','A','B','C'].includes(o.grade)?o.grade:'C',base:st4(o.base),rbB:st4(o.rbB),gr:st4(o.gr),
     ups:Math.round(num(o.ups,0,999,0)),good:Math.round(num(o.good,0,999,0)),gsum:num(o.gsum,0,1e5,0)};
@@ -5093,7 +5100,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.23-19';let UPD=null;
+const BUILD='2026.12.23-21';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
