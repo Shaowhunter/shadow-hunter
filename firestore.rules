@@ -37,11 +37,12 @@ service cloud.firestore {
     function rankKeys() {
       return ['name','lv','rb','score','floor','power','cls','ss','ap','aw','al','ar','rec','rift','at','pg','hw'];
     }
+    // [PR #18] 연합레이드 회차(k): 기본 2회 + 영혼석 추가 입장 2회 = 최대 4회차
     function raidKeys() {
-      return ['water_0_1','water_0_2','water_1_1','water_1_2','water_2_1','water_2_2',
-              'fire_0_1','fire_0_2','fire_1_1','fire_1_2','fire_2_1','fire_2_2',
-              'earth_0_1','earth_0_2','earth_1_1','earth_1_2','earth_2_1','earth_2_2',
-              'wind_0_1','wind_0_2','wind_1_1','wind_1_2','wind_2_1','wind_2_2'];
+      return ['water_0_1','water_0_2','water_0_3','water_0_4','water_1_1','water_1_2','water_1_3','water_1_4','water_2_1','water_2_2','water_2_3','water_2_4',
+              'fire_0_1','fire_0_2','fire_0_3','fire_0_4','fire_1_1','fire_1_2','fire_1_3','fire_1_4','fire_2_1','fire_2_2','fire_2_3','fire_2_4',
+              'earth_0_1','earth_0_2','earth_0_3','earth_0_4','earth_1_1','earth_1_2','earth_1_3','earth_1_4','earth_2_1','earth_2_2','earth_2_3','earth_2_4',
+              'wind_0_1','wind_0_2','wind_0_3','wind_0_4','wind_1_1','wind_1_2','wind_1_3','wind_1_4','wind_2_1','wind_2_2','wind_2_3','wind_2_4'];
     }
 
     // ---------- 1. users/{uid} : 닉네임 (본인만 읽고 쓰고 지우기) ----------
@@ -195,13 +196,13 @@ service cloud.firestore {
     }
 
     // ---------- 8. rdd/{uid} : 주간 속성 레이드 기여도 (로그인한 누구나 보기, 본인 것만 쓰고 지우기) ----------
-    // c = { "속성_난이도_회차": 누적 기여 } — 4속성 × 3난이도 × 2회차 = 24개 키만 허용
+    // c = { "속성_난이도_회차": 누적 기여 } — 4속성 × 3난이도 × 4회차 = 48개 키만 허용
     match /rdd/{uid} {
       allow read: if signedIn();
       allow create, update: if isMe(uid)
         && d().keys().hasOnly(['w','c','name','cls','lv','at'])
         && okInt(d().w, 0, 1000000000)
-        && d().c is map && d().c.size() <= 24 && d().c.keys().hasOnly(raidKeys())
+        && d().c is map && d().c.size() <= 48 && d().c.keys().hasOnly(raidKeys())
         && okName(d().name)
         && isCls(d().cls)
         && okInt(d().lv, 1, 99)
