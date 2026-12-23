@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.23-25' -->
+<!-- const BUILD='2026.12.23-26' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -682,8 +682,8 @@ function reforge(id){const it=findItem(id);if(!it)return;const c=rfCost(it);if(S
   const pool=AFX.filter(a=>(a.s==='all'||a.s.split(',').includes(it.slot))&&!(a.k in it.st));if(!pool.length){toast('이 장비에는 더 붙일 옵션이 없어요','#ff9a9a');return;}
   S.soul-=c.soul;S.gold-=c.gold;RFP={id,rf:it.rf?Object.assign({},it.rf):null};
   const a=pick(pool),[lo,hi]=a.f(it.ilvl),q=Math.random(),v=Math.max(1,Math.round((lo+(hi-lo)*q)*(it.anc?1.3:1)));it.rf={k:a.k,v,top:q>=.9?1:0};
-  S.st.rf=(S.st.rf||0)+1;calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);saveGame();showItem(id);toast(`🔁 재련 옵션: ${statLine(it.rf.k,it.rf.v)}${it.rf.top?' · 최상급!':''}`,it.rf.top?'#ffd447':'#8fe3ff');}
-function reforgeUndo(id){const it=findItem(id);if(!it||!RFP||RFP.id!==id)return;if(RFP.rf)it.rf=RFP.rf;else delete it.rf;RFP=null;calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);saveGame();showItem(id);toast('↩️ 이전 재련 옵션으로 되돌렸어요','#8fe3ff');}
+  S.st.rf=(S.st.rf||0)+1;calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);saveGame();showItem(id);if(state==='menu'){renderMenu();hudPow();}toast(`🔁 재련 옵션: ${statLine(it.rf.k,it.rf.v)}${it.rf.top?' · 최상급!':''}`,it.rf.top?'#ffd447':'#8fe3ff');}
+function reforgeUndo(id){const it=findItem(id);if(!it||!RFP||RFP.id!==id)return;if(RFP.rf)it.rf=RFP.rf;else delete it.rf;RFP=null;calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);saveGame();showItem(id);if(state==='menu'){renderMenu();hudPow();}toast('↩️ 이전 재련 옵션으로 되돌렸어요','#8fe3ff');}
 const WPN=()=>(S&&CLS[S.cls]?CLS[S.cls].wpn:'ds');const titleFor=s=>(CLS_T[s.cls]||CLS_T.scy)[Math.min(s.rebirth||0,5)];
 function gpOf(s){let g=1;for(let d=0;d<=Math.min(2,s.dUnl|0);d++){const x=s.dg&&s.dg[d];if(x)g=Math.max(g,Math.max(x.m,(s.best&&s.best[d])|0)+DIFF[d].off);}return g;}
 const RB_TITLE2=['이도류 검객','쌍검 검객','질풍 검객','망령 검객','심연 검객','전설의 검객'];
@@ -721,7 +721,7 @@ function fixDiffLv(){let d=S.diff;while(d>0&&S.lv<diffLv(d))d--;if(d===S.diff)re
 function setDiff(d){if(d===S.diff||d>S.dUnl||modeBlock())return;if(S.lv<diffLv(d)){toast(`🔒 ${DIFF[d].n}은(는) Lv.${diffLv(d)}부터 들어갈 수 있어요`,'#ff9a9a');return;}RETR=null;syncDg();S.diff=d;const g=S.dg[d]||{f:1,m:1};S.floor=g.f;S.maxFloor=g.m;travel=S.floor;genFloor();saveGame();toast(`${DIFF[d].ic} ${DIFF[d].n} · 지하 ${S.floor}층 · ${G.th.n}`,DIFF[d].c,true);}
 let memStore=null;
 function newSave(){return{v:1,sv:SV,nid:2,lv:1,xp:0,statPts:0,skillPts:0,stats:{str:5,dex:10,vit:8,ene:5,luk:5},statVer:2,statFree:0,
-  skills:Object.assign(ALL_SK(),{reap:1}),cls:'scy',ss:SEASON,gold:30,potions:5,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:0,hs:3,sex:0},cos:{},soul:0,frag:0,q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
+  skills:Object.assign(ALL_SK(),{reap:1}),cls:'scy',ss:SEASON,gold:30,potions:5,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:0,hs:3,sex:0},cos:{},soul:0,frag:0,rfr:{water:0,fire:0,earth:0,wind:0},q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
   equip:{weapon:{id:1,slot:'weapon',name:'낡은 카타르',r:0,ilvl:1,minD:5,maxD:10,st:{},icon:'🗡️'},helm:null,armor:null,gloves:null,boots:null,ring:null,amulet:null},
   inv:[],pets:[],activePet:0,sup:[],dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},
   opt:{ra:[1,2,0,0,0,0],mini:true,autoNext:true,autoStat:true,preset:'scy',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true,fx:true},auto:false,kills:0,tut:0};}
@@ -733,12 +733,19 @@ function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if
   s.opt=Object.assign(newSave().opt,o.opt||{});if(!Array.isArray(s.opt.ra)||s.opt.ra.length<6)s.opt.ra=[1,2,0,0,0,0];
   s.look=Object.assign({hair:0,outfit:0,eye:0,face:0,style:0,hs:0,sex:0},o.look||{});if(!s.look.sex&&s.look.hs>3)s.look.hs=0;s.cos=Object.assign({},o.cos||{});s.look.style=costNorm(s.look.style);if(s.look.style===4&&!s.cos.kyo)s.look.style=0;
   s.cls=CLS[o.cls]?o.cls:'scy';s.rbUp=Object.assign(newSave().rbUp,o.rbUp||{});s.soul=o.soul||0;s.frag=o.frag||0;s.st=Object.assign({},o.st||{});s.dgot=Object.assign({},o.dgot||{});
+  {const rf=o.rfr&&typeof o.rfr==='object'?o.rfr:{};const nr={};for(const e of['water','fire','earth','wind']){const v=+rf[e];nr[e]=isFinite(v)?Math.min(1e6,Math.max(0,Math.round(v))):0;}s.rfr=nr;}
   // [PR9] 능력치 스키마: 기존 키(str·dex·vit·ene)는 그대로 두고 새 주 스탯 행운(luk)만 보충해요. 예전 모델로 찍은 포인트가 있으면 한 번 무료 초기화 티켓을 드려요.
   {const SB={str:5,dex:10,vit:8,ene:5,luk:5},os=o.stats&&typeof o.stats==='object'?o.stats:null,ns={};let inv=0;for(const k in SB){const v=os?+os[k]:NaN,c=isFinite(v)?clamp(Math.round(v),0,100000):SB[k];ns[k]=c;inv+=Math.max(0,c-SB[k]);}s.stats=ns;if((o.statVer|0)<2){s.statVer=2;if(inv>0)s.statFree=1;}}
   s.q=Object.assign({day:'',daily:[],dbonus:0,main:0,ach:{}},o.q||{});s.q.ach=Object.assign({},s.q.ach||{});s.rebirth=clamp(s.rebirth|0,0,RB_MAX);{const g=o.pg||{};s.pg={lv:Math.max(0,g.lv|0),xp:Math.max(0,+g.xp||0),pts:Math.max(0,g.pts|0),a:{}};for(const c of PG_C)s.pg.a[c.k]=clamp((g.a||{})[c.k]|0,0,c.max);}
   s.pets=(Array.isArray(o.pets)?o.pets:[]).map(cleanDragon).filter(Boolean);if(!s.pets.some(p=>p.id===s.activePet))s.activePet=s.pets[0]?s.pets[0].id:0;if(Array.isArray(o.sup))supClean(s);else supAuto(s);
   s.diff=clamp(s.diff|0,0,2);s.dUnl=clamp(s.dUnl|0,0,2);if(s.diff>s.dUnl)s.diff=s.dUnl;s.dg=[0,1,2].map(d=>{const g=(o.dg||[])[d]||{};return{f:Math.max(1,g.f|0),m:Math.max(1,g.m|0)};});s.dg[s.diff]={f:s.floor,m:s.maxFloor};s.best=[0,1,2].map(d=>Math.max(1,((o.best||[])[d])|0,s.dg[d].m));s.deep=Math.max(0,o.deep|0);s.hw={w:Math.max(0,(o.hw&&o.hw.w)|0),f:Math.max(0,(o.hw&&o.hw.f)|0)};
-  {const f=it=>{if(!it||!it.st)return;if(it.rd)raidFix(it,it.rd.t===2?raidLv(2,s):0);else itemFix(it);};(s.inv||[]).forEach(f);for(const k in s.equip||{})f(s.equip[k]);}
+  // [PR16] 아이템 정규화: 강화 단계 0~15, 잘못된 레이드 정보(rd)는 지우고, 강화 투자 기록(ec)은 음수 없는 정수로 보존해요
+  {const f=it=>{if(!it||typeof it!=='object')return;const nc=(v,a,b,d)=>{v=+v;return isFinite(v)?Math.min(b,Math.max(a,v)):d;};const RL=typeof RAID_EL!=='undefined'?RAID_EL:['water','fire','earth','wind'];
+    const en=Math.round(nc(it.en,0,15,0));if(en)it.en=en;else delete it.en;
+    if(it.rd&&!(it.rd&&typeof it.rd==='object'&&RL.includes(it.rd.el)&&[0,1,2].includes(it.rd.t)))delete it.rd;
+    if(it.set&&(typeof SETS==='undefined'||!SETS[it.set]))delete it.set;
+    if(it.ec&&typeof it.ec==='object'){const eg=Math.round(nc(it.ec.g,0,1e12,0)),es=Math.round(nc(it.ec.s,0,1e9,0));if(eg||es)it.ec={g:eg,s:es};else delete it.ec;}else delete it.ec;
+    if(!it.st)return;if(it.rd)raidFix(it,it.rd.t===2?raidLv(2,s):0);else itemFix(it);};(s.inv||[]).forEach(f);for(const k in s.equip||{})f(s.equip[k]);}
   s.skills=Object.assign(newSave().skills,o.skills||{});{const own=new Set(CLS_SK[s.cls].map(x=>x.k)),f=CLS[s.cls].first;let rf=0;for(const k in s.skills){const v=+s.skills[k];if(!isFinite(v)||v<0){s.skills[k]=0;continue;}s.skills[k]=v;if(!own.has(k)&&v>0){rf+=v;s.skills[k]=0;}}if(!(s.skills[f]>0)){s.skills[f]=1;rf--;}s.skillPts=Math.max(0,(+s.skillPts||0)+rf);}
   return s;}catch(e){}return null;}
 function newAcct(){return{v:3,sv:SV,ss:SEASON,cur:0,slots:Array(NSLOT).fill(null),savedAt:0};}
@@ -1347,7 +1354,25 @@ function updatePlayer(dt){
 function addFrag(n,q){if(!n)return;S.frag=(S.frag||0)+n;const k=Math.floor(S.frag/10);if(!k)return;S.frag-=k*10;S.soul+=k;if(!q)toast(`영혼석 조각 ${k*10}개 → 💎 영혼석 ${k}개`,'#7fe8ff');}
 const raOf=it=>it.rd||it.anc?0:(S.opt.ra||[])[it.r]|0,salvOK=it=>raOf(it)===2&&!isUp(it),sellOK=it=>raOf(it)===1&&!isUp(it);
 const RA_N=['보관','자동 판매','자동 분해'];
-function salvage(it,quiet){const v=Math.round(itemValue(it)*.6),f=it.r===1?1:it.r===2?3:it.r>=3?5:0;S.gold+=v;addFrag(f);if(!quiet)pickText(`분해 +${v}G${f?` · 조각 +${f}`:''}`,'#9fd8ff',11);return[v,f];}
+// [PR16] 분해 보상 공용 계산 — 미리보기·토스트·실제 지급이 모두 이 함수 하나를 사용해요
+const RAID_SALV_SHARD=[2,5,8]; // 일반 2 · 영웅 5 · 신화 8 (교환가 6/14/24의 약 33%), 고대(anc)는 +2
+function salvCalc(it){
+  const baseG=Math.round(itemValue(it)*.6);let frag=it.r===1?1:it.r===2?3:it.r>=3?5:0;
+  let rfr=0,el='',elName='';
+  if(it&&it.rd&&typeof RAID_EL!=='undefined'&&RAID_EL.includes(it.rd.el)&&typeof RAID_T!=='undefined'&&RAID_T[it.rd.t]){
+    const t=it.rd.t|0;if(t>=0&&t<RAID_SALV_SHARD.length){rfr=RAID_SALV_SHARD[t]+(it.anc?2:0);el=it.rd.el;elName=(typeof ELM!=='undefined'&&ELM[el])?ELM[el].n:el;frag=0;}}
+  const en=it.en|0;let invG=0,invS=0;for(let k=0;k<en;k++){invG+=Math.round((40+it.ilvl*25)*Math.pow(k+1,1.8));if(k>=7)invS+=k-5;}
+  const ecG=it.ec&&typeof it.ec==='object'?Math.max(0,+it.ec.g||0):0,ecS=it.ec&&typeof it.ec==='object'?Math.max(0,+it.ec.s||0):0;
+  const usedG=Math.max(ecG,invG),usedS=Math.max(ecS,invS);
+  let refundG=0,refundS=0;if(en>=10){refundG=Math.round(usedG*0.30);refundS=Math.floor(usedS*0.30);}
+  return{baseG,gold:baseG+refundG,frag,rfr,el,elName,refundG,refundS,invG,invS,usedG,usedS};
+}
+function salvTxt(c){return `${c.rfr?`${c.elName} 조각 +${c.rfr} · `:c.frag?`조각 +${c.frag} · `:''}+${fmt(c.gold)}G${c.refundS?` · 💎 +${c.refundS}`:''}`;}
+function salvage(it,quiet){const c=salvCalc(it);S.gold+=c.gold;addFrag(c.frag);
+  if(c.rfr>0){if(!S.rfr||typeof S.rfr!=='object')S.rfr={};S.rfr[c.el]=(S.rfr[c.el]|0)+c.rfr;}
+  if(c.refundS>0)S.soul+=c.refundS;
+  if(!quiet)pickText(`분해 +${fmt(c.gold)}G${c.frag?` · 조각 +${c.frag}`:''}${c.rfr?` · ${c.elName} 조각 +${c.rfr}`:''}${c.refundS?` · 💎 +${c.refundS}`:''}`,'#9fd8ff',11);
+  return c;}
 const magR=()=>Math.max(80,(P&&P.ms||150)*.34);
 function autoStep(dt){const w=autoStep0(dt);G.stT=(G.stT||0)+dt;
   if(G.stT>=.4){const mv=Math.hypot(PL.x-(G.stX??PL.x),PL.y-(G.stY??PL.y));G.stuck=G.wantMv&&mv<7?(G.stuck||0)+1:0;G.stX=PL.x;G.stY=PL.y;G.stT=0;
@@ -3704,7 +3729,7 @@ function tabEquip(){
 function bulkSet(r){return S.inv.filter(it=>it.r===r&&!isUp(it)&&!it.en&&!it.rd&&!it.anc&&!it.rf);}
 // 가방 정리 창: 지금 정리(등급 선택 → 판매·분해) / 주울 때 자동 처리
 let BG={v:'now',m:'salv',s:new Set([0,1]),cf:0};
-function bagPick(){const L=[...BG.s].flatMap(r=>bulkSet(r));let v=0,f=0,hi=0;for(const it of L){v+=BG.m==='sell'?itemValue(it):Math.round(itemValue(it)*.6);if(BG.m!=='sell')f+=it.r===1?1:it.r===2?3:it.r>=3?5:0;if(it.r>=2)hi++;}return{L,v,f,hi};}
+function bagPick(){const L=[...BG.s].flatMap(r=>bulkSet(r));let v=0,f=0,hi=0;for(const it of L){if(BG.m==='sell')v+=itemValue(it);else{const c=salvCalc(it);v+=c.gold;f+=c.frag;}if(it.r>=2)hi++;}return{L,v,f,hi};}
 const raHTML=()=>RAR.map((R,r)=>`<div class="rar"><b style="color:${R.c}">${R.n}</b>${segB([[0,'보관'],[1,'판매'],[2,'분해']],raOf({r}),'raput',`data-n="${r}"`)}</div>`).join('');
 const bagOn=()=>!$('#modal').classList.contains('hidden')&&!!document.getElementById('bagDlg');
 function bagDlg(v){if(v)BG.v=v;const now=BG.v==='now',sell=BG.m==='sell',w=sell?'판매':'분해';
@@ -3734,9 +3759,10 @@ function showItem(id,kc){if(!kc)ITC='';
   if(!eq){const pw0=power(),pw1=scoreWith(it.slot,it,power),[dd,dh,df]=cmpItem(it);const f=(v,n)=>`<b class="${v>=0?'g':'r'}">${v>=0?'▲':'▼'} ${Math.abs(v).toFixed(n)}</b>`;
     h+=`<div class="cmp">장착하면 전투력 ${f((pw1-pw0)/10,0)} · 초당 피해 ${f(dd,1)} · 생명력 ${f(dh,0)}${Math.round(df)?` · 방어력 ${f(df,0)}`:''}${pw1<pw0&&isUp(it)?'<br><span class="g">▲ 전투력은 조금 낮아도 방어력·회피 덕분에 더 오래 버텨요 (자동 장착 기준)</span>':''}</div>`;
     const cur=S.equip[it.slot];if(cur)h+=`<div class="cur"><div class="sub">현재 착용 중</div>${itemHTML(cur)}</div>`;
-    const sv=Math.round(itemValue(it)*.6),fr=it.r===1?1:it.r===2?3:it.r>=3?5:0,cs=ITC==='sell'+id,cd=ITC==='salv'+id;
+    const sc=salvCalc(it),cs=ITC==='sell'+id,cd=ITC==='salv'+id;
+    if(sc.refundG||sc.refundS)h+=`<div class="cur"><div class="sub">강화 +${it.en|0} · 분해하면 강화 투자 30% 회수 <b class="g">🪙 +${fmt(sc.refundG)}</b>${sc.refundS?` · <b class="g">💎 +${sc.refundS}</b>`:''}${sc.rfr?` · 🧩 ${sc.elName} 조각 +${sc.rfr}`:''}</div></div>`;
     h+=`<div class="g2" style="margin-top:12px"><button class="btn gold big w" data-act="equip" data-id="${it.id}">장착하기</button>${enBtn(it)}${rfBtn(it)}
-      <button class="btn ${cs?'red':''}" data-act="sell" data-id="${it.id}">🪙 판매<small>${cs?'한 번 더 누르면 판매':`+${fmt(itemValue(it))}G`}</small></button><button class="btn ${cd?'red':''}" data-act="salv1" data-id="${it.id}">💎 분해<small>${cd?'한 번 더 누르면 분해':`${fr?`조각 +${fr} · `:''}+${fmt(sv)}G`}</small></button>
+      <button class="btn ${cs?'red':''}" data-act="sell" data-id="${it.id}">🪙 판매<small>${cs?'한 번 더 누르면 판매':`+${fmt(itemValue(it))}G`}</small></button><button class="btn ${cd?'red':''}" data-act="salv1" data-id="${it.id}">💎 분해<small>${cd?'한 번 더 누르면 분해':salvTxt(sc)}</small></button>
       ${ON.user&&ON.loaded?`<button class="btn w" data-act="mksell" data-k="item" data-id="${it.id}">🛒 거래소에 올리기</button>`:''}<button class="btn ghost w" data-act="closeModal">닫기</button></div>`;}
   else h+=`<div class="g2" style="margin-top:12px">${enBtn(it)}${rfBtn(it)}<button class="btn" data-act="unequip" data-id="${it.id}">장착 해제</button><button class="btn ghost" data-act="closeModal">닫기</button></div>`;
   openModal(h);}
@@ -3927,20 +3953,23 @@ const kstDay=()=>Math.floor((Date.now()+9*3600e3)/86400e3),kstWeek=()=>Math.floo
 /* ---------- 장비 강화 ---------- */
 const EN_MAX=15,EN_RATE=[1,1,.95,.9,.85,.8,.7,.62,.55,.48,.42,.36,.3,.25,.2];
 const enCost=it=>{const n=it.en|0;return{g:Math.round((40+it.ilvl*25)*Math.pow(n+1,1.8)),s:n>=7?n-5:0};};
+let ENLOCK=0;
 function enFind(id){const eq=SLOT_KEYS.find(s=>S.equip[s]&&S.equip[s].id===id);return eq?S.equip[eq]:S.inv.find(x=>x.id===id);}
 function enDlg(id,res){const it=enFind(id);if(!it)return;const n=it.en|0;let h=itemHTML(it);
   if(res)h+=`<div class="enres ${res.ok?'ok':'no'}">${res.ok?`✨ 강화 성공! +${n}`:res.down?`💥 강화 실패 · +${n}(으)로 내려갔어요`:'💨 강화 실패 · 단계는 그대로예요'}</div>`;
   if(n>=EN_MAX)h+=`<div class="cur"><b style="color:var(--gold)">최대 강화 +${EN_MAX}이에요</b></div><div class="btns"><button class="btn" data-act="item" data-id="${it.id}">뒤로</button></div>`;
   else{const c=enCost(it),p=EN_RATE[n],okG=S.gold>=c.g,okS=S.soul>=c.s;
     h+=`<div class="cur"><b>⚒️ +${n} → +${n+1}</b><div class="sub" style="line-height:1.75;margin-top:4px">성공 확률 <b style="color:var(--gold)">${Math.round(p*100)}%</b> · 실패하면 ${n>=10?'<b class="r">한 단계 내려가요</b>':'단계는 그대로예요'} (장비는 사라지지 않아요)<br>
-      비용 <b class="${okG?'':'r'}">🪙 ${fmt(c.g)}</b>${c.s?` · <b class="${okS?'':'r'}">💎 ${c.s}</b>`:''}<br>가진 것 🪙 ${fmt(S.gold)} · 💎 ${fmt(S.soul)}<br>단계마다 ${it.minD?'무기 피해':'방어력'} +6% · 추가 능력치 +2.5%</div></div>
+      비용 <b class="${okG?'':'r'}">🪙 ${fmt(c.g)}</b>${c.s?` · <b class="${okS?'':'r'}">💎 ${c.s}</b>`:''}<br>가진 것 🪙 ${fmt(S.gold)} · 💎 ${fmt(S.soul)}<br>${it.minD||it.def?`단계마다 ${it.minD?'무기 피해':'방어력'} +6% · `:''}추가 능력치 +2.5%</div></div>
       <div class="btns"><button class="btn gold" data-act="enhgo" data-id="${it.id}" ${okG&&okS?'':'disabled'}>강화하기</button><button class="btn" data-act="item" data-id="${it.id}">뒤로</button></div>`;}
   h+=`<details class="sub" style="margin-top:8px"><summary>강화 확률표</summary><div style="line-height:1.7;margin-top:4px">${EN_RATE.map((r,i)=>`+${i}→+${i+1} <b>${Math.round(r*100)}%</b>`).join(' · ')}<br>+10 이상에서 실패하면 한 단계 내려가요. +7부터는 영혼석도 필요해요.</div></details>`;
   openModal(h);}
 function enhGo(id){const it=enFind(id);if(!it)return;const n=it.en|0;if(n>=EN_MAX)return;const c=enCost(it);if(S.gold<c.g||S.soul<c.s){toast('재료가 모자라요','#ff9a9a');return;}
-  S.gold-=c.g;S.soul-=c.s;S.st.enTry=(S.st.enTry||0)+1;const ok=Math.random()<EN_RATE[n];let down=false;
-  if(ok){it.en=n+1;if(it.en>=10)toast(`✨ ${it.name} +${it.en} 강화 성공!`,'#ffd447',true);}else if(n>=10){it.en=n-1;down=true;}
-  if(!it.en)delete it.en;S.st.enMax=Math.max(S.st.enMax||0,it.en|0);calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);saveGame();enDlg(id,{ok,down});}
+  const now=Date.now();if(ENLOCK&&now-ENLOCK<200)return;ENLOCK=now; // [PR16] 빠른 두 번 누르기로 재료가 두 번 빠지지 않게 잠깐 잠가요
+  S.gold-=c.g;S.soul-=c.s;const eg=it.ec&&typeof it.ec==='object'?it.ec:{};it.ec={g:Math.max(0,Math.round(+eg.g||0))+c.g,s:Math.max(0,Math.round(+eg.s||0))+c.s}; // [PR16] 실제로 쓴 강화 투자(성공·실패·하락 모두)
+  S.st.enTry=(S.st.enTry||0)+1;const ok=Math.random()<EN_RATE[n];let down=false;
+  if(ok){it.en=n+1;if(it.en>=10)toast(`✨ +${it.en} ${it.name} 강화 성공!`,'#ffd447',true);}else if(n>=10){it.en=n-1;down=true;}
+  if(!it.en)delete it.en;S.st.enMax=Math.max(S.st.enMax||0,it.en|0);calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);saveGame();enDlg(id,{ok,down});if(state==='menu'){renderMenu();hudPow();}} // [PR16] 모달 뒤 장비 칸 배지·전투력 즉시 갱신
 /* ---------- 모드 공통 (균열·월드 보스) ---------- */
 function sweepLoot(){if(!G)return;for(const d of G.drops){if(d.k==='gold')S.gold+=d.v;else if(d.k==='pot')S.potions++;else if(d.k==='soul')S.soul+=d.v;}G.drops=[];
   for(const gi of G.items){const it=gi.item;
@@ -3950,7 +3979,7 @@ function sweepLoot(){if(!G)return;for(const d of G.drops){if(d.k==='gold')S.gold
   G.items=[];calc();}
 function giveItems(L){for(const it of L){if(S.inv.length<MAXINV)S.inv.push(it);else S.gold+=itemValue(it);lootItem(it,'보상');}}
 function resModal(title,sub,lines,items){if(menuOpen())$('#menu').classList.add('hidden');state='res';resetJoy();
-  openModal(`<div class="iname">${title}</div><div class="sub">${sub}</div><div class="cur">${lines.map(l=>`<div style="margin:2px 0">${l}</div>`).join('')}${(items||[]).map(it=>`<div style="color:${RAR[it.r].c};margin-top:3px">${icoHTML(it,'sm-ic')} ${esc(it.name)} <small class="sub">${RAR[it.r].n}</small></div>`).join('')}</div><div class="btns"><button class="btn gold" data-act="mdone">확인</button></div>`);}
+  openModal(`<div class="iname">${title}</div><div class="sub">${sub}</div><div class="cur">${lines.map(l=>`<div style="margin:2px 0">${l}</div>`).join('')}${(items||[]).map(it=>`<div style="color:${RAR[it.r].c};margin-top:3px">${icoHTML(it,'sm-ic')} ${it.en?`+${it.en} `:''}${esc(it.name)} <small class="sub">${RAR[it.r].n}</small></div>`).join('')}</div><div class="btns"><button class="btn gold" data-act="mdone">확인</button></div>`);}
 function modeBlock(){if(!MODE)return false;toast(MODE==='rift'?'균열 안에서는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':MODE==='raid'?'레이드 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':'월드 보스 전투 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요','#ff9a9a');return true;}
 function modeDie(){state='res';resetJoy();const m=MODE;setTimeout(()=>{if(m==='rift')riftEnd('dead');else if(m==='raid')raidEnd('dead');else wbEnd('dead');},0);}
 function modeQuit(){const m=MODE;if(!m)return;closeMenu();if(m==='rift')riftEnd('quit');else if(m==='raid')raidEnd('quit');else wbEnd('quit');}
@@ -4265,6 +4294,10 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.23-26',d:'2026.12.23',t:'⚒️ 강화·분해 보상 개선',s:'강화·재련 직후 장비 화면이 바로 갱신되고, +10 이상 장비를 분해하면 쓴 강화 재료의 30%를 돌려받아요. 레이드 장비를 분해하면 해당 속성 조각을 회수해요.',L:[
+    ['🔄 강화·재련 즉시 반영',['강화하거나 재련한 뒤 닫아도 장비 칸의 +N 배지와 전투력이 바로 바뀌어요.','강화 버튼을 빠르게 두 번 눌러도 재료가 두 번 빠지지 않아요.','목걸이·반지 강화 설명에 없던 방어력 문구가 사라졌어요.']],
+    ['💎 +10 이상 분해 30% 회수',['강화 +10 이상인 장비를 분해하면 분해 골드에 더해 지금까지 쓴 강화 골드의 30%와 영혼석의 30%를 함께 돌려받아요. (판매에는 적용되지 않아요)','강화에 실제로 쓴 양을 기준으로 하고, 기록이 없는 예전 장비는 최소 투자량으로 계산해요.']],
+    ['🧩 레이드 장비 → 속성 조각',['레이드 장비를 분해하면 일반 조각 대신 그 장비의 속성 조각을 돌려받아요. 일반 2 · 영웅 5 · 신화 8개, 고대 장비는 2개를 더 받아요.','분해 버튼 미리보기와 실제 지급량이 똑같이 표시돼요.']]]},
   {v:'2026.12.23-25',d:'2026.12.23',t:'✨ 4직업 스킬 아이콘 16종',s:'사신 낫·그림자 이도류·빙결 술사·뇌전 술사 네 직업의 스킬 16종이 저마다의 그림 아이콘으로 바뀌어요.',L:[
     ['🖼️ 스킬 아이콘 16종',['전투 화면 오른쪽 아래 원형 스킬 버튼과 [메뉴] → [스킬] 목록이 새 그림 아이콘으로 보여요.','사신 낫(사신의 일격·영혼 수확·명계의 손아귀·사신 강림), 그림자 이도류(질풍참·회전검무·그림자 난무·그림자 각성), 빙결 술사(서리 창·눈보라·서리 고리·얼음 보호막), 뇌전 술사(연쇄 번개·뇌우·천둥 충격·과부하) 아이콘이 새로 그려졌어요.']],
     ['⚔️ 전투 버튼 가독성',['원형 버튼 안에 아이콘이 꽉 차게 들어가고, 스킬 이름·쿨타임 표시·마나 부족 표시는 그대로 또렷하게 위에 보여요.']]]},
@@ -4287,7 +4320,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=8;
+const PATCH_V=9;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -4517,7 +4550,7 @@ function onAct(e){
     case 'mdone':closeModal();return;
     case 'equip':equipItem(id);closeModal();break;
     case 'unequip':{const sl=SLOT_KEYS.find(s=>S.equip[s]&&S.equip[s].id===id);if(!sl)break;if(S.inv.length>=MAXINV){toast('가방이 가득 찼어요');return;}S.inv.push(S.equip[sl]);S.equip[sl]=null;closeModal();break;}
-    case 'salv1':{const i=S.inv.findIndex(x=>x.id===id);if(i<0){closeModal();break;}const it=S.inv[i];if((it.r>=2||it.en||it.anc||it.rd)&&ITC!=='salv'+id){ITC='salv'+id;showItem(id,1);return;}const x=salvage(it,1);S.inv.splice(i,1);toast(`분해 · 🪙 +${fmt(x[0])}${x[1]?` · 💎 조각 +${x[1]}`:''}`,'#9fd8ff');closeModal();break;}
+    case 'salv1':{const i=S.inv.findIndex(x=>x.id===id);if(i<0){closeModal();break;}const it=S.inv[i];if((it.r>=2||it.en||it.anc||it.rd)&&ITC!=='salv'+id){ITC='salv'+id;showItem(id,1);return;}const x=salvage(it,1);S.inv.splice(i,1);toast(`분해 · 🪙 +${fmt(x.gold)}${x.frag?` · 💎 조각 +${x.frag}`:''}${x.rfr?` · 🧩 ${x.elName} 조각 +${x.rfr}`:''}${x.refundS?` · 💎 +${x.refundS}`:''}`,'#9fd8ff');closeModal();break;}
     case 'sell':{const i=S.inv.findIndex(x=>x.id===id);if(i>=0){const it=S.inv[i];if((it.r>=2||it.en||it.anc||it.rd)&&ITC!=='sell'+id){ITC='sell'+id;showItem(id,1);return;}const v=itemValue(S.inv[i]);S.gold+=v;S.inv.splice(i,1);toast(`+${v}G`,'#ffd447');}closeModal();break;}
     case 'sort':S.inv.sort((x,y)=>y.r-x.r||SLOT_KEYS.indexOf(x.slot)-SLOT_KEYS.indexOf(y.slot)||y.ilvl-x.ilvl);break;
     case 'bagopen':BG.cf=0;for(const r of[...BG.s])if(r>1)BG.s.delete(r);bagDlg('now');return;
@@ -4588,11 +4621,11 @@ function onAct(e){
     case 'qbonus':{if(S.q.dbonus||!S.q.daily.every(q=>q.done))break;S.q.dbonus=1;S.soul+=5;toast('일일 보너스 💎 5','#7fe8ff',true);break;}
     case 'qmain':{const q=mainQ();if(!q||!mainDone())break;S.q.main++;S.gold+=q.gold;S.soul+=q.soul;toast(`메인 퀘스트 보상: ${rwText(q)}`,'#ffd447',true);break;}
     case 'qach':{const a=ACH[id];if(!a||!achReady(a))break;S.q.ach[a.k]=1;S.soul+=a.soul;toast(`🏆 ${a.t} · 💎 ${a.soul}`,'#ffd447',true);break;}
-    case 'closeModal':rrPending=null;closeModal();return;
+    case 'closeModal':rrPending=null;closeModal();if(state==='menu')renderMenu();return;
   }
   calc();refreshPet();PL.hp=Math.min(PL.hp,P.maxHp);PL.mp=Math.min(PL.mp,P.maxMp);
   if(state==='menu')renderMenu();saveGame();}
-$('#menu').addEventListener('click',onAct);$('#menu').addEventListener('keydown',e=>{if(e.target&&e.target.id==='chatIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSend();}});$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'){rrPending=null;closeModal();return;}onAct(e);});
+$('#menu').addEventListener('click',onAct);$('#menu').addEventListener('keydown',e=>{if(e.target&&e.target.id==='chatIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSend();}});$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'){rrPending=null;closeModal();if(state==='menu')renderMenu();return;}onAct(e);});
 $('#mclose').addEventListener('click',closeMenu);
 $('#menu').addEventListener('pointerdown',()=>{MPTR=1;},true);
 {const up=()=>{if(!MPTR)return;setTimeout(()=>{MPTR=0;if(MPEND){MPEND=0;if(state==='menu')renderMenu();}},180);};window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);}
@@ -4875,6 +4908,7 @@ function cleanItem(o){if(!o||!SLOT_KEYS.includes(o.slot))return null;const it={i
   for(const k in(o.st||{}))if(STAT_LBL[k])it.st[k]=Math.round(num(o.st[k],0,['hp','def','atk'].includes(k)?1e6:2e4,0));
   if(o.set&&SETS[o.set])it.set=o.set;const en=Math.round(num(o.en,0,15,0));if(en)it.en=en;
   if(o.rd&&RAID_EL.includes(o.rd.el)&&[0,1,2].includes(o.rd.t))it.rd={el:o.rd.el,t:o.rd.t};if(o.anc)it.anc=1;
+  if(o.ec&&typeof o.ec==='object'){const eg=Math.round(num(o.ec.g,0,1e12,0)),es=Math.round(num(o.ec.s,0,1e9,0));if(eg||es)it.ec={g:eg,s:es};}
   if(o.rf&&STAT_LBL[o.rf.k])it.rf={k:o.rf.k,v:Math.round(num(o.rf.v,0,['hp','def','atk'].includes(o.rf.k)?1e6:2e4,0)),top:o.rf.top?1:0};if(o.rv===2||o.rv===3)it.rv=o.rv;return itemFix(it);}
 function cleanPet(o){return null;if(!o||!Object.prototype.hasOwnProperty.call(SPEC,o.sp))return null;const sp=SPEC[o.sp],st4=x=>({atk:num(x&&x.atk,0,1e5,0),def:num(x&&x.def,0,1e5,0),hp:num(x&&x.hp,0,1e6,0),agi:num(x&&x.agi,0,1e5,0)});
   const p={id:0,sp:o.sp,name:txt(o.name,12)||sp.n,lv:Math.round(num(o.lv,1,MAXLV,1)),xp:0,rb:Math.round(num(o.rb,0,1,0)),rbG:Math.round(num(o.rbG,0,.4,0)*100)/100,grade:['S','A','B','C'].includes(o.grade)?o.grade:'C',base:st4(o.base),rbB:st4(o.rbB),gr:st4(o.gr),
@@ -4884,7 +4918,7 @@ function mkPriceHint(kind,obj){if(kind==='item')return Math.max(10,itemValue(obj
 function mkSellDlg(kind,id){if(!ON.user||!ON.loaded||ON.ro){toast(ON.ro?'보기 전용이라 거래할 수 없어요':'온라인 탭에서 먼저 기록을 연결해 주세요','#ff9a9a');return;}
   if(kind==='pet')return;const obj=S.inv.find(x=>x.id===id);if(!obj)return;
   if(0){toast('출전 중인 드래곤은 올릴 수 없어요 · 먼저 휴식시켜 주세요','#ff9a9a');return;}
-  const hint=mkPriceHint(kind,obj),label=kind==='pet'?`${SPEC[obj.sp].i} ${esc(obj.name)} ${obj.grade}등급 Lv.${obj.lv}`:`${icoHTML(obj,'sm-ic')} ${esc(obj.name)}`;
+  const hint=mkPriceHint(kind,obj),label=kind==='pet'?`${SPEC[obj.sp].i} ${esc(obj.name)} ${obj.grade}등급 Lv.${obj.lv}`:`${icoHTML(obj,'sm-ic')} ${obj.en?`+${obj.en} `:''}${esc(obj.name)}`;
   openModal(`<div class="iname">거래소에 올리기</div><div class="sub">${label}</div>${kind==='item'?itemHTML(obj):''}
     <div style="margin:10px 0 4px"><b>판매 가격 (골드)</b></div><input id="mkPrice" class="inp" type="number" inputmode="numeric" min="1" max="100000000" value="${hint}">
     <div class="g4">${[.5,1,2,5].map(m=>`<button class="btn" data-act="mkset" data-n="${Math.max(1,Math.round(hint*m))}">${fmt(Math.max(1,Math.round(hint*m)))}G</button>`).join('')}</div>
@@ -5210,7 +5244,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.23-25';let UPD=null;
+const BUILD='2026.12.23-26';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
