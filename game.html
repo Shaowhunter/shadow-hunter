@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.23-22' -->
+<!-- const BUILD='2026.12.23-23' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -48,24 +48,43 @@ canvas#c{position:fixed;inset:0;display:block;touch-action:none}
 #petIc{font-size:16px}
 .info{margin-top:5px;display:flex;flex-wrap:wrap;gap:4px 10px;color:#ddd3ea}
 #mm{position:fixed;top:calc(env(safe-area-inset-top) + 8px);right:calc(env(safe-area-inset-right) + 8px);width:98px;height:98px;border-radius:10px;border:1px solid rgba(180,140,255,.35);pointer-events:none}
-#petBtn{position:fixed;top:calc(env(safe-area-inset-top) + 168px);right:calc(env(safe-area-inset-right) + 8px);width:48px;height:48px;border-radius:14px;border:1.5px solid rgba(255,190,90,.55);background:rgba(22,15,32,.88);font-size:22px;touch-action:none}
-#chatBtn{top:calc(env(safe-area-inset-top) + 222px)}#setBtn{top:calc(env(safe-area-inset-top) + 276px)}#diffBtn{top:calc(env(safe-area-inset-top) + 330px);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;border-color:rgba(255,140,120,.6)}#saveBtn{top:calc(env(safe-area-inset-top) + 438px);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;border-color:rgba(140,230,255,.55)}#saveBtn span{font-size:18px}#saveBtn small{font-size:9px;font-weight:800;margin-top:2px;color:#bfeeff}
+/* ---------- 오른쪽 HUD 열: 기본 4버튼(가방·대전·채팅·⋯) + ⋯ 접이식 서랍 ---------- */
+#hudSide{position:fixed;top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 8px);display:flex;flex-direction:column;align-items:flex-end;gap:6px;z-index:6;pointer-events:none;--bs:48px;--hg:6px;--bfs:21px}
+#hudSide button{pointer-events:auto}
+.hb{position:relative;flex:none;width:var(--bs);height:var(--bs);border-radius:14px;border:1.5px solid rgba(150,200,255,.5);background:rgba(22,15,32,.88);font-size:var(--bfs);line-height:1;touch-action:none;padding:0;color:#e8dcf6}
+.hb small{font-size:9px;font-weight:800;margin-top:2px}
+#menuBtn{border-color:rgba(180,140,255,.55)}
+#petBtn{border-color:rgba(255,190,90,.55)}
+#moreBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;border-color:rgba(170,170,220,.6)}
+#moreBtn b{font-weight:800;font-size:18px;line-height:1;display:inline-block;transition:transform .2s ease;letter-spacing:1px}
+#moreBtn.open b{transform:rotate(90deg)}
+#moreBtn small{font-size:9px;font-weight:800;margin-top:1px;color:#d5cdea}
+#moreBtn .mdot{position:absolute;top:-4px;right:-4px;width:13px;height:13px;border-radius:50%;background:#ff4d4d;border:2px solid #120c18;box-shadow:0 0 6px rgba(255,77,77,.85);animation:mdp 1.3s ease-in-out infinite}
+#moreBtn .mdot.gold{background:#ffd447;box-shadow:0 0 6px rgba(255,212,71,.8);animation:none}
+#moreBtn .mdot.off{display:none}
+@keyframes mdp{0%,100%{box-shadow:0 0 0 0 rgba(255,77,77,.55)}50%{box-shadow:0 0 0 5px rgba(255,77,77,0)}}
+#diffBtn,#chalBtn,#arenaBtn,#saveBtn{display:flex;flex-direction:column;align-items:center;justify-content:center}
+#diffBtn{border-color:rgba(255,140,120,.6)}#diffBtn span{font-size:19px}#diffBtn small{color:#ffd0c8}
+#chalBtn{border-color:rgba(190,150,255,.6)}#chalBtn span{font-size:19px}#chalBtn small{color:#e0ccff}#chalBtn.hot{border-color:#ff6a4a;animation:hotp 1.2s infinite}#chalBtn.hot small{color:#ffb3a0}#chalBtn.dotted::after{content:'';position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff4d4d;border:2px solid #120c18}
+@keyframes hotp{0%,100%{box-shadow:0 0 0 0 rgba(255,90,60,.0)}50%{box-shadow:0 0 12px 3px rgba(255,90,60,.65)}}
+#arenaBtn{border-color:rgba(255,150,110,.65);background:rgba(30,14,22,.9)}#arenaBtn span{font-size:19px}#arenaBtn small{color:#ffd0c8}#arenaBtn.hot{border-color:#ffd447}
+#saveBtn{border-color:rgba(140,230,255,.55)}#saveBtn span{font-size:18px}#saveBtn small{color:#bfeeff}
+#hudDrawer{position:absolute;top:0;right:calc(100% + var(--hg));display:flex;flex-direction:column;align-items:flex-end;gap:var(--hg);opacity:0;visibility:hidden;transform:translateX(14px);transition:opacity .18s ease,transform .18s ease,visibility 0s linear .18s;pointer-events:none}
+#hudSide.open #hudDrawer{opacity:1;visibility:visible;transform:none;transition:opacity .18s ease,transform .18s ease,visibility 0s;pointer-events:auto}
+#hudDrawer button{pointer-events:auto}
 .hl{display:flex;flex-wrap:wrap;gap:2px 8px;font-size:11px;margin-top:2px;color:#e8dcf6}.hl b{color:#fff}.hl .qg{color:#ffd447;font-weight:800}.hl .sub{font-size:11px}
 #lootLog{margin-top:4px;display:flex;flex-direction:column;gap:2px;max-width:230px}#lootLog div{background:rgba(10,6,16,.6);border-radius:6px;padding:1px 6px;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#lootLog small{color:#bba;margin-left:4px;font-size:10px}
-#menuBtn .bagc{position:absolute;left:50%;bottom:-7px;transform:translateX(-50%);font-size:9px;font-weight:800;background:#1a1226;border:1px solid #5a4a7a;border-radius:7px;padding:0 4px;line-height:13px;color:#d8ccf0;white-space:nowrap}#menuBtn .bagc.full{background:#5a1018;border-color:#ff6a6a;color:#fff}
+#menuBtn .bagc{position:absolute;left:50%;bottom:0;transform:translateX(-50%);font-size:9px;font-weight:800;background:#1a1226;border:1px solid #5a4a7a;border-radius:7px;padding:0 4px;line-height:13px;color:#d8ccf0;white-space:nowrap}#menuBtn .bagc.full{background:#5a1018;border-color:#ff6a6a;color:#fff}
 body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;inset:0;z-index:90;background:#04020a;display:flex;align-items:center;justify-content:center;padding:20px}#psave .psin{max-width:360px;width:100%;text-align:center;color:#cbbde0}
 #psave .pst1{font-size:22px;font-weight:800;color:#9fe0ff}#psave .psck{font-size:40px;font-weight:800;color:#5a5070;margin:4px 0}#psave .psg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:14px 0 10px}
 #psave .psg div{background:#0e0a16;border:1px solid #231a30;border-radius:9px;padding:6px 4px}#psave .psg span{display:block;font-size:11px;color:#7a6e90}#psave .psg b{display:block;font-size:13px;color:#b8acd0}#psave .psg small{font-size:10px;color:#6a6080}
 #psave .pst2{font-size:12px;color:#7a6e90;margin-top:4px}#psave .psl{min-height:60px;font-size:12px;margin:4px 0 14px;opacity:.75}#psave .psl small{color:#776;margin-left:4px}#psave .btn{opacity:.8}
-#chalBtn{top:calc(env(safe-area-inset-top) + 384px);display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1;border-color:rgba(190,150,255,.6)}#chalBtn span{font-size:19px}#chalBtn small{font-size:9px;font-weight:800;margin-top:2px;color:#e0ccff}#chalBtn.hot{border-color:#ff6a4a;animation:hotp 1.2s infinite}#chalBtn.hot small{color:#ffb3a0}#chalBtn.dotted::after{content:'';position:absolute;top:-3px;right:-3px;width:10px;height:10px;border-radius:50%;background:#ff4d4d;border:2px solid #120c18}@keyframes hotp{0%,100%{box-shadow:0 0 0 0 rgba(255,90,60,.0)}50%{box-shadow:0 0 12px 3px rgba(255,90,60,.65)}}#diffBtn span{font-size:19px}#diffBtn small{font-size:9px;font-weight:800;margin-top:2px;color:#ffd0c8}
 .qd{display:flex;flex-direction:column;gap:6px;margin-top:8px}.qd .btn{display:flex;justify-content:space-between;align-items:center;text-align:left}.qd .btn small{font-weight:400;font-size:11px;color:var(--sub)}
-.hb{position:fixed;right:calc(env(safe-area-inset-right) + 8px);width:48px;height:48px;border-radius:14px;border:1.5px solid rgba(150,200,255,.5);background:rgba(22,15,32,.88);font-size:21px;touch-action:none;padding:0}
 .hb .cnt{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:#ff4d4d;border:2px solid #120c18;font-size:10px;font-weight:800;line-height:14px;padding:0 4px;color:#fff}
 #miniChat{position:fixed;left:calc(env(safe-area-inset-left) + 8px);bottom:calc(env(safe-area-inset-bottom) + 176px);width:min(64vw,290px);pointer-events:none;display:flex;flex-direction:column;gap:2px;z-index:5}
 #miniChat div{background:rgba(10,6,16,.62);border-radius:7px;padding:2px 7px;font-size:11.5px;line-height:1.4;color:#eee6f6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 2px #000;transition:opacity .6s}
 #miniChat b{color:#c9a6ff;font-weight:700;margin-right:4px}#miniChat .me b{color:#ffd447}
-@media (max-height:480px) and (orientation:landscape){#chatBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 112px)}#setBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 164px)}#diffBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 216px)}#chalBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 268px)}#saveBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 320px)}#lootLog div:nth-last-child(n+3){display:none}#petBtn{top:calc(env(safe-area-inset-top) + 114px)!important;right:calc(env(safe-area-inset-right) + 60px)!important}#miniChat{bottom:calc(env(safe-area-inset-bottom) + 120px)}}
-#menuBtn{position:fixed;top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 8px);width:48px;height:48px;border-radius:14px;border:1.5px solid rgba(180,140,255,.55);background:rgba(22,15,32,.88);font-size:22px;touch-action:none}
+@media (orientation:landscape) and (max-height:500px){#hudSide{flex-direction:row-reverse;align-items:flex-start;top:calc(env(safe-area-inset-top) + 114px)}#hudDrawer{flex-direction:row-reverse;align-items:flex-start;top:0;right:calc(100% + var(--hg));transform:translateX(14px)}#lootLog div:nth-last-child(n+3){display:none}#miniChat{bottom:calc(env(safe-area-inset-bottom) + 120px)}}
 #menuBtn .dot{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#ff4d4d;border:2px solid #120c18}
 #bossbar{margin:5px 0 4px;padding:4px 8px 5px;background:rgba(14,6,12,.8);border:1px solid rgba(255,110,90,.45);border-radius:9px;color:#ffc2b8;text-shadow:0 1px 3px #000;max-width:100%}
 #bossName{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -88,13 +107,19 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
   <div id="buffs"></div><div id="lootLog"></div>
 </div>
 <canvas id="mm" class="hidden"></canvas>
-<button id="menuBtn" class="hidden" aria-label="메뉴">🎒<span id="bagC" class="bagc"></span></button>
-<button id="petBtn" class="hidden" aria-label="드래곤">🐉</button>
-<button id="chatBtn" class="hidden hb" aria-label="채팅">💬<span class="cnt hidden" id="chatCnt">0</span></button>
-<button id="setBtn" class="hidden hb" aria-label="설정">⚙️</button>
-<button id="diffBtn" class="hidden hb" aria-label="난이도·층 이동"><span id="diffIc">🌙</span><small id="diffLb">노말</small></button>
-<button id="chalBtn" class="hidden hb" aria-label="도전 · 월드 보스·균열"><span id="chalIc">🌀</span><small id="chalLb">도전</small></button>
-<button id="saveBtn" class="hidden hb" aria-label="절전 모드"><span>🔋</span><small>절전</small></button>
+<div id="hudSide" class="hidden">
+<button id="menuBtn" class="hb" aria-label="가방·메뉴">🎒<span id="bagC" class="bagc"></span></button>
+<button id="arenaBtn" class="hb" aria-label="대전 바로가기"><span>⚔️</span><small>대전</small></button>
+<button id="chatBtn" class="hb" aria-label="채팅">💬<span class="cnt hidden" id="chatCnt">0</span></button>
+<button id="moreBtn" class="hb" aria-label="더보기" aria-expanded="false"><b id="moreIc">⋯</b><small>더보기</small><span id="moreDot" class="mdot off"></span></button>
+<div id="hudDrawer" aria-hidden="true">
+<button id="petBtn" class="hb" aria-label="드래곤">🐉</button>
+<button id="chalBtn" class="hb" aria-label="도전 · 월드 보스·균열"><span id="chalIc">🌀</span><small id="chalLb">도전</small></button>
+<button id="diffBtn" class="hb" aria-label="난이도·층 이동"><span id="diffIc">🌙</span><small id="diffLb">노말</small></button>
+<button id="setBtn" class="hb" aria-label="설정">⚙️</button>
+<button id="saveBtn" class="hb" aria-label="절전 모드"><span>🔋</span><small>절전</small></button>
+</div>
+</div>
 <div id="psave" class="hidden"><div class="psin"><div class="pst1">🔋 절전 모드</div><div id="psClock" class="psck"></div><div class="sub">화면을 어둡게 하고 그래픽을 멈춰 배터리를 아껴요 · 자동 사냥은 계속돼요</div>
   <div id="psStats" class="psg"></div><div class="pst2">최근 획득</div><div id="psLoot" class="psl"></div>
   <button class="btn gold" id="psExit">돌아가기</button><div class="sub" style="margin-top:6px">폰 화면이 꺼지면 게임도 멈춰요 · 다시 켜면 그동안의 오프라인 경험치를 받아요</div></div></div>
@@ -3593,7 +3618,7 @@ const boxes=L=>`<div class="g${L.length}">${L.map(([k,v,c])=>`<div class="bx"><d
 const CATS=[['me','캐릭터','👤',[['char','능력·외형'],['skill','스킬'],['rebirth','환생']]],['gear','장비','🎒',[['equip','장비·가방'],['shop','상점']]],['pets','드래곤','🐉',[['pet','드래곤']]],
   ['adv','모험','🗺️',[['quest','퀘스트'],['chal','도전'],['diff','난이도'],['arena','대전']]],['net','온라인','🌐',[['online','랭킹·거래소'],['chat','채팅']]],['more','더보기','☰',[['notice','공지'],['patch','패치노트'],['sugg','건의'],['set','설정']]]];
 const CATL={},catOf=t=>CATS.find(c=>c[3].some(x=>x[0]===t))||CATS[0];
-function openMenu(t){if(state!=='play')return;state='menu';for(const k in keys)keys[k]=false;input.kx=input.ky=0;if(t)tab=t;confirmKey=null;travel=S.floor;resetJoy();$('#menu').classList.remove('hidden');renderMenu();}
+function openMenu(t){if(state!=='play')return;setMore(false);state='menu';for(const k in keys)keys[k]=false;input.kx=input.ky=0;if(t)tab=t;confirmKey=null;travel=S.floor;resetJoy();$('#menu').classList.remove('hidden');renderMenu();}
 function closeMenu(){$('#menu').classList.add('hidden');closeModal();state='play';saveGame();miniChat();mqFlush();}
 function openModal(h){$('#mcard').innerHTML=h;$('#modal').classList.remove('hidden');}
 function closeModal(){$('#modal').classList.add('hidden');$('#modal').classList.remove('top');if(state==='res'){state='play';mqFlush();}}
@@ -4027,7 +4052,9 @@ async function chatPost(t,sys){if(!ON.user||!ON.db||ON.ro)return;
   try{await tmo(ON.db.collection('chat').doc().set(m));}catch(e){if(/permission/.test(e.code||'')){if('pg' in m){ON.chLite=1;delete m.pg;try{await tmo(ON.db.collection('chat').doc().set(m));return;}catch(e2){}}delete m.sys;try{await tmo(ON.db.collection('chat').doc().set(m));}catch(e2){}}}}
 function chatSys(id,text,at){if(CH.sys.some(x=>x.id===id))return;CH.sys.push({id,sys:1,text,at});CH.sys=CH.sys.filter(x=>x.at>Date.now()-6*3600e3);CH.fresh=Date.now();miniChat();if(state==='menu'&&tab==='chat')chatRender();}
 let WBCLK=0;
-function wbClock(raw){if(!S||state==='title')return;WBCLK+=raw;if(WBCLK<1)return;WBCLK=0;const w=wbWin(),now=Date.now();
+function moreAlertLv(){if(!S)return 0;try{const w=wbWin(),now=Date.now();if(w.active&&!wbDeadNow(w)||wbClaimOK()||riftPrevOK())return 1;if((!w.active&&w.next-now<=10*60e3)||(S.raid&&raidClaims().length>0))return 2;}catch(e){}return 0;}
+function updateMoreDot(){const d=$('#moreDot');if(!d)return;const lv=moreAlertLv();if(hud.ml===lv)return;hud.ml=lv;d.classList.toggle('off',!lv);d.classList.toggle('gold',lv===2);}
+function wbClock(raw){if(!S||state==='title')return;WBCLK+=raw;if(WBCLK<1)return;WBCLK=0;const w=wbWin(),now=Date.now();updateMoreDot();
   if(w.active&&CH.wbSeen!==w.bid){CH.wbSeen=w.bid;chatSys('wb'+w.bid,`${w.boss.i} 월드 보스 「${w.boss.n}」 출현! ${fmtHM(w.end)}까지 [도전] 탭에서 함께 잡아요`,w.bid);
     if(!wbDeadNow(w)&&now-w.bid<WB_LEN-60e3)toast(`${w.boss.i} 월드 보스 「${w.boss.n}」 출현! 🌀 도전 버튼에서 참여해요`,'#ff9b5a',true);}
   if(!w.active&&w.next-now<=10*60e3&&CH.wbPre!==w.next){CH.wbPre=w.next;chatSys('wbp'+w.next,`⏰ 10분 뒤 월드 보스 「${w.nboss.n}」이(가) 나타나요 (${fmtHM(w.next)})`,w.next-10*60e3);toast(`⏰ 10분 뒤 월드 보스 「${w.nboss.n}」 출현`,'#ffd27a');}
@@ -4204,6 +4231,10 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.23-23',d:'2026.12.23',t:'✨ HUD 정리 · ⋯ 더보기',s:'오른쪽 버튼을 가방·대전·채팅·⋯ 더보기 4개로 줄이고, 나머지 5개 버튼은 ⋯ 서랍 안에 깔끔하게 접어 두었어요.',L:[
+    ['⋯ 더보기',['오른쪽 HUD의 ⋯ 더보기 버튼을 누르면 드래곤·도전(월드 보스)·난이도·설정·절전 버튼이 서랍으로 펼쳐져요.','다른 곳을 누르거나 메뉴를 열면 서랍이 저절로 닫히고, 다시 시작할 때는 접힌 상태로 시작해요.']],
+    ['⚔️ 대전 바로가기',['오른쪽 버튼 목록의 ⚔️ 대전 바로가기를 누르면 대전 화면이 바로 열리고, 닫으면 하던 사냥으로 그대로 돌아와요.','온라인 연결 전에도 대전 화면에서 연습 대전을 즐길 수 있어요.']],
+    ['🔔 놓치지 않는 알림 점',['서랍 안에 월드 보스 출현·보상 수령 같은 알림이 있으면 ⋯ 버튼에 작은 빨간/금색 점이 떠서 놓치지 않게 알려 줘요.']]]},
   {v:'2026.12.23-22',d:'2026.12.23',t:'🐉 레이드 장비 전용 아이콘 · 풀세트 외형',s:'주간 레이드에서 얻는 장비가 저마다의 그림 아이콘으로 보이고, 무기·투구·갑옷·목걸이 4부위를 모두 갖추면 캐릭터가 레이드 용기사 갑주 모습으로 바뀌어요.',L:[
     ['🖼️ 레이드 장비 아이콘',['무기·투구·갑옷·목걸이 네 가지 레이드 장비가 가방, 착용 칸, 장비 설명, 보상 창, 거래소에서 전용 그림 아이콘으로 보여요.']],
     ['🐲 레이드 풀세트 외형',['같은 속성 레이드 장비 4부위를 모두 착용하면 전투·캐릭터 화면·대전에서 특별한 용기사 갑주 모습으로 바뀌고, 발밑에 붉은 불씨와 보랏빛 기운이 피어올라요.','[캐릭터] → 외형에서 ‘레이드 세트 외형 자동 적용’을 끄면 다시 고른 의상으로 보여요.']]]},
@@ -4216,7 +4247,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=5;
+const PATCH_V=6;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -4241,7 +4272,7 @@ function lootRender(force){const now=Date.now();LOOT=LOOT.filter(x=>now-x.at<450
   const el=$('#lootLog');if(el)el.innerHTML=LOOT.map(x=>`<div style="opacity:${Math.max(.35,1-(now-x.at)/45000)}">${x.html}</div>`).join('');}
 function nameFit(t){const e=hud.name,k=t+'|'+hud.pow.textContent.length+'|'+innerWidth+(document.fonts?document.fonts.status:'');if(hud.nk===k)return;hud.nk=k;e.textContent=t;let z=15;e.style.fontSize='';while(z>10.5&&e.scrollWidth>e.clientWidth){z-=.5;e.style.fontSize=z+'px';}if(e.scrollWidth>e.clientWidth){e.textContent=t.replace(/ ★\d$/,'');}}
 function hudExtra(){
-  {const v=Math.round($('#buffs').getBoundingClientRect().bottom);if(v>0&&hud.hb!==v){hud.hb=v;document.documentElement.style.setProperty('--hb',v+'px');}const a=$('#hud').getBoundingClientRect(),b=hud.boss.getBoundingClientRect();HZ=[[0,a.right-12,a.bottom]];if(!hud.rb)hud.rb=['menuBtn','petBtn','chatBtn','setBtn','diffBtn','chalBtn','saveBtn','autoBtn'].map(i=>document.getElementById(i)).filter(Boolean);BZ=hud.rb.concat([...$('#miniChat').children]).map(e=>e.getBoundingClientRect()).filter(r=>r.width);if(b.width&&b.left>a.right-20)HZ.push([b.left,b.right,b.bottom]);}
+  {const v=Math.round($('#buffs').getBoundingClientRect().bottom);if(v>0&&hud.hb!==v){hud.hb=v;document.documentElement.style.setProperty('--hb',v+'px');}const a=$('#hud').getBoundingClientRect(),b=hud.boss.getBoundingClientRect();HZ=[[0,a.right-12,a.bottom]];if(!hud.rb)hud.rb=['menuBtn','arenaBtn','chatBtn','moreBtn','petBtn','chalBtn','diffBtn','setBtn','saveBtn','autoBtn'].map(i=>document.getElementById(i)).filter(Boolean);BZ=hud.rb.filter(e=>getComputedStyle(e).visibility!=='hidden').concat([...$('#miniChat').children]).map(e=>e.getBoundingClientRect()).filter(r=>r.width);if(b.width&&b.left>a.right-20)HZ.push([b.left,b.right,b.bottom]);}
   {const h=effHTML();if(hud.eh!==h){hud.eh=h;$('#hEff').innerHTML=h;}}
   {const h=questLine();if(hud.qh!==h){hud.qh=h;$('#hQuest').innerHTML=h;}}
   {const n=S.inv.length,t=`${n}/${MAXINV}`,el=$('#bagC');if(hud.bg!==t){hud.bg=t;el.textContent=t;el.classList.toggle('full',n>=MAXINV-6);}}
@@ -4539,12 +4570,14 @@ cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJ
 function bindBtn(el,fn){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state==='play')fn();});}
 bindBtn(skBtn.strike,cast1);bindBtn(skBtn.fan,cast2);bindBtn(skBtn.smoke,cast3);bindBtn(skBtn.buff,cast4);bindBtn($('#potBtn'),usePotion);
 bindBtn(hud.auto,toggleAuto);bindBtn(hud.stair,()=>{if(dist(G.stairs,PL)<80&&!bossAlive())nextFloor();});
-bindBtn(hud.menuBtn,()=>openMenu());bindBtn($('#petBtn'),()=>openMenu('pet'));bindBtn($('#chatBtn'),()=>openMenu('chat'));bindBtn($('#setBtn'),()=>openMenu('set'));bindBtn($('#diffBtn'),()=>{if(state==='play')diffDlg();});bindBtn($('#chalBtn'),()=>openMenu('chal'));bindBtn($('#saveBtn'),()=>{if(state==='play')psOn();});$('#psExit').addEventListener('click',psOff);
+function setMore(open){const s=$('#hudSide'),b=$('#moreBtn'),d=$('#hudDrawer');const on=open==null?!s.classList.contains('open'):!!open;if(s.classList.contains('open')===on)return;s.classList.toggle('open',on);b.classList.toggle('open',on);b.setAttribute('aria-expanded',on?'true':'false');d.setAttribute('aria-hidden',on?'false':'true');$('#moreIc').textContent=on?'✕':'⋯';if(on)updateMoreDot();}
+bindBtn(hud.menuBtn,()=>openMenu());bindBtn($('#petBtn'),()=>{setMore(false);openMenu('pet');});bindBtn($('#chatBtn'),()=>openMenu('chat'));bindBtn($('#setBtn'),()=>{setMore(false);openMenu('set');});bindBtn($('#diffBtn'),()=>{if(state==='play'){setMore(false);diffDlg();}});bindBtn($('#chalBtn'),()=>{setMore(false);openMenu('chal');});bindBtn($('#saveBtn'),()=>{if(state==='play'){setMore(false);psOn();}});bindBtn($('#arenaBtn'),()=>{if(state==='play')openMenu('arena');});bindBtn($('#moreBtn'),()=>setMore());$('#psExit').addEventListener('click',psOff);
+document.addEventListener('pointerdown',e=>{if(state==='play'&&$('#hudSide').classList.contains('open')&&!(e.target.closest&&e.target.closest('#hudSide')))setMore(false);},true);
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#mbody,.mcard,.overlay,#psave,#tabs,.hsc'))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 const keys={};
 addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(AR.on)return;
-  if(k==='i'||k==='tab'||k==='escape'){e.preventDefault();if(state==='menu')closeMenu();else if(state==='play')openMenu();return;}
+  if(k==='i'||k==='tab'||k==='escape'){e.preventDefault();if(state==='menu')closeMenu();else if(state==='play'){if(k==='escape'&&$('#hudSide').classList.contains('open'))setMore(false);else openMenu();}return;}
   if(state!=='play')return;keys[k]=true;
   if(k==='1'||k===' '){e.preventDefault();cast1();}else if(k==='2')cast2();else if(k==='3')cast3();else if(k==='4')cast4();else if(k==='q')usePotion();else if(k==='p')openMenu('pet');else if(k==='r')toggleAuto();
   else if(k==='f'&&dist(G.stairs,PL)<80&&!bossAlive())nextFloor();});
@@ -4561,7 +4594,7 @@ function newPL(){return{x:0,y:0,r:14,hp:1,mp:1,face:{x:0,y:1},atkT:0,cds:{strike
 function startGame(save){MODE='';RFT=null;WB=null;RD=null;effReset();fxReset();LOOT=[];LOOTv='';psOff();
   OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();calc();PL=newPL();genFloor();state='play';
   if(S.opt.autoEquip){const got=autoEquipAll();if(got.length)setTimeout(()=>toast(`가방의 더 좋은 장비 ${got.length}개를 자동으로 착용했어요`,'#c9a6ff'),600);}
-  $('#title').classList.add('hidden');for(const id of['#hud','#mm','#menuBtn','#petBtn','#chatBtn','#setBtn','#diffBtn','#chalBtn','#saveBtn','#ctrls','#joy'])$(id).classList.remove('hidden');hud.ck=null;hud.pv=null;
+  $('#title').classList.add('hidden');setMore(false);for(const id of['#hud','#mm','#hudSide','#ctrls','#joy'])$(id).classList.remove('hidden');hud.ck=null;hud.pv=null;hud.ml=null;updateMoreDot();
   toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);
   if(OFFX&&OFFX.xp>0){const o=OFFX,h=Math.floor(o.sec/3600),mi=Math.floor(o.sec%3600/60);setTimeout(()=>openModal(`<div style="text-align:center"><div style="font-size:44px">🌙</div><div class="iname">다녀오셨어요!</div><div class="sub">${h?h+'시간 ':''}${mi}분 동안 캐릭터가 쉬엄쉬엄 사냥했어요 (평소 속도의 1/10 · 최대 12시간 · 드래곤 제외)</div><div style="margin:8px 0">경험치 <b style="color:var(--gold)">+${fmt(o.xp)}</b>${o.n?` · 레벨 업 Lv.${o.lv0} → Lv.${S.lv}`:''}</div><button class="btn gold" data-act="closeModal">확인</button></div>`),500);}
   if(!S.tut){S.tut=1;setTimeout(()=>toast('화면을 끌어서 이동 · 공격, 능력치·스킬 분배, 장비 착용은 자동이에요'),1200);setTimeout(()=>toast('🐉 노멀 드래곤이 함께 싸워요 · 층을 클리어하면 속성 드래곤을 얻어요','#7dffb0'),4200);setTimeout(()=>toast('📅 메뉴 → 모험 → 퀘스트에서 일일 퀘스트 보상을 받으세요','#ffd447'),7200);}
@@ -4607,7 +4640,7 @@ function slotScreen(){const tb=$('#tbtns');tb.classList.add('wide');$('#title').
       else if(k==='del'){if(armed!==i){armed=i;draw();return;}ACC.slots[i]=null;armed=-1;persistAcct(true);draw();}});
     $('#tBack').onclick=()=>titleScreen();};
   draw();}
-function toTitle(slots){if(UPD){applyUpd();return;}psOff();fxReset();MODE='';RD=null;RFT=null;WB=null;state='title';resetJoy&&resetJoy();for(const id of['#hud','#mm','#menuBtn','#ctrls','#joy','#petBtn','#chatBtn','#setBtn','#diffBtn','#chalBtn','#saveBtn','#miniChat'])$(id)&&$(id).classList.add('hidden');$('#title').classList.remove('hidden');if(slots&&ACC)slotScreen();else titleScreen();}
+function toTitle(slots){if(UPD){applyUpd();return;}psOff();fxReset();MODE='';RD=null;RFT=null;WB=null;state='title';resetJoy&&resetJoy();setMore(false);for(const id of['#hud','#mm','#hudSide','#ctrls','#joy','#miniChat'])$(id)&&$(id).classList.add('hidden');$('#title').classList.remove('hidden');if(slots&&ACC)slotScreen();else titleScreen();}
 const CLS_BARS=k=>{const b=CLS[k].bars||[80,70,60,30];return [['공격',b[0]],['생존',b[1]],['속도',b[2]],['사거리',b[3]]];};
 const CLS_ROLE={scy:'근접 · 광역',dua:'근접 · 치명타',ice:'원거리 · 빙결',thu:'원거리 · 연쇄'};
 const STAT_HINT={scy:'묵직한 피해 + 생명력·방어력',dua:'빠른 공격 + 치명타·회피',ice:'강력한 마법 피해 + 생명력·마나',thu:'치명타 확률·피해 + 연쇄 번개'};
@@ -5137,7 +5170,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.23-22';let UPD=null;
+const BUILD='2026.12.23-23';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -5195,25 +5228,26 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
   #psExit{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:calc(env(safe-area-inset-right) + 12px);z-index:2;min-height:42px}
   #dead .btn{min-height:46px}
 }
-@media (orientation:landscape) and (max-height:500px) and (max-width:780px){
-  #menuBtn,#petBtn,#chatBtn,#setBtn,#diffBtn,#chalBtn,#saveBtn{width:42px!important;height:42px!important;font-size:19px;top:calc(env(safe-area-inset-top) + 110px)!important}
-  #petBtn{right:calc(env(safe-area-inset-right) + 54px)!important}
-  #chatBtn{right:calc(env(safe-area-inset-right) + 100px)!important}
-  #setBtn{right:calc(env(safe-area-inset-right) + 146px)!important}
-  #diffBtn{right:calc(env(safe-area-inset-right) + 192px)!important}
-  #chalBtn{right:calc(env(safe-area-inset-right) + 238px)!important}
-  #saveBtn{right:calc(env(safe-area-inset-right) + 284px)!important}
+@media (orientation:landscape) and (max-height:500px) and (max-width:790px){
+  #hudSide{--bs:42px;--hg:5px;--bfs:19px;top:calc(env(safe-area-inset-top) + 110px)}
+  #diffBtn span,#chalBtn span,#arenaBtn span,#moreBtn b{font-size:17px}
+  #saveBtn span{font-size:16px}
+  #hudDrawer{display:grid;grid-template-columns:repeat(2,var(--bs));justify-items:center;align-items:start;gap:4px;top:calc(100% + var(--hg));right:calc(3*(var(--bs) + var(--hg)) + 2px);transform:translateY(-8px)}
+  #hudSide.open #hudDrawer{transform:none}
+  #hudDrawer button:nth-child(5){grid-column:1 / span 2}
   .cat i{display:none}.cat{padding:0 8px}
 }
 /* 세로 화면이 짧을 때(주소창이 보이는 폰 포함) */
-@media (orientation:portrait) and (max-height:735px){#menuBtn,#petBtn,#chatBtn,#setBtn,#diffBtn,#chalBtn,#saveBtn{width:42px!important;height:42px!important;font-size:19px;border-radius:12px}#menuBtn{top:calc(env(safe-area-inset-top) + 112px)!important}#petBtn{top:calc(env(safe-area-inset-top) + 157px)!important}#chatBtn{top:calc(env(safe-area-inset-top) + 202px)!important}#setBtn{top:calc(env(safe-area-inset-top) + 247px)!important}#diffBtn{top:calc(env(safe-area-inset-top) + 292px)!important}#chalBtn{top:calc(env(safe-area-inset-top) + 337px)!important}#saveBtn{top:calc(env(safe-area-inset-top) + 382px)!important}#menuBtn .bagc{bottom:0}.hb small{margin-top:0!important}#lootLog div:nth-last-child(n+3){display:none}#hud #petLine{margin-top:3px}}
-@media (orientation:portrait) and (max-height:640px){#menuBtn,#petBtn,#chatBtn,#setBtn,#diffBtn,#chalBtn,#saveBtn{width:44px!important;height:44px!important}#menuBtn{top:calc(env(safe-area-inset-top) + 88px)!important;right:calc(env(safe-area-inset-right) + 8px)!important}#petBtn{top:calc(env(safe-area-inset-top) + 135px)!important;right:calc(env(safe-area-inset-right) + 8px)!important}#chatBtn{top:calc(env(safe-area-inset-top) + 182px)!important;right:calc(env(safe-area-inset-right) + 8px)!important}#setBtn{top:calc(env(safe-area-inset-top) + 229px)!important;right:calc(env(safe-area-inset-right) + 8px)!important}#diffBtn{top:calc(env(safe-area-inset-top) + 88px)!important;right:calc(env(safe-area-inset-right) + 56px)!important}#chalBtn{top:calc(env(safe-area-inset-top) + 135px)!important;right:calc(env(safe-area-inset-right) + 56px)!important}#saveBtn{top:calc(env(safe-area-inset-top) + 182px)!important;right:calc(env(safe-area-inset-right) + 56px)!important}#mm{width:74px;height:74px}#toasts{right:calc(env(safe-area-inset-right) + 122px)}.toast{font-size:12px!important;padding:5px 9px!important;line-height:1.35}#lootLog div:nth-last-child(n+2),#miniChat div:nth-last-child(n+3){display:none}.info{margin-top:3px;gap:1px 10px}#hQuest{display:none}}
+@media (orientation:portrait) and (max-height:735px){#hudSide{--bs:42px;--hg:5px;--bfs:19px;top:calc(env(safe-area-inset-top) + 112px)}#diffBtn span,#chalBtn span,#arenaBtn span,#moreBtn b{font-size:17px}#saveBtn span{font-size:16px}.hb{border-radius:12px}#menuBtn .bagc{bottom:0}.hb small{margin-top:0!important}#lootLog div:nth-last-child(n+3){display:none}#hud #petLine{margin-top:3px}}
+@media (orientation:portrait) and (max-height:640px){#hudSide{--bs:44px;--hg:5px;top:calc(env(safe-area-inset-top) + 88px)}#mm{width:74px;height:74px}#toasts{right:calc(env(safe-area-inset-right) + 122px)}.toast{font-size:12px!important;padding:5px 9px!important;line-height:1.35}#lootLog div:nth-last-child(n+2),#miniChat div:nth-last-child(n+3){display:none}.info{margin-top:3px;gap:1px 10px}#hQuest{display:none}}
+@media (orientation:portrait) and (max-height:560px){#hudSide{--bs:36px;--hg:4px;--bfs:16px}#diffBtn span,#chalBtn span,#arenaBtn span,#moreBtn b{font-size:14px}#saveBtn span{font-size:13px}#moreBtn small,#diffBtn small,#chalBtn small,#arenaBtn small,#saveBtn small{font-size:8px}#menuBtn .bagc{font-size:8px;line-height:11px}}
 @media (orientation:portrait) and (max-width:345px){#miniChat{width:calc(100vw - 136px)}}
 @media (orientation:portrait) and (max-height:520px){#lootLog,#hEff{display:none}#autoBtn{bottom:calc(env(safe-area-inset-bottom) + 167px)!important}#toasts .toast:nth-last-child(n+2){display:none}#miniChat div:nth-last-child(n+2){display:none}}
 @media (orientation:portrait) and (max-height:760px){body:has(.toast) #miniChat{visibility:hidden}}
-@media (orientation:landscape) and (max-height:365px){#autoBtn{right:calc(env(safe-area-inset-right) + 228px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important}#hud .hl{display:none}#lootLog div:nth-last-child(n+2){display:none}}
+@media (orientation:landscape) and (max-height:365px){#autoBtn{right:calc(env(safe-area-inset-right) + 228px)!important;bottom:calc(env(safe-area-inset-bottom) + 16px)!important}#hud .hl{display:none}#lootLog div:nth-last-child(n+2){display:none}#hudDrawer{display:grid;grid-template-columns:repeat(2,33px);justify-items:center;align-items:start;gap:4px;--bs:33px;top:calc(100% + 6px);right:222px;transform:translateY(-8px)}#diffBtn span,#chalBtn span,#arenaBtn span,#moreBtn b{font-size:14px}#moreBtn small{font-size:8px}}
 @media (orientation:landscape) and (max-height:365px){#toasts{bottom:calc(env(safe-area-inset-bottom) + 66px)!important;left:calc(env(safe-area-inset-left) + 178px);right:calc(env(safe-area-inset-right) + 158px)}.toast{font-size:11.5px!important;padding:4px 9px!important}#toasts .toast:nth-last-child(n+2){display:none}}
-@media (orientation:landscape) and (max-height:318px){#mm{width:78px;height:78px}#menuBtn,#petBtn,#chatBtn,#setBtn,#diffBtn,#chalBtn,#saveBtn{top:calc(env(safe-area-inset-top) + 90px)!important}}
+@media (orientation:landscape) and (max-height:318px){#mm{width:78px;height:78px}#hudSide{top:calc(env(safe-area-inset-top) + 90px)}}
+@media (orientation:portrait){body:has(#hudSide.open) #toasts{right:calc(env(safe-area-inset-right) + 124px)}}
 </style>
 <style id="pr4">
 /* ---------- PR #4 캐릭터 선택 · 직업 선택 · 의상 리셋 ---------- */
