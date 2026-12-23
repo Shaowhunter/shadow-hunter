@@ -67,11 +67,12 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
 @media (max-height:480px) and (orientation:landscape){#chatBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 112px)}#setBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 164px)}#diffBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 216px)}#chalBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 268px)}#saveBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 320px)}#lootLog div:nth-last-child(n+3){display:none}#petBtn{top:calc(env(safe-area-inset-top) + 114px)!important;right:calc(env(safe-area-inset-right) + 60px)!important}#miniChat{bottom:calc(env(safe-area-inset-bottom) + 120px)}}
 #menuBtn{position:fixed;top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 8px);width:48px;height:48px;border-radius:14px;border:1.5px solid rgba(180,140,255,.55);background:rgba(22,15,32,.88);font-size:22px;touch-action:none}
 #menuBtn .dot{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#ff4d4d;border:2px solid #120c18}
-#bossbar{margin:5px 0 3px;padding:4px 8px 5px;background:rgba(14,6,12,.74);border:1px solid rgba(255,110,90,.45);border-radius:9px;color:#ffc2b8;text-shadow:0 1px 3px #000}
+#bossbar{margin:5px 0 4px;padding:4px 8px 5px;background:rgba(14,6,12,.8);border:1px solid rgba(255,110,90,.45);border-radius:9px;color:#ffc2b8;text-shadow:0 1px 3px #000;max-width:100%}
 #bossName{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bossSub{display:flex;flex-wrap:wrap;gap:0 10px;font-size:11.5px;font-weight:700;color:#f0e2ea;margin-top:3px}#bossSub:empty{display:none}
+#bossSub{display:flex;flex-wrap:wrap;gap:1px 10px;font-size:11.5px;font-weight:700;line-height:1.35;color:#f0e2ea;margin-top:3px}#bossSub:empty{display:none}
 #bossbar .bar{height:9px;margin:3px 0 0}#bossbar .bar>i{background:linear-gradient(#ff5a3a,#8a1408)}#bossbar.rift{color:#e0ccff;border-color:rgba(180,140,255,.5)}#bossbar.rift .bar>i{background:linear-gradient(#c79bff,#5a2aa0)}
-body.mode #hEff,body.mode #hQuest{display:none}
+/* 보스 상태창은 상태창(#hud) 흐름 안에 쌓여요. 아래의 다음 초월·일일 퀘스트 줄과 겹치지 않게 간격만 뛔니다 (보스가 없으면 #bossbar가 display:none 이라 빈 공간도 없어요) */
+#hud #bossbar:not(.hidden)+#hEff{margin-top:4px}
 .sbtn.locked>span:first-child{opacity:.3}.sbtn.locked small{visibility:hidden}
 </style>
 <canvas id="c"></canvas>
