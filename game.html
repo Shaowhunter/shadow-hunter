@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.24-2' -->
+<!-- const BUILD='2026.12.24-3' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -421,6 +421,8 @@ const raidElOf=it=>{if(!it)return '';if(it.rd&&it.rd.el&&RAID_ELC[it.rd.el])retu
 const raidElC=it=>RAID_ELC[raidElOf(it)]||'';
 // 착용 중인 같은 속성 레이드 4세트의 속성 (4세트 미만이면 빈 값)
 const raidSetEl=()=>{if(typeof S==='undefined'||!S||!S.equip)return '';const m={};for(const sl of ['weapon','helm','armor','amulet']){const it=S.equip[sl];if(!it||!it.rd)continue;const el=raidElOf(it);if(el)m[el]=(m[el]||0)+1;}let b='',n=0;for(const k in m)if(m[k]>n){n=m[k];b=k;}return n>=4?b:'';};
+// [PR #23] 속성별 레이드 4세트 착용 수 (레이드 4세트 외형 UI 표시용)
+const raidSetCntEl=el=>{if(typeof S==='undefined'||!S||!S.equip)return 0;let n=0;for(const sl of ['weapon','helm','armor','amulet']){const it=S.equip[sl];if(it&&it.rd&&raidElOf(it)===el)n++;}return n;};
 // 레이드 4세트 오라·불씨 색 [바닥 기운, 위쪽 기운] · 입자 3색
 const RAID_AURA={fire:{g:['rgba(255,92,44,','rgba(255,186,96,'],p:['#ffd27a','#ff6b3a','#ff9a4a']},water:{g:['rgba(56,198,255,','rgba(132,226,255,'],p:['#9fe8ff','#38c6ff','#d8f6ff']},earth:{g:['rgba(138,212,72,','rgba(255,214,92,'],p:['#d8ff9a','#8ad448','#ffd76a']},wind:{g:['rgba(94,242,194,','rgba(214,255,242,'],p:['#d8fff4','#5ef2c2','#e8f4ff']}};
 const raidAuraOf=el=>RAID_AURA[el]||RAID_AURA.fire;
@@ -776,7 +778,7 @@ function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if
   if(!Array.isArray(s.inv))s.inv=[];{const SK=typeof SLOT_KEYS!=='undefined'?SLOT_KEYS:['weapon','helm','armor','gloves','boots','ring','amulet'],ms=typeof MAXSTASH==='number'?MAXSTASH:60;if(!Array.isArray(s.stash))s.stash=[];else s.stash=s.stash.filter(it=>it&&typeof it==='object'&&!Array.isArray(it)&&SK.includes(it.slot)).slice(0,ms);}
   if(!s.equip||typeof s.equip!=='object')s.equip=newSave().equip;if(!Array.isArray(s.pets))s.pets=[];
   s.opt=Object.assign(newSave().opt,o.opt||{});if(!Array.isArray(s.opt.ra)||s.opt.ra.length<6)s.opt.ra=[1,2,0,0,0,0];{const a=+s.opt.raAnc;s.opt.raAnc=(a===1||a===2)?a:0;} // [PR20] 고대 자동 처리 0 보관(기본) · 1 판매 · 2 분해
-  s.look=Object.assign({hair:0,outfit:0,eye:0,face:0,style:0,hs:0,sex:0,aura:''},o.look||{});if(!s.look.sex&&s.look.hs>3)s.look.hs=0;s.cos=Object.assign({},o.cos||{});s.look.style=costNorm(s.look.style);s.look.aura=typeof auraNorm==='function'?auraNorm(s.look.aura):(typeof s.look.aura==='string'?s.look.aura:'');if(typeof costOf==='function'&&typeof costUnlocked==='function'){const _cs=costOf(s.look.style);if(_cs.lock&&!costUnlocked(_cs,s.cos))s.look.style=0;}else if(s.look.style===4&&!s.cos.kyo)s.look.style=0;
+  s.look=Object.assign({hair:0,outfit:0,eye:0,face:0,style:0,hs:0,sex:0,aura:''},o.look||{});if(!s.look.sex&&s.look.hs>3)s.look.hs=0;/* [PR #23] S.cos 해금 키 정규화: truthy → 1, falsy·빈 값은 버림 (구세이브의 cos.kyo=1 그대로 보존, 신규 frost/dusk/abyss·aura_* 키도 0/1로 정리) */{const src=o.cos&&typeof o.cos==='object'&&!Array.isArray(o.cos)?o.cos:{},nc={};for(const k in src){if(Object.prototype.hasOwnProperty.call(src,k)&&src[k])nc[k]=1;}s.cos=nc;}s.look.style=costNorm(s.look.style);s.look.aura=typeof auraNorm==='function'?auraNorm(s.look.aura):(typeof s.look.aura==='string'?s.look.aura:'');if(typeof costOf==='function'&&typeof costUnlocked==='function'){const _cs=costOf(s.look.style);if(_cs.lock&&!costUnlocked(_cs,s.cos))s.look.style=0;}else if(s.look.style===4&&!s.cos.kyo)s.look.style=0;if(typeof auraUnlocked==='function'&&s.look.aura&&!auraUnlocked(s.look.aura,s.cos))s.look.aura='';
   s.cls=CLS[o.cls]?o.cls:'scy';s.rbUp=Object.assign(newSave().rbUp,o.rbUp||{});s.soul=o.soul||0;s.frag=o.frag||0;s.st=Object.assign({},o.st||{});s.dgot=Object.assign({},o.dgot||{});
   {const rf=o.rfr&&typeof o.rfr==='object'?o.rfr:{};const nr={};for(const e of['water','fire','earth','wind']){const v=+rf[e];nr[e]=isFinite(v)?Math.min(1e6,Math.max(0,Math.round(v))):0;}s.rfr=nr;}
   // [PR18] 레이드 주간 추가 입장 구매 기록(ex): 속성_난이도 키별 0~RAID_EXTRA_MAX 정수로 정리해요 (99→2, -5·'abc'→0)
@@ -2254,15 +2256,21 @@ const CIMG_FIT={
   constellation_f:{h:77.8,g:9.7},constellation_m:{h:63.8,g:4.4},crimson_f:{h:75.1,g:10.1},crimson_m:{h:66.7,g:6.0},
   dua_f:{h:80.4,g:10.0},dua_m:{h:75.8,g:9.9},hongryeon:{h:66.7,g:4.4},hongryeon_m:{h:62.4,g:8.0},
   ice_f:{h:71.7,g:9.0},ice_m:{h:72.0,g:9.0},raid_set:{h:58.0,g:1.4},school_f:{h:65.0,g:4.5},school_m:{h:64.7,g:4.2},
-  scy_f:{h:63.3,g:4.7},scy_m:{h:70.0,g:8.5},thu_f:{h:65.2,g:4.7},thu_m:{h:65.5,g:4.7}
+  scy_f:{h:63.3,g:4.7},scy_m:{h:70.0,g:8.5},thu_f:{h:65.2,g:4.7},thu_m:{h:65.5,g:4.7},
+  /* PR #23: 신규 코스튬 3종(남/여) + 속성별 레이드 갑주 3종 — 내용 높이 54px 접지 정규화 */
+  frostmage_f:{h:67.8,g:6.4},frostmage_m:{h:62.4,g:3.1},dusk_f:{h:63.8,g:4.2},dusk_m:{h:63.3,g:3.8},abyss_f:{h:61.1,g:3.8},abyss_m:{h:72.0,g:7.9},
+  raid_set_water:{h:55.6,g:1.3},raid_set_earth:{h:55.3,g:1.3},raid_set_wind:{h:56.4,g:1.3}
 };
 const cimgFit=k=>CIMG_FIT[k]||null;
 
 // 레이드 4세트 전용 외형 (PR #13): 갑주 일러스트는 직업·의상 대신 그려요
 const RAID_META={h:70,c:['#ff4a5c','#ffe9c4','rgba(255,90,110,','rgba(255,230,200,','#ffc46a']};
-const raidSprite=()=>{const im=cimgOK('raid_set');return im?{key:'raid_set',im}:null;};
+/* PR #23: 속성별 레이드 4세트 갑주 — 🔥 화염은 기존 raid_set, 💧 물 · 🌍 대지 · 🌪️ 바람은 전용 갑주 PNG */
+const RAID_SKIN={fire:'raid_set',water:'raid_set_water',earth:'raid_set_earth',wind:'raid_set_wind'};
+const raidSkinKey=el=>RAID_SKIN[el]||'raid_set';
+const raidSprite=()=>{const k=raidSkinKey(raidLookEl()),im=cimgOK(k)||cimgOK('raid_set');return im?{key:cimgOK(k)?k:'raid_set',im}:null;};
 // 전투·대전(FIGHTER)에서는 스냅샷의 rs 값(RSO)을 따르고, 평소에는 착용 장비와 설정으로 판단해요
-const raidLookOn=()=>{if(typeof FIGHTER!=='undefined'&&FIGHTER)return !!(RSO&&cimgOK('raid_set'));return raidSkinOn()&&!!cimgOK('raid_set');};
+const raidLookOn=()=>{const el=raidLookEl();if(typeof FIGHTER!=='undefined'&&FIGHTER)return !!(RSO&&(cimgOK(raidSkinKey(el))||cimgOK('raid_set')));return raidSkinOn()&&!!(cimgOK(raidSkinKey(el))||cimgOK('raid_set'));};
 // PR #17: 착용한 레이드 4세트의 속성 (전투·대전 스냅샷에서는 RSOEL)
 const raidLookEl=()=>{if(typeof FIGHTER!=='undefined'&&FIGHTER)return (typeof RSOEL!=='undefined'&&RSOEL)||'fire';return raidSetEl()||'fire';};
 // 선택 성별 그림이 로딩 전이거나 없으면 반대 성별 그림으로 자연스럽게 대체
@@ -2289,11 +2297,19 @@ const STYLES=COST,COST_BY_ST={};let STYLE_MAX=0;
 // 새 코스튬을 레지스트리에 올려요: costPut({id:'...',st:8,...}) — 대전 스냅샷 상한·봇 풀·외상 선택이 자동으로 따라와요
 const costPut=c=>{if(!c||!COST.includes(c))COST.push(c);COST_BY_ST[c.st]=c;if((c.st|0)>STYLE_MAX)STYLE_MAX=c.st|0;if(c.meta&&!c.img&&c.id!=='basic')c.img={f:c.id+'_f',m:c.id+'_m'};return c;};
 STYLES.forEach(costPut);
+/* PR #23: 신규 전신 코스튬 3종 — costPut으로 레지스트리에 올려요 (CIMG_SRC·선택 화면·대전 스냅샷 자동 연동). cur:'gem'은 영혼석 가격 */
+costPut({id:'frostmage',st:8,ic:'❄️',n:'서리 마도',tag:'겨울의 군주',desc:'서리 결정의 왕관과 얼음 망토, 눈송이 지팡이를 든 겨울의 군주예요.',lock:'frost',cost:8000,meta:['#58c8ff','#e8fbff','rgba(90,190,255,','rgba(225,248,255,','#a8e4ff']});
+costPut({id:'dusk',st:9,ic:'🗡️',n:'황혼 암살자',tag:'황혼의 칼날',desc:'해 질 녘 보랏빛 코트와 쌍단검을 든 어스름의 암살자예요.',lock:'dusk',cost:15000,meta:['#8a5cff','#ffd9a8','rgba(160,90,255,','rgba(255,225,190,','#ffb066']});
+costPut({id:'abyss',st:10,ic:'👑',n:'심연의 지배자',tag:'심연의 왕좌',desc:'흑요석 갑주와 보랏빛 공허의 왕관을 쓴 심연의 지배자예요.',lock:'abyss',cost:30,cur:'gem',meta:['#b04cff','#f2d8ff','rgba(170,70,255,','rgba(240,215,255,','#d68cff']});
+COST_ST.push(8,9,10); // 화면 순서에 신규 3종 추가
 // 예전 스타일 번호(1 후드·2 전투복·3 무협복)는 0 기본으로 통합 — 기존 세이브 모습 그대로 이어짐
 const costNorm=st=>{st=st|0;if(st===1||st===2||st===3)return 0;return COST_BY_ST[st]?st:0;};
 const costOf=st=>COST_BY_ST[costNorm(st)]||COST[0];
 const costImgKey=(id,sx)=>{sx=sx?1:0;const c=STYLES.find(x=>x.id===id);return c&&c.img?c.img[sx?'m':'f']:(id+'_'+(sx?'m':'f'));};
 const costUnlocked=(c,cos)=>!c||!c.lock||!!(cos&&cos[c.lock]);
+// [PR #23] 해금 가격 표기·결제 가능 여부 (cur:'gem' → 영혼석, 그 외 → 골드)
+const costPriceTxt=c=>!c?'':(c.cur==='gem'?`💎 ${fmt(c.cost|0)}`:`🪙 ${fmt(c.cost|0)}G`);
+const costCanPay=c=>!!c&&(c.cur==='gem'?((S&&S.soul)|0)>=(c.cost|0):((S&&S.gold)|0)>=(c.cost|0));
 // 스타일별 보조 의상(outfit) 칸 수 — 미래 코스튬도 outs(숫자 또는 함수)로 선언해요
 const outfitCount=st=>{const c=COST_BY_ST[st];if(!c)return 0;return typeof c.outs==='function'?c.outs():Math.max(1,c.outs|0);};
 // 코스튬 그림 찾기: 기본은 직업×성별, 나머지는 코스튬×성별. 못 불러왔으면 반대 성별로 대체
@@ -2301,12 +2317,26 @@ const costSprite=(cls,sx,st)=>{const c=costOf(st);sx=sx?1:0;
   const k=c.id==='basic'?cimgKey(cls,sx):costImgKey(c.id,sx),k2=c.id==='basic'?cimgKey(cls,sx?0:1):costImgKey(c.id,sx?0:1);
   const kk=cimgOK(k)?k:(cimgOK(k2)?k2:null);return kk?{key:kk,im:cimgOK(kk)}:null;};
 const costMeta=(cls,st)=>{const c=COST_BY_ST[costNorm(st)]||COST[0];return {h:64,c:(c.meta&&c.meta.length===5)?c.meta:(CIMG_META[cls]||CIMG_META.scy).c};};
-/* PR #22: 오라 색조 슬롯(S.look.aura) — '' = 자동(코스튬·직업 기본색). PR #23에서 AURAS에 팔레트(id:{n,c:[5색]})를 추가해요. */
-const AURAS={};
+/* PR #23: 오라 색조 팔레트 — '' = 자동(코스튬·직업 기본색) · gold 무료 · crimson/frost/void는 골드로 해금 (순수 외형) */
+const AURAS={
+  gold:{n:'황금 빛',c:['#ffcf3a','#fffbe0','rgba(255,215,90,','rgba(255,248,210,','#ffe27a'],cost:0},
+  crimson:{n:'진홍 불꽃',c:['#ff3040','#ffd0c8','rgba(255,70,60,','rgba(255,220,200,','#ff8f6a'],lock:'aura_crimson',cost:3000},
+  frost:{n:'서리 청빛',c:['#58c8ff','#e8fbff','rgba(110,200,255,','rgba(230,248,255,','#a8e4ff'],lock:'aura_frost',cost:3000},
+  void:{n:'심연 보라',c:['#b04cff','#f2d8ff','rgba(170,70,255,','rgba(240,215,255,','#d68cff'],lock:'aura_void',cost:5000}
+};
+const AURA_IDS=['','gold','crimson','frost','void'];
+const auraUnlocked=(id,cos)=>id===''||!!(AURAS[id]&&(!AURAS[id].lock||!!(cos&&cos[AURAS[id].lock])));
 const auraNorm=a=>{a=typeof a==='string'?a:'';return a&&Object.prototype.hasOwnProperty.call(AURAS,a)?a:'';};
+// [PR #23] 코스튬 해금 처리 — 미존재·이미 보유·비용 부족이면 아무것도 바꾸지 않고 false (멱등)
+function buyCost(c){if(typeof c==='string')c=STYLES.find(x=>x.id===c);if(!c||!c.lock||typeof S==='undefined'||!S||costUnlocked(c,S.cos))return false;
+  const cost=Math.max(0,c.cost|0);if(c.cur==='gem'){if((S.soul|0)<cost)return false;S.soul-=cost;}else{if((S.gold|0)<cost)return false;S.gold-=cost;}
+  S.cos[c.lock]=1;S.look.style=c.st;S.look.outfit=0;return true;}
+// [PR #23] 오라 색조 해금 — 골드만 사용, 이미 보유·부족이면 false (멱등). 해금하면 바로 선택해요.
+function buyAura(id){const a=AURAS[id];if(!a||!a.lock||typeof S==='undefined'||!S||auraUnlocked(id,S.cos))return false;
+  const cost=Math.max(0,a.cost|0);if((S.gold|0)<cost)return false;S.gold-=cost;S.cos[a.lock]=1;S.look.aura=id;return true;}
 // 코스튬 PNG 키 등록 (COST 레지스트리에서 자동 생성)
 for(const c of STYLES){if(c.id==='basic')continue;for(const g of['f','m']){const k=costImgKey(c.id,g==='m');CIMG_SRC[k]=`assets/chars/${k}.png`;}}
-CIMG_SRC.raid_set='assets/chars/raid_set.png';
+for(const k of Object.values(RAID_SKIN))CIMG_SRC[k]=`assets/chars/${k}.png`;
 
 const hongOn=()=>!!(S&&S.look&&costOf(S.look.style).id==='hongryeon'&&cimgOK('hongryeon'));
 const charPic=()=>{const p=S&&S.look?costSprite(clsK(),S.look.sex|0,S.look.style):null;return p?p.im:null;};
@@ -3638,6 +3668,8 @@ function drawCharImg(g,x,y,ghost,o){
   const t=o.t||0,mk=clamp(o.mk||0,0,1),ph=o.ph||0,su=o.su===undefined?-1:o.su,rng=!!o.rng,flip=o.flip||1,env=o.env||SW_ENV[0],FT=cimgFit(key);
   let TC=M.c;const au=o.aura!==undefined?o.aura:(S&&S.look?S.look.aura:'');if(au&&AURAS[au]&&AURAS[au].c)TC=AURAS[au].c;
   const h=FT?FT.h:M.h,gy=FT?FT.g:0,ar=im.naturalWidth/im.naturalHeight,w=h*ar;
+  // [PR #23] 오라 색조가 선택돼 있으면 캐릭터 뒤에 은은한 색 기운을 깔아요 (순수 외형)
+  const auOn=!!(au&&AURAS[au]&&AURAS[au].c);
   const br=Math.sin(t*2.3),sw=Math.sin(t*1.35);
   // 숨쉬기: 살짝 커졌다 작아지며 기울어요
   let sy=1+br*0.018*(1-mk*.4),sx=2-sy,dx=sw*0.5*(1-mk),dy=-Math.abs(Math.sin(t*2.1))*0.6*(1-mk);
@@ -3650,6 +3682,8 @@ function drawCharImg(g,x,y,ghost,o){
   const hurt=o.hurt>0?Math.min(1,o.hurt*4):0;
   if(hurt>0){dx-=flip*hurt*3.2;rot-=flip*hurt*.07;}
   const ga=g.globalAlpha;
+  // [PR #23] 오라 색조: 캐릭터 뒤에 선택한 색조의 기운을 깔아요 (레이드 갑주는 속성 기운 그대로)
+  if(auOn&&!rd&&!ghost){const pa=.5+.5*Math.sin(t*2.4);g.save();g.globalCompositeOperation='lighter';g.globalAlpha=ga*(.26+.12*pa);g.drawImage(glowSpr(TC[2]),x-h*.48,y-h*.26,h*.96,h*.56);g.restore();}
   // 레이드 갑주: 4세트 속성 색으로 발밑 기운 · 몸 뒤 기운 · 불씨를 물들여요
   const rel=rd?raidLookEl():'',rac=rd?raidAuraOf(rel):null;
   if(rd&&!ghost){const pa=.5+.5*Math.sin(t*2.4);g.save();g.globalCompositeOperation='lighter';
@@ -3683,6 +3717,9 @@ function drawCharImg(g,x,y,ghost,o){
     else if(cid==='constellation'){for(let i=0;i<4;i++){const p2=(t*.4+i*.25)%1,a=t*1.1+i*1.7,px=x+Math.cos(a)*19,py=y-8-p2*h*.95;g.globalAlpha=gs*(1-p2)*.9;g.fillStyle=i%2?'#c8a0ff':'#fff2c8';g.beginPath();g.moveTo(px,py-2.4);g.lineTo(px+1.4,py);g.lineTo(px,py+2.4);g.lineTo(px-1.4,py);g.closePath();g.fill();}g.globalAlpha=gs;}
     else if(cid==='crimson'){for(let i=0;i<4;i++){const p2=(t*.45+i*.25)%1,a=t*1.1+i*1.7,px=x+Math.cos(a)*20,py=y-6-p2*h*.95;g.globalAlpha=gs*(1-p2)*.85;g.fillStyle=i%2?'#ff3b46':'#ffb0a8';g.beginPath();g.arc(px,py,1.4,0,TAU);g.fill();}g.globalAlpha=gs;}
     else if(cid==='school'){for(let i=0;i<3;i++){const p2=(t*.4+i*.33)%1,a=t*1.3+i*2.1,px=x+Math.cos(a)*16,py=y-8-p2*h*.8;g.globalAlpha=gs*(1-p2)*.8;g.fillStyle=i%2?'#b48cff':'#fff';g.beginPath();g.arc(px,py,1.3,0,TAU);g.fill();}g.globalAlpha=gs;}
+    else if(cid==='frostmage'){for(let i=0;i<4;i++){const p2=(t*.4+i*.25)%1,a=t*1.1+i*1.7,px=x+Math.cos(a)*20,py=y-8-p2*h*.95;g.globalAlpha=gs*(1-p2)*.9;g.fillStyle=i%2?'#a8e4ff':'#fff';g.beginPath();g.arc(px,py,1.5,0,TAU);g.fill();}g.globalAlpha=gs;}
+    else if(cid==='dusk'){for(let i=0;i<4;i++){const p2=(t*.45+i*.25)%1,a=t*1.1+i*1.7,px=x+Math.cos(a)*20,py=y-6-p2*h*.95;g.globalAlpha=gs*(1-p2)*.85;g.fillStyle=i%2?'#ffb066':'#c9a6ff';g.beginPath();g.arc(px,py,1.4,0,TAU);g.fill();}g.globalAlpha=gs;}
+    else if(cid==='abyss'){for(let i=0;i<4;i++){const p2=(t*.4+i*.25)%1,a=t*1.1+i*1.7,px=x+Math.cos(a)*19,py=y-8-p2*h*.95;g.globalAlpha=gs*(1-p2)*.9;g.fillStyle=i%2?'#d68cff':'#fff0ff';g.beginPath();g.moveTo(px,py-2.2);g.lineTo(px+1.3,py);g.lineTo(px,py+2.2);g.lineTo(px-1.3,py);g.closePath();g.fill();}g.globalAlpha=gs;}
   }
 }
 function drawPreview(){
@@ -3875,9 +3912,13 @@ function tabChar(){
   h+=help('stat','능력치 설명',`${rows.map(([k,n,d])=>`<b>${n}</b> ${d}`).join('<br>')}<br>레벨이 오를 때마다 5포인트를 받아요. 직업마다 주 스탯(★)이 하나씩 있고, 주 스탯은 다른 스탯보다 화력에 훨씬 크게 기여해요. 활력(VIT)은 생명력을 올리는 공통 보조 스탯이에요.`)+'</div>';
   const cb=CLS[S.cls].base,clsH=`<div class="card"><b>직업 · ${BASE[cb].ic} ${BASE[cb].n}</b><div class="g2">${Object.entries(CLS).filter(([k,c])=>c.base===cb).map(([k,c])=>`<button class="btn ${S.cls===k?'on':confirmKey==='cls:'+k?'gold':''}" data-act="cls" data-k="${k}">${c.ic} ${c.n}<small>${S.cls===k?'지금 직업':confirmKey==='cls:'+k?'한 번 더 누르면 바꿔요':'바꾸기 💎 '+CLS_CHG}</small></button>`).join('')}</div>
     ${help('cls','직업 바꾸기 안내',`${Object.entries(CLS).filter(([k,c])=>c.base===cb).map(([k,c])=>`<b>${c.n}</b> ${c.d}`).join('<br>')}<br>같은 계열 안에서만 바꿀 수 있어요. 바꾸면 스킬 포인트를 모두 돌려받고 새 직업 스킬로 다시 분배해요. 다른 계열은 새 캐릭터로 만들어야 해요.<br>5번째 환생 때 최종 직업 <b style="color:var(--gold)">${CLS_T[S.cls][5]}</b>이(가) 돼요.`)}</div>`;
-  const costCard=(c,cls,sx,active,locked)=>{const src=CIMG_SRC[c.id==='basic'?cimgKey(cls,sx):costImgKey(c.id,sx)]||'';const ac=(c.meta||(CIMG_META[cls]||CIMG_META.scy).c)[0];const act=locked?`data-act="cosbuy" data-k="${c.id}"`:`data-act="look" data-k="style" data-i="${c.st}"`;return `<button class="cost${active?' on':''}${locked?' lock':''}" ${act} style="--ac:${ac}" aria-label="${c.n} 의상"><span class="cost-pic">${src?`<img src="${src}" alt="" draggable="false">`:''}</span><span class="cost-nm">${c.ic} ${c.n}</span><span class="cost-sub">${locked?`🔒 ${fmt(c.cost)}G`:c.tag}</span>${active?'<span class="cost-ck">✓</span>':''}</button>`;};
-  const rsCnt=raidSetCount(),rsOn=S.opt.rskin!==0,rsApply=rsOn&&rsCnt>=4&&!!cimgOK('raid_set'),rsEl=raidSetEl(),rsTint=rsEl?` style="color:${RAID_ELC[rsEl]}"`:'' ,rskinRow=`<div class="row opt" role="switch" aria-checked="${rsOn}" data-act="rskin" style="margin-top:10px"><div><b>🐉 레이드 세트 외형 자동 적용</b><div class="sub">레이드 장비 4세트(무기·투구·갑옷·목걸이)를 모두 착용하면 전용 용기사 갑주${rsEl?` · <b${rsTint}>${RAID_ELB[rsEl]} ${ELM[rsEl].n} 오라</b>`:''}로 보여요 · 착용 ${rsCnt}/4</div></div><span class="swt${rsOn?' on':''}"></span></div>`;
-  const curCost=costOf(S.look.style),lookH=`<div class="card look-card"><div class="row" style="padding:0 0 2px"><b>외형</b><span class="sub">${rsApply?`${RAID_ELB[rsEl]||'🐉'} ${rsEl?ELM[rsEl].n+' ':''}레이드 세트`:`${curCost.ic} ${curCost.n}`} · ${CLS[S.cls].n}</span></div><div class="pvw"><canvas id="lookPrev" data-act="lookjoy" aria-label="외형 미리보기"></canvas><span class="pvh">터치하면 베기<br>바꾸면 바로 적용돼요</span></div><div class="sub" style="margin-top:2px">성별</div><div class="seg sex-seg">${[[0,'👧 여자'],[1,'👦 남자']].map(([i,n])=>`<button class="btn ${(S.look.sex||0)===i?'on':''}" data-act="look" data-k="sex" data-i="${i}">${n}</button>`).join('')}</div><div class="sub" style="margin-top:10px">의상 프리셋</div><div class="cost-grid">${COST_ST.map(st=>{const c=COST_BY_ST[st],lk=!costUnlocked(c,S.cos);return costCard(c,S.cls,(S.look.sex||0),S.look.style===st&&!lk,lk);}).join('')}</div>${rskinRow}<div class="sub" style="line-height:1.6;margin-top:8px">${curCost.desc}</div><div class="sub" style="line-height:1.6;margin-top:2px">의상을 바꿔도 능력치와 스킬은 그대로예요.</div></div>`;
+  const costBadge=(c,locked)=>locked?`🔒 ${costPriceTxt(c)}`:(c.lock?'보유':(c.id==='basic'?'기본':c.tag));
+  const costCard=(c,cls,sx,active,locked)=>{const src=CIMG_SRC[c.id==='basic'?cimgKey(cls,sx):costImgKey(c.id,sx)]||'';const ac=(c.meta||(CIMG_META[cls]||CIMG_META.scy).c)[0];const act=locked?`data-act="cosbuy" data-k="${c.id}"`:`data-act="look" data-k="style" data-i="${c.st}"`;return `<button class="cost${active?' on':''}${locked?' lock':''}" ${act} style="--ac:${ac}" aria-label="${c.n} 의상${locked?' 잠금':''}"><span class="cost-pic">${src?`<img src="${src}" alt="" draggable="false">`:''}</span><span class="cost-nm">${c.ic} ${c.n}</span><span class="cost-sub">${costBadge(c,locked)}</span>${active?'<span class="cost-ck">✓</span>':''}</button>`;};
+  const rsCnt=raidSetCount(),rsOn=S.opt.rskin!==0,rsEl=raidSetEl(),rsKey=raidSkinKey(rsEl||'fire'),rsSpriteOk=!!(cimgOK(rsKey)||cimgOK('raid_set')),rsApply=rsOn&&rsCnt>=4&&rsSpriteOk,rsTint=rsEl?` style="color:${RAID_ELC[rsEl]}"`:'' ,rskinRow=`<div class="row opt" role="switch" aria-checked="${rsOn}" data-act="rskin" style="margin-top:4px"><div><b>🐉 레이드 세트 외형 자동 적용</b><div class="sub">같은 속성 레이드 장비 4부위를 모두 착용하면 전용 속성 갑주로 보여요${rsEl?` · <b${rsTint}>${RAID_ELB[rsEl]} ${ELM[rsEl].n} 오라</b>`:''} · 착용 ${rsCnt}/4</div></div><span class="swt${rsOn?' on':''}"></span></div>`;
+  const curCost=costOf(S.look.style),curAura=S.look.aura||'';
+  const auraRow=AURA_IDS.map(id=>{const a=id?AURAS[id]:null,cur=curAura===id,un=auraUnlocked(id,S.cos),lk=!!(a&&!un);const col=id?a.c[0]:((curCost.meta&&curCost.meta[0])||(CIMG_META[S.cls]||CIMG_META.scy).c[0]);const act=lk?`data-act="aurabuy" data-k="${id}"`:`data-act="look" data-k="aura" data-i="${id}"`;const nm=id?a.n.split(' ')[0]:'자동';const sub=id?(lk?`🔒 ${fmt(a.cost)}G`:(a.lock?'보유':'무료')):'기본';return `<button class="aura-sw${cur?' on':''}${lk?' lock':''}" ${act} style="--ac:${col}" aria-label="${id?a.n+' 오라 색조':'오라 자동'}${lk?' 잠금':''}" aria-pressed="${cur}"><span class="aura-ring"><span class="aura-dot" style="background:radial-gradient(circle at 35% 30%,${id?a.c[1]:'#fff'},${col} 62%,#120c1a 100%)"></span></span><span class="aura-nm">${nm}</span><span class="aura-sub">${sub}</span>${cur?'<span class="aura-ck">✓</span>':''}</button>`;}).join('');
+  const raidEls=['fire','water','earth','wind'].map(e=>{const cnt=raidSetCntEl(e),on=rsOn&&cnt>=4&&!!(cimgOK(raidSkinKey(e))||cimgOK('raid_set'));return `<span class="rel-pill${on?' on':''}" style="--ec:${RAID_ELC[e]}" aria-label="${ELM[e].n} 레이드 ${Math.min(4,cnt)}/4${on?' 착용 중':''}">${RAID_ELB[e]} ${ELM[e].n} ${Math.min(4,cnt)}/4</span>`;}).join('');
+  const lookH=`<div class="card look-card"><div class="row" style="padding:0 0 2px"><b>외형</b><span class="sub">${rsApply?`${RAID_ELB[rsEl]||'🐉'} ${rsEl?ELM[rsEl].n+' ':''}레이드 세트`:`${curCost.ic} ${curCost.n}`} · ${CLS[S.cls].n}</span></div><div class="pvw"><canvas id="lookPrev" data-act="lookjoy" aria-label="외형 미리보기"></canvas><span class="pvh">터치하면 베기<br>바꾸면 바로 적용돼요</span></div><div class="look-note">🎨 순수 외형 · 능력치 변동 없음</div><div class="sub" style="margin-top:2px">성별</div><div class="seg sex-seg">${[[0,'👧 여자'],[1,'👦 남자']].map(([i,n])=>`<button class="btn ${(S.look.sex||0)===i?'on':''}" data-act="look" data-k="sex" data-i="${i}">${n}</button>`).join('')}</div><div class="lk-sec"><div class="lk-h"><i>1</i> 전신 코스튬</div><div class="cost-grid">${COST_ST.map(st=>{const c=COST_BY_ST[st],lk=!costUnlocked(c,S.cos);return costCard(c,S.cls,(S.look.sex||0),S.look.style===st&&!lk,lk);}).join('')}</div></div><div class="lk-sec"><div class="lk-h"><i>2</i> 오라 색조</div><div class="aura-row" role="group" aria-label="오라 색조 선택">${auraRow}</div></div><div class="lk-sec"><div class="lk-h"><i>3</i> 레이드 4세트 외형</div>${rskinRow}<div class="rel-pills">${raidEls}</div><div class="sub" style="margin-top:5px">${rsApply?`지금 <b style="color:${RAID_ELC[rsEl]}">${RAID_ELB[rsEl]} ${ELM[rsEl].n}</b> 4세트 갑주로 보여요.`:(rsCnt>=4&&!rsOn?'외형 자동 적용이 꺼져 있어 고른 의상으로 보여요.':'같은 속성 레이드 장비 4부위를 모두 착용하면 전용 갑주로 바뀌어요.')}</div></div><div class="sub" style="line-height:1.6;margin-top:8px">${curCost.desc}</div><div class="sub" style="line-height:1.6;margin-top:2px;word-break:keep-all">코스튬·오라·레이드 갑주는 모두 순수 외형이에요 · 능력치 변동 없음</div></div>`;
   const freeCard=S.statFree?`<div class="card" style="border-color:var(--gold);background:#2a2114"><b style="color:var(--gold)">🔄 주 스탯이 새로워졌어요</b><div class="sub" style="margin-top:5px;line-height:1.6">직업별 고유 주 스탯이 생겼어요. 지금까지 찍은 능력치는 그대로 남아 있어요 — <b style="color:var(--gold)">${CLS[S.cls].statN}</b> 중심으로 무료로 다시 분배해 드릴게요.</div><div class="btns"><button class="btn gold" data-act="statfree">★ ${CLS[S.cls].statN} 중심으로 무료 초기화</button></div></div>`:'';
   h=h.replace('<div class="card"><div class="row"><b>능력치</b>',()=>freeCard+clsH+lookH+'<div class="card"><div class="row"><b>능력치</b>');
   const D=[['공격 피해',`${fmt(P.minD)} - ${fmt(P.maxD)}`],['초당 피해',numTxt(P.dps)],['치명타 확률',P.crit.toFixed(1)+'%'],['치명타 피해',fmt(Math.round(P.critDmg))+'%'],['공격 속도',P.aspd.toFixed(2)+'/초'],['생명력',fmt(P.maxHp)],['마나',fmt(P.maxMp)],['방어력',fmt(P.def)],['피해 감소',(100*(1-(1-P.def/(P.def+40+S.floor*16))*(1-(P.dr||0)/100))).toFixed(1)+'%'],['회피',P.dodge.toFixed(1)+'%'],['이동 속도',Math.round(P.ms/1.5)+'%'],['생명력 흡수',P.ll+'%'],['경험치',`+${Math.round((P.xpM-1)*100)}%`],['아이템 발견',`+${Math.round(P.mf)}%`],['골드 획득',`+${Math.round((P.goldM-1)*100)}%`],['드래곤 공격력',`+${Math.round((P.petM-1)*100)}%`]];
@@ -4553,6 +4594,11 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.24-3',d:'2026.12.24',t:'🎭 신규 코스튬 3종 · 속성 레이드 갑주 · 오라 색조',s:'서리 마도·황혼 암살자·심연의 지배자 코스튬과 물·대지·바람 레이드 4세트 갑주가 추가됐어요. 오라 색조 5종으로 캐릭터 기운을 바꿀 수 있어요. 모두 순수 외형이라 능력치는 변하지 않아요.',L:[
+    ['🎭 신규 전신 코스튬 3종',['❄️ 서리 마도(골드 8,000G) · 🗡️ 황혼 암살자(골드 15,000G) · 👑 심연의 지배자(영혼석 💎 30)가 [캐릭터] → 외형에 추가됐어요.','각 코스튬은 남녀 외형이 따로 있고, [캐릭터] → 외형에서 미리 보고 제작할 수 있어요. 제작 전 확인 창에서 비용을 한 번 더 보여 줘요.']],
+    ['💧🌍🌪️ 속성별 레이드 4세트 갑주',['물·대지·바람 레이드 장비를 4부위 모두 착용하면 그 속성 전용 갑주로 보여요. 화염은 기존 용기사 갑주 그대로예요.','[캐릭터] → 외형의 레이드 4세트 외형에서 속성별 착용 현황과 자동 적용을 켜고 끌 수 있어요.']],
+    ['🎨 오라 색조 5종',['자동 · 황금 · 진홍 · 서리 · 심연 다섯 가지 오라 색조로 기운·반짝임·무기 궤적 색을 바꿀 수 있어요.','황금은 무료이고, 진홍(3,000G) · 서리(3,000G) · 심연(5,000G)은 골드로 열 수 있어요.']],
+    ['⚖️ 순수 외형 · 능력치 변동 없음',['코스튬·오라·레이드 갑주는 모두 순수 외형이에요. 능력치와 스킬, 대전 밸런스는 그대로예요.']]]},
   {v:'2026.12.24-2',d:'2026.12.24',t:'🛠️ 캐릭터 선택 카드 · 로그인 오류 안내 · 코스튬 크기·표기 정리',s:'캐릭터 선택 카드에서 전투력과 난이도·층이 겹치거나 잘리지 않게 정리하고, 서버에 연결하지 못했을 때 다시 시도 버튼과 이 기기에서 시작하기를 함께 보여 줘요. 코스튬 캐릭터의 크기와 접지, 숫자 표기, 도움말 터치 영역도 다듬었어요.',L:[
     ['🃏 캐릭터 선택 카드 정리',['전투력이 HUD와 같은 짧은 표기(예: 19.88억)로 보이고, 난이도·층과 겹치거나 잘리지 않게 줄을 정리했어요. 좁은 화면에서는 두 줄로 자연스럽게 나뉘어요.','캐릭터 소개(역할·주 스탯·환생)가 한 줄만 잘리지 않고 두 줄까지 보여요.']],
     ['☁️ 서버 연결 오류 안내',['서버에 연결하지 못하면 안내 문구와 「🔄 다시 시도」 버튼이 나타나고, 「📱 이 기기에서 시작하기」는 그대로 눌러서 혼자 플레이할 수 있어요.','구글 로그인 버튼이 좁은 화면에서도 한 줄로 깔끔하게 보여요.']],
@@ -4601,7 +4647,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=15;
+const PATCH_V=16;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -4886,12 +4932,16 @@ function onAct(e){
     case 'qgo':closeModal();if(travel!==S.floor)goFloor(travel);return;
     case 'reset':if(ask('reset'))return;try{localStorage.removeItem(KEY3);localStorage.removeItem(KEY);localStorage.removeItem(BAK_KEY);localStorage.removeItem(AST_KEY);}catch(err){}memStore=null;S=null;ACC=null;AST=null;location.reload();return;
     case 'toslots':saveGame();onUpload(true);closeMenu();toTitle(1);return;
-    case 'look':{if(k==='aura'){const a=String(b.dataset.i||'');if(a!==''&&!AURAS[a])break;S.look.aura=auraNorm(a);break;}const v=+b.dataset.i;if(k==='style'){const c=COST_BY_ST[v];if(!c||!costUnlocked(c,S.cos))break;}S.look[k]=v;if(k==='sex'&&!v&&S.look.hs>3)S.look.hs=0;if(k==='style'&&S.look.outfit>=outfitCount(v))S.look.outfit=0;break;}
+    case 'look':{if(k==='aura'){const a=String(b.dataset.i||'');if(a!==''&&!AURAS[a])break;if(!auraUnlocked(a,S.cos))break;S.look.aura=auraNorm(a);break;}const v=+b.dataset.i;if(k==='style'){const c=COST_BY_ST[v];if(!c||!costUnlocked(c,S.cos))break;}S.look[k]=v;if(k==='sex'&&!v&&S.look.hs>3)S.look.hs=0;if(k==='style'&&S.look.outfit>=outfitCount(v))S.look.outfit=0;break;}
     case 'look5':S.look.style=6;closeModal();toast('🌌 「성좌 기사」 외형으로 바꿨어요 · [캐릭터] 탭에서 되돌릴 수 있어요','#c9b0ff',true);saveGame();return;
-    // [PR #22] 코스튬 해금 일반화: 잠긴 코스튬(c.lock·c.cost)이면 어떤 코스튬이든 같은 흐름으로 해금해요 (교복 = lock:'kyo', 100% 구세이브 호환)
-    case 'cosbuy':{const c=STYLES.find(x=>x.id===k);if(!c||!c.lock||costUnlocked(c,S.cos))break;if(S.gold<c.cost){toast(`골드가 부족해요 (${fmt(c.cost)}G 필요)`,'#ff8a80');break;}
-      openModal(`<div class="iname">${c.ic} ${c.n} 코스튬 제작</div><div class="sub" style="margin:6px 0">${c.desc}</div><div>비용 <b style="color:var(--gold)">${fmt(c.cost)}G</b> · 가진 골드 ${fmt(S.gold)}G</div><div class="btns"><button class="btn gold" data-act="cosbuygo" data-k="${c.id}">제작하기</button><button class="btn" data-act="closeModal">닫기</button></div>`);return;}
-    case 'cosbuygo':closeModal();{const c=STYLES.find(x=>x.id===k);if(!c||!c.lock||costUnlocked(c,S.cos)||S.gold<c.cost)break;S.gold-=c.cost;S.cos[c.lock]=1;S.look.style=c.st;S.look.outfit=0;saveGame();toast(`${c.ic} ${c.n} 코스튬을 만들었어요!`,'#ffd447');}break;
+    // [PR #22] 코스튬 해금 일반화 + [PR #23] 영혼석(💎) 가격 코스튬까지 지원 (buyCost 순수 해금 처리)
+    case 'cosbuy':{const c=STYLES.find(x=>x.id===k);if(!c||!c.lock||costUnlocked(c,S.cos))break;if(!costCanPay(c)){toast(c.cur==='gem'?`영혼석이 부족해요 (💎 ${fmt(c.cost)} 필요)`:`골드가 부족해요 (${fmt(c.cost)}G 필요)`,'#ff8a80');break;}
+      openModal(`<div class="iname">${c.ic} ${c.n} 코스튬 제작</div><div class="sub" style="margin:6px 0">${c.desc}</div><div>비용 <b style="color:var(--gold)">${costPriceTxt(c)}</b> · ${c.cur==='gem'?`가진 영혼석 💎 ${fmt(S.soul)}`:`가진 골드 ${fmt(S.gold)}G`}</div><div class="btns"><button class="btn gold" data-act="cosbuygo" data-k="${c.id}">제작하기</button><button class="btn" data-act="closeModal">닫기</button></div>`);return;}
+    case 'cosbuygo':closeModal();{const c=STYLES.find(x=>x.id===k);if(buyCost(c)){saveGame();toast(`${c.ic} ${c.n} 코스튬을 만들었어요!`,'#ffd447');}}break;
+    // [PR #23] 오라 색조 해금 — 골드로만 해금하고 확인 창에서 미리 색을 보여줘요
+    case 'aurabuy':{const id0=k,a=AURAS[id0];if(!a||!a.lock||auraUnlocked(id0,S.cos))break;if((S.gold|0)<(a.cost|0)){toast(`골드가 부족해요 (${fmt(a.cost)}G 필요)`,'#ff8a80');break;}
+      openModal(`<div class="iname">${a.n} 오라 색조 해금</div><div class="aura-pv">${[a.c[0],a.c[1],a.c[4]].map(c=>`<span style="background:${c}"></span>`).join('')}</div><div class="sub" style="margin:6px 0;line-height:1.6">캐릭터의 기운·반짝임·무기 궤적이 ${a.n} 색조로 물들어요. 순수 외형이라 능력치는 변하지 않아요.</div><div>비용 <b style="color:var(--gold)">${fmt(a.cost)}G</b> · 가진 골드 ${fmt(S.gold)}G</div><div class="btns"><button class="btn gold" data-act="aurabuygo" data-k="${id0}">해금하기</button><button class="btn" data-act="closeModal">닫기</button></div>`);return;}
+    case 'aurabuygo':closeModal();{if(buyAura(k)){saveGame();toast(`${AURAS[k].n} 오라 색조를 열었어요!`,'#ffd447');}}break;
     case 'dkjoy':{const p=S.pets.find(z=>z.id===S.activePet);if(p){DKP.k=DKL[DKP.n++%5];DKP.t0=performance.now()/1000;}break;}
     case 'lookjoy':{const n0=performance.now()/1000;R3.joyT=n0+1.6;R3.hopT=n0;break;}
     case 'lookzoom':R3.zoom=!R3.zoom;break;
@@ -5017,10 +5067,10 @@ function creScreen(go){const tb=$('#tbtns'),C={sex:0,cls:'scy',st:0};tb.classLis
     tb.innerHTML=`<div class="cre cr4"><div class="sc-head"><b>캐릭터 만들기</b><span class="sub">직업 · 성별 · 의상을 고르면 미리보기가 바로 바뀌어요</span></div><div class="crepv cr-prev"><canvas id="crePrev" aria-label="선택한 캐릭터 미리보기"></canvas><span class="pvh">터치하면 베기</span><span class="cr-tag"><b>${CLS[C.cls].ic} ${CLS_T[C.cls][0]}</b><small>${C.sex?'남':'여'} · ${cost.ic} ${cost.n}</small></span></div>
   <div class="cr-h"><i>1</i> 직업 선택</div><div class="cls-grid">${Object.keys(CLS).map(k=>{const c=CLS[k],bars=CLS_BARS(k),col=(CIMG_META[k]||CIMG_META.scy).c[0];return `<button class="cls-card${C.cls===k?' on':''}" data-c="cls" data-v="${k}" style="--ac:${col}"><span class="cls-top"><i>${c.ic}</i><b>${CLS_T[k][0]}</b></span><span class="cls-role">${CLS_ROLE[k]}</span><span class="cls-stat">★ 주 스탯: ${c.statN}</span><span class="cls-bars">${bars.map(([n,v])=>`<span class="cb-row"><em>${n}</em><i><u style="width:${v}%;background:${col}"></u></i></span>`).join('')}</span></button>`;}).join('')}</div>
   <div class="cr-h"><i>2</i> 성별</div><div class="seg sex-seg">${[[0,'👧 여자'],[1,'👦 남자']].map(([i,n])=>`<button class="btn ${C.sex===i?'on':''}" data-c="sex" data-v="${i}">${n}</button>`).join('')}</div>
-  <div class="cr-h"><i>3</i> 의상 프리셋</div><div class="cost-grid">${COST_ST.map(st=>{const c=COST_BY_ST[st];if(c.lock){const src=CIMG_SRC[costImgKey(c.id,C.sex)]||'';return `<button class="cost lock" data-c="locked" data-v="${c.id}" aria-label="${c.n} 의상 잠금"><span class="cost-pic">${src?`<img src="${src}" alt="">`:''}</span><span class="cost-nm">${c.ic} ${c.n}</span><span class="cost-sub">🔒 ${fmt(c.cost)}G</span></button>`;}const k=c.id==='basic'?cimgKey(C.cls,C.sex):costImgKey(c.id,C.sex),src=CIMG_SRC[k]||'',ac=(c.meta||(CIMG_META[C.cls]||CIMG_META.scy).c)[0];return `<button class="cost${C.st===st?' on':''}" data-c="st" data-v="${st}" style="--ac:${ac}" aria-label="${c.n} 의상"><span class="cost-pic">${src?`<img src="${src}" alt="">`:''}</span><span class="cost-nm">${c.ic} ${c.n}</span><span class="cost-sub">${c.tag}</span>${C.st===st?'<span class="cost-ck">✓</span>':''}</button>`;}).join('')}</div>
+  <div class="cr-h"><i>3</i> 의상 프리셋</div><div class="cost-grid">${COST_ST.map(st=>{const c=COST_BY_ST[st];if(c.lock){const src=CIMG_SRC[costImgKey(c.id,C.sex)]||'';return `<button class="cost lock" data-c="locked" data-v="${c.id}" aria-label="${c.n} 의상 잠금"><span class="cost-pic">${src?`<img src="${src}" alt="">`:''}</span><span class="cost-nm">${c.ic} ${c.n}</span><span class="cost-sub">🔒 ${costPriceTxt(c)}</span></button>`;}const k=c.id==='basic'?cimgKey(C.cls,C.sex):costImgKey(c.id,C.sex),src=CIMG_SRC[k]||'',ac=(c.meta||(CIMG_META[C.cls]||CIMG_META.scy).c)[0];return `<button class="cost${C.st===st?' on':''}" data-c="st" data-v="${st}" style="--ac:${ac}" aria-label="${c.n} 의상"><span class="cost-pic">${src?`<img src="${src}" alt="">`:''}</span><span class="cost-nm">${c.ic} ${c.n}</span><span class="cost-sub">${c.tag}</span>${C.st===st?'<span class="cost-ck">✓</span>':''}</button>`;}).join('')}</div>
   <div class="sub cr-note">${cost.desc}${cost.id==='basic'?' 다른 의상은 캐릭터를 만든 뒤 [캐릭터] → 외형에서 언제든 바꿀 수 있어요.':''}</div></div>
   <button class="btn gold big" id="tGo">이 캐릭터로 시작</button><button class="btn" id="tBack">돌아가기</button>`;
-    tb.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c,v=b.dataset.v;if(k==='locked'){const c=STYLES.find(x=>x.id===v);if(c)toast(`${c.ic} ${c.n} 코스튬은 게임에서 ${fmt(c.cost)}G로 잠금을 해제할 수 있어요`,'#ffd447');return;}if(k==='cls')C.cls=v;else if(k==='sex')C.sex=+v;else if(k==='st')C.st=+v;draw();});
+    tb.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c,v=b.dataset.v;if(k==='locked'){const c=STYLES.find(x=>x.id===v);if(c)toast(`${c.ic} ${c.n} 코스튬은 게임에서 ${costPriceTxt(c)}로 잠금을 해제할 수 있어요`,'#ffd447');return;}if(k==='cls')C.cls=v;else if(k==='sex')C.sex=+v;else if(k==='st')C.st=+v;draw();});
     $('#tGo').onclick=()=>{const s=newSave();s.look.sex=C.sex;s.look.style=C.st;s.cls=C.cls;s.opt.preset=CLS[C.cls].pre;s.skills=Object.assign(ALL_SK(),{[CLS[C.cls].first]:1});giveDragon(s,'normal','start');go(s);};
     $('#tBack').onclick=()=>slotScreen();
     const cp=$('#crePrev');if(cp){cp.onclick=()=>{R3.joyT=performance.now()/1000+1.6;};const loop=()=>{if(!cp.isConnected)return;const w=cp.clientWidth||300,h=cp.clientHeight||160;if(cp.width!==Math.round(w*DPR)||cp.height!==Math.round(h*DPR)){cp.width=Math.round(w*DPR);cp.height=Math.round(h*DPR);}const g=cp.getContext('2d'),n0=performance.now()/1000,el=(R3.joyT||0)>n0?1.6-(R3.joyT-n0):9;let su=-1;if(el<.36)su=el/.36;else if(el<.72)su=(el-.36)/.36;else if(el<1.08)su=(el-.72)/.36;
@@ -5538,7 +5588,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.24-2';let UPD=null;
+const BUILD='2026.12.24-3';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -5671,6 +5721,27 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 .cost-nm{font-size:12px;font-weight:800;color:#fff;line-height:1.25}
 .cost-sub{font-size:10px;color:var(--sub);line-height:1.2}
 .cost-ck{position:absolute;right:5px;top:5px;width:18px;height:18px;border-radius:50%;background:var(--gold);color:#241804;font-size:12px;font-weight:900;display:flex;align-items:center;justify-content:center}
+/* [PR #23] 외형 카드: 순수 외형 안내 · 전신 코스튬/오라 색조/레이드 4세트 외형 섹션 */
+.look-note{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;color:#d8c6ff;background:#241a38;border:1px solid #4a3a6a;border-radius:999px;padding:4px 10px;margin:2px 0 4px}
+.lk-sec{margin-top:12px}
+.lk-h{display:flex;align-items:center;gap:6px;margin:0 0 5px;font-size:12.5px;font-weight:800;color:#efe6ff}
+.lk-h i{font-style:normal;width:18px;height:18px;border-radius:50%;background:#5b3a9c;border:1px solid #c9abff;color:#fff;font-size:10.5px;display:flex;align-items:center;justify-content:center;flex:none}
+.aura-row{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:4px}
+.aura-sw{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:3px;min-height:78px;padding:6px 2px 5px;background:#1b1327;border:1.5px solid #3d2f54;border-radius:12px;color:var(--ink);text-align:center}
+.aura-sw.on{border-color:var(--ac,#ffd447);background:#2a1f14;box-shadow:0 0 0 1px var(--ac,#ffd447) inset}
+.aura-sw.lock{opacity:.82}
+.aura-ring{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1.5px solid #4a3a60;flex:none}
+.aura-sw.on .aura-ring{border-color:var(--ac,#ffd447);box-shadow:0 0 9px var(--ac,#ffd447)}
+.aura-dot{width:36px;height:36px;border-radius:50%;display:block}
+.aura-nm{font-size:11px;font-weight:800;color:#fff;line-height:1.1}
+.aura-sub{font-size:9px;color:var(--sub);line-height:1.1;white-space:nowrap}
+.aura-sw.lock .aura-dot{filter:saturate(.65) brightness(.78)}
+.aura-ck{position:absolute;right:4px;top:4px;width:16px;height:16px;border-radius:50%;background:var(--gold);color:#241804;font-size:10px;font-weight:900;display:flex;align-items:center;justify-content:center}
+.aura-pv{display:flex;gap:8px;justify-content:center;margin:8px 0 2px}
+.aura-pv span{width:26px;height:26px;border-radius:50%;box-shadow:0 0 8px rgba(0,0,0,.45)}
+.rel-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:6px}
+.rel-pill{display:flex;align-items:center;justify-content:center;min-height:32px;font-size:10px;font-weight:800;border-radius:9px;border:1.5px solid #3d2f54;background:#160f21;color:#a99cba;white-space:nowrap}
+.rel-pill.on{border-color:var(--ec);color:#fff;background:#221a36;box-shadow:0 0 8px var(--ec)}
 @supports (color: color-mix(in srgb, red 50%, blue)){
   .sc-port{background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--ac,#7a5ad0) 45%,#1a1126),#120c1a 72%)}
   .cost-pic{background:radial-gradient(ellipse at 50% 100%,color-mix(in srgb,var(--ac,#7a5ad0) 42%,#1a1126),#120c1a 74%)}
