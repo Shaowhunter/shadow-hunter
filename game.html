@@ -1,12 +1,13 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.23-7' -->
+<!-- const BUILD='2026.12.23-8' -->
 <link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>그림자 사냥꾼</title>
+<!-- 보안 참고: 아래 게임 본문(FB_CONFIG.apiKey)의 Firebase 웹 API 키는 로그인·클라우드 저장에 쓰이는 공개 클라이언트 식별자예요. 리퍼러/API 제한 설정은 SECURITY.md를 참고하세요. -->
 <meta name="claude:search" content="사신 낫·그림자 이도류·빙결 술사·뇌전 술사 4가지 직업과 남녀 캐릭터를 골라 노말·나이트메어·헬 난이도의 어두운 동굴 던전을 내려가며 몬스터를 잡고 아이템을 줍는 액션 RPG 파밍 게임. 층을 클리어해 7속성 드래곤을 얻고 성장률을 뽑아 3단계로 진화시키며, 최대 레벨은 99이고, 레벨 60부터 환생해 영구 보너스를 얻는다. 비스듬히 내려다보는 2.5D 쿼터뷰 시점에 횃불 조명과 직접 그린 몬스터가 있고, 가상 조이스틱과 스킬 버튼으로 폰에서 플레이하는 핵앤슬래시 던전 크롤러.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
@@ -66,11 +67,12 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
 @media (max-height:480px) and (orientation:landscape){#chatBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 112px)}#setBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 164px)}#diffBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 216px)}#chalBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 268px)}#saveBtn{top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 320px)}#lootLog div:nth-last-child(n+3){display:none}#petBtn{top:calc(env(safe-area-inset-top) + 114px)!important;right:calc(env(safe-area-inset-right) + 60px)!important}#miniChat{bottom:calc(env(safe-area-inset-bottom) + 120px)}}
 #menuBtn{position:fixed;top:calc(env(safe-area-inset-top) + 114px);right:calc(env(safe-area-inset-right) + 8px);width:48px;height:48px;border-radius:14px;border:1.5px solid rgba(180,140,255,.55);background:rgba(22,15,32,.88);font-size:22px;touch-action:none}
 #menuBtn .dot{position:absolute;top:-4px;right:-4px;width:14px;height:14px;border-radius:50%;background:#ff4d4d;border:2px solid #120c18}
-#bossbar{margin:5px 0 3px;padding:4px 8px 5px;background:rgba(14,6,12,.74);border:1px solid rgba(255,110,90,.45);border-radius:9px;color:#ffc2b8;text-shadow:0 1px 3px #000}
+#bossbar{margin:5px 0 4px;padding:4px 8px 5px;background:rgba(14,6,12,.8);border:1px solid rgba(255,110,90,.45);border-radius:9px;color:#ffc2b8;text-shadow:0 1px 3px #000;max-width:100%}
 #bossName{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#bossSub{display:flex;flex-wrap:wrap;gap:0 10px;font-size:11.5px;font-weight:700;color:#f0e2ea;margin-top:3px}#bossSub:empty{display:none}
+#bossSub{display:flex;flex-wrap:wrap;gap:1px 10px;font-size:11.5px;font-weight:700;line-height:1.35;color:#f0e2ea;margin-top:3px}#bossSub:empty{display:none}
 #bossbar .bar{height:9px;margin:3px 0 0}#bossbar .bar>i{background:linear-gradient(#ff5a3a,#8a1408)}#bossbar.rift{color:#e0ccff;border-color:rgba(180,140,255,.5)}#bossbar.rift .bar>i{background:linear-gradient(#c79bff,#5a2aa0)}
-body.mode #hEff,body.mode #hQuest{display:none}
+/* 보스 상태창은 상태창(#hud) 흐름 안에 쌓여요. 아래의 다음 초월·일일 퀘스트 줄과 겹치지 않게 간격만 뛔니다 (보스가 없으면 #bossbar가 display:none 이라 빈 공간도 없어요) */
+#hud #bossbar:not(.hidden)+#hEff{margin-top:4px}
 .sbtn.locked>span:first-child{opacity:.3}.sbtn.locked small{visibility:hidden}
 </style>
 <canvas id="c"></canvas>
@@ -1953,12 +1955,26 @@ function creSprite(d,fr,v,sc,force){const key=csKey(d,fr,v,sc);let c=CC.get(key)
     if(v!=='n'){const c3=CC.get(csKey(d,fr,'n',sc));if(c3){csQ(d,fr,v,sc);return c3;}}}
   if(CC.size>520){let n=140;for(const k of CC.keys()){CC.delete(k);if(--n<=0)break;}}
   const t0=performance.now(),px=Math.ceil(BOX*sc*DPR);c=document.createElement('canvas');c.width=px;c.height=px;const g=c.getContext('2d');
-  g.setTransform(sc*DPR,0,0,sc*DPR,FX*sc*DPR,FY*sc*DPR);(CRE[d]||CRE.skel).f(g,fr/8,{});
+  g.setTransform(sc*DPR,0,0,sc*DPR,FX*sc*DPR,FY*sc*DPR);
+  const im=mimgOK(d);
+  if(im){const h=(CRE[d]||CRE.skel).h,ar=im.naturalWidth/im.naturalHeight,w=h*ar,ph=fr/8*TAU,bob=-Math.abs(Math.sin(ph))*Math.min(1.5,h*.045);
+    g.save();g.translate(0,bob);if(MIMG_FLIP[d])g.scale(-1,1);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.drawImage(im,-w/2,-h,w,h);g.restore();}
+  else (CRE[d]||CRE.skel).f(g,fr/8,{});
   if(v!=='n'){g.setTransform(1,0,0,1,0,0);g.globalCompositeOperation='source-atop';g.fillStyle=v==='w'?'rgba(255,255,255,.78)':'rgba(80,130,255,.26)';g.fillRect(0,0,px,px);}
   c._w=BOX*sc;c._fx=FX*sc;c._fy=FY*sc;CC.set(key,c);CSB+=performance.now()-t0;return c;}
 function drawCre(d,fr,v,sc,x,y,fl){if(d==='lord'&&lordOn()){const t=G?G.time:performance.now()/1000;drawLord(ctx,x,y,sc,fl||1,DAN||{t,u:-1},v==='w'?.10:0);return;}if(ART.drg&&isDrg(d)){drawDrg(d,v,sc,x,y,fl);return;}const c=creSprite(d,fr,v,sc);
   if(fl<0){ctx.save();ctx.translate(x,y);ctx.scale(-1,1);ctx.drawImage(c,-c._fx,-c._fy,c._w,c._w);ctx.restore();}
   else ctx.drawImage(c,x-c._fx,y-c._fy,c._w,c._w);}
+/* ---------- 몬스터 그림 (투명 배경 일러스트 PNG · 로딩 중이거나 못 불러오면 위의 절차적 그림으로) ---------- */
+const MIMG={},MIMG_SRC={skel:'assets/monsters/skel.png',wolf:'assets/monsters/wolf.png',bat:'assets/monsters/bat.png',spider:'assets/monsters/spider.png',ghoul:'assets/monsters/ghoul.png',wraith:'assets/monsters/wraith.png',dokk:'assets/monsters/dokk.png',scorp:'assets/monsters/scorp.png',demon:'assets/monsters/demon.png'};
+// 원본 그림이 왼쪽을 보고 있어서 fl=1(오른쪽) 기준에 맞게 뒤집어 그리는 몬스터
+const MIMG_FLIP={wolf:1,scorp:1};
+const mimgOK=d=>{const im=MIMG[d];return im&&im.complete&&im.naturalWidth?im:null;};
+(function loadMImgs(){if(typeof Image==='undefined')return;
+  for(const d in MIMG_SRC){try{const im=new Image();im.decoding='async';
+    im.onload=()=>{if(!im.naturalWidth)return;MIMG[d]=im;try{for(const k of [...CC.keys()])if(k.slice(0,k.indexOf('|'))===d)CC.delete(k);for(const k of [...CSQs])if(k.slice(0,k.indexOf('|'))===d)CSQs.delete(k);CSQ=CSQ.filter(q=>q[0]!==d);}catch(e){}};
+    im.onerror=()=>{};im.src=MIMG_SRC[d];}catch(e){}}
+})();
 /* ---------- 3D 모델 그림 (Tripo Studio로 만든 모델의 회전 영상에서 방향별로 뽑음) ---------- */
 const ART={chr:null,drg:null},ARM=window.__ART&&window.__ART.m||null;
 const yawW=(vx,vy)=>Math.atan2(vx+vy,vx-vy),turnTo=(a,b,k)=>{let d=(b-a)%TAU;if(d>Math.PI)d-=TAU;if(d<-Math.PI)d+=TAU;return a+d*k;};
@@ -3985,6 +4001,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.23-8',d:'2026.12.23',t:'몬스터 새 일러스트 + 상태창 정리',s:'필드 몬스터 9종이 새 일러스트로 바뀌었어요. 상태창의 보스 체력창이 다음 초월·일일 퀘스트 줄과 겹치지 않게 차례대로 쌓여요.',L:[
+    ['🎨 몬스터',['해골 병사·굶주린 늑대·흡혈 박쥐·독거미·구울·망령·도깨비·독전갈·악마 술사가 새 그림으로 바뀌었어요.','그림을 불러오는 동안이나 못 불러오는 기기에서는 예전 그림 그대로 보여요.']],
+    ['📱 상태창',['월드 보스·균열·레이드 중에도 「다음 초월」과 「일일 퀘스트」 줄이 보스 체력창 아래에 차례대로 쌓여요.','보스가 없을 때는 빈 공간이 생기지 않아요.']]]},
   {v:'2026.12.23-7',d:'2026.12.23',t:'새 외형 「성좌 기사」 + 망자의 군주 + 번개 아이콘',s:'별자리 갑옷을 입은 「성좌 기사」 외형이 생겼어요. 월드 보스 「망자의 군주」와 뇌전 술사 스킬 아이콘도 새 그림으로 바뀌었어요.',L:[
     ['🌌 성좌 기사',['[캐릭터] → 능력·외형 → 스타일에서 고를 수 있어요. 새 캐릭터를 만들 때도 고를 수 있어요.','직업에 맞는 무기를 들어요. 사신 낫은 창, 이도류는 쌍검, 술사는 대검이에요.','무기 모양은 쌍검, 창, 대검 중에서 직접 바꿀 수 있어요. 능력치는 그대로예요.','긴 머리와 별자리 코트 자락이 움직임에 맞춰 흔들려요.']],
     ['💀 망자의 군주',['왕관과 방패, 룬 대검을 든 모습으로 바뀌었어요. 「뼈의 군주」도 같은 모습이에요.','대검 내려치기, 찌르기, 방패 치기를 번갈아 써요.','사방으로 탄을 쏘기 직전에 몸을 웅크렸다가 칼을 들어 올려요. 이때 피하면 돼요.']],
@@ -4946,7 +4965,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.23-7';let UPD=null;
+const BUILD='2026.12.23-8';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
