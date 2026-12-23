@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.23-23' -->
+<!-- const BUILD='2026.12.23-24' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -163,7 +163,25 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
 .riic.xs-ic{width:16px;height:16px;border-radius:4px;margin-right:3px;margin-top:-2px}
 .riem[hidden],.riic[hidden]{display:none}
 button .riic.sm-ic{vertical-align:-5px}
-#lootLog .riic.xs-ic{margin:-2px 3px 0 0}
+#lootLog .riic.xs-ic{margin:-2px 3px 0 0}/** PR #14: 일반·상위 장비 아이콘 14종 · 등급별 테두리·빛 강조 **/
+.riic.eqr0{filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+.riic.eqr1{filter:drop-shadow(0 0 4px rgba(123,147,255,.55))}
+.riic.eqr2{filter:drop-shadow(0 0 5px rgba(255,212,71,.55))}
+.riic.eqr3{filter:drop-shadow(0 0 5px rgba(56,224,112,.6))}
+.riic.eqr4{filter:drop-shadow(0 0 6px rgba(217,162,86,.65))}
+.riic.eqr5{filter:drop-shadow(0 0 7px rgba(255,90,58,.7))}
+.cell.rc0{box-shadow:inset 0 0 0 1px rgba(214,214,214,.12)}
+.cell.rc1{box-shadow:0 0 6px rgba(123,147,255,.32),inset 0 0 9px rgba(123,147,255,.16)}
+.cell.rc2{box-shadow:0 0 7px rgba(255,212,71,.34),inset 0 0 9px rgba(255,212,71,.18)}
+.cell.rc3{box-shadow:0 0 8px rgba(56,224,112,.40),inset 0 0 10px rgba(56,224,112,.20)}
+.cell.rc4{box-shadow:0 0 9px rgba(217,162,86,.45),inset 0 0 10px rgba(217,162,86,.24)}
+.cell.rc5{box-shadow:0 0 11px rgba(255,90,58,.55),inset 0 0 12px rgba(255,90,58,.30)}
+.cell.rc1::after,.cell.rc2::after,.cell.rc3::after,.cell.rc4::after,.cell.rc5::after{content:'';position:absolute;inset:0;border-radius:7px;pointer-events:none;background:radial-gradient(circle at 50% 40%,rgba(255,255,255,.12),rgba(255,255,255,0) 62%)}
+.riic.iname-ic.eqr1{box-shadow:0 0 8px rgba(123,147,255,.4)}
+.riic.iname-ic.eqr2{box-shadow:0 0 8px rgba(255,212,71,.42)}
+.riic.iname-ic.eqr3{box-shadow:0 0 8px rgba(56,224,112,.42)}
+.riic.iname-ic.eqr4{box-shadow:0 0 9px rgba(217,162,86,.48)}
+.riic.iname-ic.eqr5{box-shadow:0 0 10px rgba(255,90,58,.55)}
 </style>
 <div id="joy" class="hidden idle"><div id="knob"></div></div>
 <div id="ctrls" class="hidden">
@@ -360,10 +378,13 @@ const SLOT_ICON={weapon:'🗡️',helm:'🪖',armor:'🥋',gloves:'🧤',boots:'
 /* ---------- PR #13: 레이드 장비 전용 아이콘 · 레이드 4세트 전용 외형 ---------- */
 const RAID_ICON_SRC={weapon:'assets/items/raid_weapon.png',helm:'assets/items/raid_helm.png',armor:'assets/items/raid_armor.png',amulet:'assets/items/raid_amulet.png'};
 const isRaidItem=it=>!!(it&&(it.rd||(it.set&&it.set.indexOf('r_')===0))&&RAID_ICON_SRC[it.slot]);
-// 레이드 장비 아이콘: 그림을 못 불러오면 아래에 숨겨 둔 이모지로 자동 대체해요
-const icoHTML=(it,cls)=>{if(!isRaidItem(it))return esc(it&&it.icon||'');const e=esc(it.icon||SLOT_ICON[it.slot]||'');return `<img class="riic ${cls||''}" src="${RAID_ICON_SRC[it.slot]}" alt="" draggable="false" onerror="this.hidden=true;var s=this.nextElementSibling;if(s)s.hidden=false"><span class="riem" hidden>${e}</span>`;};
-// 거래소 목록에 담긴 장비 JSON에 레이드 장비가 있으면 같은 아이콘을 보여 줘요 (제목 앞 이모지는 빼고)
-const mkIcoHTML=x=>{if(!x||x.kind!=='item'||!x.data)return '';try{const o=JSON.parse(x.data);return isRaidItem(o)?`<img class="riic sm-ic" src="${RAID_ICON_SRC[o.slot]}" alt="" draggable="false" onerror="this.hidden=true">`:'';}catch(e){return '';}};
+/* ---------- PR #14: 일반·상위 장비 아이콘 14종 (등급별 빛 강조) ---------- */
+// 1순위 레이드 전용 아이콘(PR #13) → 2순위 세트·유니크·전설 상위 아이콘(r>=3) → 3순위 일반·마법·희귀 기본 아이콘
+const eqIconSrc=it=>{if(!it||!SLOT_ICON[it.slot])return '';if(isRaidItem(it))return RAID_ICON_SRC[it.slot];return `assets/items/eq_${it.slot}${(it.r|0)>=3?'_hi':''}.png`;};
+// 장비 그림 아이콘: 그림을 못 불러오면 아래에 숨겨 둔 이모지로 자동 대체해요
+const icoHTML=(it,cls)=>{const src=eqIconSrc(it);if(!src)return esc(it&&it.icon||'');const e=esc(it.icon||SLOT_ICON[it.slot]||''),rq=isRaidItem(it)?'':`eqr${(it.r|0)}`;return `<img class="riic ${rq} ${cls||''}" src="${src}" alt="" draggable="false" onerror="this.hidden=true;var s=this.nextElementSibling;if(s)s.hidden=false"><span class="riem" hidden>${e}</span>`;};
+// 거래소 목록에 담긴 장비 JSON도 같은 아이콘으로 보여 줘요 (제목 앞 이모지는 빼고)
+const mkIcoHTML=x=>{if(!x||x.kind!=='item'||!x.data)return '';try{const o=JSON.parse(x.data),src=eqIconSrc(o);return src?`<img class="riic sm-ic ${isRaidItem(o)?'':`eqr${(o.r|0)}`}" src="${src}" alt="" draggable="false" onerror="this.hidden=true">`:'';}catch(e){return '';}};
 // 착용 중인 같은 속성 레이드 장비(무기·투구·갑옷·목걸이) 수
 const raidSetCount=()=>{if(typeof S==='undefined'||!S||!S.equip)return 0;const m={};for(const sl of ['weapon','helm','armor','amulet']){const it=S.equip[sl];if(!it||!it.rd)continue;const sid=it.set&&it.set.indexOf('r_')===0?it.set:(it.rd.el?'r_'+it.rd.el:'');if(sid)m[sid]=(m[sid]||0)+1;}let b=0;for(const k in m)if(m[k]>b)b=m[k];return b;};
 const raidSkinOn=()=>raidSetCount()>=4&&(!S.opt||S.opt.rskin!==0);
@@ -3663,9 +3684,9 @@ function isUp(it){return scoreWith(it.slot,it)>gearScore()*1.005;}
 function tabEquip(){
   let h=`<div class="card"><div class="row"><b>착용 장비</b><span>전투력 <b style="color:var(--gold)">${powerTxt()}</b></span></div><div class="sub">초당 피해 ${P.dps.toFixed(1)} · 생명력 ${fmt(P.maxHp)}</div>
   <div class="g2">${swBtn('autoEquip','자동 장착')}<button class="btn" data-act="bestequip">최고 장비 착용</button></div><div class="grid eq">`;
-  for(const sl of SLOT_KEYS){const it=S.equip[sl];h+=it?`<button class="cell" data-act="item" data-id="${it.id}" style="border-color:${RAR[it.r].c};background:${RAR[it.r].c}22${it.anc?';box-shadow:0 0 0 2px '+ANC_C+'99 inset':''}">${icoHTML(it)}${it.anc?'<span class="anc">✦</span>':''}${it.en?`<span class="en">+${it.en}</span>`:''}<span class="lbl">${SLOT_NAME[sl]}</span></button>`:`<div class="cell" style="opacity:.35">${SLOT_ICON[sl]}<span class="lbl">${SLOT_NAME[sl]}</span></div>`;}
+  for(const sl of SLOT_KEYS){const it=S.equip[sl];h+=it?`<button class="cell rc${it.r}" data-act="item" data-id="${it.id}" style="border-color:${RAR[it.r].c};background:${RAR[it.r].c}33${it.anc?';box-shadow:0 0 0 2px '+ANC_C+'99 inset':''}">${icoHTML(it)}${it.anc?'<span class="anc">✦</span>':''}${it.en?`<span class="en">+${it.en}</span>`:''}<span class="lbl">${SLOT_NAME[sl]}</span></button>`:`<div class="cell" style="opacity:.35">${SLOT_ICON[sl]}<span class="lbl">${SLOT_NAME[sl]}</span></div>`;}
   h+=`</div>${setSummary()}</div><div class="card"><div class="row"><b>가방 ${S.inv.length}/${MAXINV}</b><span style="display:flex;gap:6px;flex:none"><button class="btn sm" data-act="sort">정렬</button><button class="btn sm gold" data-act="bagopen">판매·분해</button></span></div><div class="sub"><span class="g">▲</span> 지금보다 좋은 장비 · 장비를 누르면 자세히 볼 수 있어요</div><div class="grid">`;
-  for(let i=0;i<MAXINV;i++){const it=S.inv[i];h+=it?`<button class="cell" data-act="item" data-id="${it.id}" style="border-color:${RAR[it.r].c};background:${RAR[it.r].c}1c${it.anc?';box-shadow:0 0 0 2px '+ANC_C+'99 inset':''}">${icoHTML(it)}${it.anc?'<span class="anc">✦</span>':''}${isUp(it)?'<span class="up">▲</span>':''}${it.en?`<span class="en">+${it.en}</span>`:''}</button>`:`<div class="cell"></div>`;}
+  for(let i=0;i<MAXINV;i++){const it=S.inv[i];h+=it?`<button class="cell rc${it.r}" data-act="item" data-id="${it.id}" style="border-color:${RAR[it.r].c};background:${RAR[it.r].c}2b${it.anc?';box-shadow:0 0 0 2px '+ANC_C+'99 inset':''}">${icoHTML(it)}${it.anc?'<span class="anc">✦</span>':''}${isUp(it)?'<span class="up">▲</span>':''}${it.en?`<span class="en">+${it.en}</span>`:''}</button>`:`<div class="cell"></div>`;}
   return h+`</div></div>`;}
 function bulkSet(r){return S.inv.filter(it=>it.r===r&&!isUp(it)&&!it.en&&!it.rd&&!it.anc&&!it.rf);}
 // 가방 정리 창: 지금 정리(등급 선택 → 판매·분해) / 주울 때 자동 처리
@@ -4231,6 +4252,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.23-24',d:'2026.12.23',t:'🎨 장비 아이콘 14종 · 등급별 빛 테두리',s:'무기·투구·갑옷·장갑·신발·반지·목걸이 일곱 부위 장비가 저마다의 그림 아이콘으로 보이고, 등급이 높을수록 아이콘과 칸이 더 화려하게 빛나요.',L:[
+    ['🖼️ 일반·상위 장비 아이콘',['일반·마법·희귀 등급 장비는 차분한 강철 아이콘으로, 세트·유니크·전설 등급 장비는 금빛·불꽃·오라가 감도는 상위 아이콘으로 보여요.','착용 칸, 가방, 장비 설명, 보상 창, 전투 기록, 거래소 목록까지 모든 장비 화면에 똑같이 적용되고, 레이드 장비는 기존 전용 아이콘을 그대로 써요.']],
+    ['✨ 등급이 한눈에',['일반·마법·희귀·세트·유니크·전설 등급마다 칸 테두리와 아이콘 빛이 달라져 가방에서도 등급이 바로 읽혀요.']]]},
   {v:'2026.12.23-23',d:'2026.12.23',t:'✨ HUD 정리 · ⋯ 더보기',s:'오른쪽 버튼을 가방·대전·채팅·⋯ 더보기 4개로 줄이고, 나머지 5개 버튼은 ⋯ 서랍 안에 깔끔하게 접어 두었어요.',L:[
     ['⋯ 더보기',['오른쪽 HUD의 ⋯ 더보기 버튼을 누르면 드래곤·도전(월드 보스)·난이도·설정·절전 버튼이 서랍으로 펼쳐져요.','다른 곳을 누르거나 메뉴를 열면 서랍이 저절로 닫히고, 다시 시작할 때는 접힌 상태로 시작해요.']],
     ['⚔️ 대전 바로가기',['오른쪽 버튼 목록의 ⚔️ 대전 바로가기를 누르면 대전 화면이 바로 열리고, 닫으면 하던 사냥으로 그대로 돌아와요.','온라인 연결 전에도 대전 화면에서 연습 대전을 즐길 수 있어요.']],
@@ -4247,7 +4271,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=6;
+const PATCH_V=7;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5170,7 +5194,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.23-23';let UPD=null;
+const BUILD='2026.12.23-24';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
