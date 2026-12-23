@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.23-10' -->
+<!-- const BUILD='2026.12.23-11' -->
 <link rel="icon" href="data:,">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1990,17 +1990,19 @@ const mimgOK=d=>{const im=MIMG[d];return im&&im.complete&&im.naturalWidth?im:nul
     im.onerror=()=>{};im.src=MIMG_SRC[d];}catch(e){}}
 })();
 /* ---------- 플레이어 캐릭터 그림 (직업별 투명 배경 일러스트 PNG · 로딩 중이거나 못 불러오면 아래 3D/절차적 그림으로) ---------- */
-const CIMG={},CIMG_SRC={};for(const c of['scy','dua','ice','thu'])for(const g of['m','f'])CIMG_SRC[c+'_'+g]=`assets/chars/${c}_${g}.png`;
+const CIMG={},CIMG_SRC={};for(const c of['scy','dua','ice','thu'])for(const g of['m','f'])CIMG_SRC[c+'_'+g]=`assets/chars/${c}_${g}.png`;CIMG_SRC.hongryeon='assets/chars/hongryeon.png';
 // S.look.sex: 0=여자(f) · 1=남자(m) — 기존 세이브와 같은 필드·값 그대로 사용
 const sexG=sx=>sx?'m':'f';
 const cimgKey=(c,sx)=>(c||'scy')+'_'+sexG(sx);
 // 직업별 그림의 기본 크기(화면 논리 px, 발끝 기준)와 기운 색 [진한색, 밝은색, 빛1, 빛2, 반짝]
-const CIMG_META={scy:{h:64,c:['#1fd6a0','#d8fff2','rgba(40,220,170,','rgba(220,255,245,','#8fffe0']},dua:{h:64,c:['#e02050','#ffe0ea','rgba(255,60,110,','rgba(255,225,235,','#ff8fb0']},ice:{h:64,c:['#58b4ff','#e8fbff','rgba(120,200,255,','rgba(230,248,255,','#a8dcff']},thu:{h:64,c:['#ffcf3a','#fffbe0','rgba(255,215,90,','rgba(255,248,210,','#ffe27a']}};
+const CIMG_META={scy:{h:64,c:['#1fd6a0','#d8fff2','rgba(40,220,170,','rgba(220,255,245,','#8fffe0']},dua:{h:64,c:['#e02050','#ffe0ea','rgba(255,60,110,','rgba(255,225,235,','#ff8fb0']},ice:{h:64,c:['#58b4ff','#e8fbff','rgba(120,200,255,','rgba(230,248,255,','#a8dcff']},thu:{h:64,c:['#ffcf3a','#fffbe0','rgba(255,215,90,','rgba(255,248,210,','#ffe27a']},hongryeon:{h:64,c:['#ff2c5c','#ffd0de','rgba(255,70,120,','rgba(255,225,235,','#ff8fb0']}};
 const cimgOK=c=>{const im=CIMG[c];return im&&im.complete&&im.naturalWidth?im:null;};
 // 선택 성별 그림이 로딩 전이거나 없으면 반대 성별 그림으로 자연스럽게 대체
 const cimgGet=(c,sx)=>{c=c||'scy';sx=sx?1:0;return cimgOK(cimgKey(c,sx))||cimgOK(cimgKey(c,sx?0:1));};
-// 새 일러스트 외형을 쓰는 스타일(0후드·1전투복·2제복·3무협복). 4교복·5홍련·6성좌 기사는 기존 3D/그림 그대로
-const charImgOn=()=>!!cimgGet(clsK(),(S&&S.look&&S.look.sex)|0)&&((S&&S.look&&S.look.style||0)<4);
+// 새 일러스트 외형을 쓰는 스타일: 0후드·1전투복·2제복·3무협복 + 5홍련(전용 일러스트가 로드됐을 때만, 실패 시 기존 3D/그림으로 폴백). 4교복·6성좌 기사는 기존 그대로
+const hongOn=()=>!!(S&&S.look&&S.look.style===5&&cimgOK('hongryeon'));
+const charPic=()=>hongOn()?cimgOK('hongryeon'):cimgGet(clsK(),(S&&S.look&&S.look.sex)|0);
+const charImgOn=()=>hongOn()||(!!cimgGet(clsK(),(S&&S.look&&S.look.sex)|0)&&((S&&S.look&&S.look.style||0)<4));
 const CHARFL=new Map();
 const charFlash=c=>{let v=CHARFL.get(c);if(v)return v;const im=cimgOK(c);if(!im)return null;const cv=document.createElement('canvas');cv.width=im.naturalWidth;cv.height=im.naturalHeight;const q=cv.getContext('2d');q.drawImage(im,0,0);q.globalCompositeOperation='source-atop';q.fillStyle='rgba(255,215,225,1)';q.fillRect(0,0,cv.width,cv.height);CHARFL.set(c,cv);return cv;};
 (function loadCImgs(){if(typeof Image==='undefined')return;
@@ -3072,7 +3074,7 @@ function drawPlayer(x,y,ghost){
   if(!ghost&&!FIGHTER&&!S.opt.noAura){const pt=pgTier();if(pt)pgAura(g,x,y,pt,t);}
   if(!ghost)shadow(x,y,13);
   if(PL.inv>0)ring(x,y,24,12,'rgba(225,195,255,.85)',2);
-  if(charImgOn()){const sx=(lk.sex|0);drawCharImg(g,x,y,ghost,{cls:clsK(),sex:sx,im:cimgGet(clsK(),sx),t,mk,ph,su,flip,rng,env,hurt:PL.hurt,side:PL.side});g.restore();return;}
+  if(charImgOn()){const hg=hongOn(),sx=(lk.sex|0);drawCharImg(g,x,y,ghost,{cls:clsK(),sex:sx,hong:hg,im:charPic(),t,mk,ph,su,flip,rng:hg?false:rng,env,hurt:PL.hurt,side:PL.side});g.restore();return;}
   if(is3S(lk.style)&&ART.chr){if(sk3On())drawSkin3(g,x,y,ghost,{su,env,rng,mk,ph});else drawSkin(g,x,y,ghost,{su,env,rng,mk,ph,bob});if(!ghost)for(let i=0;i<4;i++){const p2=(t*.45+i*.25)%1,a=t*1.1+i*1.7,sx=x+Math.cos(a)*20,sy=y-6-p2*66;g.globalAlpha=(PL.stealth>0?.3:1)*(1-p2)*.9;g.fillStyle=i%2?'#ff5c86':'#ffd0dc';g.save();g.translate(sx,sy);g.rotate(t*2+i);g.beginPath();g.ellipse(0,0,2.1,1.1,0,0,TAU);g.fill();g.restore();}
     g.restore();return;}
   if(use3D()){if(!ghost&&(state!=='menu'||R3.hi))render3D();g.drawImage(R3.c,x-R3.W/2,y-R3.FY,R3.W,R3.H);
@@ -3285,7 +3287,7 @@ function drawPlayer(x,y,ghost){
   g.restore();}
 // 직업별 새 일러스트 캐릭터: x,y=발끝 중앙 · o={cls,im,t,mk,ph,su,flip,rng,env,hurt,side}
 function drawCharImg(g,x,y,ghost,o){
-  const cls=o.cls||clsK(),gsx=o.sex===undefined?(((S&&S.look&&S.look.sex)|0)):(o.sex?1:0),key=cimgKey(cls,gsx),im=o.im||cimgGet(cls,gsx),M=CIMG_META[cls]||CIMG_META.scy;
+  const hong=o.hong!==undefined?!!o.hong:hongOn(),cls=o.cls||clsK(),gsx=o.sex===undefined?(((S&&S.look&&S.look.sex)|0)):(o.sex?1:0),key=o.key||(hong?'hongryeon':cimgKey(cls,gsx)),im=o.im||(hong?cimgOK('hongryeon'):cimgGet(cls,gsx)),M=(hong?CIMG_META.hongryeon:CIMG_META[cls])||CIMG_META.scy;
   if(!im)return;
   const t=o.t||0,mk=clamp(o.mk||0,0,1),ph=o.ph||0,su=o.su===undefined?-1:o.su,rng=!!o.rng,flip=o.flip||1,env=o.env||SW_ENV[0],TC=M.c;
   const h=M.h,ar=im.naturalWidth/im.naturalHeight,w=h*ar;
@@ -3320,6 +3322,8 @@ function drawCharImg(g,x,y,ghost,o){
   }
   // 반짝이는 기운 (기존 캐릭터와 같은 느낌)
   if(!o.noSpark){const gs=ga;for(let i=0;i<3;i++){const p2=(t*.5+i*.33)%1,a=t*1.3+i*2.1,px=x+Math.cos(a)*15,py=y-8-p2*h*.72;g.globalAlpha=gs*(1-p2)*.85;g.fillStyle=i%2?TC[0]:'#fff';g.beginPath();g.moveTo(px,py-1.8);g.lineTo(px+1.2,py);g.lineTo(px,py+1.8);g.lineTo(px-1.2,py);g.closePath();g.fill();}g.globalAlpha=gs;}
+  // 홍련: 붉은 장미 꽃잎이 발끝 주변에서 피어올라요 (기존 홍련 3D 연출과 같은 색)
+  if(hong&&!o.noSpark){const gs=ga;for(let i=0;i<4;i++){const p2=(t*.45+i*.25)%1,a=t*1.1+i*1.7,px=x+Math.cos(a)*20,py=y-6-p2*h*1.05;g.globalAlpha=gs*(1-p2)*.9;g.fillStyle=i%2?'#ff5c86':'#ffd0dc';g.save();g.translate(px,py);g.rotate(t*2+i);g.beginPath();g.ellipse(0,0,2.1,1.1,0,0,TAU);g.fill();g.restore();}g.globalAlpha=gs;}
 }
 function drawPreview(){
   const pc=document.getElementById('lookPrev');if(!pc||!PL||!G)return;
@@ -3327,7 +3331,7 @@ function drawPreview(){
   const g=pc.getContext('2d'),of=PL.face,os=PL.stealth,om=PL.moving,omk=PL.mvk,ot=G.time,osw=PL.swing,oh=PL.hurt;
   G.time=performance.now()/1000;PL.rfOff=1;PL.stealth=0;PL.moving=false;PL.mvk=0;PL.swing=0;PL.hurt=0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,pc.width,pc.height);
   try{if(charImgOn()){const n0=performance.now()/1000,el=(R3.joyT||0)>n0?1.6-(R3.joyT-n0):9;let su=-1;if(el<.36)su=el/.36;else if(el<.72)su=(el-.36)/.36;else if(el<1.08)su=(el-.72)/.36;
-      g.setTransform(DPR,0,0,DPR,0,0);const sc=(h*.72)/64;g.save();g.translate(w/2,h-12);g.scale(sc,sc);drawCharImg(g,0,0,0,{cls:clsK(),sex:(S.look.sex|0),im:cimgGet(clsK(),S.look.sex|0),t:n0,mk:0,ph:0,su,flip:1,rng:clsD().rng>0,env:su<0?SW_ENV[0]:kfI(SW_ENV,su),hurt:0,side:1});g.restore();}
+      g.setTransform(DPR,0,0,DPR,0,0);const sc=(h*.72)/64;g.save();g.translate(w/2,h-12);g.scale(sc,sc);const hg=hongOn();drawCharImg(g,0,0,0,{cls:clsK(),sex:(S.look.sex|0),hong:hg,im:charPic(),t:n0,mk:0,ph:0,su,flip:1,rng:hg?false:clsD().rng>0,env:su<0?SW_ENV[0]:kfI(SW_ENV,su),hurt:0,side:1});g.restore();}
     else if(is3S(S.look.style)&&ART.chr){const n0=performance.now()/1000,z=!!R3.zoom,dt=clamp(n0-(R3.skT||n0),0,.1);R3.skT=n0;R3.skA=(R3.skA??Math.PI*.62)-dt*((R3.joyT||0)>n0&&!sk3On()?5.5:.45);g.setTransform(DPR,0,0,DPR,0,0);if(sk3On()){const jy=(R3.joyT||0)>n0;if(jy)R3.skA=turnTo(R3.skA,Math.PI*.42,Math.min(1,dt*9));skinShow(g,w,h,z,jy?R3.skA:z?Math.PI*.5+Math.sin(n0*.5)*.5:R3.skA,n0,Math.min(3,DPR*1.25));}else{const u=z?h/300:h*.95/850;skinPaint(g,w/2,z?h*.4+(972-268)*u:h-10,u,z?Math.PI*.5-.52+Math.sin(n0*.5)*.2:R3.skA,{t:n0,ph:0,gl:.3});}}
     else if(use3D()){const z=!!R3.zoom,key=w+'x'+h+(z?'b':'f');if(R3.pk!==key){R3.pk=key;R3.cams.pv=z?mkCam(w,h,60.2,.42,.05,42):mkCam(w,h,41,.42,.1,88);}
       PL.face={x:Math.sin(.18),y:Math.cos(.18)};R3.cam='pv';R3.hi=1;render3D();g.drawImage(R3.c,0,0,pc.width,pc.height);}
@@ -3499,9 +3503,9 @@ function tabChar(){
   const swr=(k,n)=>`<div style="margin:4px 0"><div class="sub">${n}</div><div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:3px">${(k==='outfit'?OUTS()[S.look.style||0]:LOOK[k]).map((o,i)=>`<button class="sw${S.look[k]===i?' on':''}" data-act="look" data-k="${k}" data-i="${i}" aria-label="${n} ${o.n}" style="background:${o.c}"></button>`).join('')}</div></div>`;
   const cb=CLS[S.cls].base,clsH=`<div class="card"><b>직업 · ${BASE[cb].ic} ${BASE[cb].n}</b><div class="g2">${Object.entries(CLS).filter(([k,c])=>c.base===cb).map(([k,c])=>`<button class="btn ${S.cls===k?'on':confirmKey==='cls:'+k?'gold':''}" data-act="cls" data-k="${k}">${c.ic} ${c.n}<small>${S.cls===k?'지금 직업':confirmKey==='cls:'+k?'한 번 더 누르면 바꿔요':'바꾸기 💎 '+CLS_CHG}</small></button>`).join('')}</div>
     ${help('cls','직업 바꾸기 안내',`${Object.entries(CLS).filter(([k,c])=>c.base===cb).map(([k,c])=>`<b>${c.n}</b> ${c.d}`).join('<br>')}<br>같은 계열 안에서만 바꿀 수 있어요. 바꾸면 스킬 포인트를 모두 돌려받고 새 직업 스킬로 다시 분배해요. 다른 계열은 새 캐릭터로 만들어야 해요.<br>5번째 환생 때 최종 직업 <b style="color:var(--gold)">${CLS_T[S.cls][5]}</b>이(가) 돼요.`)}</div>`;
-  const sk5=is3S(S.look.style)&&!!ART.chr,spr=charImgOn();let lookH=`<div class="card"><b>외형</b><div class="pvw"><canvas id="lookPrev" data-act="lookjoy"></canvas>${sk5||!spr&&(S.opt.c3d!==false&&R3.ok)?`<button class="btn sm pvz" data-act="lookzoom">${R3.zoom?'전신 보기':'얼굴 확대'}</button>`:''}${sk5?`<span class="pvh">터치하면 ${['쌍검','쌍검','창','대검'][wpOf()]} 베기</span>`:spr?'<span class="pvh">터치하면 베기 · 남/여를 바꾸면 그림도 바로 바뀌어요</span>':S.opt.c3d!==false&&R3.ok?'<span class="pvh">터치하면 반응해요</span>':''}</div><div><div>${sk5?'<!--':''}${swr('hair','머리색')}${swr('outfit',['후드 색','의상',S.look.sex?'넥타이·바지 색':'리본·치마 색','옷 색','교복 색'][S.look.style||0])}${swr('eye','눈 색')}<div style="margin:6px 0 2px"><div class="sub">성별</div><div class="g2" style="margin-top:4px">${['여자','남자'].map((n,i)=>`<button class="btn ${(S.look.sex||0)===i?'on':''}" data-act="look" data-k="sex" data-i="${i}">${['👧','👦'][i]} ${n}</button>`).join('')}</div></div><div style="margin:6px 0 2px"><div class="sub">헤어</div><div class="g3" style="margin-top:4px">${(S.look.sex?HS_M:HS_F).map((n,i)=>`<button class="btn ${(S.look.hs||0)===i?'on':''}" data-act="look" data-k="hs" data-i="${i}">${n}</button>`).join('')}</div></div><div style="margin:6px 0 2px"><div class="sub">스타일</div><div class="g3" style="margin-top:4px">${['후드','전투복','제복','무협복','교복','🌹 홍련','🌌 성좌 기사'].map((n,i)=>i>4&&!ART.chr?'':i===4&&!S.cos.kyo?`<button class="btn" data-act="coskyo">🔒 교복<small>${fmt(KYO_COST)}G</small></button>`:`<button class="btn ${(S.look.style||0)===i?'on':''}" data-act="look" data-k="style" data-i="${i}">${n}</button>`).join('')}</div></div><div style="margin:6px 0 2px"><div class="sub">종족 모습</div><div class="g3" style="margin-top:4px">${['반수인','수인','인간'].map((n,i)=>`<button class="btn ${(S.look.face||0)===i?'on':''}" data-act="look" data-k="face" data-i="${i}">${n}<small>${['고양이 귀','고양이 얼굴','귀·꼬리 없음'][i]}</small></button>`).join('')}</div></div></div></div></div>`;
-  if(sk5){const a=lookH.indexOf('<!--'),b=lookH.indexOf('<div class="sub">스타일</div>'),b0=lookH.lastIndexOf('<div',b-1),c=lookH.indexOf('<div class="sub">종족 모습</div>'),c0=lookH.lastIndexOf('<div',c-1);lookH=lookH.slice(0,a)+lookH.slice(b0,c0)+(S.look.style===6?`<div style="margin:8px 0 2px"><div class="sub">무기</div><div class="g4" style="margin-top:4px">${[['자동',0],['⚔️ 쌍검',1],['🔱 창',2],['🗡️ 대검',3]].map(([n,i])=>`<button class="btn ${(S.look.wp|0)===i?'on':''}" data-act="look" data-k="wp" data-i="${i}">${n}</button>`).join('')}</div></div>`:'')+`<div class="sub" style="line-height:1.6;margin-top:6px">${S.look.style===6?'성좌 기사는 직업에 맞는 무기를 들어요. 사신 낫은 창, 이도류는 쌍검, 술사는 대검이에요. 무기 모양은 바꿔도 능력치가 그대로예요.':'홍련은 머리·의상·성별이 정해진 외형이에요.'} 다른 스타일을 고르면 쓰던 모습으로 돌아가요.</div></div></div></div>`;}
-  if(spr){const a=lookH.indexOf('<div><div>')+9,b=lookH.indexOf('<div class="sub">스타일</div>'),b0=lookH.lastIndexOf('<div',b-1),c=lookH.indexOf('<div class="sub">종족 모습</div>'),c0=lookH.lastIndexOf('<div',c-1);lookH=lookH.slice(0,a)+`<div class="sub" style="line-height:1.6;margin-bottom:6px">직업별 새 일러스트 외형이에요.<br>후드·전투복·제복·무협복은 모두 새 일러스트로 보이고, <b>교복·🌹 홍련·🌌 성좌 기사</b>를 고르면 머리색·의상·종족을 꾸밀 수 있어요.</div>`+lookH.slice(b0,c0)+`<div class="sub" style="line-height:1.6;margin-top:6px">지금은 직업별 새 일러스트로 보여요 · 미리보기를 터치하면 베기</div></div></div></div>`;}
+  const hg5=hongOn(),sk5=is3S(S.look.style)&&!!ART.chr,spr=charImgOn()&&!hg5;let lookH=`<div class="card"><b>외형</b><div class="pvw"><canvas id="lookPrev" data-act="lookjoy"></canvas>${!hg5&&(sk5||!spr&&(S.opt.c3d!==false&&R3.ok))?`<button class="btn sm pvz" data-act="lookzoom">${R3.zoom?'전신 보기':'얼굴 확대'}</button>`:''}${sk5?`<span class="pvh">터치하면 ${['쌍검','쌍검','창','대검'][wpOf()]} 베기</span>`:spr?'<span class="pvh">터치하면 베기 · 남/여를 바꾸면 그림도 바로 바뀌어요</span>':S.opt.c3d!==false&&R3.ok?'<span class="pvh">터치하면 반응해요</span>':''}</div><div><div>${sk5?'<!--':''}${swr('hair','머리색')}${swr('outfit',['후드 색','의상',S.look.sex?'넥타이·바지 색':'리본·치마 색','옷 색','교복 색'][S.look.style||0])}${swr('eye','눈 색')}<div style="margin:6px 0 2px"><div class="sub">성별</div><div class="g2" style="margin-top:4px">${['여자','남자'].map((n,i)=>`<button class="btn ${(S.look.sex||0)===i?'on':''}" data-act="look" data-k="sex" data-i="${i}">${['👧','👦'][i]} ${n}</button>`).join('')}</div></div><div style="margin:6px 0 2px"><div class="sub">헤어</div><div class="g3" style="margin-top:4px">${(S.look.sex?HS_M:HS_F).map((n,i)=>`<button class="btn ${(S.look.hs||0)===i?'on':''}" data-act="look" data-k="hs" data-i="${i}">${n}</button>`).join('')}</div></div><div style="margin:6px 0 2px"><div class="sub">스타일</div><div class="g3" style="margin-top:4px">${['후드','전투복','제복','무협복','교복','🌹 홍련','🌌 성좌 기사'].map((n,i)=>i>4&&!ART.chr?'':i===4&&!S.cos.kyo?`<button class="btn" data-act="coskyo">🔒 교복<small>${fmt(KYO_COST)}G</small></button>`:`<button class="btn ${(S.look.style||0)===i?'on':''}" data-act="look" data-k="style" data-i="${i}">${n}</button>`).join('')}</div></div><div style="margin:6px 0 2px"><div class="sub">종족 모습</div><div class="g3" style="margin-top:4px">${['반수인','수인','인간'].map((n,i)=>`<button class="btn ${(S.look.face||0)===i?'on':''}" data-act="look" data-k="face" data-i="${i}">${n}<small>${['고양이 귀','고양이 얼굴','귀·꼬리 없음'][i]}</small></button>`).join('')}</div></div></div></div></div>`;
+  if(sk5){const a=lookH.indexOf('<!--'),b=lookH.indexOf('<div class="sub">스타일</div>'),b0=lookH.lastIndexOf('<div',b-1),c=lookH.indexOf('<div class="sub">종족 모습</div>'),c0=lookH.lastIndexOf('<div',c-1);lookH=lookH.slice(0,a)+lookH.slice(b0,c0)+(S.look.style===6?`<div style="margin:8px 0 2px"><div class="sub">무기</div><div class="g4" style="margin-top:4px">${[['자동',0],['⚔️ 쌍검',1],['🔱 창',2],['🗡️ 대검',3]].map(([n,i])=>`<button class="btn ${(S.look.wp|0)===i?'on':''}" data-act="look" data-k="wp" data-i="${i}">${n}</button>`).join('')}</div></div>`:'')+`<div class="sub" style="line-height:1.6;margin-top:6px">${S.look.style===6?'성좌 기사는 직업에 맞는 무기를 들어요. 사신 낫은 창, 이도류는 쌍검, 술사는 대검이에요. 무기 모양은 바꿔도 능력치가 그대로예요.':'홍련은 붉은 쌍검과 검은 드레스의 전용 일러스트로 보여요(장미 꽃잎 연출).' } 다른 스타일을 고르면 쓰던 모습으로 돌아가요.</div></div></div></div>`;}
+  if(spr){const a=lookH.indexOf('<div><div>')+9,b=lookH.indexOf('<div class="sub">스타일</div>'),b0=lookH.lastIndexOf('<div',b-1),c=lookH.indexOf('<div class="sub">종족 모습</div>'),c0=lookH.lastIndexOf('<div',c-1),x0=lookH.indexOf('<div style="margin:6px 0 2px"><div class="sub">성별</div>'),x1=lookH.indexOf('<div style="margin:6px 0 2px"><div class="sub">헤어</div>'),sxB=x1>x0?lookH.slice(x0,x1):'';lookH=lookH.slice(0,a)+`<div class="sub" style="line-height:1.6;margin-bottom:6px">직업별 새 일러스트 외형이에요.<br>남/여를 고르면 성별에 맞는 일러스트로 바로 바뀌어요. <b>교복·🌹 홍련·🌌 성좌 기사</b>를 고르면 머리색·의상·종족을 꾸밀 수 있어요.</div>`+sxB+lookH.slice(b0,c0)+`<div class="sub" style="line-height:1.6;margin-top:6px">지금은 직업별 새 일러스트로 보여요 · 미리보기를 터치하면 베기</div></div></div></div>`;}
 
   h=h.replace('<div class="card"><div class="row"><b>능력치</b>',()=>clsH+lookH+'<div class="card"><div class="row"><b>능력치</b>');
   const D=[['공격 피해',`${P.minD} - ${P.maxD}`],['초당 피해',P.dps.toFixed(1)],['치명타 확률',P.crit.toFixed(1)+'%'],['치명타 피해',Math.round(P.critDmg)+'%'],['공격 속도',P.aspd.toFixed(2)+'/초'],['생명력',fmt(P.maxHp)],['마나',fmt(P.maxMp)],['방어력',fmt(P.def)],['피해 감소',(P.def/(P.def+40+S.floor*16)*100).toFixed(1)+'%'],['회피',P.dodge.toFixed(1)+'%'],['이동 속도',Math.round(P.ms/1.5)+'%'],['생명력 흡수',P.ll+'%'],['경험치',`+${Math.round((P.xpM-1)*100)}%`],['아이템 발견',`+${Math.round(P.mf)}%`],['골드 획득',`+${Math.round((P.goldM-1)*100)}%`],['드래곤 공격력',`+${Math.round((P.petM-1)*100)}%`]];
@@ -4076,6 +4080,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.23-11',d:'2026.12.23',t:'🌹 홍련 새 일러스트 + [캐릭터]→외형 남/여 전환',s:'「홍련」이 붉은 쌍검과 검은 드레스의 전용 일러스트로 다듬어졌어요. 새 일러스트 모드에서도 [캐릭터] → 외형에서 남/여를 바로 바꿀 수 있어요.',L:[
+    ['🌹 홍련 새 일러스트',['참조 영상의 홍련 모습(긴 분홍빛 머리·엘프 귀·검은 코르셋 드레스·붉은 쌍검)을 직업 캐릭터와 같은 화풍의 semi-SD 일러스트로 만들었어요.','대기 숨쉬기·걷기 바운스·공격 대시와 쌍검 베기 궤적·피격 번짐·좌우 반전에 붉은 장미 꽃잎 연출이 함께 돌아요.','그림을 불러오는 동안이나 못 불러오면 기존 홍련 3D 모델로 그대로 보여요.']],
+    ['🧑‍🤝‍🧑 외형 화면 남/여 전환',['새 일러스트 모드에서도 [캐릭터] → 외형에서 남/여 버튼이 보이고, 누르면 미리보기 그림이 바로 바뀌어요.']]]},
   {v:'2026.12.23-10',d:'2026.12.23',t:'직업별 남/여 선택 + 난이도·수치 추천 밸런스',s:'캐릭터를 만들 때나 [캐릭터] → 외형에서 직업마다 남/여를 고를 수 있고, 고른 성별의 일러스트로 바로 바뀌어요. 난이도 배율·층별 성장·직업 수치·신규 몬스터 특성·보상·레벨 곡선을 추천 조합으로 다시 맞췄어요.',L:[
     ['🧑‍🤝‍🧑 직업별 남/여 선택',['사신 낫·그림자 이도류·빙결 술사·뇌전 술사 모두 남/여 일러스트가 따로 있어요 (4직업 × 2 = 8장).','캐릭터 만들기 화면에서 성별을 바꾸면 미리보기·캐릭터 선택 슬롯·[캐릭터] → 외형 미리보기·전투 모습까지 고른 성별로 바뀌어요.','기존 저장의 성별 설정을 그대로 써서 이어하기에는 영향이 없어요. 교복·🌹 홍련·🌌 성좌 기사는 예전 그대로예요.']],
     ['⚖️ 난이도·수치 추천 밸런스',['나이트메어(몬스터 생명력 ×1.28 · 공격력 ×1.18)와 헬(×1.62 · ×1.38)의 체감 난이도가 한 번에 튀지 않게 다듬었어요. 보상은 나이트메어 경험치·골드 ×1.55, 헬 ×2.3으로 올렸어요.','깊은 헬 층에서 몬스터 공격력이 너무 빨리 커지던 문제를 고쳐 후반에도 몇 대 버틸 수 있게 됐어요. 정예·보스 체력 배율도 조금 낮춰 전투 시간이 짧아졌어요.','신규 몬스터 6종에 개성을 넣었어요: 잿빛 가고일은 단단하고 공격이 약한 편, 영혼 등불지기는 체력이 낮은 대신 경험치 ×1.35, 혈염 기사는 정예급 체력, 용암 골램은 느리지만 체력이 매우 높음, 심연의 미믹은 경험치 ×1.4 · 골드 ×2.4 · 아이템 발견 보너스가 붙은 보물 몬스터예요.','사신 낫·그림자 이도류·빙결 술사·뇌전 술사의 공격력·공격 속도·생존력을 서로 비슷한 선으로 맞췄어요(이도류는 근접 단일 화력이 조금 더 높음).','레벨업 필요 경험치 곡선을 완만하게 하고 Lv.10 미만은 비용을 20% 할인해 초반 Lv.1 → 10이 빨라졌어요. Lv.40 미만은 8% 할인돼요.']]]},
@@ -5049,7 +5056,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.23-10';let UPD=null;
+const BUILD='2026.12.23-11';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
