@@ -4600,7 +4600,7 @@ function slotScreen(){const tb=$('#tbtns');tb.classList.add('wide');$('#title').
   const draw=()=>{let h=`<div class="cre sc"><div class="sc-head"><b>캐릭터 선택</b><span class="sub">캐릭터는 ${NSLOT}개까지 만들 수 있어요 · 카드를 누르면 바로 플레이해요</span></div><div class="slot-grid">`;
     for(let i=0;i<NSLOT;i++){const s=ACC.slots[i];
       if(s){const cls=CLS[s.cls]||CLS.scy,cost=costOf(s.look&&s.look.style),sp=costSprite(s.cls,((s.look&&s.look.sex)|0),s.look?s.look.style:0),src=sp?CIMG_SRC[sp.key]:'',ac=(CIMG_META[s.cls]||CIMG_META.scy).c[0],pw=slotPower(s);
-        h+=`<div class="sc-card${ACC.cur===i?' on':''}" data-s="play" data-i="${i}" style="--ac:${ac}"><div class="sc-port">${src?`<img src="${src}" alt="" draggable="false">`:`<span class="sc-big">${cls.ic}</span>`}<span class="sc-em">${cls.ic}</span><span class="sc-cost">${cost.ic} ${cost.n}</span><span class="sc-lv">Lv.${s.lv}</span></div><div class="sc-name">${esc(titleFor(s))}</div><div class="sc-sub">${cls.n}${s.rebirth?` · 환생 ${s.rebirth}`:''}</div><div class="sc-sum"><span>⚔ ${fmt(pw)}</span><span>${gpTxt(gpOf(s))}</span></div><div class="sc-btns"><button class="btn sm gold" data-s="play" data-i="${i}">▶ 플레이</button><button class="btn sm red" data-s="del" data-i="${i}">${armed===i?'한 번 더':'삭제'}</button></div></div>`;
+        h+=`<div class="sc-card${ACC.cur===i?' on':''}" data-s="play" data-i="${i}" style="--ac:${ac}"><div class="sc-port">${src?`<img src="${src}" alt="" draggable="false">`:`<span class="sc-big">${cls.ic}</span>`}<span class="sc-em">${cls.ic}</span><span class="sc-cost">${cost.ic} ${cost.n}</span><span class="sc-lv">Lv.${s.lv}</span></div><div class="sc-name">${esc(titleFor(s))}</div><div class="sc-sub">${CLS_ROLE[s.cls]||cls.n}${s.rebirth?` · 환생 ${s.rebirth}`:''}</div><div class="sc-sum"><span>⚔ ${fmt(pw)}</span><span>${gpTxt(gpOf(s))}</span></div><div class="sc-btns"><button class="btn sm gold" data-s="play" data-i="${i}">▶ 플레이</button><button class="btn sm red" data-s="del" data-i="${i}">${armed===i?'한 번 더':'삭제'}</button></div></div>`;
       }else{
         h+=`<div class="sc-card empty" data-s="new" data-i="${i}"><div class="sc-port"><span class="sc-plus">＋</span></div><div class="sc-name">빈 슬롯 ${i+1}</div><div class="sc-sub">새 캐릭터 만들기</div></div>`;
       }}
@@ -5239,7 +5239,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 .cls-role{font-size:11px;color:#b5a6cc}
 .cls-bars{display:flex;flex-direction:column;gap:3px;margin-top:2px}
 .cb-row{display:flex;align-items:center;gap:5px;font-size:10px;color:#a99cba}
-.cb-row em{font-style:normal;width:24px;flex:none;font-weight:700}
+.cb-row em{font-style:normal;width:31px;flex:none;font-weight:700;white-space:nowrap}
 .cb-row i{flex:1;height:5px;border-radius:3px;background:#120c1a;overflow:hidden;display:block}
 .cb-row u{display:block;height:100%;border-radius:3px;text-decoration:none}
 .cost-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:4px}
@@ -5263,6 +5263,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 .cr-note{line-height:1.6;margin:8px 0 0}
 .sex-seg{margin-top:4px}
 .sex-seg .btn{min-height:40px;font-size:13.5px}
+#title.cr #tGo{position:sticky;bottom:calc(env(safe-area-inset-bottom) + 6px);z-index:3;box-shadow:0 4px 14px rgba(0,0,0,.65)}
 @media (max-width:374px){.sc-port{height:112px}.sc-port img{max-height:108px}.cost-pic{height:60px}.cost-pic img{max-height:58px}.cost-grid{gap:5px}}
 @media (orientation:landscape) and (max-height:500px){
   .slot-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
