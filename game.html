@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.24-3' -->
+<!-- const BUILD='2026.12.24-4' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -4594,6 +4594,8 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.24-4',d:'2026.12.24',t:'⚖️ 대전 직업 밸런스 재조정',s:'레이드·전설 장비를 갖춘 구간까지 대전 승률이 네 직업 비슷하게 나오도록 대전 보정값을 다시 맞췄어요. 몬스터 사냥과 스킬 위력은 그대로예요.',L:[
+    ['⚖️ 대전 밸런스 재조정',['레이드 장비와 전설 장비를 착용한 구간에서 앞서던 직업과 뒤처지던 직업의 차이를 줄였어요.','Lv.20~99 전 구간의 대전 승률을 다시 맞췄어요. 몬스터 사냥 · 스킬 피해 · 장비 능력치는 변하지 않아요.']]]},
   {v:'2026.12.24-3',d:'2026.12.24',t:'🎭 신규 코스튬 3종 · 속성 레이드 갑주 · 오라 색조',s:'서리 마도·황혼 암살자·심연의 지배자 코스튬과 물·대지·바람 레이드 4세트 갑주가 추가됐어요. 오라 색조 5종으로 캐릭터 기운을 바꿀 수 있어요. 모두 순수 외형이라 능력치는 변하지 않아요.',L:[
     ['🎭 신규 전신 코스튬 3종',['❄️ 서리 마도(골드 8,000G) · 🗡️ 황혼 암살자(골드 15,000G) · 👑 심연의 지배자(영혼석 💎 30)가 [캐릭터] → 외형에 추가됐어요.','각 코스튬은 남녀 외형이 따로 있고, [캐릭터] → 외형에서 미리 보고 제작할 수 있어요. 제작 전 확인 창에서 비용을 한 번 더 보여 줘요.']],
     ['💧🌍🌪️ 속성별 레이드 4세트 갑주',['물·대지·바람 레이드 장비를 4부위 모두 착용하면 그 속성 전용 갑주로 보여요. 화염은 기존 용기사 갑주 그대로예요.','[캐릭터] → 외형의 레이드 4세트 외형에서 속성별 착용 현황과 자동 적용을 켜고 끌 수 있어요.']],
@@ -4647,7 +4649,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=16;
+const PATCH_V=17;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5368,7 +5370,8 @@ function tabOnline(){
 /* ---------- 대전 (비동기 PvP: 친구가 저장해 둔 캐릭터와 자동 전투) ---------- */
 const AR_TIX=10,AR_K=32,AR_T=40,AR_TTK=14,AR_FAN=2.8;
 /* PR #10: PR #9에서 누락된 AR_CF를 실제 스탯 모델로 재튜닝 반영 + Lv.99 전용 컬럼 추가 */
-const AR_LV=[20,27,35,42,50,57,65,72,80,90,99],AR_CF={"scy":[0.847,0.845,0.847,0.872,0.862,0.892,0.863,0.895,0.904,0.882,0.878],"dua":[1.122,1.079,1.081,1.012,1.02,0.986,0.968,0.94,0.942,0.915,1.158],"ice":[0.976,1.024,0.996,1.021,1.06,1.042,1.077,1.096,1.047,1.075,0.895],"thu":[1.078,1.071,1.096,1.11,1.074,1.091,1.113,1.084,1.121,1.153,1.099]},arCF=f=>{const c=AR_CF[f.cls]||AR_CF.scy,L=f.lv;if(L<=AR_LV[0])return c[0];for(let i=1;i<AR_LV.length;i++)if(L<=AR_LV[i]){const t=(L-AR_LV[i-1])/(AR_LV[i]-AR_LV[i-1]);return Math.exp(Math.log(c[i-1])*(1-t)+Math.log(c[i])*t);}return c[c.length-1];};
+/* PR #24: PR #12/#17(레이드·전설 LUK/DEX, 4속성 특화) 이후 실제 game.html arSim 재실측으로 재조정 — Lv.20~90 희귀 장비 기준 + Lv.99 전설 티어·레이드 4세트(화염·물·대지·바람) 균형 */
+const AR_LV=[20,27,35,42,50,57,65,72,80,90,99],AR_CF={"scy":[0.842,0.84,0.843,0.867,0.858,0.885,0.858,0.889,0.9,0.878,0.922],"dua":[1.103,1.058,1.053,0.987,0.995,0.961,0.94,0.915,0.913,0.887,1.187],"ice":[0.975,1.022,0.997,1.021,1.057,1.044,1.079,1.098,1.049,1.076,0.94],"thu":[1.104,1.102,1.129,1.144,1.11,1.126,1.15,1.122,1.159,1.193,1.099]},arCF=f=>{const c=AR_CF[f.cls]||AR_CF.scy,L=f.lv;if(L<=AR_LV[0])return c[0];for(let i=1;i<AR_LV.length;i++)if(L<=AR_LV[i]){const t=(L-AR_LV[i-1])/(AR_LV[i]-AR_LV[i-1]);return Math.exp(Math.log(c[i-1])*(1-t)+Math.log(c[i])*t);}return c[c.length-1];};
 const AR_SKL={scy:{n:2,m:1.45,k:'reap'},dua:{n:3,m:.95,k:'spin'},ice:{n:1,m:3,k:'ice'},thu:{n:3,m:1,k:'thunder'},as:{n:1,m:AR_FAN,fc:1,k:'fan',nm:'그림자 부채!'},ds:{n:3,m:.95,k:'spin',nm:'회전 베기!'},war:{n:1,m:2.9,k:'quake',nm:'지진 파동!'},mage:{n:1,m:3.1,k:'fire',nm:'화염구!'},arch:{n:4,m:.75,k:'multi',nm:'다발 사격!'}};
 const AR={on:false,list:null,loading:false,err:'',fight:null,def:[]};
 const arDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
@@ -5588,7 +5591,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.24-3';let UPD=null;
+const BUILD='2026.12.24-4';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
