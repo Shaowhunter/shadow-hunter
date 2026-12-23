@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.23-17' -->
+<!-- const BUILD='2026.12.23-18' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -333,7 +333,7 @@ const BASE_NAMES={
   amulet:['나무 부적','은 목걸이','비취 목걸이','흑요석 부적','심연의 목걸이']};
 const DEF_MUL={helm:1,armor:1.7,gloves:.7,boots:.7};
 const RAR=[{n:'일반',c:'#d6d6d6',v:1},{n:'마법',c:'#7b93ff',v:2.5},{n:'희귀',c:'#ffd447',v:6},{n:'세트',c:'#38e070',v:15},{n:'유니크',c:'#d9a256',v:20},{n:'전설',c:'#ff5a3a',v:32}];
-const STAT_LBL={atk:['공격력',''],atkPct:['공격력','%'],crit:['치명타 확률','%'],critDmg:['치명타 피해','%'],aspd:['공격 속도','%'],hp:['생명력',''],hpPct:['생명력','%'],def:['방어력',''],ms:['이동 속도','%'],ll:['생명력 흡수','%'],str:['힘',''],dex:['민첩',''],vit:['활력',''],ene:['마력',''],mf:['아이템 발견','%'],gold:['골드 획득','%'],xp:['경험치','%'],petAtk:['드래곤 공격력','%'],petHp:['드래곤 생명력','%'],dodge:['회피','%']};
+const STAT_LBL={atk:['공격력',''],atkPct:['공격력','%'],crit:['치명타 확률','%'],critDmg:['치명타 피해','%'],aspd:['공격 속도','%'],hp:['생명력',''],hpPct:['생명력','%'],def:['방어력',''],ms:['이동 속도','%'],ll:['생명력 흡수','%'],str:['힘',''],dex:['민첩',''],vit:['활력',''],ene:['지능',''],luk:['행운',''],mf:['아이템 발견','%'],gold:['골드 획득','%'],xp:['경험치','%'],petAtk:['드래곤 공격력','%'],petHp:['드래곤 생명력','%'],dodge:['회피','%']};
 const AFX=[
   {k:'atk',s:'weapon,gloves,ring,amulet',f:l=>[1+l*.3,3+l*.8]},
   {k:'atkPct',s:'weapon,amulet,gloves',f:l=>[5,10+l*1.2]},
@@ -351,9 +351,10 @@ const AFX=[
   {k:'gold',s:'ring,amulet,gloves,boots',f:l=>[10,30+l*2]},
   {k:'xp',s:'amulet,helm,ring',f:l=>[2,6+l*.3]},
   {k:'ene',s:'all',f:l=>[1,3+l*.45]},
+  {k:'luk',s:'all',f:l=>[1,3+l*.45]},
   {k:'petAtk',s:'amulet,ring,gloves,helm',f:l=>[5,15+l]},
   {k:'dodge',s:'boots,armor',f:l=>[1,4]}];
-const ADJ={atk:'날카로운',atkPct:'잔혹한',crit:'치명적인',critDmg:'처형자의',aspd:'신속한',hp:'건강한',def:'견고한',ms:'날렵한',ll:'흡혈의',str:'강인한',dex:'민첩한',ene:'신비로운',vit:'활기찬',mf:'행운의',gold:'탐욕의',xp:'현자의',petAtk:'조련사의',dodge:'환영의'};
+const ADJ={atk:'날카로운',atkPct:'잔혹한',crit:'치명적인',critDmg:'처형자의',aspd:'신속한',hp:'건강한',def:'견고한',ms:'날렵한',ll:'흡혈의',str:'강인한',dex:'민첩한',ene:'신비로운',luk:'행운의',vit:'활기찬',mf:'행운의',gold:'탐욕의',xp:'현자의',petAtk:'조련사의',dodge:'환영의'};
 const RW1=['피의','폭풍','어둠의','망자의','서리','독사의','광기의','달빛','재앙의','유령','핏빛','침묵의'];
 const RW2={weapon:['송곳니','발톱','가시','칼날','독침'],helm:['왕관','가면','두건','면갑'],armor:['외피','장막','갑주','망토'],gloves:['손아귀','주먹','손길','악력'],boots:['걸음','질주','발굽','도약'],ring:['고리','인장','매듭','눈동자'],amulet:['부적','심장','눈','징표']};
 const UNIQ=[
@@ -536,10 +537,11 @@ const SKILLS_THU=[
 for(const A of[SKILLS_SCY,SKILLS_DUA,SKILLS_ICE,SKILLS_THU])Object.assign(SKM,Object.fromEntries(A.map(s=>[s.k,s])));
 Object.assign(SK_SHORT,{reap:'일격',harvest:'수확',grasp:'손아귀',reaper:'강림',phantom:'난무',frost:'서리 창',chain:'연쇄',storm:'뇌우',clap:'천둥',overload:'과부하',aegis:'보호막'});
 const BASE={sw:{n:'그림자 검사',ic:'🗡️'},so:{n:'그림자 술사',ic:'🔮'}};
-const CLS={scy:{base:'sw',n:'사신 낫',ic:'🌙',d:'힘 · 영혼 흡수·속박·화려한 광역기',first:'reap',rng:0,hpM:1.18,defM:1.18,dmgM:1.16,asM:.92,wpn:'scythe',pre:'str'},
-  dua:{base:'sw',n:'그림자 이도류',ic:'⚔️',d:'민첩 · 그림자 치명타·둔화',first:'gale',rng:0,hpM:1.12,defM:1.10,dmgM:1.12,asM:1.12,wpn:'ds',pre:'dex'},
-  ice:{base:'so',n:'빙결 술사',ic:'❄️',d:'원거리 · 둔화·빙결',first:'frost',rng:240,hpM:1.06,defM:1,dmgM:1.12,asM:.96,wpn:'staff',pre:'mag'},
-  thu:{base:'so',n:'뇌전 술사',ic:'⚡',d:'원거리 · 기절·연쇄 번개',first:'chain',rng:240,hpM:1.02,defM:1,dmgM:1.06,asM:1,wpn:'staff',pre:'mag'}};
+/* 2026.12.23-18 PR #9: 직업별 고유 주 스탯 — scy=힘(STR) · dua=민첩(DEX) · ice=지능(INT) · thu=행운(LUK), 활력(VIT)은 공통 보조 */
+const CLS={scy:{base:'sw',n:'사신 낫',ic:'🌙',d:'힘(STR) 주 스탯 · 영혼 흡수·속박·화려한 광역기',stat:'str',statN:'힘(STR)',first:'reap',rng:0,hpM:1.18,defM:1.18,dmgM:1.06,asM:.92,wpn:'scythe',pre:'scy',bars:[82,95,46,30]},
+  dua:{base:'sw',n:'그림자 이도류',ic:'⚔️',d:'민첩(DEX) 주 스탯 · 그림자 치명타·둔화',stat:'dex',statN:'민첩(DEX)',first:'gale',rng:0,hpM:1.26,defM:1.14,dmgM:.95,asM:1.12,wpn:'ds',pre:'dua',bars:[88,74,92,30]},
+  ice:{base:'so',n:'빙결 술사',ic:'❄️',d:'지능(INT) 주 스탯 · 원거리 둔화·빙결',stat:'ene',statN:'지능(INT)',first:'frost',rng:240,hpM:1.19,defM:1.06,dmgM:.92,asM:.96,wpn:'staff',pre:'ice',bars:[80,58,52,100]},
+  thu:{base:'so',n:'뇌전 술사',ic:'⚡',d:'행운(LUK) 주 스탯 · 원거리 기절·연쇄 번개',stat:'luk',statN:'행운(LUK)',first:'chain',rng:240,hpM:1.38,defM:1.06,dmgM:1.09,asM:1,wpn:'staff',pre:'thu',bars:[82,55,60,100]}};
 const CLS_SK={scy:SKILLS_SCY,dua:SKILLS_DUA,ice:SKILLS_ICE,thu:SKILLS_THU},
   CLS_T={scy:['사신 낫꾼','영혼 수확자','망령의 낫','심연의 수확자','명계의 집행자','명계의 사신'],dua:['그림자 이도류','쌍월의 검객','밤의 쌍검','망령 쌍검사','심연의 쌍검','그림자 검성'],
     ice:['빙결 술사','서리 술사','혹한의 술사','망령 빙결사','심연의 빙결사','영겁의 빙제'],thu:['뇌전 술사','번개 술사','폭풍의 술사','망령 뇌전사','심연의 뇌전사','천뢰의 군주']};
@@ -641,11 +643,11 @@ const diffLv=d=>DIFF[d].lv|0;
 function fixDiffLv(){let d=S.diff;while(d>0&&S.lv<diffLv(d))d--;if(d===S.diff)return false;syncDg();S.diff=d;const g=S.dg[d]||{f:1,m:1};S.floor=g.f;S.maxFloor=g.m;return true;}
 function setDiff(d){if(d===S.diff||d>S.dUnl||modeBlock())return;if(S.lv<diffLv(d)){toast(`🔒 ${DIFF[d].n}은(는) Lv.${diffLv(d)}부터 들어갈 수 있어요`,'#ff9a9a');return;}RETR=null;syncDg();S.diff=d;const g=S.dg[d]||{f:1,m:1};S.floor=g.f;S.maxFloor=g.m;travel=S.floor;genFloor();saveGame();toast(`${DIFF[d].ic} ${DIFF[d].n} · 지하 ${S.floor}층 · ${G.th.n}`,DIFF[d].c,true);}
 let memStore=null;
-function newSave(){return{v:1,sv:SV,nid:2,lv:1,xp:0,statPts:0,skillPts:0,stats:{str:5,dex:10,vit:8,ene:5},
+function newSave(){return{v:1,sv:SV,nid:2,lv:1,xp:0,statPts:0,skillPts:0,stats:{str:5,dex:10,vit:8,ene:5,luk:5},statVer:2,statFree:0,
   skills:Object.assign(ALL_SK(),{reap:1}),cls:'scy',ss:SEASON,gold:30,potions:5,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:0,hs:3,sex:0},cos:{},soul:0,frag:0,q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
   equip:{weapon:{id:1,slot:'weapon',name:'낡은 카타르',r:0,ilvl:1,minD:5,maxD:10,st:{},icon:'🗡️'},helm:null,armor:null,gloves:null,boots:null,ring:null,amulet:null},
   inv:[],pets:[],activePet:0,sup:[],dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},
-  opt:{ra:[1,2,0,0,0,0],mini:true,autoNext:true,autoStat:true,preset:'str',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true,fx:true},auto:false,kills:0,tut:0};}
+  opt:{ra:[1,2,0,0,0,0],mini:true,autoNext:true,autoStat:true,preset:'scy',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true,fx:true},auto:false,kills:0,tut:0};}
 function saveGame(){if(!S)return;S.savedAt=Date.now();if(!ACC)ACC=newAcct();ACC.slots[ACC.cur]=S;persistAcct();ACC.savedAt=S.savedAt;cloudMarkDirty();}
 function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)return null;const d=newSave(),s=Object.assign(d,o);
   // [SV2] 세이브 스키마 v2: 예전 시즌(ss) 값이 달라도 기록을 지우지 않고 지금 시즌으로 안전하게 옮겨요 (캐릭터·레벨·의상·장비·드래곤 보존)
@@ -654,6 +656,8 @@ function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if
   s.opt=Object.assign(newSave().opt,o.opt||{});if(!Array.isArray(s.opt.ra)||s.opt.ra.length<6)s.opt.ra=[1,2,0,0,0,0];
   s.look=Object.assign({hair:0,outfit:0,eye:0,face:0,style:0,hs:0,sex:0},o.look||{});if(!s.look.sex&&s.look.hs>3)s.look.hs=0;s.cos=Object.assign({},o.cos||{});s.look.style=costNorm(s.look.style);if(s.look.style===4&&!s.cos.kyo)s.look.style=0;
   s.cls=CLS[o.cls]?o.cls:'scy';s.rbUp=Object.assign(newSave().rbUp,o.rbUp||{});s.soul=o.soul||0;s.frag=o.frag||0;s.st=Object.assign({},o.st||{});s.dgot=Object.assign({},o.dgot||{});
+  // [PR9] 능력치 스키마: 기존 키(str·dex·vit·ene)는 그대로 두고 새 주 스탯 행운(luk)만 보충해요. 예전 모델로 찍은 포인트가 있으면 한 번 무료 초기화 티켓을 드려요.
+  {const SB={str:5,dex:10,vit:8,ene:5,luk:5},os=o.stats&&typeof o.stats==='object'?o.stats:null,ns={};let inv=0;for(const k in SB){const v=os?+os[k]:NaN,c=isFinite(v)?clamp(Math.round(v),0,100000):SB[k];ns[k]=c;inv+=Math.max(0,c-SB[k]);}s.stats=ns;if((o.statVer|0)<2){s.statVer=2;if(inv>0)s.statFree=1;}}
   s.q=Object.assign({day:'',daily:[],dbonus:0,main:0,ach:{}},o.q||{});s.q.ach=Object.assign({},s.q.ach||{});s.rebirth=clamp(s.rebirth|0,0,RB_MAX);{const g=o.pg||{};s.pg={lv:Math.max(0,g.lv|0),xp:Math.max(0,+g.xp||0),pts:Math.max(0,g.pts|0),a:{}};for(const c of PG_C)s.pg.a[c.k]=clamp((g.a||{})[c.k]|0,0,c.max);}
   s.pets=(Array.isArray(o.pets)?o.pets:[]).map(cleanDragon).filter(Boolean);if(!s.pets.some(p=>p.id===s.activePet))s.activePet=s.pets[0]?s.pets[0].id:0;if(Array.isArray(o.sup))supClean(s);else supAuto(s);
   s.diff=clamp(s.diff|0,0,2);s.dUnl=clamp(s.dUnl|0,0,2);if(s.diff>s.dUnl)s.diff=s.dUnl;s.dg=[0,1,2].map(d=>{const g=(o.dg||[])[d]||{};return{f:Math.max(1,g.f|0),m:Math.max(1,g.m|0)};});s.dg[s.diff]={f:s.floor,m:s.maxFloor};s.best=[0,1,2].map(d=>Math.max(1,((o.best||[])[d])|0,s.dg[d].m));s.deep=Math.max(0,o.deep|0);s.hw={w:Math.max(0,(o.hw&&o.hw.w)|0),f:Math.max(0,(o.hw&&o.hw.f)|0)};
@@ -691,17 +695,20 @@ function calc(){
     if(it.set)sc[it.set]=(sc[it.set]||0)+1;}
   for(const id in sc){const L=setL(id);SETS[id].bonus.forEach(([n,f])=>{if(sc[id]>=n){const st=f(L);for(const k in st)add(k,st[k]);}});}
   const g=k=>a[k]||0,sk=S.skills,rb=S.rbUp,pa=k=>(S.pg&&S.pg.a&&S.pg.a[k])|0;
-  const str=S.stats.str+g('str'),dex=S.stats.dex+g('dex'),vit=S.stats.vit+g('vit'),ene=S.stats.ene+g('ene');
+  const str=S.stats.str+g('str'),dex=S.stats.dex+g('dex'),vit=S.stats.vit+g('vit'),ene=S.stats.ene+g('ene'),luk=(S.stats.luk||0)+g('luk');
   const flat=3+S.lv*.8+g('atk');
-  const ds=S.cls==='dua',C=clsD(),mag=C.base==='so',prim=mag?ene:str,sv=k=>sk[k]||0,mult=(1+prim*.01+g('atkPct')/100+(sv('dmast')+sv('wmast')+sv('arcane')+sv('bmast'))*.04)*(1+rb.atk*.05)*C.dmgM*(1+pa('atk')*.01);
-  P={str,dex,vit,ene,add:a,sets:sc,
+  const ds=S.cls==='dua',C=clsD(),cl=S.cls,sv=k=>sk[k]||0;
+  // PR #9 직업별 고유 주 스탯: 주 스탯 1pt가 가장 큰 화력 상승(힘1.1%·민첩0.45%·지능1.4%·행운0.5%), 나머지 공격 스탯은 0.2%
+  const dmgStat=(str*(cl==='scy'?1.1:.2)+dex*(cl==='dua'?.45:.2)+ene*(cl==='ice'?1.4:.2)+luk*(cl==='thu'?.5:0))/100;
+  const mult=(1+dmgStat+g('atkPct')/100+(sv('dmast')+sv('wmast')+sv('arcane')+sv('bmast'))*.04)*(1+rb.atk*.05)*C.dmgM*(1+pa('atk')*.01);
+  P={str,dex,vit,ene,luk,add:a,sets:sc,
     minD:Math.round((wmin+flat)*mult),maxD:Math.round((wmax+flat)*mult),
-    crit:Math.min(75,5+dex*.15+g('crit')+sv('crit')*2+sv('ignite')*1.5+sv('eagle')*2),
-    critDmg:150+g('critDmg')+sv('crit')*5+sv('ignite')*6+sv('eagle')*4+pa('cd')*2,
-    aspd:Math.min(4,1.6*(1+dex*.004+g('aspd')/100+pa('as')*.005+sv('speed')*.04+sv('rage')*.02)*C.asM),
-    maxHp:Math.round((60+vit*6+(mag?str*2+ene*2:0)+S.lv*6+g('hp'))*(1+g('hpPct')/100+rb.hp*.05+sv('iron')*.02)*C.hpM*(1+pa('hp')*.01)),
+    crit:Math.min(75,5+dex*.13+luk*(cl==='thu'?.06:.03)+g('crit')+sv('crit')*2+sv('ignite')*1.5+sv('eagle')*2),
+    critDmg:150+g('critDmg')+sv('crit')*5+sv('ignite')*6+sv('eagle')*4+pa('cd')*2+(cl==='scy'?str*.15:0)+(cl==='ice'?ene*.25:0)+luk*(cl==='thu'?.10:.05),
+    aspd:Math.min(4,1.6*(1+dex*.0015+g('aspd')/100+pa('as')*.005+sv('speed')*.04+sv('rage')*.02)*C.asM),
+    maxHp:Math.round((60+vit*6+(cl==='scy'?str*1.5:0)+(cl==='ice'?ene*2:0)+S.lv*6+g('hp'))*(1+g('hpPct')/100+rb.hp*.05+sv('iron')*.02)*C.hpM*(1+pa('hp')*.01)),
     maxMp:Math.round((30+ene*3+S.lv)*(1+sv('manaf')*.06)),
-    def:Math.round((g('def')+dex*.2+(mag?str*.2:0))*C.defM*(1+sv('iron')*.06+(ds?sv('vamp')*.04:0))*(1+pa('def')*.015)),
+    def:Math.round((g('def')+dex*.2+(cl==='scy'?str*.15:0))*C.defM*(1+sv('iron')*.06+(ds?sv('vamp')*.04:0))*(1+pa('def')*.015)),
     ms:Math.min(MS_CAP,150*(1+g('ms')/100+sv('nimble')*.02)*rbMs()),
     ll:Math.min(20,g('ll')+sv('vamp')*.6+sv('rage')*.5),cleave:ds?.3+sv('cleave')*.05:S.cls==='scy'?.45:0,
     dodge:Math.min(40,dex*.06+g('dodge')+sv('nimble')),
@@ -3567,21 +3574,28 @@ function renderMenu(){
   {const C=catOf(tab),dot=on=>on?'<span class="dot"></span>':'';CATL[C[0]]=tab;
     $('#tabs').innerHTML=`<div class="cats">${CATS.map(c=>`<button class="cat${c===C?' on':''}" data-act="cat" data-k="${c[0]}"><i>${c[2]}</i>${c[1]}${dot(c[3].some(x=>dots[x[0]]))}</button>`).join('')}</div>${C[3].length>1?`<div class="subs">${C[3].map(([k,n])=>`<button class="tab${tab===k?' on':''}" data-act="tab" data-k="${k}">${n}${dot(dots[k])}</button>`).join('')}</div>`:''}`;}
   const mb=$('#mbody'),sc=mb.scrollTop;mb.innerHTML=body;mb.scrollTop=sc;}
+function statRows(){
+  const cl=S.cls,pk=clsD().stat,T={str:['힘','STR'],dex:['민첩','DEX'],ene:['지능','INT'],luk:['행운','LUK'],vit:['활력','VIT']};
+  const G={str:'공격력 +0.2%',dex:'치명타 확률 +0.13% · 공격 속도 +0.15% · 회피 +0.06% · 방어력 +0.2',ene:'공격력 +0.2% · 마나 +3 · 마나 회복 +0.08',luk:'치명타 확률 +0.03% · 치명타 피해 +0.05%',vit:'생명력 +6'};
+  const P={scy:{str:'공격력 +1.1% · 치명타 피해 +0.15% · 생명력 +1.5 · 방어력 +0.15'},dua:{dex:'공격력 +0.45% · 치명타 확률 +0.13% · 공격 속도 +0.15% · 회피 +0.06% · 방어력 +0.2'},ice:{ene:'공격력 +1.4% · 치명타 피해 +0.25% · 생명력 +2 · 마나 +3 · 마나 회복 +0.08'},thu:{luk:'공격력 +0.5% · 치명타 확률 +0.06% · 치명타 피해 +0.10%'}};
+  return [pk,'vit','str','dex','ene','luk'].filter((k,i,a)=>a.indexOf(k)===i).map(k=>[k,(k===pk?'★ ':'')+T[k][0]+'('+T[k][1]+')',(P[cl]&&P[cl][k])||G[k]]);}
 function tabChar(){
-  const MG=clsD().base==='so',rows=MG?[['ene','마력','공격력 +1% · 마나 +3 · 마나 회복'],['dex','민첩','치명타·공격 속도·회피·방어'],['vit','활력','생명력 +6'],['str','힘','생명력 +2 · 방어력 +0.2']]:[['str','힘','공격력 +1%'],['dex','민첩','치명타·공격 속도·회피·방어'],['vit','활력','생명력 +6'],['ene','마력','마나 +3 · 마나 회복']];
+  const rows=statRows(),HINT=STAT_HINT[S.cls]||'';
   let h=`<div class="card"><div class="row"><span class="h2" style="color:${rbColor()}">${titleOf()}</span><span>Lv.${S.lv}${S.rebirth?` · 환생 ${S.rebirth}회`:''}</span></div>${pgTier()?`<div class="sub" style="color:${pgCol(pgTier())};font-weight:700">✦ ${PG_TIER[pgTier()-1].n} · 초월 Lv.${S.pg.lv}</div>`:''}
   <div class="bar" style="height:8px"><i style="width:${S.lv>=MAXLV?100:S.xp/need(S.lv)*100}%;background:var(--gold)"></i></div><div class="sub">전투력 <b style="color:var(--gold)">${powerTxt()}</b> · ${S.lv>=MAXLV?`최대 레벨 ${MAXLV}`:`경험치 ${fmt(S.xp)} / ${fmt(need(S.lv))}`} · 처치 ${fmt(S.kills)}</div></div>
   <div class="card"><div class="row"><b>능력치</b>${swBtn('autoStat','자동 분배')}</div>
-  <div class="g2">${Object.entries(PRESETS).filter(([k,p])=>p[clsD().base]).map(([k,p])=>`<button class="btn ${S.opt.preset===k?'on':''}" data-act="preset" data-k="${k}">${p.n}<small>${p.d}</small></button>`).join('')}</div>
-  ${S.opt.autoStat?`<div class="stt">${rows.map(([k,n])=>{const b=P[k]-S.stats[k];return `<div class="bx"><div class="sub">${n}</div><b>${S.stats[k]}${b?`<small class="g" style="font-size:11px"> +${b}</small>`:''}</b></div>`;}).join('')}</div>`:`<div class="sub" style="margin-top:8px">남은 포인트 <b style="color:var(--gold);font-size:15px">${S.statPts}</b> · +1 / +5 버튼으로 직접 찍어 주세요.</div>`}`;
-  if(!S.opt.autoStat)for(const[k,n,d]of rows){const b=P[k]-S.stats[k];h+=`<div class="row"><div><b>${n}</b> ${S.stats[k]}${b?` <span class="g">+${b}</span>`:''}<div class="sub">${d}</div></div>${`<div style="display:flex;gap:6px;flex:none"><button class="btn sm" data-act="stat" data-k="${k}" data-n="1" ${S.statPts?'':'disabled'}>+1</button><button class="btn sm" data-act="stat" data-k="${k}" data-n="5" ${S.statPts>=5?'':'disabled'}>+5</button></div>`}</div>`;}
+  <div class="sub" style="margin:2px 0 6px;line-height:1.55">${CLS[S.cls].ic} <b style="color:var(--gold)">주 스탯: ${CLS[S.cls].statN}</b> — ${HINT}<br>주 스탯에 투자할 때 화력이 가장 크게 올라요. 활력(VIT)은 모든 직업의 생명력을 올리는 공통 보조 스탯이에요.</div>
+  <div class="g2">${Object.entries(PRESETS).filter(([k,p])=>p.c===S.cls).map(([k,p])=>`<button class="btn ${S.opt.preset===k?'on':''}" data-act="preset" data-k="${k}">${p.n}<small>${p.d}</small></button>`).join('')}</div>
+  ${S.opt.autoStat?`<div class="stt" style="grid-template-columns:repeat(5,minmax(0,1fr))">${rows.map(([k,n])=>{const b=P[k]-S.stats[k],isP=k===clsD().stat;return `<div class="bx" style="${isP?'border-color:var(--gold);background:#2a2114':''}"><div class="sub" style="${isP?'color:var(--gold);font-weight:800':''}">${n}</div><b>${S.stats[k]}${b?`<small class="g" style="font-size:11px"> +${b}</small>`:''}</b></div>`;}).join('')}</div>`:`<div class="sub" style="margin-top:8px">남은 포인트 <b style="color:var(--gold);font-size:15px">${S.statPts}</b> · +1 / +5 버튼으로 직접 찍어 주세요.</div>`}`;
+  if(!S.opt.autoStat)for(const[k,n,d]of rows){const b=P[k]-S.stats[k],isP=k===clsD().stat;h+=`<div class="row"${isP?' style="background:#2a2114;border-radius:10px;padding:6px 8px"':''}><div><b${isP?' style="color:var(--gold)"':''}>${n}</b> ${S.stats[k]}${b?` <span class="g">+${b}</span>`:''}<div class="sub">${isP?'주 스탯 — ':''}${d}</div></div>${`<div style="display:flex;gap:6px;flex:none"><button class="btn sm" data-act="stat" data-k="${k}" data-n="1" ${S.statPts?'':'disabled'}>+1</button><button class="btn sm" data-act="stat" data-k="${k}" data-n="5" ${S.statPts>=5?'':'disabled'}>+5</button></div>`}</div>`;}
   h+=S.opt.autoStat?'':`<div class="g2"><button class="btn gold" data-act="autostat" ${S.statPts?'':'disabled'}>성향대로 분배</button><button class="btn" data-act="statreset">초기화</button></div>`;
-  h+=help('stat','능력치 설명',`${rows.map(([k,n,d])=>`<b>${n}</b> ${d}`).join('<br>')}<br>레벨이 오를 때마다 5포인트를 받아요. 성향을 바꾸면 지금까지 찍은 포인트도 그 성향으로 다시 분배돼요.`)+'</div>';
+  h+=help('stat','능력치 설명',`${rows.map(([k,n,d])=>`<b>${n}</b> ${d}`).join('<br>')}<br>레벨이 오를 때마다 5포인트를 받아요. 직업마다 주 스탯(★)이 하나씩 있고, 주 스탯은 다른 스탯보다 화력에 훨씬 크게 기여해요. 활력(VIT)은 생명력을 올리는 공통 보조 스탯이에요.`)+'</div>';
   const cb=CLS[S.cls].base,clsH=`<div class="card"><b>직업 · ${BASE[cb].ic} ${BASE[cb].n}</b><div class="g2">${Object.entries(CLS).filter(([k,c])=>c.base===cb).map(([k,c])=>`<button class="btn ${S.cls===k?'on':confirmKey==='cls:'+k?'gold':''}" data-act="cls" data-k="${k}">${c.ic} ${c.n}<small>${S.cls===k?'지금 직업':confirmKey==='cls:'+k?'한 번 더 누르면 바꿔요':'바꾸기 💎 '+CLS_CHG}</small></button>`).join('')}</div>
     ${help('cls','직업 바꾸기 안내',`${Object.entries(CLS).filter(([k,c])=>c.base===cb).map(([k,c])=>`<b>${c.n}</b> ${c.d}`).join('<br>')}<br>같은 계열 안에서만 바꿀 수 있어요. 바꾸면 스킬 포인트를 모두 돌려받고 새 직업 스킬로 다시 분배해요. 다른 계열은 새 캐릭터로 만들어야 해요.<br>5번째 환생 때 최종 직업 <b style="color:var(--gold)">${CLS_T[S.cls][5]}</b>이(가) 돼요.`)}</div>`;
   const costCard=(c,cls,sx,active,locked)=>{const src=CIMG_SRC[c.id==='basic'?cimgKey(cls,sx):costImgKey(c.id,sx)]||'';const ac=(c.meta||(CIMG_META[cls]||CIMG_META.scy).c)[0];return `<button class="cost${active?' on':''}${locked?' lock':''}" ${locked?'data-act="coskyo"':`data-act="look" data-k="style" data-i="${c.st}"`} style="--ac:${ac}" aria-label="${c.n} 의상"><span class="cost-pic">${src?`<img src="${src}" alt="" draggable="false">`:''}</span><span class="cost-nm">${c.ic} ${c.n}</span><span class="cost-sub">${locked?`🔒 ${fmt(c.cost)}G`:c.tag}</span>${active?'<span class="cost-ck">✓</span>':''}</button>`;};
   const curCost=costOf(S.look.style),lookH=`<div class="card look-card"><div class="row" style="padding:0 0 2px"><b>외형</b><span class="sub">${curCost.ic} ${curCost.n} · ${CLS[S.cls].n}</span></div><div class="pvw"><canvas id="lookPrev" data-act="lookjoy" aria-label="외형 미리보기"></canvas><span class="pvh">터치하면 베기<br>바꾸면 전투 모습에 바로 보여요</span></div><div class="sub" style="margin-top:2px">성별</div><div class="seg sex-seg">${[[0,'👧 여자'],[1,'👦 남자']].map(([i,n])=>`<button class="btn ${(S.look.sex||0)===i?'on':''}" data-act="look" data-k="sex" data-i="${i}">${n}</button>`).join('')}</div><div class="sub" style="margin-top:10px">의상 프리셋</div><div class="cost-grid">${COST_ST.map(st=>{const c=COST_BY_ST[st],lk=!costUnlocked(c,S.cos);return costCard(c,S.cls,(S.look.sex||0),S.look.style===st&&!lk,lk);}).join('')}</div><div class="sub" style="line-height:1.6;margin-top:8px">${curCost.desc}</div><div class="sub" style="line-height:1.6;margin-top:2px">의상을 바꿔도 능력치와 스킬은 그대로예요.</div></div>`;
-  h=h.replace('<div class="card"><div class="row"><b>능력치</b>',()=>clsH+lookH+'<div class="card"><div class="row"><b>능력치</b>');
+  const freeCard=S.statFree?`<div class="card" style="border-color:var(--gold);background:#2a2114"><b style="color:var(--gold)">🔄 주 스탯이 새로워졌어요</b><div class="sub" style="margin-top:5px;line-height:1.6">직업별 고유 주 스탯이 생겼어요. 지금까지 찍은 능력치는 그대로 남아 있어요 — <b style="color:var(--gold)">${CLS[S.cls].statN}</b> 중심으로 무료로 다시 분배해 드릴게요.</div><div class="btns"><button class="btn gold" data-act="statfree">★ ${CLS[S.cls].statN} 중심으로 무료 초기화</button></div></div>`:'';
+  h=h.replace('<div class="card"><div class="row"><b>능력치</b>',()=>freeCard+clsH+lookH+'<div class="card"><div class="row"><b>능력치</b>');
   const D=[['공격 피해',`${P.minD} - ${P.maxD}`],['초당 피해',P.dps.toFixed(1)],['치명타 확률',P.crit.toFixed(1)+'%'],['치명타 피해',Math.round(P.critDmg)+'%'],['공격 속도',P.aspd.toFixed(2)+'/초'],['생명력',fmt(P.maxHp)],['마나',fmt(P.maxMp)],['방어력',fmt(P.def)],['피해 감소',(P.def/(P.def+40+S.floor*16)*100).toFixed(1)+'%'],['회피',P.dodge.toFixed(1)+'%'],['이동 속도',Math.round(P.ms/1.5)+'%'],['생명력 흡수',P.ll+'%'],['경험치',`+${Math.round((P.xpM-1)*100)}%`],['아이템 발견',`+${Math.round(P.mf)}%`],['골드 획득',`+${Math.round((P.goldM-1)*100)}%`],['드래곤 공격력',`+${Math.round((P.petM-1)*100)}%`]];
   h+=`<div class="card"><b>세부 능력치</b><div class="stats" style="margin-top:6px">${D.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>`;
   return h;}
@@ -4154,13 +4168,12 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
-  {v:'2026.12.23-17',d:'2026.12.23',t:'📢 업데이트 안내',s:'캐릭터·의상·몬스터가 새로운 다크 판타지 화풍으로 바뀌고, 대전모드 밸런스와 로딩 속도가 크게 좋아졌어요!',L:[
-    ['✨ 새 그래픽 & 의상',['직업별 남/여 캐릭터와 의상 5종(기본 · 🌹 홍련 · 🌌 성좌 기사 · 🩸 혈월 · 🎒 교복)을 초상화 카드로 편하게 고를 수 있어요.','필드 몬스터와 보스 디자인도 한 가지 화풍으로 통일했어요.']],
-    ['⚔️ 대전모드 개선',['4직업(사신 낫 · 그림자 이도류 · 빙결 술사 · 뇌전 술사)의 대전 밸런스를 다시 맞췄어요.','두 캐릭터가 서로 마주보며 싸우고, 배경 연출이 살아나며, 전투 중 언제든 나갈 수 있는 「나가기」 버튼을 추가했어요.']],
-    ['⚡ 더 빠르고 쾌적하게',['게임 로딩이 훨씬 빨라지고, 발밑 그림자·던전 분위기·타격감(히트스톱)이 좋아졌어요.','타격 연출은 ⚙️ 설정 → 「타격 연출」에서 자유롭게 켜고 끌 수 있어요.']],
-    ['🛡️ 소중한 기록 보호',['처음 열면 로그인 없이 바로 이 기기에서 시작할 수 있고, 로그인하면 클라우드에 수시로 자동 저장돼요.','시즌이 바뀌어도 내 캐릭터·장비·의상은 그대로 안전하게 이어져요.']]]}
+  {v:'2026.12.23-18',d:'2026.12.23',t:'📊 직업별 주 스탯 재설계 · 4직업 밸런스 조정',s:'이제 직업마다 고유한 주 스탯이 따로 있어요. 각 직업의 주 스탯에 투자하면 가장 큰 효과를 볼 수 있고, 네 직업의 사냥 화력과 대전 승률을 다시 맞췄어요.',L:[
+    ['⭐ 직업별 주 스탯',['사신 낫꾼 : 힘(STR) — 공격력·치명타 피해·생명력·방어력','그림자 이도류 : 민첩(DEX) — 공격력·치명타 확률·공격 속도·회피','빙결 술사 : 지능(INT) — 공격력·치명타 피해·생명력·마나','뇌전 술사 : 행운(LUK) — 공격력·치명타 확률·치명타 피해']],
+    ['✨ 새로워진 능력치',['직업의 주 스탯(★)에 1포인트를 올리면 가장 큰 화력 상승을 얻어요. 활력(VIT)은 모든 직업의 생명력을 올려 주는 공통 보조 스탯이에요.','예전에 저장한 캐릭터는 능력치를 그대로 이어받고, [캐릭터] → 능력치에서 새 주 스탯에 맞게 무료로 다시 분배할 수 있어요.']],
+    ['⚖️ 4직업 밸런스',['사신 낫꾼·그림자 이도류·빙결 술사·뇌전 술사의 사냥 화력을 비슷한 선으로 맞추고, 근접 직업은 단단하게·원거리 직업은 안전하게 다듬었어요.','대전모드 승률도 다시 맞춰 어느 직업을 골라도 공정하게 싸울 수 있어요.']]]}
 ];
-const PATCH_V=PATCHES.length;
+const PATCH_V=2;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -4287,10 +4300,15 @@ function chatMsgDlg(id){const m=CH.msgs.find(x=>x.id===id);if(!m)return;const mi
   openModal(`<div class="iname">${esc(txt(m.name,12))}</div><div class="cur">${esc(clean(txt(m.text,100)))}</div><div class="sub">${new Date(m.at).toLocaleString()}</div>
   <div class="btns">${mine?`<button class="btn sm red" data-act="chatdel" data-k="${esc(id)}">내 메시지 삭제</button>`:`<button class="btn sm red" data-act="chatrep" data-k="${esc(id)}">🚨 신고</button><button class="btn sm" data-act="chatblk" data-k="${esc(m.uid)}">🚫 차단</button>`}<button class="btn sm" data-act="closeModal">닫기</button></div>
   ${mine?'':'<div class="sub">차단하면 이 기기에서 그 사람의 메시지가 보이지 않아요. 신고 내용은 운영자에게 전달돼요.</div>'}`);}
-const STAT_BASE={str:5,dex:10,vit:8,ene:5};
-const PRESETS={mag:{n:'마력형',d:'마법 공격력 위주',r:{str:.05,dex:.2,vit:.25,ene:.5},so:1},str:{n:'힘형',d:'공격력·생명력 위주',r:{str:.5,dex:.15,vit:.3,ene:.05},sw:1},dex:{n:'민첩형',d:'치명타·공격 속도 위주',r:{str:.15,dex:.5,vit:.3,ene:.05},sw:1},bal:{n:'균형형',d:'고르게',r:{str:.3,dex:.3,vit:.3,ene:.1},sw:1},balm:{n:'균형형',d:'고르게',r:{str:.1,dex:.3,vit:.3,ene:.3},so:1},tank:{n:'생존형',d:'생명력 위주',r:{str:.15,dex:.3,vit:.5,ene:.05},sw:1},tankm:{n:'생존형',d:'생명력 위주',r:{str:.05,dex:.25,vit:.45,ene:.25},so:1}};
-function autoAlloc(){const r=(PRESETS[S.opt.preset]||PRESETS.dex).r;
-  while(S.statPts>0){let tot=0;for(const k in r)tot+=S.stats[k]-STAT_BASE[k];let best='dex',bv=-1e9;
+const STAT_BASE={str:5,dex:10,vit:8,ene:5,luk:5};
+// PR #9: 직업마다 하나씩 — 주 스탯 중심 + 활력(VIT) 보조
+const PRESETS={
+  scy:{n:'힘형',d:'주 스탯 힘(STR) 중심 · 활력 보조',c:'scy',r:{str:.55,dex:.12,vit:.25,ene:.05,luk:.03}},
+  dua:{n:'민첩형',d:'주 스탯 민첩(DEX) 중심 · 활력 보조',c:'dua',r:{str:.08,dex:.55,vit:.25,ene:.02,luk:.10}},
+  ice:{n:'지능형',d:'주 스탯 지능(INT) 중심 · 활력 보조',c:'ice',r:{str:.05,dex:.12,vit:.25,ene:.55,luk:.03}},
+  thu:{n:'행운형',d:'주 스탯 행운(LUK) 중심 · 활력 보조',c:'thu',r:{str:.05,dex:.10,vit:.25,ene:.05,luk:.55}}};
+function autoAlloc(){const r=(PRESETS[S.opt.preset]||PRESETS[CLS[S.cls].pre]||PRESETS.scy).r;
+  while(S.statPts>0){let tot=0;for(const k in r)tot+=S.stats[k]-STAT_BASE[k];let best='str',bv=-1e9;
     for(const k in r){const v=r[k]*(tot+1)-(S.stats[k]-STAT_BASE[k]);if(v>bv){bv=v;best=k;}}S.stats[best]++;S.statPts--;}}
 const SK_W={reap:2,harvest:3,grasp:1.5,reaper:1,phantom:1.5,frost:2,chain:2,storm:3,clap:1.5,overload:1,chill:1.5,static:1.5,fan:3,strike:2,crit:2,speed:1.5,poison:1.5,smoke:1,shade:1,spin:3,gale:2,dmast:2,cleave:1.5,vamp:1.5,frenzy:1,wave:1.5,bash:2,quake:3,leap:1.5,roar:1,wmast:2,iron:1.5,rage:1.5,fireball:2,blizzard:3,nova:1.5,aegis:1,arcane:2,manaf:1.5,ignite:1.5,snipe:2,multi:3,rain:2,hawk:1,bmast:2,eagle:1.5,nimble:1};
 function autoSkill(){while(S.skillPts>0){let best=null,bv=1e9;
@@ -4301,7 +4319,7 @@ function setClass(c){if(S.cls===c||!CLS[c])return;S.cls=c;resetSkills();if(S.opt
 function resetStats(){for(const k in STAT_BASE){S.statPts+=Math.max(0,S.stats[k]-STAT_BASE[k]);S.stats[k]=STAT_BASE[k];}}
 function equipItem(id){const i=S.inv.findIndex(x=>x.id===id);if(i<0)return;const it=S.inv[i],old=S.equip[it.slot];S.equip[it.slot]=it;S.inv.splice(i,1);if(old)S.inv.splice(i,0,old);}
 function doRebirth(){
-  const g=rbGain();S.rebirth++;S.rbPts+=g;S.lv=1;S.xp=0;S.stats={str:5,dex:10,vit:8,ene:5};S.statPts=S.rebirth*10;
+  const g=rbGain();S.rebirth++;S.rbPts+=g;S.lv=1;S.xp=0;S.stats={str:5,dex:10,vit:8,ene:5,luk:5};S.statFree=0;S.statPts=S.rebirth*10;
   S.skills=Object.assign(ALL_SK(),{[clsD().first]:1});S.skillPts=S.rebirth*2;syncDg();S.best=S.dg.map((g,d)=>Math.max(g.m,(S.best||[])[d]|0));S.diff=0;for(const g of S.dg){g.f=1;g.m=1;}S.floor=1;S.maxFloor=1;
   if(S.opt.autoStat)autoAlloc();if(S.opt.autoSkill)autoSkill();calc();genFloor();saveGame();toast(`${S.rebirth}차 환생! ${titleOf()} · 환생 포인트 +${g}`,rbColor(),true);}
 function onAct(e){
@@ -4358,8 +4376,9 @@ function onAct(e){
     case 'onlocal':useLocal();return;
     case 'stat':{const m=Math.min(n,S.statPts);S.stats[k]+=m;S.statPts-=m;break;}
     case 'autostat':autoAlloc();break;
-    case 'preset':S.opt.preset=k;resetStats();if(S.opt.autoStat)autoAlloc();toast(`${PRESETS[k].n}으로 다시 분배했어요`,'#c9a6ff');break;
-    case 'statreset':resetStats();if(S.opt.autoStat)autoAlloc();break;
+    case 'preset':S.opt.preset=k;S.statFree=0;resetStats();if(S.opt.autoStat)autoAlloc();toast(`${PRESETS[k].n}으로 다시 분배했어요`,'#c9a6ff');break;
+    case 'statreset':S.statFree=0;resetStats();if(S.opt.autoStat)autoAlloc();break;
+    case 'statfree':S.statFree=0;S.opt.preset=CLS[S.cls].pre;resetStats();autoAlloc();calc();saveGame();toast(`★ ${CLS[S.cls].statN} 주 스탯에 맞춰 다시 분배했어요`,'#ffd447');break;
     case 'skill':if(S.skillPts>0&&(S.skills[k]||0)<SKM[k].max&&S.lv>=SKM[k].req){S.skills[k]=(S.skills[k]||0)+1;S.skillPts--;}break;
     case 'skilldn':if((S.skills[k]||0)>(k===clsD().first?1:0)){S.skills[k]--;S.skillPts++;}break;
     case 'item':showItem(id);return;
@@ -4416,7 +4435,7 @@ function onAct(e){
     case 'buy':{if(k!=='pot'&&k!=='soul')return;const pr=k==='pot'?potPrice():soulPrice(),tot=pr*n;if(S.gold>=tot){S.gold-=tot;if(k==='pot')S.potions+=n;else if(k==='soul')S.soul+=n;else S.orbs+=n;}break;}
     case 'rs':S.opt.rs=[1,1.5,2].includes(+k)?+k:2;S.opt.rsLock=1;resize();break;
     case 'opt':S.opt[k]=!S.opt[k];if(k==='hq')S.opt.hqLock=1;if(k==='c3d'){S.opt.c3dLock=1;if(S.opt.c3d)loadD3();else loadDrg();}if(k==='autoStat'&&S.opt.autoStat)autoAlloc();if(k==='autoSkill'&&S.opt.autoSkill)autoSkill();if(k==='autoEquip'&&S.opt.autoEquip){const g=autoEquipAll();if(g.length)toast(`${g.length}개 장비를 바꿨어요`,'#c9a6ff');}break;
-    case 'cls':if(S.cls!==k&&CLS[k]&&CLS[k].base===CLS[S.cls].base){if(S.soul<CLS_CHG){toast(`💎 영혼석이 부족해요 (${CLS_CHG}개 필요)`,'#ff8a80');break;}if(ask('cls:'+k))return;S.soul-=CLS_CHG;setClass(k);S.opt.preset=CLS[k].pre;resetStats();if(S.opt.autoStat)autoAlloc();calc();toast(`${CLS[k].n}(으)로 바꿨어요 · 스킬을 다시 분배했어요`,'#c9a6ff');}break;
+    case 'cls':if(S.cls!==k&&CLS[k]&&CLS[k].base===CLS[S.cls].base){if(S.soul<CLS_CHG){toast(`💎 영혼석이 부족해요 (${CLS_CHG}개 필요)`,'#ff8a80');break;}if(ask('cls:'+k))return;S.soul-=CLS_CHG;setClass(k);S.opt.preset=CLS[k].pre;S.statFree=0;resetStats();if(S.opt.autoStat)autoAlloc();calc();toast(`${CLS[k].n}(으)로 바꿨어요 · 스킬을 다시 분배했어요`,'#c9a6ff');}break;
     case 'skillreset':resetSkills();if(S.opt.autoSkill)autoSkill();toast('스킬을 다시 분배했어요','#c9a6ff');break;
     case 'bestequip':{const g=autoEquipAll();toast(g.length?`${g.length}개 장비를 바꿨어요 · 전투력 ${powerTxt()}`:'이미 가장 좋은 장비를 착용 중이에요','#c9a6ff');break;}
     case 'fl':travel=clamp(travel+n,1,S.maxFloor);break;
@@ -4496,7 +4515,7 @@ function resize(){hudPlace();DPR=Math.min(S&&S.opt&&S.opt.rs||2,window.devicePix
 addEventListener('resize',resize);resize();
 function newPL(){return{x:0,y:0,r:14,hp:1,mp:1,face:{x:0,y:1},atkT:0,cds:{strike:0,fan:0,smoke:0,buff:0},bf:{},shield:0,frenzy:0,spin:null,inv:0,stealth:0,potCd:0,swing:0,swingD:.16,side:1,hurt:0,walk:0,ltx:0,lty:0};}
 function startGame(save){MODE='';RFT=null;WB=null;RD=null;effReset();fxReset();LOOT=[];LOOTv='';psOff();
-  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1){S.mg1=1;if(CLS[S.cls].base==='so'){S.opt.preset=PRESETS[S.opt.preset]&&PRESETS[S.opt.preset].so?S.opt.preset:'mag';resetStats();if(S.opt.autoStat)autoAlloc();calc();}}else if(PRESETS[S.opt.preset]&&!PRESETS[S.opt.preset][CLS[S.cls].base])S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();calc();PL=newPL();genFloor();state='play';
+  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();calc();PL=newPL();genFloor();state='play';
   if(S.opt.autoEquip){const got=autoEquipAll();if(got.length)setTimeout(()=>toast(`가방의 더 좋은 장비 ${got.length}개를 자동으로 착용했어요`,'#c9a6ff'),600);}
   $('#title').classList.add('hidden');for(const id of['#hud','#mm','#menuBtn','#petBtn','#chatBtn','#setBtn','#diffBtn','#chalBtn','#saveBtn','#ctrls','#joy'])$(id).classList.remove('hidden');hud.ck=null;hud.pv=null;
   toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);
@@ -4533,7 +4552,7 @@ function slotScreen(){const tb=$('#tbtns');tb.classList.add('wide');$('#title').
   const draw=()=>{let h=`<div class="cre sc"><div class="sc-head"><b>캐릭터 선택</b><span class="sub">캐릭터는 ${NSLOT}개까지 만들 수 있어요 · 카드를 누르면 바로 플레이해요</span></div><div class="slot-grid">`;
     for(let i=0;i<NSLOT;i++){const s=ACC.slots[i];
       if(s){const cls=CLS[s.cls]||CLS.scy,cost=costOf(s.look&&s.look.style),sp=costSprite(s.cls,((s.look&&s.look.sex)|0),s.look?s.look.style:0),src=sp?CIMG_SRC[sp.key]:'',ac=(CIMG_META[s.cls]||CIMG_META.scy).c[0],pw=slotPower(s);
-        h+=`<div class="sc-card${ACC.cur===i?' on':''}" data-s="play" data-i="${i}" style="--ac:${ac}"><div class="sc-port">${src?`<img src="${src}" alt="" draggable="false">`:`<span class="sc-big">${cls.ic}</span>`}<span class="sc-em">${cls.ic}</span><span class="sc-cost">${cost.ic} ${cost.n}</span><span class="sc-lv">Lv.${s.lv}</span></div><div class="sc-name">${esc(titleFor(s))}</div><div class="sc-sub">${CLS_ROLE[s.cls]||cls.n}${s.rebirth?` · 환생 ${s.rebirth}`:''}</div><div class="sc-sum"><span>⚔ ${fmt(pw)}</span><span>${gpTxt(gpOf(s))}</span></div><div class="sc-btns"><button class="btn sm gold" data-s="play" data-i="${i}">▶ 플레이</button><button class="btn sm red" data-s="del" data-i="${i}">${armed===i?'한 번 더':'삭제'}</button></div></div>`;
+        h+=`<div class="sc-card${ACC.cur===i?' on':''}" data-s="play" data-i="${i}" style="--ac:${ac}"><div class="sc-port">${src?`<img src="${src}" alt="" draggable="false">`:`<span class="sc-big">${cls.ic}</span>`}<span class="sc-em">${cls.ic}</span><span class="sc-cost">${cost.ic} ${cost.n}</span><span class="sc-lv">Lv.${s.lv}</span></div><div class="sc-name">${esc(titleFor(s))}</div><div class="sc-sub">${CLS_ROLE[s.cls]||cls.n} · ★ ${cls.statN||''}${s.rebirth?` · 환생 ${s.rebirth}`:''}</div><div class="sc-sum"><span>⚔ ${fmt(pw)}</span><span>${gpTxt(gpOf(s))}</span></div><div class="sc-btns"><button class="btn sm gold" data-s="play" data-i="${i}">▶ 플레이</button><button class="btn sm red" data-s="del" data-i="${i}">${armed===i?'한 번 더':'삭제'}</button></div></div>`;
       }else{
         h+=`<div class="sc-card empty" data-s="new" data-i="${i}"><div class="sc-port"><span class="sc-plus">＋</span></div><div class="sc-name">빈 슬롯 ${i+1}</div><div class="sc-sub">새 캐릭터 만들기</div></div>`;
       }}
@@ -4545,12 +4564,13 @@ function slotScreen(){const tb=$('#tbtns');tb.classList.add('wide');$('#title').
     $('#tBack').onclick=()=>titleScreen();};
   draw();}
 function toTitle(slots){if(UPD){applyUpd();return;}psOff();fxReset();MODE='';RD=null;RFT=null;WB=null;state='title';resetJoy&&resetJoy();for(const id of['#hud','#mm','#menuBtn','#ctrls','#joy','#petBtn','#chatBtn','#setBtn','#diffBtn','#chalBtn','#saveBtn','#miniChat'])$(id)&&$(id).classList.add('hidden');$('#title').classList.remove('hidden');if(slots&&ACC)slotScreen();else titleScreen();}
-const CLS_BARS=k=>{const c=CLS[k],n=(v,lo,hi)=>Math.round(clamp((v-lo)/(hi-lo),.08,1)*100);return [['공격',n(c.dmgM,1,1.2)],['생존',n(Math.sqrt(c.hpM*c.defM),1,1.2)],['속도',n(c.asM,.9,1.15)],['사거리',c.rng>0?100:30]];};
-const CLS_ROLE={scy:'근접 · 힘 · 광역',dua:'근접 · 민첩 · 치명타',ice:'원거리 · 둔화 · 빙결',thu:'원거리 · 기절 · 연쇄'};
+const CLS_BARS=k=>{const b=CLS[k].bars||[80,70,60,30];return [['공격',b[0]],['생존',b[1]],['속도',b[2]],['사거리',b[3]]];};
+const CLS_ROLE={scy:'근접 · 광역',dua:'근접 · 치명타',ice:'원거리 · 빙결',thu:'원거리 · 연쇄'};
+const STAT_HINT={scy:'묵직한 피해 + 생명력·방어력',dua:'빠른 공격 + 치명타·회피',ice:'강력한 마법 피해 + 생명력·마나',thu:'치명타 확률·피해 + 연쇄 번개'};
 function creScreen(go){const tb=$('#tbtns'),C={sex:0,cls:'scy',st:0};tb.classList.add('wide');$('#title').classList.add('cr');
   const draw=()=>{const cost=costOf(C.st);
     tb.innerHTML=`<div class="cre cr4"><div class="sc-head"><b>캐릭터 만들기</b><span class="sub">직업 · 성별 · 의상을 고르면 미리보기가 바로 바뀌어요</span></div><div class="crepv cr-prev"><canvas id="crePrev" aria-label="선택한 캐릭터 미리보기"></canvas><span class="pvh">터치하면 베기</span><span class="cr-tag"><b>${CLS[C.cls].ic} ${CLS_T[C.cls][0]}</b><small>${C.sex?'남':'여'} · ${cost.ic} ${cost.n}</small></span></div>
-  <div class="cr-h"><i>1</i> 직업 선택</div><div class="cls-grid">${Object.keys(CLS).map(k=>{const c=CLS[k],bars=CLS_BARS(k),col=(CIMG_META[k]||CIMG_META.scy).c[0];return `<button class="cls-card${C.cls===k?' on':''}" data-c="cls" data-v="${k}" style="--ac:${col}"><span class="cls-top"><i>${c.ic}</i><b>${CLS_T[k][0]}</b></span><span class="cls-role">${CLS_ROLE[k]}</span><span class="cls-bars">${bars.map(([n,v])=>`<span class="cb-row"><em>${n}</em><i><u style="width:${v}%;background:${col}"></u></i></span>`).join('')}</span></button>`;}).join('')}</div>
+  <div class="cr-h"><i>1</i> 직업 선택</div><div class="cls-grid">${Object.keys(CLS).map(k=>{const c=CLS[k],bars=CLS_BARS(k),col=(CIMG_META[k]||CIMG_META.scy).c[0];return `<button class="cls-card${C.cls===k?' on':''}" data-c="cls" data-v="${k}" style="--ac:${col}"><span class="cls-top"><i>${c.ic}</i><b>${CLS_T[k][0]}</b></span><span class="cls-role">${CLS_ROLE[k]}</span><span class="cls-stat">★ 주 스탯: ${c.statN}</span><span class="cls-bars">${bars.map(([n,v])=>`<span class="cb-row"><em>${n}</em><i><u style="width:${v}%;background:${col}"></u></i></span>`).join('')}</span></button>`;}).join('')}</div>
   <div class="cr-h"><i>2</i> 성별</div><div class="seg sex-seg">${[[0,'👧 여자'],[1,'👦 남자']].map(([i,n])=>`<button class="btn ${C.sex===i?'on':''}" data-c="sex" data-v="${i}">${n}</button>`).join('')}</div>
   <div class="cr-h"><i>3</i> 의상 프리셋</div><div class="cost-grid">${COST_ST.map(st=>{const c=COST_BY_ST[st];if(c.lock){const src=CIMG_SRC[costImgKey(c.id,C.sex)]||'';return `<button class="cost lock" data-c="locked" data-v="${c.id}" aria-label="${c.n} 의상 잠금"><span class="cost-pic">${src?`<img src="${src}" alt="">`:''}</span><span class="cost-nm">${c.ic} ${c.n}</span><span class="cost-sub">🔒 ${fmt(c.cost)}G</span></button>`;}const k=c.id==='basic'?cimgKey(C.cls,C.sex):costImgKey(c.id,C.sex),src=CIMG_SRC[k]||'',ac=(c.meta||(CIMG_META[C.cls]||CIMG_META.scy).c)[0];return `<button class="cost${C.st===st?' on':''}" data-c="st" data-v="${st}" style="--ac:${ac}" aria-label="${c.n} 의상"><span class="cost-pic">${src?`<img src="${src}" alt="">`:''}</span><span class="cost-nm">${c.ic} ${c.n}</span><span class="cost-sub">${c.tag}</span>${C.st===st?'<span class="cost-ck">✓</span>':''}</button>`;}).join('')}</div>
   <div class="sub cr-note">${cost.desc}${cost.id==='basic'?' 다른 의상은 캐릭터를 만든 뒤 [캐릭터] → 외형에서 언제든 바꿀 수 있어요.':''}</div></div>
@@ -5072,7 +5092,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.23-17';let UPD=null;
+const BUILD='2026.12.23-18';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -5186,6 +5206,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 .cls-top i{font-style:normal;font-size:17px;line-height:1}
 .cls-top b{font-size:14px;font-weight:800;color:#fff}
 .cls-role{font-size:11px;color:#b5a6cc}
+.cls-stat{font-size:11px;font-weight:800;color:var(--gold);margin-top:1px}
 .cls-bars{display:flex;flex-direction:column;gap:3px;margin-top:2px}
 .cb-row{display:flex;align-items:center;gap:5px;font-size:10px;color:#a99cba}
 .cb-row em{font-style:normal;width:31px;flex:none;font-weight:700;white-space:nowrap}
