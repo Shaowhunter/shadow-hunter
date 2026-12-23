@@ -65,10 +65,7 @@ _최종 점검: 2026-12-23_
 
 ### 4-4. 보안 규칙 · App Check (권장)
 
-- **Firestore 보안 규칙**: Firebase 콘솔 → Firestore Database → 규칙. 지금 게임이 쓰는 컬렉션은
-  `users`, `saves`, `ranks`, `market`, `chat`, `feedback`, `wbd`, `rdd` 인데,
-  별도 저장소 `shadowhunter` 의 `firestore.rules` 초안에는 `users`, `saves`, `ranks`, `market` 네 개만 들어 있어요.
-  콘솔에 올라가 있는 규칙이 실제 사용 중인 컨테이너까지 막고 있지 않은지 꼭 확인해 주세요.
+- **Firestore 보안 규칙**: 이 저장소 루트의 `firestore.rules` 가 게임이 실제로 쓰는 8개 컬렉션(`users`, `saves`, `ranks`, `market`, `chat`, `feedback`, `wbd`, `rdd`)과 현재 4직업(`scy`, `dua`, `ice`, `thu`)을 모두 반영한 최신 통합본이에요. Firebase 콘솔 → 프로젝트 **shadowhunter-c6529** → **Firestore Database → 규칙(Rules)** 탭에서 기존 내용을 지우고 `firestore.rules` 파일 전체를 붙여 넣은 뒤 **[게시(Publish)]** 를 눌러 배포해 주세요(배포 전에는 이전 규칙이 그대로 적용돼 건의함·월드 보스·레이드·채팅·거래소가 막힐 수 있어요). 예전 별도 저장소 `shadowhunter` 의 초안은 더 이상 쓰지 않아요.
 - **App Check** (선택): Firebase 콘솔 → App Check → 웹 앱 등록(reCAPTCHA Enterprise) 후 Firestore·인증에 "적용". 키를 복사해 간 사람이 아닌, 진짜 앱에서 온 요청만 통과하게 막아 줘요.
 
 ### 4-5. 알림을 닫고 싶다면
