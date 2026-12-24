@@ -1,12 +1,33 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.24-6' -->
+<!-- const BUILD='2026.12.24-7' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>그림자 사냥꾼</title>
+<meta name="theme-color" content="#1b1426">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/pwa/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="그림자사냥꾼">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="어둠을 헤치는 사냥꾼이 되어 무한한 성장을 향해 내려가는 방치형 다크 판타지 액션 RPG. 4직업, 7속성 드래곤, 자동 사냥, 폰에서 바로 플레이.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="그림자 사냥꾼">
+<meta property="og:title" content="그림자 사냥꾼 — 방치형 다크 판타지 액션 RPG">
+<meta property="og:description" content="어둠을 헤치는 사냥꾼이 되어 무한한 성장을 향해 내려가세요. 4직업 · 7속성 드래곤 · 자동 사냥 · 폰에서 바로 플레이">
+<meta property="og:url" content="https://shaowhunter.github.io/shadow-hunter/">
+<meta property="og:image" content="https://shaowhunter.github.io/shadow-hunter/assets/pwa/og-card.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="그림자 사냥꾼 — 어두운 달빛 아래 사냥꾼과 악마가 마주한 공유 카드">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="그림자 사냥꾼 — 방치형 다크 판타지 액션 RPG">
+<meta name="twitter:description" content="어둠을 헤치는 사냥꾼이 되어 무한한 성장을 향해 내려가세요. 4직업 · 7속성 드래곤 · 자동 사냥">
+<meta name="twitter:image" content="https://shaowhunter.github.io/shadow-hunter/assets/pwa/og-card.png">
 <!-- 보안 참고: 아래 게임 본문(FB_CONFIG.apiKey)의 Firebase 웹 API 키는 로그인·클라우드 저장에 쓰이는 공개 클라이언트 식별자예요. 리퍼러/API 제한 설정은 SECURITY.md를 참고하세요. -->
 <meta name="claude:search" content="사신 낫·그림자 이도류·빙결 술사·뇌전 술사 4가지 직업과 남녀 캐릭터를 골라 노말·나이트메어·헬 난이도의 어두운 동굴 던전을 내려가며 몬스터를 잡고 아이템을 줍는 액션 RPG 파밍 게임. 층을 클리어해 7속성 드래곤을 얻고 성장률을 뽑아 3단계로 진화시키며, 최대 레벨은 99이고, 레벨 60부터 환생해 영구 보너스를 얻는다. 비스듬히 내려다보는 2.5D 쿼터뷰 시점에 횃불 조명과 직접 그린 몬스터가 있고, 가상 조이스틱과 스킬 버튼으로 폰에서 플레이하는 핵앤슬래시 던전 크롤러.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -121,6 +142,7 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
 <button id="diffBtn" class="hb" aria-label="난이도·층 이동"><span id="diffIc">🌙</span><small id="diffLb">노말</small></button>
 <button id="setBtn" class="hb" aria-label="설정">⚙️</button>
 <button id="saveBtn" class="hb" aria-label="절전 모드"><span>🔋</span><small>절전</small></button>
+<button id="sfxBtn" class="hb" aria-label="효과음 끄기"><span id="sfxIc">🔊</span><small id="sfxLb">소리</small></button>
 </div>
 </div>
 <div id="psave" class="hidden"><div class="psin"><div class="pst1">🔋 절전 모드</div><div id="psClock" class="psck"></div><div class="sub">화면을 어둡게 하고 그래픽을 멈춰 배터리를 아껴요 · 자동 사냥은 계속돼요</div>
@@ -460,6 +482,52 @@ try{window.onerror=function(msg,src,line,col){errLog(msg||'스크립트 오류',
   if(typeof console!=='undefined'&&console.error){const ce=console.error.bind(console);console.error=function(){try{const a=arguments[0];const m=(a&&(a.message||a.code))?String(a.message||a.code):(typeof a==='string'?a:'');if(m)errLog('콘솔: '+m,'',0,0);}catch(_){}try{ce.apply(console,arguments);}catch(_){}};}
 }catch(e){}
 /* ---------- [PR #26 오류 기록 끝] ---------- */
+
+/* ---------- [PR #27] WebAudio 합성 효과음·진동 (외부 오디오 파일 0개 · localStorage 전용 shadow_hunter_sfx) ---------- */
+const SFX_KEY='shadow_hunter_sfx',SFX_MASTER=0.30;
+const SFX_GAP={hit:180,crit:120,skill:90,drop:250,levelup:400,ui:50,buy:80,enh_ok:120,enh_fail:120};
+let SFX_AC=null,SFX_ST=null,SFX_LAST={};
+function sfxState(){if(!SFX_ST){let o={on:true,vib:true};try{const r=localStorage.getItem(SFX_KEY);if(r){const j=JSON.parse(r);if(j&&typeof j==='object'){o.on=j.on!==false;o.vib=j.vib!==false;}}}catch(e){}SFX_ST=o;}return SFX_ST;}
+function sfxSave(){try{localStorage.setItem(SFX_KEY,JSON.stringify({on:!!SFX_ST.on,vib:!!SFX_ST.vib}));}catch(e){}}
+function sfxOn(){return !!sfxState().on;}
+function sfxVibOn(){return !!sfxState().vib;}
+function sfxCtor(){try{if(typeof window!=='undefined')return window.AudioContext||window.webkitAudioContext||null;}catch(e){}return null;}
+function sfxCtx(){if(SFX_AC)return SFX_AC;const C=sfxCtor();if(!C)return null;try{SFX_AC=new C();}catch(e){SFX_AC=null;}return SFX_AC;}
+function sfxOut(ac){try{if(!ac._sfxOut){const g=ac.createGain();g.gain.value=SFX_MASTER;g.connect(ac.destination);ac._sfxOut=g;}return ac._sfxOut;}catch(e){return null;}}
+function sfxUnlock(){try{if(typeof document!=='undefined'&&document.hidden)return;const ac=sfxCtx();if(!ac)return;if(ac.state==='suspended'&&ac.resume){const p=ac.resume();if(p&&p.catch)p.catch(()=>{});}}catch(e){}}
+function sfxBind(){try{if(typeof window==='undefined'||!window.addEventListener)return;const h=()=>{sfxUnlock();try{window.removeEventListener('pointerdown',h,true);window.removeEventListener('keydown',h,true);window.removeEventListener('touchstart',h,true);}catch(e){}};window.addEventListener('pointerdown',h,true);window.addEventListener('keydown',h,true);window.addEventListener('touchstart',h,true);}catch(e){}}
+function sfxVib(ms){try{if(!sfxVibOn())return;if(typeof navigator==='undefined'||!navigator.vibrate)return;navigator.vibrate(ms);}catch(e){}}
+function sfxTone(ac,o){const t0=(ac.currentTime||0)+(o.delay||0),dur=Math.max(0.02,o.dur||0.08),out=sfxOut(ac);if(!out)return;
+  const g=ac.createGain();g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(Math.max(0.0002,o.vol||0.4),t0+(o.att||0.005));g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);g.connect(out);
+  const osc=ac.createOscillator();osc.type=o.type||'triangle';osc.frequency.setValueAtTime(Math.max(20,o.f0||440),t0);if(o.f1)osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.f1),t0+dur);osc.connect(g);osc.start(t0);osc.stop(t0+dur+0.02);}
+function sfxNoise(ac,o){const out=sfxOut(ac);if(!out||!ac.createBuffer)return;let b=ac._sfxNoise;if(!b){try{const sr=ac.sampleRate||44100,len=Math.floor(sr*0.25);b=ac.createBuffer(1,len,sr);const d=b.getChannelData(0);for(let i=0;i<len;i++)d[i]=Math.random()*2-1;ac._sfxNoise=b;}catch(e){return;}}
+  const t0=(ac.currentTime||0)+(o.delay||0),dur=Math.max(0.02,o.dur||0.05),g=ac.createGain();g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(Math.max(0.0002,o.vol||0.35),t0+0.003);g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);g.connect(out);
+  const src=ac.createBufferSource();src.buffer=b;let node=src;try{if(o.freq&&ac.createBiquadFilter){const f=ac.createBiquadFilter();f.type='bandpass';f.frequency.value=o.freq;f.Q.value=o.q||1.1;src.connect(f);node=f;}else src.connect(g);}catch(e){}node.connect(g);src.start(t0);src.stop(t0+dur+0.02);}
+const SFX_CLS={scy:1,dua:2,ice:3,thu:4};
+function sfxPlay(name,opt){try{
+  if(typeof document!=='undefined'&&document.hidden)return;
+  const on=sfxOn(),vib=sfxVibOn();if(!on&&!(name==='crit'&&vib))return;
+  const now=Date.now(),gap=SFX_GAP[name]!=null?SFX_GAP[name]:60;if(SFX_LAST[name]&&now-SFX_LAST[name]<gap)return;SFX_LAST[name]=now;
+  if(name==='crit'&&vib)sfxVib(12);
+  if(!on)return;
+  const ac=sfxCtx();if(!ac)return;if(ac.state==='suspended'&&ac.resume){const p=ac.resume();if(p&&p.catch)p.catch(()=>{});}
+  if(ac.state&&ac.state!=='running')return;
+  const cl=(opt&&opt.cls)||(typeof S!=='undefined'&&S?S.cls:''),co=SFX_CLS[cl]||1;
+  if(name==='hit'){sfxNoise(ac,{dur:0.05,vol:0.32,freq:1700,q:0.9});sfxTone(ac,{type:'triangle',f0:230,f1:120,dur:0.06,vol:0.22});}
+  else if(name==='crit'){sfxNoise(ac,{dur:0.045,vol:0.34,freq:3200,q:0.9});sfxTone(ac,{type:'triangle',f0:840+co*40,f1:460,dur:0.1,vol:0.34});sfxTone(ac,{type:'sine',f0:1320,dur:0.07,vol:0.18,delay:0.015});}
+  else if(name==='skill'){const base=[0,300,420,640,520][co];sfxTone(ac,{type:co===4?'square':'triangle',f0:base,f1:base*(co===3?1.55:0.55),dur:0.16,vol:0.26});sfxTone(ac,{type:'sine',f0:base*1.5,dur:0.12,vol:0.14,delay:0.04});}
+  else if(name==='drop'){[660,880,1320].forEach((f,i)=>sfxTone(ac,{type:'triangle',f0:f,dur:0.12,vol:0.24,delay:i*0.07}));}
+  else if(name==='levelup'){[523,659,784,1046].forEach((f,i)=>sfxTone(ac,{type:'triangle',f0:f,dur:0.16,vol:0.26,delay:i*0.075}));}
+  else if(name==='ui'){sfxTone(ac,{type:'sine',f0:680,f1:620,dur:0.035,vol:0.14});}
+  else if(name==='buy'){sfxTone(ac,{type:'triangle',f0:880,dur:0.06,vol:0.2});sfxTone(ac,{type:'triangle',f0:1175,dur:0.08,vol:0.2,delay:0.055});}
+  else if(name==='enh_ok'){[784,1046,1318].forEach((f,i)=>sfxTone(ac,{type:'triangle',f0:f,dur:0.13,vol:0.25,delay:i*0.065}));}
+  else if(name==='enh_fail'){sfxTone(ac,{type:'sawtooth',f0:240,f1:130,dur:0.2,vol:0.2});}
+}catch(e){}}
+function sfxSync(){try{const ic=document.getElementById('sfxIc'),lb=document.getElementById('sfxLb'),bt=document.getElementById('sfxBtn');if(ic)ic.textContent=sfxOn()?'🔊':'🔇';if(lb)lb.textContent=sfxOn()?'소리':'음소거';if(bt)bt.setAttribute('aria-label',sfxOn()?'효과음 끄기':'효과음 켜기');}catch(e){}}
+function sfxToggle(k){const s=sfxState();if(k==='on'&&!s.on){s.on=true;sfxSave();sfxUnlock();sfxPlay('ui');}else if(k==='on'){s.on=false;sfxSave();}else if(k==='vib'){s.vib=!s.vib;sfxSave();if(s.vib)sfxVib(12);}else return s;sfxSync();return s;}
+function sfxCard(){const s=sfxState();return `<div class="card" id="secSfx"><b>🔊 소리·진동</b><div class="row opt" role="switch" aria-checked="${!!s.on}" data-act="sfx" data-k="on"><div><b>효과음</b><div class="sub">타격·치명타·스킬·드롭·레벨업 소리를 내요 (기본 켜짐 · 은은한 볼륨)</div></div><span class="swt${s.on?' on':''}"></span></div><div class="row opt" role="switch" aria-checked="${!!s.vib}" data-act="sfx" data-k="vib"><div><b>진동</b><div class="sub">치명타 때 짧게 울려요 (진동을 지원하는 기기만)</div></div><span class="swt${s.vib?' on':''}"></span></div><div class="sub" style="margin-top:6px;line-height:1.6">소리 설정은 이 기기에만 저장돼요 · 화면 오른쪽 ⋯ 메뉴의 🔊 버튼으로도 바로 끄고 켤 수 있어요.</div></div>`;}
+sfxBind();
+/* ---------- [PR #27 효과음 끝] ---------- */
 
 /* ---------- 데이터 ---------- */
 const SLOT_KEYS=['weapon','helm','armor','gloves','boots','ring','amulet'];
@@ -1255,6 +1323,7 @@ function hitMon(m,d,crit,src){
   if(m.rd&&RD){if(RD.dead)return;RD.my+=Math.min(d,Math.max(0,m.hp));}
   if(m.wb&&WB){if(WB.dead)return;WB.my+=Math.min(d,Math.max(0,m.hp))/WB.unit;}
   m.hp-=d;m.hitFlash=.12;
+  if(src==='pl')sfxPlay(crit?'crit':'hit');
   {const bigc=!!(crit&&(m.boss||m.elite));if(crit)hitStop(m.boss?42:34);else if(m.boss)hitStop(30);
    if(bigc){const hx=sx_(m.x,m.y)-sx_(PL.x,PL.y),hy=sy_(m.x,m.y)-sy_(PL.x,PL.y),hl=Math.hypot(hx,hy)||1;camPunch(m.boss?.018:.011,clamp(hx/hl*6,-6,6),clamp(hy/hl*4,-4,4),.16);}}
   if(!m.aggro){m.aggro=true;for(const o of G.mons)if(!o.dead&&!o.aggro&&dist(o,m)<200)o.aggro=true;}
@@ -1281,6 +1350,7 @@ function dropLoot(m){
   bonus*=(m.lx||1);
   for(let i=0;i<n;i++){let r=rollRar(bonus);if(m.boss&&i===0)r=Math.max(r,2);
     const it=genItem(il,r);if(r>=3&&(S.diff===2||MODE)&&Math.random()<ANC_P)makeAnc(it);G.items.push({...dropPos(m,26),item:it});
+    if(r>=3)sfxPlay('drop');
     if(r>=3)toast(it.anc?`✦ 고대 ${RAR[r].n} 아이템이 떨어졌어요!`:`✨ ${RAR[r].n} 아이템이 떨어졌어요!`,it.anc?ANC_C:RAR[r].c,true);if(r===5)S.st.leg=(S.st.leg||0)+1;}
   if(Math.random()<(m.boss?1:m.elite?.9:Math.min(.9,.38*(m.lx||1))))G.drops.push({...dropPos(m,14),k:'gold',v:Math.max(1,Math.round(BAL.goldK*(2+m.lv*1.6)*rand(.6,1.4)*(m.boss?8:m.elite?3:1)*P.goldM*D.gold*(m.gx||1)))});
   if(Math.random()<(m.boss?1:m.elite?.2:.04))G.drops.push({...dropPos(m,14),k:'pot',v:1});
@@ -1296,7 +1366,7 @@ function gainXp(raw){
   const pen=clamp(1-(S.lv-EF()*2-5)*.08,.2,1.3),pp=xpGapM(pen);
   const xm=pgOn()?PG_XPM:XPRB[Math.min(RB_MAX,S.rebirth)];{const v=raw*P.xpM*pp*xm;if(S.lv<MAXLV){S.xp+=v;EFFX+=v;}else if(pgOn()){pgAdd(v);EFFX+=v;}}XPR.a+=raw*P.xpM*pp*xm;
   while(S.lv<MAXLV&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.statPts+=5;S.skillPts+=1;if(S.opt.autoStat)autoAlloc();if(S.opt.autoSkill)autoSkill();calc();refreshPet();PL.hp=P.maxHp;PL.mp=P.maxMp;
-    R3.joyT=performance.now()/1000+1.8;toast(`레벨 업! Lv.${S.lv}${S.opt.autoStat&&S.opt.autoSkill?' · 능력치·스킬 자동 분배':` · ${S.opt.autoStat?'능력치 자동':'능력치 +5'} · ${S.opt.autoSkill?'스킬 자동':'스킬 +1'}`}`,'#ffd447');burst(PL.x,PL.y,24,'#ffd447');
+    sfxPlay('levelup');R3.joyT=performance.now()/1000+1.8;toast(`레벨 업! Lv.${S.lv}${S.opt.autoStat&&S.opt.autoSkill?' · 능력치·스킬 자동 분배':` · ${S.opt.autoStat?'능력치 자동':'능력치 +5'} · ${S.opt.autoSkill?'스킬 자동':'스킬 +1'}`}`,'#ffd447');burst(PL.x,PL.y,24,'#ffd447');
     const un=curSK().find(s=>s.req===S.lv);if(un)toast(`새 스킬 해금: ${un.n}${S.opt.autoSkill?' (자동 습득)':''}`,'#c9a6ff');
     if(S.lv===rbLv()&&S.rebirth<RB_MAX)toast(rbOK()?'환생할 수 있어요! 메뉴 → 캐릭터 → 환생':`환생 레벨 달성! 이번 생에서 헬 ${rbHell()}층까지 내려가면 환생할 수 있어요`,'#ff9ff0',true);
     for(let d=1;d<=S.dUnl;d++)if(S.lv===diffLv(d))toast(`${DIFF[d].ic} ${DIFF[d].n}에 들어갈 수 있어요! 메뉴 → 모험 → 난이도`,DIFF[d].c,true);
@@ -1440,7 +1510,7 @@ function castClap(){const l=useSk('clap');if(!l)return;swingNow();const R=140,fz
   for(let k=0;k<6;k++){const a=k/6*TAU+Math.random()*.5,r=R*rand(.6,1);G.fx.push({k:'zap',pts:[[PL.x,PL.y-20],[PL.x+Math.cos(a)*r*.5,PL.y+Math.sin(a)*r*.5-10],[PL.x+Math.cos(a)*r,PL.y+Math.sin(a)*r]],life:.25,max:.25});}}
 function castOverload(){const l=useSk('overload');if(!l)return;buffOn('overload',9+l*.3,'#ffe27a','과부하!');}
 const CAST={reap:castReap,harvest:castHarvest,grasp:castGrasp,reaper:castReaper,phantom:castPhantom,frost:castFrost,chain:castChain,storm:castStorm,clap:castClap,overload:castOverload,strike:castStrike,fan:castFan,smoke:castSmoke,shade:castShade,gale:castGale,spin:castSpin,wave:castWave,frenzy:castFrenzy,bash:castBash,quake:castQuake,leap:castLeap,roar:castRoar,fireball:castFireball,blizzard:castBlizzard,nova:castNova,aegis:castAegis,snipe:castSnipe,multi:castMulti,rain:castRain,hawk:castHawk};
-function castSlot(slot){if(!S||!PL||!live())return;const sk=slotSk(slot);if(sk&&sk.slot===slot&&CAST[sk.k])CAST[sk.k]();}
+function castSlot(slot){if(!S||!PL||!live())return;const sk=slotSk(slot);if(sk&&sk.slot===slot&&CAST[sk.k]){const b=PL.cds[sk.slot]||0;CAST[sk.k]();if((PL.cds[sk.slot]||0)!==b)sfxPlay('skill',{cls:S.cls});}}
 const cast1=()=>castSlot('strike'),cast2=()=>castSlot('fan'),cast3=()=>castSlot('smoke'),cast4=()=>castSlot('buff');
 const petNeedsPot=()=>!!(PET&&(PET.dead>0||PET.hp<PET.maxHp*.6));
 function usePotion(){
@@ -1590,8 +1660,8 @@ function autoStep0(dt){if(MODE==='raid'){const dv=hazDodge();if(dv)return dv;}co
     else if(S.cls==='scy'){if(readySk('harvest')&&near>=2)castHarvest();else if(readySk('grasp')&&clu>=3)castGrasp();
       else if(readySk('reap')){const t=nearestVis(PL,150);if(t)castReap();}}
     else{const n2=G.mons.filter(m=>V(m)&&dist(m,PL)<95+m.r).length;
-      if(readySk('spin')&&n2>=2)castSpin();else if(readySk('phantom')&&clu>=2)castPhantom();
-      else if(readySk('gale')){const t=nearestVis(PL,280);if(t&&dist(t,PL)>80)castGale();}}}
+      if(readySk('spin')&&n2>=2){castSpin();sfxPlay('skill',{cls:S.cls});}else if(readySk('phantom')&&clu>=2){castPhantom();sfxPlay('skill',{cls:S.cls});}
+      else if(readySk('gale')){const t=nearestVis(PL,280);if(t&&dist(t,PL)>80){castGale();sfxPlay('skill',{cls:S.cls});}}}}
   if(MODE==='raid'&&isRng()&&RD&&RD.boss&&!RD.boss.dead){const kv=raidKite(RD.boss);if(kv)return kv;}
   const it=G.autoItem;
   if(it&&!it.dead&&(G.items.includes(it)||G.drops.includes(it))){const d=dist(it,PL);
@@ -4233,7 +4303,7 @@ function tabDiff(){return `<div class="card"><div class="row" style="padding-top
     <table class="ptab"><tr><th>난이도</th><th>세트</th><th>유니크</th><th>전설</th></tr>${DIFF.map((d,i)=>`<tr><td>${d.n}</td><td>${(DR_BASE.s*100*DROP_HI[i]).toFixed(2)}%</td><td>${(DR_BASE.u*100*DROP_HI[i]).toFixed(2)}%</td><td>${(DR_BASE.lg*100*DROP_HI[i]).toFixed(2)}%</td></tr>`).join('')}</table>
     장비가 떨어질 때의 등급 확률이에요 (정예·보스와 아이템 발견 효과로 더 올라가요).`)}</div>`;}
 function tabSet(){
-  return `<div class="card"><b>게임</b>${tgOpt('autoNext','자동 사냥 중 다음 층 이동','층을 다 정리하면 포털로 이동')}${tgOpt('mini','화면에 채팅 표시','게임 화면 왼쪽 아래에 최근 채팅 3줄을 보여요')}${tgOpt('hq','고화질 그래픽','바닥·벽 질감과 부드러운 조명 (느리면 끄세요)')}${tgOpt('fx','타격 연출','치명타·보스 타격 때 짧은 멈칫과 미세한 화면 줌 (고화질 그래픽을 끄면 함께 꺼져요)')}${tgOpt('c3d','3D 드래곤','드래곤을 입체로 움직여요 (끄면 그림으로 표시)')}<div class="opt" style="cursor:default"><b>화면 해상도</b><div class="sub">낮출수록 배터리를 덜 쓰고 빨라져요</div>${segB([[1,'낮음'],[1.5,'보통'],[2,'높음']],S.opt.rs||2,'rs')}</div></div>
+  return `${sfxCard()}<div class="card"><b>게임</b>${tgOpt('autoNext','자동 사냥 중 다음 층 이동','층을 다 정리하면 포털로 이동')}${tgOpt('mini','화면에 채팅 표시','게임 화면 왼쪽 아래에 최근 채팅 3줄을 보여요')}${tgOpt('hq','고화질 그래픽','바닥·벽 질감과 부드러운 조명 (느리면 끄세요)')}${tgOpt('fx','타격 연출','치명타·보스 타격 때 짧은 멈칫과 미세한 화면 줌 (고화질 그래픽을 끄면 함께 꺼져요)')}${tgOpt('c3d','3D 드래곤','드래곤을 입체로 움직여요 (끄면 그림으로 표시)')}<div class="opt" style="cursor:default"><b>화면 해상도</b><div class="sub">낮출수록 배터리를 덜 쓰고 빨라져요</div>${segB([[1,'낮음'],[1.5,'보통'],[2,'높음']],S.opt.rs||2,'rs')}</div></div>
   <div class="card"><b>주울 때 자동 처리</b><div class="sub">지금보다 좋은 ▲ 장비와 레이드·강화·재련 장비는 항상 보관해요. 고대 장비는 ✨ 고대 줄에서 따로 정해요 (기본 보관).</div>${raHTML()}</div>
   <div class="card"><b>👤 캐릭터</b><div class="sub" style="margin:4px 0">캐릭터는 ${NSLOT}개까지 만들 수 있어요.</div><button class="btn wide" data-act="toslots">캐릭터 선택 화면으로</button></div>
   <div class="card"><b>📦 기록 옮기기</b><div class="sub" style="margin-top:4px">다른 사이트나 기기로 지금 캐릭터를 옮길 때 써요. 여기서 내보낸 코드를 복사해서, 옮길 곳의 같은 메뉴에서 ‘가져오기’에 붙여 넣으면 돼요.</div><div class="g2"><button class="btn" data-act="svexp">📤 내보내기</button><button class="btn" data-act="svimp">📥 가져오기</button></div></div>
@@ -4271,6 +4341,7 @@ function enhGo(id){const it=enFind(id);if(!it)return;const n=it.en|0;if(n>=EN_MA
   S.gold-=c.g;S.soul-=c.s;const eg=it.ec&&typeof it.ec==='object'?it.ec:{};it.ec={g:Math.max(0,Math.round(+eg.g||0))+c.g,s:Math.max(0,Math.round(+eg.s||0))+c.s}; // [PR16] 실제로 쓴 강화 투자(성공·실패·하락 모두)
   S.st.enTry=(S.st.enTry||0)+1;const ok=Math.random()<EN_RATE[n];let down=false;
   if(ok){it.en=n+1;if(it.en>=10)toast(`✨ +${it.en} ${it.name} 강화 성공!`,'#ffd447',true);}else if(n>=10){it.en=n-1;down=true;}
+  sfxPlay(ok?'enh_ok':'enh_fail');
   if(!it.en)delete it.en;S.st.enMax=Math.max(S.st.enMax||0,it.en|0);calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);saveGame();enDlg(id,{ok,down});if(state==='menu'){renderMenu();hudPow();}} // [PR16] 모달 뒤 장비 칸 배지·전투력 즉시 갱신
 /* ---------- 모드 공통 (균열·월드 보스) ---------- */
 function sweepLoot(){if(!G)return;for(const d of G.drops){if(d.k==='gold')S.gold+=d.v;else if(d.k==='pot')S.potions++;else if(d.k==='soul')S.soul+=d.v;}G.drops=[];
@@ -4279,7 +4350,7 @@ function sweepLoot(){if(!G)return;for(const d of G.drops){if(d.k==='gold')S.gold
     if(salvOK(it)){salvage(it,1);continue;}if(sellOK(it)){S.gold+=itemValue(it);continue;}
     if(S.inv.length<MAXINV)S.inv.push(it);else S.gold+=itemValue(it);}
   G.items=[];calc();}
-function giveItems(L){for(const it of L){if(S.inv.length<MAXINV)S.inv.push(it);else S.gold+=itemValue(it);lootItem(it,'보상');}}
+function giveItems(L){for(const it of L){if((it.r|0)>=3||it.rd)sfxPlay('drop');if(S.inv.length<MAXINV)S.inv.push(it);else S.gold+=itemValue(it);lootItem(it,'보상');}}
 function resModal(title,sub,lines,items){if(menuOpen())$('#menu').classList.add('hidden');state='res';resetJoy();
   openModal(`<div class="iname">${title}</div><div class="sub">${sub}</div><div class="cur">${lines.map(l=>`<div style="margin:2px 0">${l}</div>`).join('')}${(items||[]).map(it=>`<div style="color:${RAR[it.r].c};margin-top:3px">${icoHTML(it,'sm-ic')} ${it.en?`+${it.en} `:''}${esc(it.name)} <small class="sub">${RAR[it.r].n}</small></div>`).join('')}</div><div class="btns"><button class="btn gold" data-act="mdone">확인</button></div>`);}
 function modeBlock(){if(!MODE)return false;toast(MODE==='rift'?'균열 안에서는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':MODE==='raid'?'레이드 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':'월드 보스 전투 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요','#ff9a9a');return true;}
@@ -4648,6 +4719,10 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.24-7',d:'2026.12.24',t:'🎧 효과음·진동 · 홈 화면 설치 · 공유 카드',s:'타격·치명타·스킬·장비 드롭·레벨업에 짧은 효과음이 생겼어요. [설정·건의]나 화면 오른쪽 ⋯ 메뉴의 🔊 버튼으로 바로 끄고 켤 수 있어요. 홈 화면에 추가하면 앱처럼 열리고, 링크를 공유할 때 전용 미리보기 카드가 보여요.',L:[
+    ['🎧 효과음 · 진동',['타격·치명타·스킬 발동·레벨업과 전설·고대 장비 드롭에 짧고 깔끔한 소리가 나요. 소리는 게임에 직접 넣은 합성음이라 추가로 받을 파일이 없어요.','처음에는 켜진 상태이고 볼륨은 은은하게 맞췄어요. [설정·건의]의 「효과음」·「진동」또는 화면 오른쪽 ⋯ 메뉴의 🔊 버튼으로 언제든 끄고 켤 수 있어요.','진동은 치명타 때 짧게 울리고, 진동을 지원하는 기기에서만 동작해요.']],
+    ['📲 홈 화면에 추가',['휴대폰 브라우저에서 홈 화면에 추가하면 주소창 없이 앱처럼 열리고, 전용 아이콘도 새로 만들었어요.']],
+    ['🔗 공유 카드',['링크를 채팅이나 SNS로 보내면 그림자 사냥꾼 전용 미리보기 카드가 함께 보여요.']]]},
   {v:'2026.12.24-6',d:'2026.12.24',t:'⚖️ 대전 직업 밸런스 정밀 보정 · 오류 진단 기록',s:'일반·희귀·전설·레이드 장비마다 다르게 쏠리던 대전 승률을 장비 등급과 구간까지 나눠 다시 맞췄어요. [설정·건의]에 오류 진단 기록이 생겨 버그 제보가 쉬워졌어요.',L:[
     ['⚖️ 대전 등급·구간 정밀 보정',['일반·희귀·전설 장비와 레이드 4세트(일반·영웅·신화), Lv.99 저레벨 장비·엔드게임 구간까지 나눠 네 직업의 대전 승률을 비슷하게 맞췄어요.','몬스터 사냥 · 스킬 피해 · 장비 능력치는 변하지 않고 대전 승률만 보정돼요.']],
     ['🛠️ 오류·진단 기록',['[설정·건의]에서 현재 빌드·저장 시각과 최근 오류를 볼 수 있고, [📋 진단 정보 복사]로 버그 제보에 붙여 넣을 내용을 한 번에 복사할 수 있어요.','최근 오류는 이 기기에만 저장되고 개인정보·로그인 정보·세이브 내용은 담지 않아요.']],
@@ -4710,7 +4785,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=19;
+const PATCH_V=20;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -4735,7 +4810,7 @@ function lootRender(force){const now=Date.now();LOOT=LOOT.filter(x=>now-x.at<450
   const el=$('#lootLog');if(el)el.innerHTML=LOOT.map(x=>`<div style="opacity:${Math.max(.35,1-(now-x.at)/45000)}">${x.html}</div>`).join('');}
 function nameFit(t){const e=hud.name,k=t+'|'+hud.pow.textContent.length+'|'+innerWidth+(document.fonts?document.fonts.status:'');if(hud.nk===k)return;hud.nk=k;e.textContent=t;let z=15;e.style.fontSize='';while(z>10.5&&e.scrollWidth>e.clientWidth){z-=.5;e.style.fontSize=z+'px';}if(e.scrollWidth>e.clientWidth){e.textContent=t.replace(/ ★\d$/,'');}}
 function hudExtra(){
-  {const v=Math.round($('#buffs').getBoundingClientRect().bottom);if(v>0&&hud.hb!==v){hud.hb=v;document.documentElement.style.setProperty('--hb',v+'px');}const a=$('#hud').getBoundingClientRect(),b=hud.boss.getBoundingClientRect();HZ=[[0,a.right-12,a.bottom]];if(!hud.rb)hud.rb=['menuBtn','raidBtn','arenaBtn','chatBtn','moreBtn','petBtn','chalBtn','diffBtn','setBtn','saveBtn','autoBtn'].map(i=>document.getElementById(i)).filter(Boolean);BZ=hud.rb.filter(e=>getComputedStyle(e).visibility!=='hidden').concat([...$('#miniChat').children]).map(e=>e.getBoundingClientRect()).filter(r=>r.width);if(b.width&&b.left>a.right-20)HZ.push([b.left,b.right,b.bottom]);}
+  {const v=Math.round($('#buffs').getBoundingClientRect().bottom);if(v>0&&hud.hb!==v){hud.hb=v;document.documentElement.style.setProperty('--hb',v+'px');}const a=$('#hud').getBoundingClientRect(),b=hud.boss.getBoundingClientRect();HZ=[[0,a.right-12,a.bottom]];if(!hud.rb)hud.rb=['menuBtn','raidBtn','arenaBtn','chatBtn','moreBtn','petBtn','chalBtn','diffBtn','setBtn','saveBtn','sfxBtn','autoBtn'].map(i=>document.getElementById(i)).filter(Boolean);BZ=hud.rb.filter(e=>getComputedStyle(e).visibility!=='hidden').concat([...$('#miniChat').children]).map(e=>e.getBoundingClientRect()).filter(r=>r.width);if(b.width&&b.left>a.right-20)HZ.push([b.left,b.right,b.bottom]);}
   {const h=effHTML();if(hud.eh!==h){hud.eh=h;$('#hEff').innerHTML=h;}}
   {const h=questLine();if(hud.qh!==h){hud.qh=h;$('#hQuest').innerHTML=h;}}
   {const n=S.inv.length,t=`${n}/${MAXINV}`,el=$('#bagC');if(hud.bg!==t){hud.bg=t;el.textContent=t;el.classList.toggle('full',n>=MAXINV-6);}}
@@ -4862,6 +4937,7 @@ function doRebirth(){
 function onAct(e){
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   const a=b.dataset.act,k=b.dataset.k,id=+b.dataset.id,n=b.dataset.n!==undefined&&b.dataset.n!==''?+b.dataset.n:1;
+  sfxPlay('ui');
   const ask=key=>{if(confirmKey!==key){confirmKey=key;renderMenu();return true;}confirmKey=null;return false;};
   switch(a){
     case 'cat':case 'tab':{const c=a==='cat'&&CATS.find(x=>x[0]===k);tab=c?CATL[k]||c[3][0][0]:k;MENUJUMP=a==='tab'&&TAB_ALIAS[k]?'sec'+(k==='patch'?'Patch':'Sugg'):'';}confirmKey=null;$('#mbody').scrollTop=0;if(tabAlias(tab)==='arena'&&ON.user){AR.err='';arLoad();}if(tabAlias(tab)==='online'&&ON.user){if(ON.sub==='rank')loadRanks(ON.rk);else if(ON.sub==='market')loadMarket();else{loadMine();mkClaim(true);}}else if(tabAlias(tab)==='online'&&ON.st==='idle')ensureFB();break;
@@ -4879,6 +4955,7 @@ function onAct(e){
     case 'raanc':S.opt.raAnc=+k;if(bagOn()){saveGame();if(state==='menu')renderMenu();bagDlg();return;}break;
     case 'fbcat':fbCat=k;{const t=document.getElementById('fbText'),v=t?t.value:'';renderMenu();const t2=document.getElementById('fbText');if(t2)t2.value=v;}return;
     case 'fbsend':{const t=document.getElementById('fbText');if(!t)return;fbSend(fbCat,t.value).then(ok=>{if(!ok)return;let a=[];try{a=JSON.parse(localStorage.getItem('sh_fb')||'[]');}catch(e){}a.push({c:(FB_CAT.find(x=>x[0]===fbCat)||[])[1],t:t.value.slice(0,500),at:Date.now()});try{localStorage.setItem('sh_fb',JSON.stringify(a.slice(-20)));}catch(e){}toast('의견을 보냈어요. 고마워요!','#7dffb0',true);if(state==='menu'&&tabAlias(tab)==='set')renderMenu();});return;}
+    case 'sfx':{sfxToggle(k);if(state==='menu')renderMenu();break;}
     case 'diagcopy':errCopy();return;
     case 'diagclear':{if(ask('diagclear'))return;errClear();break;}
     case 'chatsend':chatSend();return;
@@ -4984,7 +5061,7 @@ function onAct(e){
     case 'petfree':{if(ask('petfree:'+id))return;const i=S.pets.findIndex(x=>x.id===id);if(i<0||S.activePet===id||S.pets[i].lk)break;const p=S.pets[i],g=DR_FREE[p.sp==='normal'?'normal':'el'];S.pets.splice(i,1);S.sup=S.sup.filter(x=>x!==id);S.soul+=g;toast(`${p.name}을(를) 보내줬어요 · 💎 +${g}`,'#c9a6ff');break;}
     case 'rebirth':if(!rbOK()||modeBlock())break;if(ask('rebirth'))return;doRebirth();closeMenu();return;
     case 'rbup':{const l=S.rbUp[k],c=rbCost(l);if(l<10&&S.rbPts>=c){S.rbPts-=c;S.rbUp[k]++;}break;}
-    case 'buy':{if(k!=='pot'&&k!=='soul')return;const pr=k==='pot'?potPrice():soulPrice(),tot=pr*n;if(S.gold>=tot){S.gold-=tot;if(k==='pot')S.potions+=n;else if(k==='soul')S.soul+=n;else S.orbs+=n;}break;}
+    case 'buy':{if(k!=='pot'&&k!=='soul')return;const pr=k==='pot'?potPrice():soulPrice(),tot=pr*n;if(S.gold>=tot){S.gold-=tot;if(k==='pot')S.potions+=n;else if(k==='soul')S.soul+=n;else S.orbs+=n;sfxPlay('buy');}break;}
     case 'rs':S.opt.rs=[1,1.5,2].includes(+k)?+k:2;S.opt.rsLock=1;resize();break;
     case 'rskin':S.opt.rskin=S.opt.rskin===0?1:0;toast(S.opt.rskin===0?'레이드 세트 외형을 꺼서 고른 의상 그대로 보여요':'레이드 세트 외형을 다시 켰어요','#c9a6ff');break;
     case 'opt':S.opt[k]=!S.opt[k];if(k==='hq')S.opt.hqLock=1;if(k==='c3d'){S.opt.c3dLock=1;if(S.opt.c3d)loadD3();else loadDrg();}if(k==='autoStat'&&S.opt.autoStat)autoAlloc();if(k==='autoSkill'&&S.opt.autoSkill)autoSkill();if(k==='autoEquip'&&S.opt.autoEquip){const g=autoEquipAll();if(g.length)toast(`${g.length}개 장비를 바꿨어요`,'#c9a6ff');}break;
@@ -5050,11 +5127,11 @@ cv.addEventListener('pointermove',e=>{if(e.pointerId!==input.joyId)return;let dx
   if(d>mx){dx*=mx/d;dy*=mx/d;}input.jx=dx/mx;input.jy=dy/mx;knob.style.transform=`translate(${dx}px,${dy}px)`;e.preventDefault();});
 const endJoy=e=>{if(e.pointerId===input.joyId)resetJoy();};
 cv.addEventListener('pointerup',endJoy);cv.addEventListener('pointercancel',endJoy);
-function bindBtn(el,fn){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state==='play')fn();});}
+function bindBtn(el,fn){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state==='play'){sfxPlay('ui');fn();}});}
 bindBtn(skBtn.strike,cast1);bindBtn(skBtn.fan,cast2);bindBtn(skBtn.smoke,cast3);bindBtn(skBtn.buff,cast4);bindBtn($('#potBtn'),usePotion);
 bindBtn(hud.auto,toggleAuto);bindBtn(hud.stair,()=>{if(dist(G.stairs,PL)<80&&!bossAlive())nextFloor();});
 function setMore(open){const s=$('#hudSide'),b=$('#moreBtn'),d=$('#hudDrawer');const on=open==null?!s.classList.contains('open'):!!open;if(s.classList.contains('open')===on)return;s.classList.toggle('open',on);b.classList.toggle('open',on);b.setAttribute('aria-expanded',on?'true':'false');d.setAttribute('aria-hidden',on?'false':'true');$('#moreIc').textContent=on?'✕':'⋯';if(on)updateMoreDot();}
-bindBtn(hud.menuBtn,()=>openMenu());bindBtn($('#raidBtn'),()=>{setMore(false);openMenu('chal','secRaid');});bindBtn($('#petBtn'),()=>{setMore(false);openMenu('pet');});bindBtn($('#chatBtn'),()=>openMenu('chat'));bindBtn($('#setBtn'),()=>{setMore(false);openMenu('set');});bindBtn($('#diffBtn'),()=>{if(state==='play'){setMore(false);diffDlg();}});bindBtn($('#chalBtn'),()=>{setMore(false);openMenu('chal');});bindBtn($('#saveBtn'),()=>{if(state==='play'){setMore(false);psOn();}});bindBtn($('#arenaBtn'),()=>{if(state==='play')openMenu('arena');});bindBtn($('#moreBtn'),()=>setMore());$('#psExit').addEventListener('click',psOff);
+bindBtn(hud.menuBtn,()=>openMenu());bindBtn($('#raidBtn'),()=>{setMore(false);openMenu('chal','secRaid');});bindBtn($('#petBtn'),()=>{setMore(false);openMenu('pet');});bindBtn($('#chatBtn'),()=>openMenu('chat'));bindBtn($('#setBtn'),()=>{setMore(false);openMenu('set');});bindBtn($('#diffBtn'),()=>{if(state==='play'){setMore(false);diffDlg();}});bindBtn($('#chalBtn'),()=>{setMore(false);openMenu('chal');});bindBtn($('#saveBtn'),()=>{if(state==='play'){setMore(false);psOn();}});bindBtn($('#arenaBtn'),()=>{if(state==='play')openMenu('arena');});bindBtn($('#moreBtn'),()=>setMore());bindBtn($('#sfxBtn'),()=>{sfxToggle('on');});$('#psExit').addEventListener('click',psOff);sfxSync();
 document.addEventListener('pointerdown',e=>{if(state==='play'&&$('#hudSide').classList.contains('open')&&!(e.target.closest&&e.target.closest('#hudSide')))setMore(false);},true);
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#mbody,.mcard,.overlay,#psave,#tabs,.hsc'))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -5712,7 +5789,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.24-6';let UPD=null;
+const BUILD='2026.12.24-7';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
