@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.24-8' -->
+<!-- const BUILD='2026.12.24-9' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -165,12 +165,14 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
 #onbChip{position:fixed;top:calc(var(--hb,170px) + 10px);left:calc(env(safe-area-inset-left) + 8px);z-index:8;display:flex;align-items:center;max-width:calc(100vw - 74px);pointer-events:auto;background:rgba(14,9,22,.9);border:1px solid rgba(255,212,71,.55);border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.5);font-size:12px;font-weight:700;color:#ffe9b0;text-shadow:0 1px 2px #000}
 #onbChip.hidden{display:none!important}
 #onbChip button{background:none;border:0;color:inherit;font:inherit;padding:0;cursor:pointer;touch-action:manipulation}
-#onbChip .onb-go{display:flex;align-items:center;gap:5px;padding:6px 4px 6px 11px;min-height:32px;min-width:0;white-space:nowrap;overflow:hidden}
+#onbChip .onb-go{display:flex;align-items:center;gap:5px;padding:7px 8px 7px 12px;min-height:40px;min-width:0;white-space:nowrap;overflow:hidden}
 #onbChip .onb-t{overflow:hidden;text-overflow:ellipsis}
 #onbChip .onb-t i{font-style:normal;color:#c9a6ff;font-weight:800;margin-left:3px}
-#onbChip .onb-x{padding:6px 10px 6px 6px;color:#b9a9d0;font-size:12px;min-height:32px}
+#onbChip .onb-x{display:inline-flex;align-items:center;justify-content:center;padding:0 10px;min-width:40px;min-height:40px;color:#b9a9d0;font-size:13px}
 body:has(#menu:not(.hidden)) #onbChip,body:has(#modal:not(.hidden)) #onbChip,body.ps #onbChip{display:none!important}
-body:has(#onbChip:not(.hidden)) #toasts{top:calc(var(--hb,156px) + 50px)}
+body:has(#onbChip:not(.hidden)) #toasts{top:calc(var(--hb,156px) + 58px)}
+/* PR #29: 칩 표시 중에는 장비 획득 로그를 숨겨 칩·HUD와 겹침 0px (토스트와 같은 패턴 · 칩을 닫으면 그대로 복귀) */
+body:has(#onbChip:not(.hidden)) #lootLog{display:none}
 @media (prefers-reduced-motion:reduce){#bossFx .bfx-ban,#bossFx .bfx-vig{animation:none;opacity:1}}
 </style>
 <div id="bossFx" aria-hidden="true"></div>
@@ -4854,6 +4856,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.24-9',d:'2026.12.24',t:'🧭 첫걸음 안내 화면 겹침·터치 영역 개선',s:'새로 시작한 사냥꾼의 첫걸음 안내가 희귀 이상 장비 획득 안내를 가리지 않게 정리하고, 안내와 닫기 버튼을 손가락으로 누르기 쉽게 키웠어요.',L:[
+    ['🧭 첫걸음 안내 겹침 정리',['첫걸음 안내가 떠 있는 동안 희귀 이상 장비 획득 안내가 안내 바로 아래에 나타나 서로 가리지 않아요.']],
+    ['👆 누르기 쉬운 버튼',['첫걸음 안내 버튼과 ✕ 닫기 버튼을 조금 더 크게 해서 손가락으로 누르기 편해졌어요.']]]},
   {v:'2026.12.24-8',d:'2026.12.24',t:'🎵 은은한 배경음 · 첫걸음 안내 · 보스 연출',s:'어둠 속을 걷는 듯한 잔잔한 배경음이 흐르고, 새로 시작한 사냥꾼에게는 첫걸음을 이끄는 한 줄 안내가 떠요. 보스가 나타나고 쓰러질 때의 화면 연출도 더 선명해졌어요.',L:[
     ['🎵 다크 판타지 배경음',['사냥 중에는 낮게 깔린 어두운 화음과 먼 종소리가 천천히 흐르고, 보스·레이드·대전에서는 낮은 박자로 긴장감이 바뀌어요.','[설정·건의]의 「배경음(BGM)」으로 따로 켜고 끌 수 있고, 화면 오른쪽 ⋯ 메뉴의 🔊 버튼은 효과음과 배경음을 함께 끄고 켜요.','휴대폰 화면을 끄거나 다른 앱으로 옮기면 소리는 바로 잦아들고, 돌아오면 자연스럽게 이어져요.']],
     ['🧭 첫걸음 안내',['새로 시작한 사냥꾼에게 화면 위 한 줄 안내가 떠서 장비 착용 → 강화 → 첫 보스 → 스킬 확인 순서로 길을 알려 줘요.','안내를 누르면 관련 화면이 바로 열리고, ✕를 누르면 다시 보이지 않아요. 이미 오래 키운 캐릭터에는 나타나지 않아요.']],
@@ -4924,7 +4929,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=21;
+const PATCH_V=22;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5928,7 +5933,7 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
   return h;}
 
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.24-8';let UPD=null;
+const BUILD='2026.12.24-9';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
