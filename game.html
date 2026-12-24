@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.24-13' -->
+<!-- const BUILD='2026.12.24-14' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -2649,9 +2649,9 @@ const cimgOK=c=>{const im=CIMG[c];return im&&im.complete&&im.naturalWidth?im:nul
 // 모든 코스튬·직업 그림이 화면에서 같은 키(내용 높이 54px)로 그림자 위에 딱 서게 돼요. (알파>24 바운딩박스 실측)
 const CIMG_FIT={
   constellation_f:{h:77.8,g:9.7},constellation_m:{h:63.8,g:4.4},crimson_f:{h:75.1,g:10.1},crimson_m:{h:66.7,g:6.0},
-  dua_f:{h:58.8,g:2.4},dua_m:{h:58.8,g:2.4},hongryeon:{h:66.7,g:4.4},hongryeon_m:{h:62.4,g:8.0},
-  ice_f:{h:58.8,g:2.4},ice_m:{h:58.8,g:2.4},raid_set:{h:58.0,g:1.4},school_f:{h:65.0,g:4.5},school_m:{h:64.7,g:4.2},
-  scy_f:{h:58.8,g:2.4},scy_m:{h:58.7,g:2.4},thu_f:{h:58.8,g:2.4},thu_m:{h:58.8,g:2.4},
+  dua_f:{h:58.6,g:2.3},dua_m:{h:58.7,g:2.3},hongryeon:{h:66.7,g:4.4},hongryeon_m:{h:62.4,g:8.0},
+  ice_f:{h:58.7,g:2.3},ice_m:{h:58.8,g:2.4},raid_set:{h:58.0,g:1.4},school_f:{h:65.0,g:4.5},school_m:{h:64.7,g:4.2},
+  scy_f:{h:58.7,g:2.3},scy_m:{h:58.6,g:2.3},thu_f:{h:58.8,g:2.4},thu_m:{h:58.8,g:2.4},
   /* PR #23: 신규 코스튬 3종(남/여) + 속성별 레이드 갑주 3종 — 내용 높이 54px 접지 정규화 */
   frostmage_f:{h:67.8,g:6.4},frostmage_m:{h:62.4,g:3.1},dusk_f:{h:63.8,g:4.2},dusk_m:{h:63.3,g:3.8},abyss_f:{h:61.1,g:3.8},abyss_m:{h:72.0,g:7.9},
   raid_set_water:{h:55.6,g:1.3},raid_set_earth:{h:55.3,g:1.3},raid_set_wind:{h:56.4,g:1.3}
@@ -5003,6 +5003,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.24-14',d:'2026.12.24',t:'✨ 기본 영웅 8종 입체 일러스트 리뉴얼',s:'암영 기사 · 월영 사수 · 심연 술사 · 그림자 처형자 남녀 8종 기본 영웅이 부드러운 입체 화풍의 새 일러스트로 바뀌었어요. 보랏빛 안개와 발광 무기가 한층 또렷하게 살아나요.',L:[
+    ['🎨 기본 영웅 8종 새 일러스트',['암영 기사(남/여) · 월영 사수(남/여) · 심연 술사(남/여) · 그림자 처형자(남/여) 여덟 종 모두 새 일러스트로 바뀌었어요.','입체감 있는 부드러운 채색에 보랏빛 안개 · 발광 무기 · 빛나는 눈동자를 살려 전장에서도 한눈에 구분돼요.']],
+    ['🌹 코스튬은 그대로',['홍련 · 성좌 기사 · 혈월 · 교복 · 서리 마도 · 황혼 암살자 · 심연의 지배자 코스튬은 그대로 남아 있고, 외형에서 언제든 바꿀 수 있어요.']]]},
   {v:'2026.12.24-13',d:'2026.12.24',t:'🌑 쉐도우 4직업 리셋 · 볼륨 조절 · 타격음 리뉴얼',s:'네 직업이 모두 새로운 쉐도우 콘셉트로 거듭났어요. 암영 기사 · 월영 사수 · 심연 술사 · 그림자 처형자의 새 모습과 스킬, 소리 크기를 직접 맞추는 슬라이더가 추가됐어요.',L:[
     ['🌑 쉐도우 4직업 리셋',['사신 낫 → 암영 기사(흑영 대검), 그림자 이도류 → 월영 사수(월영 흑궁), 빙결 술사 → 심연 술사(영혼 마도서), 뇌전 술사 → 그림자 처형자(쌍사슬 낫)로 이름과 콘셉트, 스킬이 모두 새로워졌어요.','이미 키운 캐릭터와 장비, 랭킹, 대전 기록은 그대로 이어져요.']],
     ['🎨 새 일러스트 8장',['네 직업 남녀 캐릭터마다 흑요석 갑주와 보랏빛 그림자 안개가 흐르는 새 일러스트가 적용됐어요.','기존 코스튬(홍련 · 성좌 기사 · 혈월 · 교복 · 서리 마도 · 황혼 암살자 · 심연의 지배자)은 그대로 남아 있고, 외형에서 언제든 바꿀 수 있어요.']],
@@ -5092,7 +5095,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=26;
+const PATCH_V=27;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -6454,7 +6457,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.24-13';let UPD=null;
+const BUILD='2026.12.24-14';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
