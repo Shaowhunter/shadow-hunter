@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.24-15' -->
+<!-- const BUILD='2026.12.25-1' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -2655,7 +2655,15 @@ const CIMG_FIT={
   /* PR #23: 신규 코스튬 3종(남/여) + 속성별 레이드 갑주 3종 — 내용 높이 54px 접지 정규화 */
   frostmage_f:{h:67.8,g:6.4},frostmage_m:{h:62.4,g:3.1},dusk_f:{h:63.8,g:4.2},dusk_m:{h:63.3,g:3.8},abyss_f:{h:61.1,g:3.8},abyss_m:{h:72.0,g:7.9},
   raid_set_water:{h:55.6,g:1.3},raid_set_earth:{h:55.3,g:1.3},raid_set_wind:{h:56.4,g:1.3},
-  /* PR #35: 직업별 코스튬 전용 그림 — 직업 고유 무기 고정, 내용 높이 54px 접지 정규화 */
+  /* PR #35: 직업별 코스튬 전용 그림 — 직업 고유 무기 고정, 내용 높이 54px 접지 정규화
+     [PR #36] 남은 17장(서리 마도 남 ice·thu, 황혼 암살자 8, 심연의 지배자 11)까지 51장 완비 */
+  abyss_f_dua:{h:58.4,g:2.2},
+  abyss_f_ice:{h:58.2,g:2.0},
+  abyss_f_scy:{h:58.4,g:2.2},
+  abyss_f_thu:{h:58.2,g:2.0},
+  abyss_m_dua:{h:58.4,g:2.2},
+  abyss_m_ice:{h:58.4,g:2.2},
+  abyss_m_thu:{h:58.4,g:2.2},
   constellation_f_dua:{h:58.2,g:2.0},
   constellation_f_ice:{h:58.0,g:2.0},
   constellation_f_scy:{h:58.2,g:2.0},
@@ -2670,12 +2678,22 @@ const CIMG_FIT={
   crimson_m_dua:{h:58.4,g:2.2},
   crimson_m_ice:{h:58.4,g:2.2},
   crimson_m_thu:{h:58.6,g:2.2},
+  dusk_f_dua:{h:58.4,g:2.2},
+  dusk_f_ice:{h:58.4,g:2.2},
+  dusk_f_scy:{h:58.4,g:2.2},
+  dusk_f_thu:{h:58.4,g:2.2},
+  dusk_m_dua:{h:58.4,g:2.2},
+  dusk_m_ice:{h:58.4,g:2.2},
+  dusk_m_scy:{h:58.4,g:2.2},
+  dusk_m_thu:{h:58.4,g:2.2},
   frostmage_f_dua:{h:58.0,g:2.0},
   frostmage_f_ice:{h:58.2,g:2.0},
   frostmage_f_scy:{h:64.2,g:7.6},
   frostmage_f_thu:{h:58.4,g:2.2},
   frostmage_m_dua:{h:58.4,g:2.2},
+  frostmage_m_ice:{h:58.4,g:2.2},
   frostmage_m_scy:{h:59.0,g:2.2},
+  frostmage_m_thu:{h:58.4,g:2.2},
   hongryeon_dua:{h:58.4,g:2.2},
   hongryeon_ice:{h:58.4,g:2.2},
   hongryeon_m_dua:{h:58.4,g:2.2},
@@ -2746,9 +2764,9 @@ const COST_CLS={
   constellation:{base:{m:'scy'},var:{f:['scy','dua','ice','thu'],m:['dua','ice','thu']}},
   crimson:{base:{m:'scy'},var:{f:['scy','dua','ice','thu'],m:['dua','ice','thu']}},
   school:{base:{},var:{f:['scy','dua','ice','thu'],m:['scy','dua','ice','thu']}},
-  frostmage:{base:{m:'ice'},var:{f:['scy','dua','ice','thu'],m:['scy','dua']}},
-  dusk:{base:{},var:{f:[],m:[]}},
-  abyss:{base:{m:'scy'},var:{f:[],m:[]}}
+  frostmage:{base:{},var:{f:['scy','dua','ice','thu'],m:['scy','dua','ice','thu']}},
+  dusk:{base:{},var:{f:['scy','dua','ice','thu'],m:['scy','dua','ice','thu']}},
+  abyss:{base:{m:'scy'},var:{f:['scy','dua','ice','thu'],m:['dua','ice','thu']}}
 };
 // costClsKey(의상 id, 성별, 직업): 그 직업 고유 무기가 든 그림 키 (전용 그림이 없으면 원본 키로 대체)
 const costClsKey=(id,sx,cls)=>{sx=sx?1:0;cls=cls||'scy';const g=sx?'m':'f',cc=COST_CLS[id],base=costImgKey(id,sx);
@@ -5065,6 +5083,8 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.25-1',d:'2026.12.25',t:'⚔️ 나머지 의상도 직업 고유 무기 완성',s:'서리 마도(남) · 황혼 암살자 · 심연의 지배자까지, 이제 모든 의상을 어떤 직업으로 입어도 그 직업 고유 무기를 들어요.',L:[
+    ['⚔️ 남은 17가지 모습 완성',['서리 마도(남)의 심연술사 · 사슬사신 모습과 황혼 암살자(여/남) · 심연의 지배자(여/남)의 직업별 무기 그림을 모두 채웠어요.','이제 7가지 의상 모두, 네 직업 어느 쪽을 골라도 흑영 대검 · 월영 흑궁 · 영혼 마도서 · 쌍사슬 낫이 그대로 보여요.']]]},
   {v:'2026.12.24-15',d:'2026.12.24',t:'⚔️ 새 직업명 적용 · 코스튬 직업별 무기 고정',s:'네 직업의 이름이 암흑기사 · 그림자궁수 · 심연술사 · 사슬사신으로 바뀌었어요. 홍련 · 성좌 기사 · 혈월 · 교복 · 서리 마도 의상도 직업 고유 무기(흑영 대검 · 월영 흑궁 · 영혼 마도서 · 쌍사슬 낫)를 들고 나와요.',L:[
     ['⚔️ 새 직업 이름',['암영 기사 → 암흑기사, 월영 사수 → 그림자궁수, 심연 술사 → 심연술사, 그림자 처형자 → 사슬사신으로 이름이 바뀌었어요.','능력치 · 스킬 · 밸런스는 그대로예요.']],
     ['🗡️ 코스튬도 직업 무기 고정',['홍련 · 성좌 기사 · 혈월 · 교복 · 서리 마도를 입어도 직업 고유 무기가 그대로 보여요.','예를 들어 사슬사신이 홍련을 입으면 쌍검이 아니라 쌍사슬 낫을 들어요. 의상 선택 칸에 지금 직업의 고정 무기가 함께 표시돼요.','황혼 암살자 · 심연의 지배자 등 나머지 의상의 직업별 무기 그림도 차례로 더해질 예정이에요.']]]},
@@ -5160,7 +5180,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=28;
+const PATCH_V=29;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -6522,7 +6542,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.24-15';let UPD=null;
+const BUILD='2026.12.25-1';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
