@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.24-12' -->
+<!-- const BUILD='2026.12.24-13' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -29,7 +29,7 @@
 <meta name="twitter:description" content="어둠을 헤치는 사냥꾼이 되어 무한한 성장을 향해 내려가세요. 4직업 · 7속성 드래곤 · 자동 사냥">
 <meta name="twitter:image" content="https://shaowhunter.github.io/shadow-hunter/assets/pwa/og-card.png">
 <!-- 보안 참고: 아래 게임 본문(FB_CONFIG.apiKey)의 Firebase 웹 API 키는 로그인·클라우드 저장에 쓰이는 공개 클라이언트 식별자예요. 리퍼러/API 제한 설정은 SECURITY.md를 참고하세요. -->
-<meta name="claude:search" content="사신 낫·그림자 이도류·빙결 술사·뇌전 술사 4가지 직업과 남녀 캐릭터를 골라 노말·나이트메어·헬 난이도의 어두운 동굴 던전을 내려가며 몬스터를 잡고 아이템을 줍는 액션 RPG 파밍 게임. 층을 클리어해 7속성 드래곤을 얻고 성장률을 뽑아 3단계로 진화시키며, 최대 레벨은 99이고, 레벨 60부터 환생해 영구 보너스를 얻는다. 비스듬히 내려다보는 2.5D 쿼터뷰 시점에 횃불 조명과 직접 그린 몬스터가 있고, 가상 조이스틱과 스킬 버튼으로 폰에서 플레이하는 핵앤슬래시 던전 크롤러.">
+<meta name="claude:search" content="암영 기사·월영 사수·심연 술사·그림자 처형자 4가지 쉐도우 직업과 남녀 캐릭터를 골라 노말·나이트메어·헬 난이도의 어두운 동굴 던전을 내려가며 몬스터를 잡고 아이템을 줍는 액션 RPG 파밍 게임. 층을 클리어해 7속성 드래곤을 얻고 성장률을 뽑아 3단계로 진화시키며, 최대 레벨은 99이고, 레벨 60부터 환생해 영구 보너스를 얻는다. 비스듬히 내려다보는 2.5D 쿼터뷰 시점에 횃불 조명과 직접 그린 몬스터가 있고, 가상 조이스틱과 스킬 버튼으로 폰에서 플레이하는 핵앤슬래시 던전 크롤러.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=swap" rel="stylesheet">
 <style>
@@ -253,7 +253,7 @@ button .riic.sm-ic{vertical-align:-5px}
   <button class="sbtn" id="sk_strike" aria-label="그림자 습격"><span class="skico">💨</span><small>습격</small><div class="cd"></div><div class="lk"></div></button>
   <button class="sbtn" id="sk_fan" aria-label="칼날 폭풍"><span class="skico">🗡️</span><small>칼날폭풍</small><div class="cd"></div><div class="lk"></div></button>
   <button class="sbtn" id="sk_smoke" aria-label="연막 은신"><span class="skico">🌫️</span><small>은신</small><div class="cd"></div><div class="lk"></div></button>
-  <button class="sbtn" id="sk_buff" aria-label="그림자 각성"><span class="skico">🌑</span><small>각성</small><div class="cd"></div><div class="lk"></div></button>
+  <button class="sbtn" id="sk_buff" aria-label="월영 각성"><span class="skico">🌑</span><small>월영</small><div class="cd"></div><div class="lk"></div></button>
   <button class="sbtn" id="potBtn" aria-label="물약"><span>🧪</span><div class="cnt" id="potCnt">0</div><div class="cd"></div></button>
   <button class="pill" id="autoBtn">자동 사냥 OFF</button>
   <button class="pill hidden" id="stairBtn">⬇ 다음 층으로</button>
@@ -390,6 +390,14 @@ button .riic.sm-ic{vertical-align:-5px}
 .swt{flex:none;display:inline-block;position:relative;width:44px;height:26px;border-radius:13px;background:#33283f;border:1px solid #584a6c;transition:background .15s}
 .swt::after{content:'';position:absolute;left:2px;top:2px;width:20px;height:20px;border-radius:50%;background:#a99cc0;transition:left .15s}
 .swt.on{background:#3f9a68;border-color:#7dffb0}.swt.on::after{left:20px;background:#fff}
+.volrow{margin:8px 0 2px;padding:8px 11px 4px;border-radius:11px;background:rgba(255,255,255,.035);border:1px solid #3b2f52}
+.volh{display:flex;align-items:center;justify-content:space-between;font-size:13px;margin-bottom:2px}
+.volh .volv{font-weight:700;color:#cfa8ff;font-variant-numeric:tabular-nums}
+.volsl{-webkit-appearance:none;appearance:none;display:block;width:100%;height:28px;background:transparent;touch-action:pan-y;cursor:pointer}
+.volsl::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,#7a52d6,#cfa8ff)}
+.volsl::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#fff;border:3px solid #9b6bff;box-shadow:0 2px 6px rgba(0,0,0,.55)}
+.volsl::-moz-range-track{height:6px;border-radius:3px;background:#4a3a66}
+.volsl::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:3px solid #9b6bff}
 .btn.tg{display:inline-flex;align-items:center;justify-content:space-between;gap:8px;background:#1d1529;border-color:#43345a}
 .btn.tg .swt{width:36px;height:22px}.btn.tg .swt::after{width:16px;height:16px}.btn.tg .swt.on::after{left:16px}
 .g2>.btn.tg{padding:5px 12px}
@@ -517,11 +525,18 @@ try{window.onerror=function(msg,src,line,col){errLog(msg||'스크립트 오류',
 /* ---------- [PR #26 오류 기록 끝] ---------- */
 
 /* ---------- [PR #27] WebAudio 합성 효과음·진동 (외부 오디오 파일 0개 · localStorage 전용 shadow_hunter_sfx) ---------- */
-const SFX_KEY='shadow_hunter_sfx',SFX_MASTER=0.50;
+const SFX_KEY='shadow_hunter_sfx',SFX_MASTER=0.50,SFX_VOL_DEF=70;
 const SFX_GAP={hit:180,crit:120,skill:90,drop:250,levelup:400,ui:50,buy:80,enh_ok:120,enh_fail:120,boss:500,victory:500};
 let SFX_AC=null,SFX_ST=null,SFX_LAST={},SFX_PEND=null,SFX_LOCKED=false,SFX_LISTEN=false,SFX_RETRY=0,SFX_TESTP=0,SFX_POLLS=0;
-function sfxState(){if(!SFX_ST){let o={on:true,vib:true};try{const r=localStorage.getItem(SFX_KEY);if(r){const j=JSON.parse(r);if(j&&typeof j==='object'){o.on=j.on!==false;o.vib=j.vib!==false;}}}catch(e){}SFX_ST=o;}return SFX_ST;}
-function sfxSave(){try{localStorage.setItem(SFX_KEY,JSON.stringify({on:!!SFX_ST.on,vib:!!SFX_ST.vib}));}catch(e){}}
+function sfxVolN(v,def){v=+v;return isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):def;}
+function sfxState(){if(!SFX_ST){let o={on:true,vib:true,vol:SFX_VOL_DEF};try{const r=localStorage.getItem(SFX_KEY);if(r){const j=JSON.parse(r);if(j&&typeof j==='object'){o.on=j.on!==false;o.vib=j.vib!==false;if(j.vol!==undefined)o.vol=sfxVolN(j.vol,SFX_VOL_DEF);}}}catch(e){}SFX_ST=o;}return SFX_ST;}
+function sfxSave(){try{localStorage.setItem(SFX_KEY,JSON.stringify({on:!!SFX_ST.on,vib:!!SFX_ST.vib,vol:sfxVolN(SFX_ST.vol,SFX_VOL_DEF)}));}catch(e){}}
+/* [PR #33] 효과음 볼륨 0~100% (기본 70%) — 즉시 게인 반영 · shadow_hunter_sfx.vol */
+function sfxVolGain(){return SFX_MASTER*sfxVolN(sfxState().vol,SFX_VOL_DEF)/100;}
+function sfxApplyVol(){try{const ac=SFX_AC;if(ac&&ac._sfxOut){const g=sfxVolGain();if(ac._sfxOut.gain.setValueAtTime&&ac.currentTime!==undefined)ac._sfxOut.gain.setValueAtTime(g,ac.currentTime);else ac._sfxOut.gain.value=g;}}catch(e){}}
+function sfxSetVol(v){const s=sfxState();s.vol=sfxVolN(v,SFX_VOL_DEF);sfxSave();sfxApplyVol();return s.vol;}
+/* [PR #33] 볼륨 상태 읽기 (검증·진단용 · 상태 변경 없음) */
+function sfxVolInfo(){try{return {sfxVol:sfxVolN(sfxState().vol,SFX_VOL_DEF),bgmVol:typeof bgmVolN==='function'?bgmVolN(bgmState().vol,50):50,sfxGain:sfxVolGain(),bgmGain:typeof bgmVolGain==='function'?bgmVolGain():0,out:SFX_AC&&SFX_AC._sfxOut?SFX_AC._sfxOut.gain.value:null,mix:SFX_AC&&SFX_AC._bgmMix?SFX_AC._bgmMix.gain.value:null,ac:SFX_AC?SFX_AC.state:null,bgmOn:typeof BGM_ON==='boolean'?BGM_ON:false};}catch(e){return {err:String(e)};}}
 function sfxOn(){return !!sfxState().on;}
 function sfxVibOn(){return !!sfxState().vib;}
 function sfxCtor(){try{if(typeof window!=='undefined')return window.AudioContext||window.webkitAudioContext||null;}catch(e){}return null;}
@@ -544,7 +559,7 @@ function sfxPollResume(){try{if(sfxRunning()){sfxOnRunning();return;}const ac=SF
   if(ac.resume){const p=ac.resume();if(p&&p.catch)p.catch(()=>{});}
   SFX_POLLS++;if(SFX_POLLS<8&&typeof setTimeout==='function'){SFX_RETRY=setTimeout(()=>{SFX_RETRY=0;try{sfxPollResume();}catch(e){}},220);}
 }catch(e){}}
-function sfxOut(ac){try{if(!ac._sfxOut){const g=ac.createGain();g.gain.value=SFX_MASTER;g.connect(ac.destination);ac._sfxOut=g;}return ac._sfxOut;}catch(e){return null;}}
+function sfxOut(ac){try{if(!ac._sfxOut){const g=ac.createGain();g.gain.value=sfxVolGain();g.connect(ac.destination);ac._sfxOut=g;}return ac._sfxOut;}catch(e){return null;}}
 const SFX_EVS=['pointerdown','mousedown','click','keydown','touchstart','touchend'];
 function sfxGesture(){try{SFX_POLLS=0;if(!sfxRunning()&&SFX_TESTP&&typeof sfxTest==='function'){sfxTest();return;}sfxUnlock();}catch(e){}}
 function sfxUnlock(){try{if(typeof document!=='undefined'&&document.hidden)return false;const ok=sfxTryResume();if(ok)sfxOnRunning();return ok;}catch(e){return false;}}
@@ -597,15 +612,20 @@ function sfxTest(){try{const ac=sfxCtx();if(!ac){sfxTestInfo();return false;}
   SFX_LAST={};const ok=sfxUnlock();
   if(ok){SFX_TESTP=0;sfxTestTone(ac);}else{SFX_TESTP=1;if(typeof setTimeout==='function')setTimeout(()=>{try{if(SFX_TESTP&&sfxRunning()){SFX_TESTP=0;sfxTestTone(ac);}sfxTestInfo();}catch(e){}},320);}
   sfxTestInfo();return ok;}catch(e){return false;}}
-function sfxCard(){const s=sfxState(),b=bgmState();return `<div class="card" id="secSfx"><b>🔊 소리·진동</b><div class="row opt" role="switch" aria-checked="${!!s.on}" data-act="sfx" data-k="on"><div><b>효과음</b><div class="sub">타격·치명타·스킬·드롭·레벨업 소리를 내요 (기본 켜짐 · 은은한 볼륨)</div></div><span class="swt${s.on?' on':''}"></span></div><div class="row opt" role="switch" aria-checked="${!!s.vib}" data-act="sfx" data-k="vib"><div><b>진동</b><div class="sub">치명타·보스 처치 때 짧게 울려요 (진동을 지원하는 기기만)</div></div><span class="swt${s.vib?' on':''}"></span></div><div class="row opt" role="switch" aria-checked="${!!b.on}" data-act="sfx" data-k="bgm"><div><b>🎵 배경음(BGM)</b><div class="sub">사냥 중 은은하게 흐르는 배경 음악 · 보스·대전에서는 긴장감 있는 톤으로 바뀌어요 (기본 켜짐 · 매우 은은)</div></div><span class="swt${b.on?' on':''}"></span></div><div class="sub" style="margin-top:6px;line-height:1.6">소리 설정은 이 기기에만 저장돼요 · 화면 오른쪽 ⋯ 메뉴의 🔊 버튼은 효과음과 배경음을 함께 끄고 켜요.</div><div class="row opt" id="sfxTestRow"><div><b>🔔 소리 테스트</b><div class="sub">버튼을 누르면 새 치명타음과 전설 드롭음이 연달아 울리고 지금 소리 상태를 알려줘요</div></div><button class="btn sm" id="sfxTestBtn" data-act="sfxtest" style="flex:none;min-width:88px">🔔 테스트</button></div><div class="sub" id="sfxTestSt" style="margin-top:4px;font-weight:700;color:${sfxRunning()?'#7dffb0':'#ffd447'}">${sfxRunning()?'✅ 오디오 상태: ':'🔒 오디오 상태: '}${sfxStatusText()}</div></div>`;}
+function sfxCard(){const s=sfxState(),b=bgmState();return `<div class="card" id="secSfx"><b>🔊 소리·진동</b><div class="row opt" role="switch" aria-checked="${!!s.on}" data-act="sfx" data-k="on"><div><b>효과음</b><div class="sub">타격·치명타·스킬·드롭·레벨업 소리를 내요 (기본 켜짐 · 은은한 볼륨)</div></div><span class="swt${s.on?' on':''}"></span></div><div class="row opt" role="switch" aria-checked="${!!s.vib}" data-act="sfx" data-k="vib"><div><b>진동</b><div class="sub">치명타·보스 처치 때 짧게 울려요 (진동을 지원하는 기기만)</div></div><span class="swt${s.vib?' on':''}"></span></div><div class="row opt" role="switch" aria-checked="${!!b.on}" data-act="sfx" data-k="bgm"><div><b>🎵 배경음(BGM)</b><div class="sub">사냥 중 은은하게 흐르는 배경 음악 · 보스·대전에서는 긴장감 있는 톤으로 바뀌어요 (기본 켜짐 · 매우 은은)</div></div><span class="swt${b.on?' on':''}"></span></div><div class="volrow"><div class="volh"><b>🎚️ 효과음 볼륨</b><span class="volv" id="sfxVolVal">${sfxVolN(s.vol,SFX_VOL_DEF)}%</span></div><input type="range" class="volsl" id="sfxVol" data-vol="sfx" min="0" max="100" step="5" value="${sfxVolN(s.vol,SFX_VOL_DEF)}" aria-label="효과음 볼륨"></div><div class="volrow"><div class="volh"><b>🎚️ 배경음 볼륨</b><span class="volv" id="bgmVolVal">${bgmVolN(b.vol,BGM_VOL_DEF)}%</span></div><input type="range" class="volsl" id="bgmVol" data-vol="bgm" min="0" max="100" step="5" value="${bgmVolN(b.vol,BGM_VOL_DEF)}" aria-label="배경음 볼륨"></div><div class="sub" style="margin-top:6px;line-height:1.6">소리 설정은 이 기기에만 저장돼요 · 화면 오른쪽 ⋯ 메뉴의 🔊 버튼은 효과음과 배경음을 함께 끄고 켜요.</div><div class="row opt" id="sfxTestRow"><div><b>🔔 소리 테스트</b><div class="sub">버튼을 누르면 새 치명타음과 전설 드롭음이 연달아 울리고 지금 소리 상태를 알려줘요</div></div><button class="btn sm" id="sfxTestBtn" data-act="sfxtest" style="flex:none;min-width:88px">🔔 테스트</button></div><div class="sub" id="sfxTestSt" style="margin-top:4px;font-weight:700;color:${sfxRunning()?'#7dffb0':'#ffd447'}">${sfxRunning()?'✅ 오디오 상태: ':'🔒 오디오 상태: '}${sfxStatusText()}</div></div>`;}
 
 /* ---------- [PR #28] 다크 판타지 BGM (WebAudio 즉석 합성 · PR#27 AudioContext 재사용 · localStorage 전용 shadow_hunter_bgm) ---------- */
-const BGM_KEY='shadow_hunter_bgm',BGM_MASTER=0.11,BGM_FADE=1.5;
+const BGM_KEY='shadow_hunter_bgm',BGM_MASTER=0.11,BGM_FADE=1.5,BGM_VOL_DEF=50;
 let BGM_ST=null,BGM_MOOD='explore',BGM_TIMER=0,BGM_ON=false,BGM_NEXT={ex:0,bell:0,pulse:0,pad:0,ping:0},BGM_CH=0;
 const BGM_EX_CH=[[73.42,110.0,174.61,220.0],[58.27,87.31,146.83,174.61],[65.41,98.0,155.56,196.0],[55.0,82.41,130.81,164.81]];
 const BGM_EX_SCALE=[293.66,349.23,392.0,440.0,523.25,587.33];
-function bgmState(){if(!BGM_ST){let o={on:true};try{const r=localStorage.getItem(BGM_KEY);if(r){const j=JSON.parse(r);if(j&&typeof j==='object')o.on=j.on!==false;}}catch(e){}BGM_ST=o;}return BGM_ST;}
-function bgmSave(){try{localStorage.setItem(BGM_KEY,JSON.stringify({on:!!BGM_ST.on}));}catch(e){}}
+function bgmVolN(v,def){v=+v;return isFinite(v)?Math.max(0,Math.min(100,Math.round(v))):def;}
+function bgmState(){if(!BGM_ST){let o={on:true,vol:BGM_VOL_DEF};try{const r=localStorage.getItem(BGM_KEY);if(r){const j=JSON.parse(r);if(j&&typeof j==='object'){o.on=j.on!==false;if(j.vol!==undefined)o.vol=bgmVolN(j.vol,BGM_VOL_DEF);}}}catch(e){}BGM_ST=o;}return BGM_ST;}
+function bgmSave(){try{localStorage.setItem(BGM_KEY,JSON.stringify({on:!!BGM_ST.on,vol:bgmVolN(BGM_ST.vol,BGM_VOL_DEF)}));}catch(e){}}
+/* [PR #33] 배경음 볼륨 0~100% (기본 50%) — 즉시 게인 반영 · shadow_hunter_bgm.vol */
+function bgmVolGain(){return BGM_MASTER*bgmVolN(bgmState().vol,BGM_VOL_DEF)/100;}
+function bgmApplyVol(){try{const ac=SFX_AC;if(ac&&ac._bgmMix){const g=bgmVolGain(),t=ac.currentTime||0;if(BGM_ON&&ac._bgmMix.gain.setValueAtTime){ac._bgmMix.gain.setValueAtTime(g,t);}else ac._bgmMix.gain.value=g;}}catch(e){}}
+function bgmSetVol(v){const s=bgmState();s.vol=bgmVolN(v,BGM_VOL_DEF);bgmSave();bgmApplyVol();return s.vol;}
 function bgmOn(){return !!bgmState().on;}
 function bgmActive(){return BGM_ON;}
 function bgmMoodFor(){try{if(typeof MODE!=='undefined'&&MODE)return 'boss';if(typeof AR!=='undefined'&&AR&&AR.on)return 'boss';if(typeof G!=='undefined'&&G&&G.boss&&!G.boss.dead&&G.boss.aggro)return 'boss';}catch(e){}return 'explore';}
@@ -627,7 +647,7 @@ function bgmTick(){try{if(!BGM_ON)return;const ac=SFX_AC;if(!ac||(typeof documen
     if(BGM_NEXT.pad<=now){BGM_NEXT.pad=now+4.8;bgmBossPad(ac,now+.05);}
     if(BGM_NEXT.ping<=now){BGM_NEXT.ping=now+3.4+Math.random()*1.8;if(Math.random()<.5)bgmBossPing(ac,now+.2);}
   }}catch(e){}}
-function bgmStart(){try{if(typeof document!=='undefined'&&document.hidden)return;if(!bgmOn())return;const ac=sfxCtx();if(!ac)return;if(ac.state!=='running'){if(typeof sfxUnlock==='function')sfxUnlock();return;}if(!bgmGraph(ac))return;const now=ac.currentTime||0;if(BGM_ON){bgmRamp(ac._bgmMix,BGM_MASTER,now,0.4);return;}const m=bgmMoodFor();BGM_MOOD=m;try{ac._bgmMix.gain.value=0;ac._bgmEx.gain.value=m==='explore'?1:0;ac._bgmBo.gain.value=m==='boss'?1:0;}catch(e){}BGM_ON=true;bgmRamp(ac._bgmMix,BGM_MASTER,now,0.8);BGM_NEXT={ex:0,bell:0,pulse:0,pad:0,ping:0};if(!BGM_TIMER&&typeof setInterval==='function')BGM_TIMER=setInterval(bgmTick,250);bgmTick();}catch(e){}}
+function bgmStart(){try{if(typeof document!=='undefined'&&document.hidden)return;if(!bgmOn())return;const ac=sfxCtx();if(!ac)return;if(ac.state!=='running'){if(typeof sfxUnlock==='function')sfxUnlock();return;}if(!bgmGraph(ac))return;const now=ac.currentTime||0;if(BGM_ON){bgmRamp(ac._bgmMix,bgmVolGain(),now,0.4);return;}const m=bgmMoodFor();BGM_MOOD=m;try{ac._bgmMix.gain.value=0;ac._bgmEx.gain.value=m==='explore'?1:0;ac._bgmBo.gain.value=m==='boss'?1:0;}catch(e){}BGM_ON=true;bgmRamp(ac._bgmMix,bgmVolGain(),now,0.8);BGM_NEXT={ex:0,bell:0,pulse:0,pad:0,ping:0};if(!BGM_TIMER&&typeof setInterval==='function')BGM_TIMER=setInterval(bgmTick,250);bgmTick();}catch(e){}}
 function bgmPause(){try{BGM_ON=false;if(BGM_TIMER&&typeof clearInterval==='function'){clearInterval(BGM_TIMER);BGM_TIMER=0;}const ac=SFX_AC;if(ac&&ac._bgmMix){const t=ac.currentTime||0;bgmRamp(ac._bgmMix,0,t,0.25);}}catch(e){}}
 function bgmKick(){try{if(typeof document!=='undefined'&&document.hidden)return;if(!bgmOn())return;if(typeof state==='undefined'||(state!=='play'&&state!=='menu'))return;if(typeof PSAVE!=='undefined'&&PSAVE)return;const ac=sfxCtx();if(!ac)return;if(ac.state!=='running'){if(typeof sfxUnlock==='function')sfxUnlock();return;}bgmStart();}catch(e){}}
 function bgmToggle(){const b=bgmState();b.on=!b.on;bgmSave();if(b.on){sfxUnlock();bgmKick();}else bgmPause();sfxSync();return b;}
@@ -989,36 +1009,40 @@ const SK_SHORT={strike:'습격',fan:'칼날폭풍',smoke:'은신',shade:'각성'
 const RB_TITLE_W=['전사','강철 전사','폭풍 전사','망령 전사','심연 전사','전설의 전사'],RB_TITLE_M=['마법사','서리 마법사','폭풍 마법사','망령 마법사','심연 마법사','전설의 대마법사'],RB_TITLE_A=['궁사','그림자 궁사','바람 궁사','망령 궁사','심연 궁사','전설의 신궁'];
 const SKX=(k,o)=>Object.assign({},SKM[k],o);
 const SKILLS_SCY=[
-  {k:'reap',slot:'strike',n:'사신의 일격',ic:'🌙',req:1,max:20,mp:l=>9,cd:l=>Math.max(1.6,3.6-l*.1),desc:l=>`앞쪽 넓은 반원을 낫으로 베어 ${205+l*28}% 피해. 맞힌 적 하나마다 생명력 1.2%를 흡수해요.`},
-  {k:'harvest',slot:'fan',n:'영혼 수확',ic:'🌀',req:3,max:20,mp:l=>13+Math.floor(l/2),cd:l=>4,desc:l=>`광역 · 주변 적을 끌어당기고 낫을 두 번 휘둘러 각각 ${112+l*16}% 피해.`},
-  {k:'grasp',slot:'smoke',n:'명계의 손아귀',ic:'💀',req:6,max:20,mp:l=>15,cd:l=>Math.max(5,9-l*.15),desc:l=>`광역 · 적 무리 아래에서 망자의 손이 솟아 ${150+l*18}% 피해를 주고 ${(1.2+l*.04).toFixed(1)}초 동안 묶어요.`},
-  {k:'reaper',slot:'buff',n:'사신 강림',ic:'☠️',req:10,max:20,mp:l=>18,cd:l=>22,desc:l=>`버프 · ${(9+l*.3).toFixed(1)}초 동안 공격력 +${20+l*2}%, 생명력 흡수 +6%.`},
-  SKX('wmast',{n:'낫 숙련',req:2}),SKX('rage',{n:'영혼 갈취',req:4}),SKX('iron',{n:'강철 의지',req:8})];
-const SKILLS_DUA=[SKX('gale',{req:1}),SKX('spin',{req:3}),
-  {k:'phantom',slot:'smoke',n:'그림자 난무',ic:'👥',req:6,max:20,mp:l=>15,cd:l=>Math.max(4,8-l*.15),desc:l=>`광역 · 그림자가 되어 주변 적 ${3+Math.floor(l/7)}명을 차례로 베어요. 모두 치명타로 ${230+l*25}% 피해, 2초 동안 느리게.`},
-  SKX('shade',{req:10}),SKX('dmast',{n:'쌍검 숙련',req:2}),SKX('crit',{req:4}),SKX('vamp',{req:8})];
+  {k:'reap',slot:'strike',n:'그림자 잔상 강타',ic:'🌑',req:1,max:20,mp:l=>9,cd:l=>Math.max(1.6,3.6-l*.1),desc:l=>`흑영 대검으로 앞쪽 넓은 반원을 내리베어 ${205+l*28}% 피해. 그림자 잔상이 한 번 더 스쳐 맞힌 적 하나마다 생명력 1.2%를 흡수해요.`},
+  {k:'harvest',slot:'fan',n:'암흑 파열',ic:'🌀',req:3,max:20,mp:l=>13+Math.floor(l/2),cd:l=>4,desc:l=>`광역 · 적을 암흑 속으로 끌어당기고 흑영 대검을 두 번 휘둘러 각각 ${112+l*16}% 피해.`},
+  {k:'grasp',slot:'smoke',n:'어둠의 사슬',ic:'⛓️',req:6,max:20,mp:l=>15,cd:l=>Math.max(5,9-l*.15),desc:l=>`광역 · 적 무리 아래에서 그림자 사슬이 솟아 ${150+l*18}% 피해를 주고 ${(1.2+l*.04).toFixed(1)}초 동안 묶어요.`},
+  {k:'reaper',slot:'buff',n:'불굴의 어둠 방벽',ic:'🛡️',req:10,max:20,mp:l=>18,cd:l=>22,desc:l=>`버프 · ${(9+l*.3).toFixed(1)}초 동안 공격력 +${20+l*2}%, 생명력 흡수 +6%. 그림자의 방벽이 깃들어요.`},
+  SKX('wmast',{n:'대검 숙련',req:2}),SKX('rage',{n:'암영 갈취',req:4}),SKX('iron',{n:'불굴의 의지',req:8})];
+const SKILLS_DUA=[
+  {k:'gale',slot:'strike',n:'관통 그림자 화살',ic:'🏹',req:1,max:20,mp:l=>9,cd:l=>Math.max(1.6,4.5-l*.12),desc:l=>`월영 흑궁에서 그림자 화살을 쏘아 꿰뚫으며 지나간 길의 모든 적에게 ${205+l*31}% 피해. 잠깐 무적.`},
+  {k:'spin',slot:'fan',n:'고속 연사',ic:'🌀',req:3,max:20,mp:l=>11+Math.floor(l/2),cd:l=>3,desc:l=>`월영 화살을 빠르게 연사하며 주변 모든 적에게 3번 ${72+l*11}% 피해.`},
+  {k:'phantom',slot:'smoke',n:'그림자 도약',ic:'👥',req:6,max:20,mp:l=>15,cd:l=>Math.max(4,8-l*.15),desc:l=>`광역 · 그림자 속으로 도약해 주변 적 ${3+Math.floor(l/7)}명을 차례로 쏘아 모두 치명타로 ${230+l*25}% 피해, 2초 동안 느리게.`},
+  {k:'shade',slot:'buff',n:'월영 각성',ic:'🌒',req:10,max:20,mp:l=>18,cd:l=>22,desc:l=>`버프 · ${(8+l*.3).toFixed(1)}초 동안 공격력 +${25+l*2}%, 치명타 확률 +10%, 이동 속도 +15%.`},
+  SKX('dmast',{n:'흑궁 숙련',req:2}),SKX('crit',{req:4}),SKX('vamp',{n:'그림자 갈증',req:8})];
 const SKILLS_ICE=[
-  {k:'frost',slot:'strike',n:'서리 창',ic:'🧊',req:1,max:20,mp:l=>8,cd:l=>Math.max(1.1,2.8-l*.08),desc:l=>`얼음 창을 던져 일직선 위 모든 적에게 ${200+l*25}% 피해를 주고 2초 동안 느리게 해요.`},
-  SKX('blizzard',{req:3}),SKX('nova',{req:6}),SKX('aegis',{n:'얼음 보호막',req:10}),SKX('arcane',{req:2}),SKX('manaf',{req:4}),
-  {k:'chill',n:'혹한',ic:'🥶',req:8,max:20,passive:1,desc:l=>`느려지거나 얼어붙은 적에게 주는 피해 +${l*1.5}%`}];
+  {k:'frost',slot:'strike',n:'그림자 균열',ic:'📖',req:1,max:20,mp:l=>8,cd:l=>Math.max(1.1,2.8-l*.08),desc:l=>`영혼 마도서로 그림자 균열을 일으켜 일직선 위 모든 적에게 ${200+l*25}% 피해를 주고 2초 동안 느리게 해요.`},
+  SKX('blizzard',{n:'망령 폭풍',req:3,desc:l=>`광역 · 적 무리 위에 3초 동안 망령 폭풍을 일으켜 0.5초마다 범위 안 모든 적에게 ${30+l*4}% 피해, 느려지게 해요.`}),
+  SKX('nova',{n:'공간 왜곡',req:6}),SKX('aegis',{n:'심연 보호막',req:10}),SKX('arcane',{n:'마도 숙련',req:2}),SKX('manaf',{n:'영혼 증폭',req:4}),
+  {k:'chill',n:'심연의 한기',ic:'🥶',req:8,max:20,passive:1,desc:l=>`느려지거나 얼어붙은 적에게 주는 피해 +${l*1.5}%`}];
 const SKILLS_THU=[
-  {k:'chain',slot:'strike',n:'연쇄 번개',ic:'⚡',req:1,max:20,mp:l=>9,cd:l=>Math.max(1.2,3-l*.08),desc:l=>`번개가 적 ${3+Math.floor(l/5)}명을 차례로 튀며 ${148+l*17}%부터 점점 약해지는 피해를 주고 잠깐 기절시켜요.`},
-  {k:'storm',slot:'fan',n:'뇌우',ic:'🌩️',req:3,max:20,mp:l=>14+Math.floor(l/2),cd:l=>5,desc:l=>`광역 · 3초 동안 적 무리 위에 0.3초마다 벼락이 떨어져 ${78+l*8}% 피해를 주고 잠깐 기절시켜요.`},
-  {k:'clap',slot:'smoke',n:'천둥 충격',ic:'💥',req:6,max:20,mp:l=>15,cd:l=>Math.max(5,9-l*.15),desc:l=>`광역 · 주변 모든 적에게 ${102+l*13}% 피해를 주고 ${(1+l*.04).toFixed(1)}초 동안 기절시켜요.`},
-  {k:'overload',slot:'buff',n:'과부하',ic:'🔋',req:10,max:20,mp:l=>18,cd:l=>22,desc:l=>`버프 · ${(9+l*.3).toFixed(1)}초 동안 공격 속도 +${30+l*2}%, 공격할 때 20% 확률로 번개가 옆 적에게 튀어요.`},
-  SKX('arcane',{req:2}),SKX('ignite',{n:'치명 전류',req:4}),
-  {k:'static',n:'정전기',ic:'✴️',req:8,max:20,passive:1,desc:l=>`기본 공격이 ${l}% 확률로 적을 0.5초 기절시켜요. 기절 시간 +${l*5}%`}];
+  {k:'chain',slot:'strike',n:'치명타 잭팟 연쇄',ic:'⚡',req:1,max:20,mp:l=>9,cd:l=>Math.max(1.2,3-l*.08),desc:l=>`쌍사슬 낫이 적 ${3+Math.floor(l/5)}명을 차례로 베며 ${148+l*17}%부터 점점 약해지는 피해를 주고 잠깐 기절시켜요.`},
+  {k:'storm',slot:'fan',n:'그림자 급습',ic:'🌩️',req:3,max:20,mp:l=>14+Math.floor(l/2),cd:l=>5,desc:l=>`광역 · 3초 동안 적 무리 위에 0.3초마다 그림자 낫이 떨어져 ${78+l*8}% 피해를 주고 잠깐 기절시켜요.`},
+  {k:'clap',slot:'smoke',n:'영혼 약탈',ic:'💥',req:6,max:20,mp:l=>15,cd:l=>Math.max(5,9-l*.15),desc:l=>`광역 · 주변 모든 적의 영혼을 쌍사슬 낫으로 걷어 ${102+l*13}% 피해를 주고 ${(1+l*.04).toFixed(1)}초 동안 기절시켜요.`},
+  {k:'overload',slot:'buff',n:'처형 선고',ic:'⛓️',req:10,max:20,mp:l=>18,cd:l=>22,desc:l=>`버프 · ${(9+l*.3).toFixed(1)}초 동안 공격 속도 +${30+l*2}%, 공격할 때 20% 확률로 그림자 사슬이 옆 적에게 튀어요.`},
+  SKX('arcane',{n:'사슬 숙련',req:2}),SKX('ignite',{n:'치명 전류',req:4}),
+  {k:'static',n:'질식의 사슬',ic:'✴️',req:8,max:20,passive:1,desc:l=>`기본 공격이 ${l}% 확률로 적을 0.5초 기절시켜요. 기절 시간 +${l*5}%`}];
 for(const A of[SKILLS_SCY,SKILLS_DUA,SKILLS_ICE,SKILLS_THU])Object.assign(SKM,Object.fromEntries(A.map(s=>[s.k,s])));
-Object.assign(SK_SHORT,{reap:'일격',harvest:'수확',grasp:'손아귀',reaper:'강림',phantom:'난무',frost:'서리 창',chain:'연쇄',storm:'뇌우',clap:'천둥',overload:'과부하',aegis:'보호막'});
+Object.assign(SK_SHORT,{reap:'잔상',harvest:'파열',grasp:'사슬',reaper:'방벽',phantom:'도약',frost:'균열',chain:'잭팟',storm:'급습',clap:'약탈',overload:'선고',aegis:'보호막',gale:'관통',spin:'연사',shade:'월영',blizzard:'폭풍',nova:'왜곡'});
 const BASE={sw:{n:'그림자 검사',ic:'🗡️'},so:{n:'그림자 술사',ic:'🔮'}};
-/* 2026.12.23-18 PR #9: 직업별 고유 주 스탯 — scy=힘(STR) · dua=민첩(DEX) · ice=지능(INT) · thu=행운(LUK), 활력(VIT)은 공통 보조 */
-const CLS={scy:{base:'sw',n:'사신 낫',ic:'🌙',d:'힘(STR) 주 스탯 · 영혼 흡수·속박·화려한 광역기',stat:'str',statN:'힘(STR)',first:'reap',rng:0,hpM:1.18,defM:1.18,dmgM:1.085,asM:.92,wpn:'scythe',pre:'scy',bars:[82,95,46,30]},
-  dua:{base:'sw',n:'그림자 이도류',ic:'⚔️',d:'민첩(DEX) 주 스탯 · 그림자 치명타·둔화',stat:'dex',statN:'민첩(DEX)',first:'gale',rng:0,hpM:1.26,defM:1.14,dmgM:.955,asM:1.02,wpn:'ds',pre:'dua',bars:[88,74,92,30]},
-  ice:{base:'so',n:'빙결 술사',ic:'❄️',d:'지능(INT) 주 스탯 · 원거리 둔화·빙결',stat:'ene',statN:'지능(INT)',first:'frost',rng:240,hpM:1.19,defM:1.06,dmgM:.915,asM:.96,wpn:'staff',pre:'ice',bars:[80,58,52,100]},
-  thu:{base:'so',n:'뇌전 술사',ic:'⚡',d:'행운(LUK) 주 스탯 · 원거리 기절·연쇄 번개',stat:'luk',statN:'행운(LUK)',first:'chain',rng:240,hpM:1.38,defM:1.06,dmgM:1.095,asM:1,wpn:'staff',pre:'thu',bars:[82,55,60,100]}};
+/* 2026.12.24-13 PR #33: 쉐도우 4직업 리셋 — 기존 ID(scy/dua/ice/thu)와 주 스탯·수치는 유지하고 이름·콘셉트·무기·스킬을 새로 입혔어요 */
+const CLS={scy:{base:'sw',n:'암영 기사',ic:'🌑',wn:'흑영 대검',d:'힘(STR) 주 스탯 · 흑영 대검·그림자 잔상 강타',stat:'str',statN:'힘(STR)',first:'reap',rng:0,hpM:1.18,defM:1.18,dmgM:1.085,asM:.92,wpn:'scythe',pre:'scy',bars:[82,95,46,30]},
+  dua:{base:'sw',n:'월영 사수',ic:'🏹',wn:'월영 흑궁',d:'민첩(DEX) 주 스탯 · 월영 흑궁·치명타 연사',stat:'dex',statN:'민첩(DEX)',first:'gale',rng:0,hpM:1.26,defM:1.14,dmgM:.955,asM:1.02,wpn:'ds',pre:'dua',bars:[88,74,92,30]},
+  ice:{base:'so',n:'심연 술사',ic:'📖',wn:'영혼 마도서',d:'지능(INT) 주 스탯 · 영혼 마도서·원거리 공간 왜곡',stat:'ene',statN:'지능(INT)',first:'frost',rng:240,hpM:1.19,defM:1.06,dmgM:.915,asM:.96,wpn:'staff',pre:'ice',bars:[80,58,52,100]},
+  thu:{base:'so',n:'그림자 처형자',ic:'⛓️',wn:'쌍사슬 낫',d:'행운(LUK) 주 스탯 · 쌍사슬 낫·치명타 잭팟 연쇄',stat:'luk',statN:'행운(LUK)',first:'chain',rng:240,hpM:1.38,defM:1.06,dmgM:1.095,asM:1,wpn:'staff',pre:'thu',bars:[82,55,60,100]}};
 const CLS_SK={scy:SKILLS_SCY,dua:SKILLS_DUA,ice:SKILLS_ICE,thu:SKILLS_THU},
-  CLS_T={scy:['사신 낫꾼','영혼 수확자','망령의 낫','심연의 수확자','명계의 집행자','명계의 사신'],dua:['그림자 이도류','쌍월의 검객','밤의 쌍검','망령 쌍검사','심연의 쌍검','그림자 검성'],
-    ice:['빙결 술사','서리 술사','혹한의 술사','망령 빙결사','심연의 빙결사','영겁의 빙제'],thu:['뇌전 술사','번개 술사','폭풍의 술사','망령 뇌전사','심연의 뇌전사','천뢰의 군주']};
+  CLS_T={scy:['암영 기사','그림자 기사','흑영 기사','심연의 기사','명계의 집행자','암영의 군주'],dua:['월영 사수','은월 사수','흑월 사수','망령 사수','심연의 사수','월영의 신궁'],
+    ice:['심연 술사','그림자 술사','망령 술사','흑요석 술사','심연의 대현자','공허의 지배자'],thu:['그림자 처형자','사슬 처형자','밤의 처형자','망령 집행자','심연의 처형자','영혼의 사신']};
 const RB_MAX=5,XPRB=[1,.8,.6,.45,.35,.25],PG_XPM=.7,CLS_CHG=10,RB_MS=.1;let MS_CAP=600;const rbMs=()=>1+RB_MS*Math.min(S.rebirth|0,RB_MAX);
 const ALL_SK=()=>Object.fromEntries(Object.values(CLS_SK).flat().map(x=>[x.k,0]));
 const clsK=()=>S&&CLS[S.cls]?S.cls:'scy',clsD=()=>CLS[clsK()],isRng=()=>clsD().rng>0;
@@ -1703,7 +1727,7 @@ function swingNow(big){PL.swingD=big?.3:.24;PL.swing=PL.swingD;PL.side=-PL.side;
 function buffOn(k,dur,col,msg){PL.bf[k]=dur;burst(PL.x,PL.y,26,col);fxRing(PL.x,PL.y,110,hex2rgba(col),.5);if(msg)toast(msg,col);}
 function shoot(a,o){G.projs.push(Object.assign({x:PL.x,y:PL.y,vx:Math.cos(a)*o.spd,vy:Math.sin(a)*o.spd,r:6,life:.8,from:'pl',mul:1,pierce:0,hit:new Set(),ang:a},o));}
 function boomAt(p){const R=p.boom;aoe(p.x,p.y,R,p.mul);G.fx.push({k:'boom',x:p.x,y:p.y,R,life:.4,max:.4,c:p.bc||'rgba(255,150,60,'});G.shake=Math.max(G.shake,.12);burst(p.x,p.y,18,'#ffb35a');}
-function castShade(){const l=useSk('shade');if(!l)return;buffOn('shade',8+l*.3,'#a57cff','그림자 각성!');}
+function castShade(){const l=useSk('shade');if(!l)return;buffOn('shade',8+l*.3,'#a57cff','월영 각성!');}
 function castWave(){const t=tgtNear(420);const l=useSk('wave');if(!l)return;const a=faceTo(t);swingNow(1);for(const o of[-.24,0,.24])shoot(a+o,{spd:500,r:14,life:.75,mul:(110+l*14)/100,pierce:99,kind:'wave'});G.shake=Math.max(G.shake,.08);}
 function castBash(){const t=tgtNear(120);if(!t){addText(PL.x,PL.y,'대상 없음','#bbb',12,false,78);return;}const l=useSk('bash');if(!l)return;const a=faceTo(t);swingNow(1);
   const[d,c]=roll((220+l*30)/100);for(const m of G.mons)if(!m.dead&&m!==t&&m.stun<=0&&dist(m,t)<80)hitMon(m,d*.5,c,'pl');hitMon(t,d,c,'pl');ccMon(t,1,0);
@@ -1719,7 +1743,7 @@ function castFireball(){const t=tgtNear(440);const l=useSk('fireball');if(!l)ret
 function zoneAt(t,R){return t?{x:t.x,y:t.y}:{x:PL.x+PL.face.x*150,y:PL.y+PL.face.y*150};}
 function castBlizzard(){const t=tgtNear(470);const l=useSk('blizzard');if(!l)return;faceTo(t);swingNow();const c=zoneAt(t);G.zones.push({k:'bliz',x:c.x,y:c.y,R:115,t:0,dur:3,tick:.5,nx:.15,mul:(30+l*4)/100,slw:1.6});}
 function castNova(){const l=useSk('nova');if(!l)return;swingNow();const R=140,fz=1.2+l*.04;aoe(PL.x,PL.y,R,(100+l*12)/100,m=>ccMon(m,fz,0));fxRing(PL.x,PL.y,R,'rgba(160,225,255,',.5);burst(PL.x,PL.y,30,'#bfeaff');}
-function castAegis(){const l=useSk('aegis');if(!l)return;PL.shield=P.maxHp*(30+l*2)/100;buffOn('aegis',10+l*.3,'#8fd8ff','마력 보호막!');}
+function castAegis(){const l=useSk('aegis');if(!l)return;PL.shield=P.maxHp*(30+l*2)/100;buffOn('aegis',10+l*.3,'#8fd8ff','심연 보호막!');}
 function castSnipe(){const t=tgtNear(540);const l=useSk('snipe');if(!l)return;const a=faceTo(t);swingNow();shoot(a,{spd:980,r:7,life:.7,mul:(220+l*28)/100,pierce:99,kind:'arrowB'});G.shake=Math.max(G.shake,.06);}
 function castMulti(){const t=tgtNear(480);const l=useSk('multi');if(!l)return;const a=faceTo(t);swingNow();const n=arrows(l),sp=.9;for(let i=0;i<n;i++)shoot(a-sp/2+sp*i/(n-1),{spd:740,r:5,life:.62,mul:(75+l*9)/100,pierce:1,kind:'arrow'});}
 function castRain(){const t=tgtNear(480);const l=useSk('rain');if(!l)return;faceTo(t);swingNow();const c=zoneAt(t);G.zones.push({k:'rain',x:c.x,y:c.y,R:105,t:0,dur:1.6,tick:.2,nx:.1,mul:(26+l*3)/100});}
@@ -1734,7 +1758,7 @@ function pullMon(m,tx,ty,k){for(let i=0;i<4;i++){const d=Math.hypot(tx-m.x,ty-m.
 function castHarvest(){const l=useSk('harvest');if(!l)return;swingNow(1);for(const m of G.mons){if(m.dead||m.stun>0||m.boss)continue;const d=dist(m,PL);if(d<240&&d>40)pullMon(m,PL.x,PL.y,100);}
   const mul=(112+l*16)/100;aoe(PL.x,PL.y,125,mul);fxRing(PL.x,PL.y,125,'rgba(150,255,190,',.45);PL.hv={t:.28,mul};G.shake=Math.max(G.shake,.15);G.fx.push({k:'reap',x:PL.x,y:PL.y,a:0,full:1,life:.4,max:.4});}
 function castGrasp(){const t=tgtNear(420);const l=useSk('grasp');if(!l)return;faceTo(t);swingNow();const c=zoneAt(t),fz=(1.2+l*.04);aoe(c.x,c.y,100,(150+l*18)/100,m=>ccMon(m,fz,0,'속박'));G.fx.push({k:'grasp',x:c.x,y:c.y,R:100,life:.9,max:.9});G.shake=Math.max(G.shake,.12);}
-function castReaper(){const l=useSk('reaper');if(!l)return;buffOn('reaper',9+l*.3,'#7dffb0','사신 강림!');}
+function castReaper(){const l=useSk('reaper');if(!l)return;buffOn('reaper',9+l*.3,'#7dffb0','불굴의 어둠 방벽!');}
 function castPhantom(){const l=useSk('phantom');if(!l)return;const ts=G.mons.filter(m=>!m.dead&&!(m.stun>0)&&dist(m,PL)<290&&los(PL,m)).sort((a,b)=>dist(a,PL)-dist(b,PL)).slice(0,3+Math.floor(l/7));
   if(!ts.length){PL.mp+=SKM.phantom.mp(l);PL.cds.smoke=0;addText(PL.x,PL.y,'대상 없음','#bbb',12,false,78);return;}PL.ph={q:ts,t:0,mul:(230+l*25)/100};PL.inv=.25+ts.length*.13;}
 function phStep(){const m=PL.ph.q.shift();if(m&&!m.dead){const ox=PL.x,oy=PL.y,n=norm(m.x-PL.x,m.y-PL.y),bx=m.x+n.x*(m.r+16),by=m.y+n.y*(m.r+16);if(!solidAt(bx,by)){PL.x=bx;PL.y=by;}else{const fx=m.x-n.x*(m.r+16),fy=m.y-n.y*(m.r+16);if(!solidAt(fx,fy)){PL.x=fx;PL.y=fy;}else if(!solidAt(m.x,m.y)){PL.x=m.x;PL.y=m.y;}}collideWalls(PL);unstick(PL);
@@ -1748,7 +1772,7 @@ function castChain(){const t=tgtNear(440);if(!t){addText(PL.x,PL.y,'대상 없�
 function castStorm(){const t=tgtNear(470);const l=useSk('storm');if(!l)return;faceTo(t);swingNow();const c=zoneAt(t);G.zones.push({k:'storm',x:c.x,y:c.y,R:130,t:0,dur:3,tick:.3,nx:.1,mul:(78+l*8)/100});}
 function castClap(){const l=useSk('clap');if(!l)return;swingNow();const R=140,fz=(1+l*.04)*stunM();aoe(PL.x,PL.y,R,(102+l*13)/100,m=>ccMon(m,fz,0,'기절'));fxRing(PL.x,PL.y,R,'rgba(255,230,120,',.5);G.shake=Math.max(G.shake,.18);
   for(let k=0;k<6;k++){const a=k/6*TAU+Math.random()*.5,r=R*rand(.6,1);G.fx.push({k:'zap',pts:[[PL.x,PL.y-20],[PL.x+Math.cos(a)*r*.5,PL.y+Math.sin(a)*r*.5-10],[PL.x+Math.cos(a)*r,PL.y+Math.sin(a)*r]],life:.25,max:.25});}}
-function castOverload(){const l=useSk('overload');if(!l)return;buffOn('overload',9+l*.3,'#ffe27a','과부하!');}
+function castOverload(){const l=useSk('overload');if(!l)return;buffOn('overload',9+l*.3,'#ffe27a','처형 선고!');}
 const CAST={reap:castReap,harvest:castHarvest,grasp:castGrasp,reaper:castReaper,phantom:castPhantom,frost:castFrost,chain:castChain,storm:castStorm,clap:castClap,overload:castOverload,strike:castStrike,fan:castFan,smoke:castSmoke,shade:castShade,gale:castGale,spin:castSpin,wave:castWave,frenzy:castFrenzy,bash:castBash,quake:castQuake,leap:castLeap,roar:castRoar,fireball:castFireball,blizzard:castBlizzard,nova:castNova,aegis:castAegis,snipe:castSnipe,multi:castMulti,rain:castRain,hawk:castHawk};
 function castSlot(slot){if(!S||!PL||!live())return;const sk=slotSk(slot);if(sk&&sk.slot===slot&&CAST[sk.k]){const b=PL.cds[sk.slot]||0;CAST[sk.k]();if((PL.cds[sk.slot]||0)!==b)sfxPlay('skill',{cls:S.cls});if((PL.cds[sk.slot]||0)!==b){try{shSkillDecal(sk.k);}catch(e){}}}}
 const cast1=()=>castSlot('strike'),cast2=()=>castSlot('fan'),cast3=()=>castSlot('smoke'),cast4=()=>castSlot('buff');
@@ -2613,20 +2637,21 @@ const mimgOK=d=>{const im=MIMG[d];return im&&im.complete&&im.naturalWidth?im:nul
     im.onerror=()=>{};im.src=MIMG_SRC[d];}catch(e){}}
 })();
 /* ---------- 플레이어 캐릭터 그림 (직업별 투명 배경 일러스트 PNG · 로딩 중이거나 못 불러오면 아래 3D/절차적 그림으로) ---------- */
-const CIMG={},CIMG_SRC={};for(const c of['scy','dua','ice','thu'])for(const g of['m','f'])CIMG_SRC[c+'_'+g]=`assets/chars/${c}_${g}.png`; /* 코스튬 PNG 키는 아래 COST 레지스트리에서 채워요 (PR #22) */
+/* PR #33: 4직업 남/여 기본 외형은 assets/hero/ 새 일러스트 (기존 ID 키 scy_m… 그대로 사용 → 세이브·코스튬·대전 호환 유지) */
+const CIMG={},CIMG_SRC={};for(const c of['scy','dua','ice','thu'])for(const g of['m','f'])CIMG_SRC[c+'_'+g]=g==='m'?`assets/hero/${c}_m.png`:`assets/hero/${c}_f.png`; /* 코스튬 PNG 키는 아래 COST 레지스트리에서 채워요 (PR #22) */
 // S.look.sex: 0=여자(f) · 1=남자(m) — 기존 세이브와 같은 필드·값 그대로 사용
 const sexG=sx=>sx?'m':'f';
 const cimgKey=(c,sx)=>(c||'scy')+'_'+sexG(sx);
 // 직업별 그림의 기본 크기(화면 논리 px, 발끝 기준)와 기운 색 [진한색, 밝은색, 빛1, 빛2, 반짝]
-const CIMG_META={scy:{h:64,c:['#1fd6a0','#d8fff2','rgba(40,220,170,','rgba(220,255,245,','#8fffe0']},dua:{h:64,c:['#e02050','#ffe0ea','rgba(255,60,110,','rgba(255,225,235,','#ff8fb0']},ice:{h:64,c:['#58b4ff','#e8fbff','rgba(120,200,255,','rgba(230,248,255,','#a8dcff']},thu:{h:64,c:['#ffcf3a','#fffbe0','rgba(255,215,90,','rgba(255,248,210,','#ffe27a']},hongryeon:{h:64,c:['#ff2c5c','#ffd0de','rgba(255,70,120,','rgba(255,225,235,','#ff8fb0']}};
+const CIMG_META={scy:{h:64,c:['#9b6bff','#efe2ff','rgba(160,110,255,','rgba(238,226,255,','#cfa8ff']},dua:{h:64,c:['#9fd4ff','#eaf6ff','rgba(150,210,255,','rgba(232,246,255,','#c8e6ff']},ice:{h:64,c:['#c260ff','#f3dcff','rgba(190,95,255,','rgba(243,220,255,','#e0a8ff']},thu:{h:64,c:['#ff7a4a','#ffe6d2','rgba(255,120,70,','rgba(255,232,212,','#ffb07a']},hongryeon:{h:64,c:['#ff2c5c','#ffd0de','rgba(255,70,120,','rgba(255,225,235,','#ff8fb0']}};
 const cimgOK=c=>{const im=CIMG[c];return im&&im.complete&&im.naturalWidth?im:null;};
 // [PR #22] 스프라이트 정규화: PNG마다 다른 투명 여백·캐릭터 높이를 실측해 그린 높이(h)와 접지 보정(g)을 맞춰요.
 // 모든 코스튬·직업 그림이 화면에서 같은 키(내용 높이 54px)로 그림자 위에 딱 서게 돼요. (알파>24 바운딩박스 실측)
 const CIMG_FIT={
   constellation_f:{h:77.8,g:9.7},constellation_m:{h:63.8,g:4.4},crimson_f:{h:75.1,g:10.1},crimson_m:{h:66.7,g:6.0},
-  dua_f:{h:80.4,g:10.0},dua_m:{h:75.8,g:9.9},hongryeon:{h:66.7,g:4.4},hongryeon_m:{h:62.4,g:8.0},
-  ice_f:{h:71.7,g:9.0},ice_m:{h:72.0,g:9.0},raid_set:{h:58.0,g:1.4},school_f:{h:65.0,g:4.5},school_m:{h:64.7,g:4.2},
-  scy_f:{h:63.3,g:4.7},scy_m:{h:70.0,g:8.5},thu_f:{h:65.2,g:4.7},thu_m:{h:65.5,g:4.7},
+  dua_f:{h:58.8,g:2.4},dua_m:{h:58.8,g:2.4},hongryeon:{h:66.7,g:4.4},hongryeon_m:{h:62.4,g:8.0},
+  ice_f:{h:58.8,g:2.4},ice_m:{h:58.8,g:2.4},raid_set:{h:58.0,g:1.4},school_f:{h:65.0,g:4.5},school_m:{h:64.7,g:4.2},
+  scy_f:{h:58.8,g:2.4},scy_m:{h:58.7,g:2.4},thu_f:{h:58.8,g:2.4},thu_m:{h:58.8,g:2.4},
   /* PR #23: 신규 코스튬 3종(남/여) + 속성별 레이드 갑주 3종 — 내용 높이 54px 접지 정규화 */
   frostmage_f:{h:67.8,g:6.4},frostmage_m:{h:62.4,g:3.1},dusk_f:{h:63.8,g:4.2},dusk_m:{h:63.3,g:3.8},abyss_f:{h:61.1,g:3.8},abyss_m:{h:72.0,g:7.9},
   raid_set_water:{h:55.6,g:1.3},raid_set_earth:{h:55.3,g:1.3},raid_set_wind:{h:56.4,g:1.3}
@@ -4978,6 +5003,11 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.24-13',d:'2026.12.24',t:'🌑 쉐도우 4직업 리셋 · 볼륨 조절 · 타격음 리뉴얼',s:'네 직업이 모두 새로운 쉐도우 콘셉트로 거듭났어요. 암영 기사 · 월영 사수 · 심연 술사 · 그림자 처형자의 새 모습과 스킬, 소리 크기를 직접 맞추는 슬라이더가 추가됐어요.',L:[
+    ['🌑 쉐도우 4직업 리셋',['사신 낫 → 암영 기사(흑영 대검), 그림자 이도류 → 월영 사수(월영 흑궁), 빙결 술사 → 심연 술사(영혼 마도서), 뇌전 술사 → 그림자 처형자(쌍사슬 낫)로 이름과 콘셉트, 스킬이 모두 새로워졌어요.','이미 키운 캐릭터와 장비, 랭킹, 대전 기록은 그대로 이어져요.']],
+    ['🎨 새 일러스트 8장',['네 직업 남녀 캐릭터마다 흑요석 갑주와 보랏빛 그림자 안개가 흐르는 새 일러스트가 적용됐어요.','기존 코스튬(홍련 · 성좌 기사 · 혈월 · 교복 · 서리 마도 · 황혼 암살자 · 심연의 지배자)은 그대로 남아 있고, 외형에서 언제든 바꿀 수 있어요.']],
+    ['🎚️ 소리 크기 조절',['[설정·건의]의 소리 카드에서 효과음 볼륨(기본 70%)과 배경음 볼륨(기본 50%)을 0~100%까지 맞출 수 있어요.','슬라이더를 움직이면 바로 반영되고, 이 기기에 자동으로 저장돼요.']],
+    ['🔊 타격음 리뉴얼',['뚝뚝 망치질 같던 타격음을 실제 녹음된 칼날 베기 · 검 휘두르기 · 묵직한 치명타 · 어두운 마법 시전 소리로 바꿨어요.','소리 테스트 버튼으로 새 치명타음과 전설 드롭음을 바로 들어 볼 수 있어요.']]]},
   {v:'2026.12.24-12',d:'2026.12.24',t:'🌑 5막 쉐도우 전장 · 자연스러운 이동 모션',s:'지하 깊이에 따라 월광 묘지 → 잿빛 성벽 → 서리 영혼 성채 → 흑요석 궁전 → 심연의 틈으로 다섯 막의 쉐도우 전장이 펼쳐져요. 캐릭터도 뒤뚱거리지 않고 이동 방향으로 자연스럽게 기울며 걸어요.',L:[
     ['🌑 다섯 막의 쉐도우 전장',['1~5층 월광 묘지, 6~10층 잿빛 성벽, 11~15층 서리 영혼 성채, 16~20층 흑요석 궁전, 21층부터는 심연의 틈으로 분위기·조명·날씨가 바뀌어요.','새 막에 들어서면 화면 위에 막 이름과 한 줄 이야기가 2초 동안 은은하게 떠요. 조작이나 자동 사냥은 멈추지 않아요.','길을 막는 장식은 하나도 없어요. 묘비·수정·기둥 실루엣은 모두 배경 장식이라 끼임이나 걸림이 생기지 않아요.']],
     ['⚔️ 전투 흔적과 조명',['치명타·스킬·보스 타격 때 바닥에 균열·서리·번개·그을음 자국이 2초 안팎 남았다가 사라져요. 캐릭터 주변에는 그 막에 맞는 월광과 그림자가 은은하게 비쳐요.']],
@@ -5062,7 +5092,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=25;
+const PATCH_V=26;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5391,7 +5421,7 @@ function onAct(e){
   }
   calc();refreshPet();PL.hp=Math.min(PL.hp,P.maxHp);PL.mp=Math.min(PL.mp,P.maxMp);
   if(state==='menu')renderMenu();saveGame();}
-$('#menu').addEventListener('click',onAct);$('#menu').addEventListener('keydown',e=>{if(e.target&&e.target.id==='chatIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSend();}});$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'){rrPending=null;closeModal();if(state==='menu')renderMenu();return;}onAct(e);});
+$('#menu').addEventListener('click',onAct);$('#menu').addEventListener('input',e=>{const t=e.target;if(!t||t.type!=='range'||!t.dataset.vol)return;if(t.dataset.vol==='sfx'){const v=sfxSetVol(t.value);const el=document.getElementById('sfxVolVal');if(el)el.textContent=v+'%';}else if(t.dataset.vol==='bgm'){const v=bgmSetVol(t.value);const el=document.getElementById('bgmVolVal');if(el)el.textContent=v+'%';}});$('#menu').addEventListener('change',e=>{const t=e.target;if(t&&t.type==='range'&&t.dataset.vol==='sfx'){try{SFX_LAST={};sfxPlay('ui');}catch(_){}}});$('#menu').addEventListener('keydown',e=>{if(e.target&&e.target.id==='chatIn'&&e.key==='Enter'&&!e.isComposing){e.preventDefault();chatSend();}});$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'){rrPending=null;closeModal();if(state==='menu')renderMenu();return;}onAct(e);});
 $('#mclose').addEventListener('click',closeMenu);
 $('#menu').addEventListener('pointerdown',()=>{MPTR=1;},true);
 {const up=()=>{if(!MPTR)return;setTimeout(()=>{MPTR=0;if(MPEND){MPEND=0;if(state==='menu')renderMenu();}},180);};window.addEventListener('pointerup',up,true);window.addEventListener('pointercancel',up,true);}
@@ -5486,12 +5516,12 @@ function slotScreen(){const tb=$('#tbtns');tb.classList.add('wide');$('#title').
   draw();}
 function toTitle(slots){if(UPD){applyUpd();return;}try{if(state==='abyss'&&typeof abClose==='function')abClose();}catch(e){}psOff();try{bgmPause();}catch(e){}fxReset();MODE='';RD=null;RFT=null;WB=null;state='title';resetJoy&&resetJoy();setMore(false);for(const id of['#hud','#mm','#hudSide','#ctrls','#joy','#miniChat'])$(id)&&$(id).classList.add('hidden');$('#title').classList.remove('hidden');if(slots&&ACC)slotScreen();else titleScreen();}
 const CLS_BARS=k=>{const b=CLS[k].bars||[80,70,60,30];return [['공격',b[0]],['생존',b[1]],['속도',b[2]],['사거리',b[3]]];};
-const CLS_ROLE={scy:'근접 · 광역',dua:'근접 · 치명타',ice:'원거리 · 빙결',thu:'원거리 · 연쇄'};
-const STAT_HINT={scy:'묵직한 피해 + 생명력·방어력',dua:'빠른 공격 + 치명타·회피',ice:'강력한 마법 피해 + 생명력·마나',thu:'치명타 확률·피해 + 연쇄 번개'};
+const CLS_ROLE={scy:'근접 · 광역',dua:'근접 · 치명타 연사',ice:'원거리 · 공간 왜곡',thu:'원거리 · 연쇄 처형'};
+const STAT_HINT={scy:'묵직한 피해 + 생명력·방어력',dua:'빠른 공격 + 치명타 연사',ice:'강력한 마법 피해 + 생명력·마나',thu:'치명타 잭팟 + 연쇄 처형'};
 function creScreen(go){const tb=$('#tbtns'),C={sex:0,cls:'scy',st:0};tb.classList.add('wide');$('#title').classList.add('cr');
   const draw=()=>{const cost=costOf(C.st);
     tb.innerHTML=`<div class="cre cr4"><div class="sc-head"><b>캐릭터 만들기</b><span class="sub">직업 · 성별 · 의상을 고르면 미리보기가 바로 바뀌어요</span></div><div class="crepv cr-prev"><canvas id="crePrev" aria-label="선택한 캐릭터 미리보기"></canvas><span class="pvh">터치하면 베기</span><span class="cr-tag"><b>${CLS[C.cls].ic} ${CLS_T[C.cls][0]}</b><small>${C.sex?'남':'여'} · ${cost.ic} ${cost.n}</small></span></div>
-  <div class="cr-h"><i>1</i> 직업 선택</div><div class="cls-grid">${Object.keys(CLS).map(k=>{const c=CLS[k],bars=CLS_BARS(k),col=(CIMG_META[k]||CIMG_META.scy).c[0];return `<button class="cls-card${C.cls===k?' on':''}" data-c="cls" data-v="${k}" style="--ac:${col}"><span class="cls-top"><i>${c.ic}</i><b>${CLS_T[k][0]}</b></span><span class="cls-role">${CLS_ROLE[k]}</span><span class="cls-stat">★ 주 스탯: ${c.statN}</span><span class="cls-bars">${bars.map(([n,v])=>`<span class="cb-row"><em>${n}</em><i><u style="width:${v}%;background:${col}"></u></i></span>`).join('')}</span></button>`;}).join('')}</div>
+  <div class="cr-h"><i>1</i> 직업 선택</div><div class="cls-grid">${Object.keys(CLS).map(k=>{const c=CLS[k],bars=CLS_BARS(k),col=(CIMG_META[k]||CIMG_META.scy).c[0];return `<button class="cls-card${C.cls===k?' on':''}" data-c="cls" data-v="${k}" style="--ac:${col}"><span class="cls-top"><i>${c.ic}</i><b>${CLS_T[k][0]}</b></span><span class="cls-role">${CLS_ROLE[k]} · ${c.wn||''}</span><span class="cls-stat">★ 주 스탯: ${c.statN}</span><span class="cls-bars">${bars.map(([n,v])=>`<span class="cb-row"><em>${n}</em><i><u style="width:${v}%;background:${col}"></u></i></span>`).join('')}</span></button>`;}).join('')}</div>
   <div class="cr-h"><i>2</i> 성별</div><div class="seg sex-seg">${[[0,'👧 여자'],[1,'👦 남자']].map(([i,n])=>`<button class="btn ${C.sex===i?'on':''}" data-c="sex" data-v="${i}">${n}</button>`).join('')}</div>
   <div class="cr-h"><i>3</i> 의상 프리셋</div><div class="cost-grid">${COST_ST.map(st=>{const c=COST_BY_ST[st];if(c.lock){const src=CIMG_SRC[costImgKey(c.id,C.sex)]||'';return `<button class="cost lock" data-c="locked" data-v="${c.id}" aria-label="${c.n} 의상 잠금"><span class="cost-pic">${src?`<img src="${src}" alt="">`:''}</span><span class="cost-nm">${c.ic} ${c.n}</span><span class="cost-sub">🔒 ${costPriceTxt(c)}</span></button>`;}const k=c.id==='basic'?cimgKey(C.cls,C.sex):costImgKey(c.id,C.sex),src=CIMG_SRC[k]||'',ac=(c.meta||(CIMG_META[C.cls]||CIMG_META.scy).c)[0];return `<button class="cost${C.st===st?' on':''}" data-c="st" data-v="${st}" style="--ac:${ac}" aria-label="${c.n} 의상"><span class="cost-pic">${src?`<img src="${src}" alt="">`:''}</span><span class="cost-nm">${c.ic} ${c.n}</span><span class="cost-sub">${c.tag}</span>${C.st===st?'<span class="cost-ck">✓</span>':''}</button>`;}).join('')}</div>
   <div class="sub cr-note">${cost.desc}${cost.id==='basic'?' 다른 의상은 캐릭터를 만든 뒤 [캐릭터] → 외형에서 언제든 바꿀 수 있어요.':''}</div></div>
@@ -5943,7 +5973,7 @@ function arShowRes(){const F=AR.fight,r=F.rw,win=F.res.win,el=$('#arRes');$('#ar
   el.classList.remove('hidden');$('#arOk').onclick=closeArena;const ag=$('#arAgain');if(ag)ag.onclick=()=>{const op=F.op;AR.on=false;arStart(op,false);};}
 function arApply(F,e){const X=e.s==='a'?F.A:F.B,Y=e.s==='a'?F.B:F.A,ts=e.s==='a'?1:0;
   if(e.k==='pet')X.pl=1;else if(!e.i){X.sw=.26;X.side=-X.side;X.lg=1;}
-  const SKN={fan:'그림자 부채!',spin:'회전 베기!',reap:'사신의 일격!',ice:'서리 창!',thunder:'연쇄 번개!',fire:'화염구!'};if(SKN[e.k]&&!e.i){X.fl=.6;F.fx.push({s:1-ts,txt:SKN[e.k],c:e.k==='ice'?'#9fe8ff':e.k==='thunder'?'#ffe27a':e.k==='reap'?'#7dffb0':'#d8b8ff',t:0,dx:0,up:1,sk:1});F.rings.push({s:ts,t:0,c:e.k==='ice'?'150,220,255':e.k==='thunder'?'255,230,120':e.k==='reap'?'120,255,170':'190,150,255'});F.shk=Math.max(F.shk,.22);F.cheer+=.5;}
+  const SKN={fan:'그림자 부채!',spin:'고속 연사!',reap:'그림자 잔상 강타!',ice:'서리 창!',thunder:'연쇄 번개!',fire:'화염구!'};if(SKN[e.k]&&!e.i){X.fl=.6;F.fx.push({s:1-ts,txt:SKN[e.k],c:e.k==='ice'?'#9fe8ff':e.k==='thunder'?'#ffe27a':e.k==='reap'?'#7dffb0':'#d8b8ff',t:0,dx:0,up:1,sk:1});F.rings.push({s:ts,t:0,c:e.k==='ice'?'150,220,255':e.k==='thunder'?'255,230,120':e.k==='reap'?'120,255,170':'190,150,255'});F.shk=Math.max(F.shk,.22);F.cheer+=.5;}
   if(e.k==='miss'){F.fx.push({s:ts,txt:'회피',c:'#b8b0c8',t:0,dx:(Math.random()-.5)*30});return;}
   Y.hurt=.22;F.hp=[e.ha/F.res.ma,e.hb/F.res.mb];F.cheer+=e.c?.45:.1;if(e.c){F.shk=Math.max(F.shk,.14);F.flash=Math.max(F.flash,.12);}
   if(fxOn()&&e.k!=='pet'&&(e.c||e.k!=='hit'))F.hs=Math.max(F.hs||0,e.k!=='hit'?.055:.045);
@@ -6424,7 +6454,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.24-12';let UPD=null;
+const BUILD='2026.12.24-13';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
