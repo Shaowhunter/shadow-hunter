@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.24-10' -->
+<!-- const BUILD='2026.12.24-11' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -517,7 +517,7 @@ try{window.onerror=function(msg,src,line,col){errLog(msg||'스크립트 오류',
 /* ---------- [PR #26 오류 기록 끝] ---------- */
 
 /* ---------- [PR #27] WebAudio 합성 효과음·진동 (외부 오디오 파일 0개 · localStorage 전용 shadow_hunter_sfx) ---------- */
-const SFX_KEY='shadow_hunter_sfx',SFX_MASTER=0.30;
+const SFX_KEY='shadow_hunter_sfx',SFX_MASTER=0.50;
 const SFX_GAP={hit:180,crit:120,skill:90,drop:250,levelup:400,ui:50,buy:80,enh_ok:120,enh_fail:120,boss:500,victory:500};
 let SFX_AC=null,SFX_ST=null,SFX_LAST={},SFX_PEND=null,SFX_LOCKED=false,SFX_LISTEN=false,SFX_RETRY=0,SFX_TESTP=0,SFX_POLLS=0;
 function sfxState(){if(!SFX_ST){let o={on:true,vib:true};try{const r=localStorage.getItem(SFX_KEY);if(r){const j=JSON.parse(r);if(j&&typeof j==='object'){o.on=j.on!==false;o.vib=j.vib!==false;}}}catch(e){}SFX_ST=o;}return SFX_ST;}
@@ -530,7 +530,7 @@ function sfxCtx(){try{if(SFX_AC&&SFX_AC.state==='closed')SFX_AC=null;}catch(e){}
   return SFX_AC;}
 function sfxRunning(){try{return !!SFX_AC&&SFX_AC.state==='running';}catch(e){return false;}}
 function sfxDetach(){if(!SFX_LISTEN)return;SFX_LISTEN=false;try{for(const t of SFX_EVS)window.removeEventListener(t,sfxGesture,true);}catch(e){}}
-function sfxOnRunning(){try{if(!sfxRunning())return;sfxDetach();SFX_LOCKED=false;
+function sfxOnRunning(){try{if(!sfxRunning())return;sfxDetach();SFX_LOCKED=false;if(typeof sfxLoadAll==='function'){try{sfxLoadAll();}catch(e){}}
   const p=SFX_PEND;SFX_PEND=null;if(p&&Date.now()-p.t<800){try{sfxSynth(SFX_AC,p.n,p.o);}catch(e){}}
   if(SFX_TESTP){SFX_TESTP=0;try{sfxTestTone(SFX_AC);}catch(e){}try{sfxTestInfo();}catch(e){}}
   if(typeof bgmKick==='function'){bgmKick();if(typeof setTimeout==='function')setTimeout(()=>{try{bgmKick();}catch(e){}},120);}
@@ -569,6 +569,7 @@ function sfxPlay(name,opt){try{
 }catch(e){}}
 function sfxSynth(ac,name,opt){try{
   if(!ac||ac.state!=='running')return;
+  if(typeof sfxSamplePlay==='function'&&sfxSamplePlay(ac,name,opt))return;
   const cl=(opt&&opt.cls)||(typeof S!=='undefined'&&S?S.cls:''),co=SFX_CLS[cl]||1;
   if(name==='hit'){sfxNoise(ac,{dur:0.05,vol:0.32,freq:1700,q:0.9});sfxTone(ac,{type:'triangle',f0:230,f1:120,dur:0.06,vol:0.22});}
   else if(name==='crit'){sfxNoise(ac,{dur:0.045,vol:0.34,freq:3200,q:0.9});sfxTone(ac,{type:'triangle',f0:840+co*40,f1:460,dur:0.1,vol:0.34});sfxTone(ac,{type:'sine',f0:1320,dur:0.07,vol:0.18,delay:0.015});}
@@ -590,13 +591,13 @@ function sfxStatusText(){try{if(!sfxCtor())return '이 브라우저에서는 소
   if(ac&&ac.state==='closed')return '잠김 · 아래 테스트 버튼을 눌러 주세요';
   return '대기 · 아래 테스트 버튼을 눌러 확인해요';}catch(e){return '확인할 수 없어요';}}
 function sfxTestInfo(){try{const el=document.getElementById('sfxTestSt');if(!el)return;const ok=sfxRunning();el.textContent=(ok?'✅ 오디오 상태: ':'🔒 오디오 상태: ')+sfxStatusText();el.style.color=ok?'#7dffb0':'#ffd447';}catch(e){}}
-function sfxTestTone(ac){try{if(!ac||ac.state!=='running')return false;const t=ac.currentTime||0;
+function sfxTestTone(ac){try{if(!ac||ac.state!=='running')return false;if(typeof sfxSampleSeq==='function'&&sfxSampleSeq(ac,['crit','drop']))return true;const t=ac.currentTime||0;
   sfxTone(ac,{type:'sine',f0:880,dur:0.14,vol:0.5});sfxTone(ac,{type:'triangle',f0:1174.66,dur:0.16,vol:0.42,delay:0.13});sfxTone(ac,{type:'sine',f0:1567.98,dur:0.26,vol:0.36,delay:0.27});return true;}catch(e){return false;}}
 function sfxTest(){try{const ac=sfxCtx();if(!ac){sfxTestInfo();return false;}
   SFX_LAST={};const ok=sfxUnlock();
   if(ok){SFX_TESTP=0;sfxTestTone(ac);}else{SFX_TESTP=1;if(typeof setTimeout==='function')setTimeout(()=>{try{if(SFX_TESTP&&sfxRunning()){SFX_TESTP=0;sfxTestTone(ac);}sfxTestInfo();}catch(e){}},320);}
   sfxTestInfo();return ok;}catch(e){return false;}}
-function sfxCard(){const s=sfxState(),b=bgmState();return `<div class="card" id="secSfx"><b>🔊 소리·진동</b><div class="row opt" role="switch" aria-checked="${!!s.on}" data-act="sfx" data-k="on"><div><b>효과음</b><div class="sub">타격·치명타·스킬·드롭·레벨업 소리를 내요 (기본 켜짐 · 은은한 볼륨)</div></div><span class="swt${s.on?' on':''}"></span></div><div class="row opt" role="switch" aria-checked="${!!s.vib}" data-act="sfx" data-k="vib"><div><b>진동</b><div class="sub">치명타·보스 처치 때 짧게 울려요 (진동을 지원하는 기기만)</div></div><span class="swt${s.vib?' on':''}"></span></div><div class="row opt" role="switch" aria-checked="${!!b.on}" data-act="sfx" data-k="bgm"><div><b>🎵 배경음(BGM)</b><div class="sub">사냥 중 은은하게 흐르는 배경 음악 · 보스·대전에서는 긴장감 있는 톤으로 바뀌어요 (기본 켜짐 · 매우 은은)</div></div><span class="swt${b.on?' on':''}"></span></div><div class="sub" style="margin-top:6px;line-height:1.6">소리 설정은 이 기기에만 저장돼요 · 화면 오른쪽 ⋯ 메뉴의 🔊 버튼은 효과음과 배경음을 함께 끄고 켜요.</div><div class="row opt" id="sfxTestRow"><div><b>🔔 소리 테스트</b><div class="sub">버튼을 누르면 맑은 확인음이 한 번 울리고 지금 소리 상태를 알려줘요</div></div><button class="btn sm" id="sfxTestBtn" data-act="sfxtest" style="flex:none;min-width:88px">🔔 테스트</button></div><div class="sub" id="sfxTestSt" style="margin-top:4px;font-weight:700;color:${sfxRunning()?'#7dffb0':'#ffd447'}">${sfxRunning()?'✅ 오디오 상태: ':'🔒 오디오 상태: '}${sfxStatusText()}</div></div>`;}
+function sfxCard(){const s=sfxState(),b=bgmState();return `<div class="card" id="secSfx"><b>🔊 소리·진동</b><div class="row opt" role="switch" aria-checked="${!!s.on}" data-act="sfx" data-k="on"><div><b>효과음</b><div class="sub">타격·치명타·스킬·드롭·레벨업 소리를 내요 (기본 켜짐 · 은은한 볼륨)</div></div><span class="swt${s.on?' on':''}"></span></div><div class="row opt" role="switch" aria-checked="${!!s.vib}" data-act="sfx" data-k="vib"><div><b>진동</b><div class="sub">치명타·보스 처치 때 짧게 울려요 (진동을 지원하는 기기만)</div></div><span class="swt${s.vib?' on':''}"></span></div><div class="row opt" role="switch" aria-checked="${!!b.on}" data-act="sfx" data-k="bgm"><div><b>🎵 배경음(BGM)</b><div class="sub">사냥 중 은은하게 흐르는 배경 음악 · 보스·대전에서는 긴장감 있는 톤으로 바뀌어요 (기본 켜짐 · 매우 은은)</div></div><span class="swt${b.on?' on':''}"></span></div><div class="sub" style="margin-top:6px;line-height:1.6">소리 설정은 이 기기에만 저장돼요 · 화면 오른쪽 ⋯ 메뉴의 🔊 버튼은 효과음과 배경음을 함께 끄고 켜요.</div><div class="row opt" id="sfxTestRow"><div><b>🔔 소리 테스트</b><div class="sub">버튼을 누르면 새 치명타음과 전설 드롭음이 연달아 울리고 지금 소리 상태를 알려줘요</div></div><button class="btn sm" id="sfxTestBtn" data-act="sfxtest" style="flex:none;min-width:88px">🔔 테스트</button></div><div class="sub" id="sfxTestSt" style="margin-top:4px;font-weight:700;color:${sfxRunning()?'#7dffb0':'#ffd447'}">${sfxRunning()?'✅ 오디오 상태: ':'🔒 오디오 상태: '}${sfxStatusText()}</div></div>`;}
 
 /* ---------- [PR #28] 다크 판타지 BGM (WebAudio 즉석 합성 · PR#27 AudioContext 재사용 · localStorage 전용 shadow_hunter_bgm) ---------- */
 const BGM_KEY='shadow_hunter_bgm',BGM_MASTER=0.11,BGM_FADE=1.5;
@@ -702,6 +703,68 @@ function onbGo(){try{const el=document.getElementById('onbChip');const s=el&&ONB
 function onbClose(){try{const st=onbState();st.off=1;onbSave();ONB_PREV=null;sfxPlay('ui');onbRender();toast('첫걸음 안내를 숨겼어요');}catch(e){}}
 sfxBind();
 /* ---------- [PR #27 효과음 끝] ---------- */
+/* ---------- [PR #31] 고음질 ARPG 효과음 샘플 (assets/sfx/*.mp3 · AudioBuffer 캐시 · 피치 랜덤 · 로딩/실패 시 합성음 폴백) ---------- */
+const SFX_SAMPLE_BASE='assets/sfx/';
+const SFX_SAMPLES={hit:['hit1','hit2'],crit:['crit'],skill:['skill'],drop:['drop'],levelup:['levelup'],boss:['boss'],victory:['victory'],enh_ok:['enh_ok'],enh_fail:['enh_fail'],ui:['ui'],buy:['buy']};
+const SFX_SAMPLE_GAIN={hit:0.92,crit:0.95,skill:0.90,drop:1.12,levelup:1.12,boss:1.18,victory:1.12,enh_ok:1.0,enh_fail:0.95,ui:0.90,buy:0.95};
+const SFX_SAMPLE_SKILL_RATE={scy:0.94,dua:1.04,ice:1.08,thu:1.0};
+let SFX_BUF={},SFX_LOADED=0,SFX_LOAD_FAIL=0,SFX_LOADING=0,SFX_LOADS=0,SFX_PLAYED=0,SFX_LAST_SAMPLE='';
+function sfxSampleList(){const L=[];for(const k in SFX_SAMPLES)for(const n of SFX_SAMPLES[k])if(L.indexOf(n)<0)L.push(n);return L;}
+function sfxSampleReady(name){const ks=SFX_SAMPLES[name];if(!ks)return false;for(const k of ks)if(SFX_BUF[k])return true;return false;}
+function sfxSampleInfo(){return {total:sfxSampleList().length,loaded:SFX_LOADED,failed:SFX_LOAD_FAIL,pending:SFX_LOADING,played:SFX_PLAYED,last:SFX_LAST_SAMPLE,buffers:Object.keys(SFX_BUF)};}
+function sfxLoadAll(cb){try{
+  if(typeof document!=='undefined'&&document.hidden)return false;
+  const list=sfxSampleList();
+  if(SFX_LOADS&&SFX_LOADING>0){if(typeof cb==='function'&&!SFX_LOADING){try{cb();}catch(e){}}return true;}
+  if(SFX_LOADS&&SFX_LOADED>0){if(typeof cb==='function'){try{cb();}catch(e){}}return true;}
+  if(SFX_LOADS){SFX_LOADS=0;SFX_LOAD_FAIL=0;}
+  if(typeof fetch!=='function'||typeof Uint8Array!=='function')return false;
+  const ac=sfxCtx();if(!ac||typeof ac.decodeAudioData!=='function'||typeof ac.createBufferSource!=='function')return false;
+  SFX_LOADS=1;SFX_LOADING=list.length;let left=list.length;
+  const fin=()=>{left--;if(left<=0){SFX_LOADING=0;if(typeof cb==='function'){try{cb();}catch(e){}}}};
+  list.forEach(name=>{
+    let p;try{p=fetch(SFX_SAMPLE_BASE+name+'.mp3',{cache:'force-cache'});}catch(e){SFX_LOAD_FAIL++;fin();return;}
+    Promise.resolve(p).then(r=>{if(!r||!r.ok)throw new Error('http '+((r&&r.status)||0));return r.arrayBuffer();})
+      .then(ab=>new Promise((res,rej)=>{try{let done=false;const ok=b=>{if(!done){done=true;res(b);}};const bad=e=>{if(!done){done=true;rej(e||new Error('decode'));}};const p2=ac.decodeAudioData(ab,ok,bad);if(p2&&p2.then)p2.then(ok,bad);}catch(e){rej(e);}}))
+      .then(buf=>{if(buf&&buf.length>0){SFX_BUF[name]=buf;SFX_LOADED++;}else SFX_LOAD_FAIL++;})
+      .catch(()=>{SFX_LOAD_FAIL++;})
+      .then(fin);
+  });
+  return true;
+}catch(e){SFX_LOADS=0;SFX_LOADING=0;return false;}}
+function sfxSamplePlay(ac,name,opt,delay){try{
+  if(!ac||ac.state!=='running'||typeof ac.createBufferSource!=='function')return false;
+  const ks=SFX_SAMPLES[name];if(!ks)return false;
+  const ok=ks.filter(k=>SFX_BUF[k]);
+  if(!ok.length){if(!SFX_LOADS){try{sfxLoadAll();}catch(e){}}return false;}
+  const pick=ok[Math.floor(Math.random()*ok.length)],buf=SFX_BUF[pick];if(!buf)return false;
+  const out=sfxOut(ac);if(!out)return false;
+  let rate=1;
+  if(name==='hit')rate=0.92+Math.random()*0.16;
+  else if(name==='crit')rate=0.97+Math.random()*0.06;
+  else if(name==='skill'){const cl=(opt&&opt.cls)||(typeof S!=='undefined'&&S?S.cls:'');rate=(SFX_SAMPLE_SKILL_RATE[cl]||1)+(Math.random()-0.5)*0.04;}
+  else if(name==='enh_ok'||name==='enh_fail'||name==='buy')rate=0.97+Math.random()*0.06;
+  const src=ac.createBufferSource();src.buffer=buf;
+  try{src.playbackRate.value=rate;}catch(e){}
+  const g=ac.createGain();g.gain.value=(SFX_SAMPLE_GAIN[name]!=null?SFX_SAMPLE_GAIN[name]:1);
+  src.connect(g);g.connect(out);
+  const t0=(ac.currentTime||0)+0.001+(delay||0);
+  src.start(t0);
+  SFX_PLAYED++;SFX_LAST_SAMPLE=pick+'@'+(Math.round(rate*100)/100);
+  return true;
+}catch(e){return false;}}
+function sfxSampleSeq(ac,seq){try{
+  if(!ac||ac.state!=='running'||!seq||!seq.length)return false;
+  for(const n of seq)if(!sfxSampleReady(n)){if(!SFX_LOADS){try{sfxLoadAll();}catch(e){}}return false;}
+  let d=0;
+  for(let i=0;i<seq.length;i++){
+    if(!sfxSamplePlay(ac,seq[i],{test:1},d))return false;
+    if(i<seq.length-1){const ks=SFX_SAMPLES[seq[i]];let mx=0;for(const k of ks){const b=SFX_BUF[k];if(b&&b.duration>mx)mx=b.duration;}d+=Math.max(0.08,mx*0.82);}
+  }
+  return true;
+}catch(e){return false;}}
+if(typeof sfxRunning==='function'&&sfxRunning()){try{sfxLoadAll();}catch(e){}}
+/* ---------- [PR #31 효과음 샘플 끝] ---------- */
 
 /* ---------- 데이터 ---------- */
 const SLOT_KEYS=['weapon','helm','armor','gloves','boots','ring','amulet'];
@@ -4894,6 +4957,10 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.24-11',d:'2026.12.24',t:'⚔️ 묵직한 타격음·효과음 전면 교체',s:'검 베기·치명타·스킬·드롭·레벨업·보스 등 모든 효과음을 실제 고음질 다크 판타지 타격음으로 바꿨어요. 두 가지 타격음과 미세한 음높이 변화로 방치 사냥에서도 덜 지루하게 들려요.',L:[
+    ['⚔️ 묵직한 타격감',['검을 베는 소리와 갑옷이 부딪히는 소리에 낮은 울림과 금속 잔향을 더해 훨씬 묵직해졌어요. 타격음 두 가지가 번갈아 나오고 음높이도 조금씩 달라져 오래 사냥해도 덜 지루해요.','치명타는 금속이 갈라지는 듯한 쨍한 소리와 묵직한 울림으로, 스킬은 어두운 마력이 몰아치는 소리로 바뀌었어요.']],
+    ['🎁 보상·연출 효과음',['전설·고대·레이드 장비가 떨어질 때 영롱한 종소리 아르페지오가 울리고, 레벨업은 웅장한 화음 팡파르로, 보스 등장은 어두운 저음의 포효로 들려요.','승리 팡파르, 대장간 모루 성공음·균열 실패음, 동전 짤랑 소리도 새로 만들었어요.']],
+    ['🔔 소리 테스트',['[설정·건의]의 「🔔 소리 테스트」를 누르면 새 치명타음과 전설 드롭음이 연달아 울려 새 타격감을 바로 들어 볼 수 있어요. 소리를 내려받지 못하는 환경에서는 예전 소리로 자연스럽게 대신 재생돼요.']]]},
   {v:'2026.12.24-10',d:'2026.12.24',t:'🔊 PC 소리 수정 · 🎲 심연 로그라이크',s:'PC 브라우저에서도 효과음과 배경음이 들리도록 소리 켜기를 손봤어요. 그리고 웨이브마다 3장 중 1장을 골라 축복·저주를 쌓는 「심연 로그라이크」가 새로 열렸어요.',L:[
     ['🔊 PC에서도 들리는 소리',['PC 브라우저에서 처음 클릭·키 입력으로 소리가 켜질 때, 한 번에 안 풀리면 다시 시도해서 소리가 잠기지 않게 고쳤어요.','[설정·건의]에 「🔔 소리 테스트」 버튼을 넣었어요. 누르면 맑은 확인음이 한 번 울리고 지금 소리 상태(정상/잠김)를 알려줘요.','다른 프로그램을 켰다가 돌아오거나 이어폰을 꽂았다 빼도 소리가 다시 살아나요.']],
     ['🎲 심연 로그라이크',['화면 오른쪽 ⋯ 메뉴의 🎲 심연 버튼으로 들어가요. 내 캐릭터 능력치를 그대로 복사해 10개 웨이브에 도전해요 (5층 미니보스 · 10층 심연 보스).','웨이브를 깰 때마다 3장 중 1장을 골라요 — 축복 12종·저주 6종. 같은 속성(⚡번개 · ❄️서리 · 🩸혈월) 3장을 모으면 낙뢰·빙결 폭발·체력 흡수 시너지가 발동해요.','하루 보상은 3번까지(골드·영혼석·영혼석 조각), 보상을 다 받은 뒤에는 기록에만 도전하는 자유 도전을 무제한으로 즐길 수 있어요. 고른 카드는 이번 심연이 끝나면 사라져 본편 캐릭터에는 남지 않아요.']]]},
@@ -4970,7 +5037,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=23;
+const PATCH_V=24;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -6224,7 +6291,7 @@ function abClose(){try{
   if(state==='abyss'){state='play';try{setMore(false);resetJoy();if(typeof saveGame==='function')saveGame();}catch(e){}}
 }catch(e){}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.24-10';let UPD=null;
+const BUILD='2026.12.24-11';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
