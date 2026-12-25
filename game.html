@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.25-4' -->
+<!-- const BUILD='2026.12.25-5' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -35,7 +35,7 @@
 <style>
 :root{color-scheme:dark;--bg:#0b0810;--panel:#16111d;--panel2:#1e1728;--line:#3a2d4a;--ink:#ece6f3;--sub:#a99cba;--acc:#b48cff;--gold:#ffd447;--good:#7dffb0;--bad:#ff8a80;--disp:"Black Han Sans",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;overscroll-behavior:none;word-break:keep-all;overflow-wrap:break-word}
 button{font:inherit;color:inherit;cursor:pointer}
 .hidden{display:none!important}
 .g{color:var(--good)}.r{color:var(--bad)}.sub{color:var(--sub);font-size:12px}
@@ -4393,7 +4393,7 @@ function tabChar(){
   <div class="card"><div class="row"><b>능력치</b>${swBtn('autoStat','자동 분배')}</div>
   <div class="sub" style="margin:2px 0 6px;line-height:1.55">${CLS[S.cls].ic} <b style="color:var(--gold)">주 스탯: ${CLS[S.cls].statN}</b> — ${HINT}<br>주 스탯에 투자할 때 화력이 가장 크게 올라요. 활력(VIT)은 모든 직업의 생명력을 올리는 공통 보조 스탯이에요.</div>
   <div class="g2">${Object.entries(PRESETS).filter(([k,p])=>p.c===S.cls).map(([k,p])=>`<button class="btn ${S.opt.preset===k?'on':''}" data-act="preset" data-k="${k}">${p.n}<small>${p.d}</small></button>`).join('')}</div>
-  ${S.opt.autoStat?`<div class="stt" style="grid-template-columns:repeat(5,minmax(0,1fr))">${rows.map(([k,n])=>{const b=P[k]-S.stats[k],isP=k===clsD().stat;return `<div class="bx" style="${isP?'border-color:var(--gold);background:#2a2114':''}"><div class="sub" style="${isP?'color:var(--gold);font-weight:800':''}">${n}</div><b>${S.stats[k]}${b?`<small class="g" style="font-size:11px"> +${numTxt(b)}</small>`:''}</b></div>`;}).join('')}</div>`:`<div class="sub" style="margin-top:8px">남은 포인트 <b style="color:var(--gold);font-size:15px">${S.statPts}</b> · +1 / +5 버튼으로 직접 찍어 주세요.</div>`}`;
+  ${S.opt.autoStat?`<div class="stt" style="grid-template-columns:repeat(5,minmax(0,1fr))">${rows.map(([k,n])=>{const b=P[k]-S.stats[k],isP=k===clsD().stat;return `<div class="bx" style="${isP?'border-color:var(--gold);background:#2a2114':''}"><div class="sub" style="${isP?'color:var(--gold);font-weight:800':''}">${n.replace(/\([^)]*\)/,'')}</div><b>${S.stats[k]}${b?`<small class="g" style="font-size:11px"> +${numTxt(b)}</small>`:''}</b></div>`;}).join('')}</div>`:`<div class="sub" style="margin-top:8px">남은 포인트 <b style="color:var(--gold);font-size:15px">${S.statPts}</b> · +1 / +5 버튼으로 직접 찍어 주세요.</div>`}`;
   if(!S.opt.autoStat)for(const[k,n,d]of rows){const b=P[k]-S.stats[k],isP=k===clsD().stat;h+=`<div class="row"${isP?' style="background:#2a2114;border-radius:10px;padding:6px 8px"':''}><div><b${isP?' style="color:var(--gold)"':''}>${n}</b> ${S.stats[k]}${b?` <span class="g">+${numTxt(b)}</span>`:''}<div class="sub">${isP?'주 스탯 — ':''}${d}</div></div>${`<div style="display:flex;gap:6px;flex:none"><button class="btn sm" data-act="stat" data-k="${k}" data-n="1" ${S.statPts?'':'disabled'}>+1</button><button class="btn sm" data-act="stat" data-k="${k}" data-n="5" ${S.statPts>=5?'':'disabled'}>+5</button></div>`}</div>`;}
   h+=S.opt.autoStat?'':`<div class="g2"><button class="btn gold" data-act="autostat" ${S.statPts?'':'disabled'}>성향대로 분배</button><button class="btn" data-act="statreset">초기화</button></div>`;
   h+=help('stat','능력치 설명',`${rows.map(([k,n,d])=>`<b>${n}</b> ${d}`).join('<br>')}<br>레벨이 오를 때마다 5포인트를 받아요. 직업마다 주 스탯(★)이 하나씩 있고, 주 스탯은 다른 스탯보다 화력에 훨씬 크게 기여해요. 활력(VIT)은 생명력을 올리는 공통 보조 스탯이에요.`)+'</div>';
@@ -4639,7 +4639,7 @@ const rbCost=l=>1+Math.floor(l/3);
 function tabRebirth(){
   const can=rbOK(),lh=lifeHell();
   let h=pgHTML()+deepHTML()+`<div class="card"><div class="row"><span class="h2">환생</span><span>${S.rebirth}회 · 포인트 <b style="color:var(--gold)">${S.rbPts}</b></span></div>
-  <div class="row"><span>${S.rebirth>=RB_MAX?`환생 ${RB_MAX}회 완료 · Lv.${MAXLV} 이후 ✦초월로 성장해요`:`${S.rebirth+1}차 환생: Lv.<b style="color:${S.lv>=rbLv()?'#7dffb0':'#ff9a9a'}">${S.lv}</b>/${rbLv()} · 이번 생 헬 <b style="color:${lh>=rbHell()?'#7dffb0':'#ff9a9a'}">${lh}</b>/${rbHell()}층`}</span><b class="g">${can?`받을 포인트 +${rbGain()}`:''}</b></div>
+  <div class="row"><span>${S.rebirth>=RB_MAX?`환생 ${RB_MAX}회 완료 · Lv.${MAXLV} 이후 ✦초월로 성장해요`:`${S.rebirth+1}차 환생: Lv.<b style="color:${S.lv>=rbLv()?'#7dffb0':'#ff9a9a'}">${S.lv}</b>/${rbLv()} · 헬 <b style="color:${lh>=rbHell()?'#7dffb0':'#ff9a9a'}">${lh}</b>/${rbHell()}층`}</span><b class="g" style="white-space:nowrap;flex:none">${can?`받을 포인트 +${rbGain()}`:''}</b></div>
   <button class="btn wide ${can?'gold':''}" data-act="rebirth" ${can?'':'disabled'}>${confirmKey==='rebirth'?'한 번 더 누르면 환생해요':'환생하기'}</button>
   ${help('rb','환생 안내',`<b>조건</b> (레벨 + 이번 생 헬 도달 층)<br>${RB_REQ.map((l,i)=>`${i+1}차 <b${i===S.rebirth?' style="color:var(--gold)"':''}>Lv.${l}·헬 ${RB_HELL[i]}층</b>`).join(' · ')}<br><b>초기화</b> 레벨, 능력치, 스킬, 층 기록(이동할 수 있는 층)<br><b>유지</b> 장비, 가방, 골드, 드래곤, 환생 보너스, 최고층 기록(랭킹), 열린 난이도<br><b>보너스</b> 시작 능력치 포인트 +10, 스킬 포인트 +2, 이동 속도 +10% (지금 +${Math.round((rbMs()-1)*100)}%). 높은 레벨·깊은 층에서 환생할수록 포인트를 더 받아요.<br><b>경험치</b> 환생할수록 레벨 경험치가 줄어요: ${XPRB.map((x,i)=>`${i}회 ${Math.round(x*100)}%`).join(' · ')}`)}</div>`;
   for(const u of RB_UP){const l=S.rbUp[u.k],c=rbCost(l);
@@ -4677,7 +4677,7 @@ const NOTICE_V=4,NOTICES=[
   {t:'💎 확률 안내',d:'드래곤 성장률과 장비 등급 확률은 [드래곤] 탭의 확률표와 [난이도] 탭에서, 강화 확률은 강화 창의 확률표에서 볼 수 있어요.'},
   {t:'🙏 채팅 매너',d:'욕설·도배·개인정보 공유는 하지 말아 주세요. 불쾌한 메시지는 길게 눌러 신고·차단할 수 있어요.'}];
 function tabNotice(){if((S.nv|0)<NOTICE_V){S.nv=NOTICE_V;saveGame();}
-  return PATCHES.slice(0,3).map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>📢 ${p.t}</b><span class="sub">${p.d}</span></div><div class="sub" style="margin-top:6px;line-height:1.7">${p.s}</div><button class="btn sm" data-act="tab" data-k="patch" style="margin-top:6px">패치노트에서 자세히 보기</button></div>`).join('')+NOTICES.map(n=>`<div class="card${n.hot?' act':''}"><b>${n.t}</b><div class="sub" style="margin-top:6px;line-height:1.7">${n.d}</div></div>`).join('');}
+  return PATCHES.slice(0,3).map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>📢 ${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub" style="margin-top:6px;line-height:1.7">${p.s}</div><button class="btn sm" data-act="tab" data-k="patch" style="margin-top:6px">패치노트에서 자세히 보기</button></div>`).join('')+NOTICES.map(n=>`<div class="card${n.hot?' act':''}"><b>${n.t}</b><div class="sub" style="margin-top:6px;line-height:1.7">${n.d}</div></div>`).join('');}
 /* ---------- 공통 시간 표시 ---------- */
 const pad2=n=>String(n).padStart(2,'0');
 const fmtMS=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(s/60)}:${pad2(s%60)}`;};
@@ -5088,6 +5088,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.25-5',d:'2026.12.25',t:'🛠️ 화면 글씨·줄바꿈 정리',s:'한국어 낱말 중간에서 어색하게 끊기던 글씨를 단어 단위로 정리하고, 좁은 화면에서 두 줄로 넘치던 항목도 다듬었어요.',L:[['📝 낱말 중간에서 끊기던 글씨 정리',['타이틀·메뉴 설명·공지·심연 안내 등에서 낱말 중간이 아닌 자연스러운 자리에서 줄이 바뀌도록 정리했어요.']],['🏷️ 직업 카드 · 능력치 · 환생 화면 정리',['직업 선택 카드에서 역할과 고유 무기를 두 줄로 나눠 보여 주고, 능력치 칸 · 환생 조건 · 공지 날짜가 두 줄로 깨지지 않게 다듬었어요.']],['📌 좁은 화면 글씨 넘침 방지',['화면이 좁아도 칸을 뚫고 나가거나 글자 끝이 잘리지 않도록 카드·버튼·안내 문구를 정리했어요.']]]},
   {v:'2026.12.25-4',d:'2026.12.25',t:'⚔️ 대전 강화 · 고대 장비 밸런스 보정',s:'강화 단계와 고대 장비에 따라 대전 승률이 직업별로 크게 기울던 문제를 고쳤어요.',L:[['⚖️ 강화 단계별 대전 보정',['무기 · 방어구 강화 단계가 낮거나 높을 때 직업별 승률이 크게 벌어지던 문제를 고쳐, 이제 강화 단계에 맞는 보정이 적용돼요.']],['✦ 고대 장비 대전 보정',['고대 장비를 많이 갖출수록 특정 직업만 유리해지던 문제를 고쳐, 고대 장비 수에 맞는 보정이 적용돼요.']],['🛡️ 대지 레이드 세트 · 얼음 보조 드래곤 반영',['대지 레이드 4세트와 얼음 보조 드래곤의 받는 피해 감소가 대전에서도 똑같이 적용돼요.']],['🗡️ 부위 하나만 바꿔도 등급 순서 유지',['투구 · 갑옷 · 장갑 등 일부 부위에서 유니크 장비가 세트 · 희귀 장비보다 약해 보이던 문제를 정리했어요.']]]},
   {v:'2026.12.25-3',d:'2026.12.25',t:'🛡️ 장비 등급 정리 · 대전 레이드 밸런스',s:'유니크 장비가 세트 장비보다 약해지던 문제와, 레이드 장비를 끼고 대전할 때 직업별 승률이 크게 기울던 문제를 고쳤어요.',L:[
     ['⚔️ 유니크 · 전설 장비 계층 정리',['아이템 레벨이 높을수록 유니크 장비가 세트 장비보다 약해지던 문제를 고쳐, 같은 레벨에서는 세트 < 유니크 < 전설 순서가 유지돼요.','전설 장갑 · 신발 · 투구 · 갑옷 · 목걸이 · 무기 일부도 유니크 장비보다 약해지지 않도록 성능을 올렸어요. 이미 가진 장비는 접속할 때 새 능력치로 자동으로 바뀌고, 강화 · 재련 · 고대 옵션은 그대로 남아요.']],
@@ -5195,9 +5196,9 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=32;
+const PATCH_V=33;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
-  return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
+  return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
 /* ---------- 메인 UI: 사냥 효율 · 획득 기록 · 퀘스트 · 가방 · 절전 ---------- */
 let EFFX=0,EFFG=0,EFFT=0,EFFS=[],EFFlg=null,LOOT=[],LOOTv='',PSAVE=false,PSACC=0,PSdead=0,PSuiT=0;
@@ -5325,10 +5326,10 @@ function chatMsgDlg(id){const m=CH.msgs.find(x=>x.id===id);if(!m)return;const mi
 const STAT_BASE={str:5,dex:10,vit:8,ene:5,luk:5};
 // PR #9: 직업마다 하나씩 — 주 스탯 중심 + 활력(VIT) 보조
 const PRESETS={
-  scy:{n:'힘형',d:'주 스탯 힘(STR) 중심 · 활력 보조',c:'scy',r:{str:.55,dex:.12,vit:.25,ene:.05,luk:.03}},
-  dua:{n:'민첩형',d:'주 스탯 민첩(DEX) 중심 · 활력 보조',c:'dua',r:{str:.08,dex:.55,vit:.25,ene:.02,luk:.10}},
-  ice:{n:'지능형',d:'주 스탯 지능(INT) 중심 · 활력 보조',c:'ice',r:{str:.05,dex:.12,vit:.25,ene:.55,luk:.03}},
-  thu:{n:'행운형',d:'주 스탯 행운(LUK) 중심 · 활력 보조',c:'thu',r:{str:.05,dex:.10,vit:.25,ene:.05,luk:.55}}};
+  scy:{n:'힘형',d:'힘(STR) 중심 · 활력 보조',c:'scy',r:{str:.55,dex:.12,vit:.25,ene:.05,luk:.03}},
+  dua:{n:'민첩형',d:'민첩(DEX) 중심 · 활력 보조',c:'dua',r:{str:.08,dex:.55,vit:.25,ene:.02,luk:.10}},
+  ice:{n:'지능형',d:'지능(INT) 중심 · 활력 보조',c:'ice',r:{str:.05,dex:.12,vit:.25,ene:.55,luk:.03}},
+  thu:{n:'행운형',d:'행운(LUK) 중심 · 활력 보조',c:'thu',r:{str:.05,dex:.10,vit:.25,ene:.05,luk:.55}}};
 function autoAlloc(){const r=(PRESETS[S.opt.preset]||PRESETS[CLS[S.cls].pre]||PRESETS.scy).r;
   while(S.statPts>0){let tot=0;for(const k in r)tot+=S.stats[k]-STAT_BASE[k];let best='str',bv=-1e9;
     for(const k in r){const v=r[k]*(tot+1)-(S.stats[k]-STAT_BASE[k]);if(v>bv){bv=v;best=k;}}S.stats[best]++;S.statPts--;}}
@@ -5624,7 +5625,7 @@ const STAT_HINT={scy:'묵직한 피해 + 생명력·방어력',dua:'빠른 공�
 function creScreen(go){const tb=$('#tbtns'),C={sex:0,cls:'scy',st:0};tb.classList.add('wide');$('#title').classList.add('cr');
   const draw=()=>{const cost=costOf(C.st);
     tb.innerHTML=`<div class="cre cr4"><div class="sc-head"><b>캐릭터 만들기</b><span class="sub">직업 · 성별 · 의상을 고르면 미리보기가 바로 바뀌어요</span></div><div class="crepv cr-prev"><canvas id="crePrev" aria-label="선택한 캐릭터 미리보기"></canvas><span class="pvh">터치하면 베기</span><span class="cr-tag"><b>${CLS[C.cls].ic} ${CLS_T[C.cls][0]}</b><small>${C.sex?'남':'여'} · ${cost.ic} ${cost.n}</small></span></div>
-  <div class="cr-h"><i>1</i> 직업 선택</div><div class="cls-grid">${Object.keys(CLS).map(k=>{const c=CLS[k],bars=CLS_BARS(k),col=(CIMG_META[k]||CIMG_META.scy).c[0];return `<button class="cls-card${C.cls===k?' on':''}" data-c="cls" data-v="${k}" style="--ac:${col}"><span class="cls-top"><i>${c.ic}</i><b>${CLS_T[k][0]}</b></span><span class="cls-role">${CLS_ROLE[k]} · ${c.wn||''}</span><span class="cls-stat">★ 주 스탯: ${c.statN}</span><span class="cls-bars">${bars.map(([n,v])=>`<span class="cb-row"><em>${n}</em><i><u style="width:${v}%;background:${col}"></u></i></span>`).join('')}</span></button>`;}).join('')}</div>
+  <div class="cr-h"><i>1</i> 직업 선택</div><div class="cls-grid">${Object.keys(CLS).map(k=>{const c=CLS[k],bars=CLS_BARS(k),col=(CIMG_META[k]||CIMG_META.scy).c[0];return `<button class="cls-card${C.cls===k?' on':''}" data-c="cls" data-v="${k}" style="--ac:${col}"><span class="cls-top"><i>${c.ic}</i><b>${CLS_T[k][0]}</b></span><span class="cls-role">${CLS_ROLE[k]}</span><span class="cls-wpn">⚔ ${c.wn||''}</span><span class="cls-stat">★ 주 스탯: ${c.statN}</span><span class="cls-bars">${bars.map(([n,v])=>`<span class="cb-row"><em>${n}</em><i><u style="width:${v}%;background:${col}"></u></i></span>`).join('')}</span></button>`;}).join('')}</div>
   <div class="cr-h"><i>2</i> 성별</div><div class="seg sex-seg">${[[0,'👧 여자'],[1,'👦 남자']].map(([i,n])=>`<button class="btn ${C.sex===i?'on':''}" data-c="sex" data-v="${i}">${n}</button>`).join('')}</div>
   <div class="cr-h"><i>3</i> 의상 프리셋<span class="wpn-fix" aria-label="직업 고유 무기 고정">🗡️ ${CLS[C.cls].wn} 고정</span></div><div class="cost-grid">${COST_ST.map(st=>{const c=COST_BY_ST[st];if(c.lock){const src=cimgSrc(costClsKey(c.id,C.sex,C.cls))||'';return `<button class="cost lock" data-c="locked" data-v="${c.id}" aria-label="${c.n} 의상 잠금"><span class="cost-pic">${src?`<img src="${src}" alt="">`:''}</span><span class="cost-nm">${c.ic} ${c.n}</span><span class="cost-sub">🔒 ${costPriceTxt(c)}</span></button>`;}const k=c.id==='basic'?cimgKey(C.cls,C.sex):costClsKey(c.id,C.sex,C.cls),src=cimgSrc(k),ac=(c.meta||(CIMG_META[C.cls]||CIMG_META.scy).c)[0];return `<button class="cost${C.st===st?' on':''}" data-c="st" data-v="${st}" style="--ac:${ac}" aria-label="${c.n} 의상"><span class="cost-pic">${src?`<img src="${src}" alt="">`:''}</span><span class="cost-nm">${c.ic} ${c.n}</span><span class="cost-sub">${c.tag}</span>${C.st===st?'<span class="cost-ck">✓</span>':''}</button>`;}).join('')}</div>
   <div class="sub cr-note">${cost.desc}${cost.id==='basic'?' 다른 의상은 캐릭터를 만든 뒤 [캐릭터] → 외형에서 언제든 바꿀 수 있어요.':''} 의상을 바꿔도 무기는 ${CLS[C.cls].wn} 그대로예요.</div></div>
@@ -6574,7 +6575,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.25-4';let UPD=null;
+const BUILD='2026.12.25-5';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -6690,7 +6691,7 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 .cls-top{display:flex;align-items:center;gap:5px}
 .cls-top i{font-style:normal;font-size:17px;line-height:1}
 .cls-top b{font-size:14px;font-weight:800;color:#fff}
-.cls-role{font-size:11px;color:#b5a6cc}
+.cls-role{font-size:11px;color:#b5a6cc;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cls-wpn{font-size:11px;font-weight:700;color:#e3d3ff;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
 .cls-stat{font-size:11px;font-weight:800;color:var(--gold);margin-top:1px}
 .cls-bars{display:flex;flex-direction:column;gap:3px;margin-top:2px}
 .cb-row{display:flex;align-items:center;gap:5px;font-size:10px;color:#a99cba}
