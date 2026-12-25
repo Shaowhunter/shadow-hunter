@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.25-3' -->
+<!-- const BUILD='2026.12.25-4' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -853,21 +853,21 @@ const RW1=['피의','폭풍','어둠의','망자의','서리','독사의','광�
 const RW2={weapon:['송곳니','발톱','가시','칼날','독침'],helm:['왕관','가면','두건','면갑'],armor:['외피','장막','갑주','망토'],gloves:['손아귀','주먹','손길','악력'],boots:['걸음','질주','발굽','도약'],ring:['고리','인장','매듭','눈동자'],amulet:['부적','심장','눈','징표']};
 const UNIQ=[
   {name:'달그림자',slot:'weapon',st:l=>({atkPct:45+Math.round(l*1.75),crit:6,aspd:15,ll:4,critDmg:Math.round(l*.34)})},
-  {name:'피의 계약',slot:'gloves',st:l=>({atk:4+Math.round(l*.8),atkPct:6+Math.round(l*.28),ll:6,aspd:10,str:8+Math.round(l*.42)})},
+  {name:'피의 계약',slot:'gloves',st:l=>({atk:4+Math.round(l*.8),atkPct:6+Math.round(l*.28),ll:6,aspd:10,str:8+Math.round(l*.42),ene:7+Math.round(l*.24),dex:Math.round(l*.01)})},
   {name:'바람걸음',slot:'boots',st:l=>({ms:25,dodge:8,dex:6+Math.round(l*.32),hp:10+Math.round(l*3),hpPct:4+Math.round(l*.01)})},
-  {name:'밤의 장막',slot:'armor',st:l=>({hpPct:20,dodge:6,vit:10+Math.round(l*.22),hp:10+Math.round(l*3),def:5+Math.round(l*.75),ene:3+Math.round(l*.12)})},
-  {name:'천리안 복면',slot:'helm',st:l=>({mf:50,crit:8,hp:20+Math.round(l*3.5),hpPct:8+Math.round(l*.024),luk:6+Math.round(l*.3),ene:7+Math.round(l*.28)})},
-  {name:'망자의 속삭임',slot:'amulet',st:l=>({critDmg:50+Math.round(l*.95),crit:5,xp:12,ene:6+Math.round(l*.2),hpPct:5+Math.round(l*.012)})},
+  {name:'밤의 장막',slot:'armor',st:l=>({hpPct:20,dodge:6,vit:10+Math.round(l*.22),hp:10+Math.round(l*3),def:5+Math.round(l*.75),dex:4+Math.round(l*.155),ene:2+Math.round(l*.06)})},
+  {name:'천리안 복면',slot:'helm',st:l=>({mf:50,crit:8,hp:20+Math.round(l*3.5),hpPct:8+Math.round(l*.024),luk:6+Math.round(l*.3),ene:7+Math.round(l*.28),dex:2+Math.round(l*.11),str:Math.round(l*.01)})},
+  {name:'망자의 속삭임',slot:'amulet',st:l=>({critDmg:50+Math.round(l*.95),crit:5,xp:12,ene:2+Math.round(l*.08),hpPct:5+Math.round(l*.012),str:1+Math.round(l*.055),dex:1+Math.round(l*.055),luk:1+Math.round(l*.055),atkPct:3+Math.round(l*.025)})},
   {name:'용기사의 인장',slot:'ring',st:l=>({petAtk:60+Math.round(l*.5),petHp:40,gold:30,critDmg:20+Math.round(l*.55),hpPct:8,str:4+Math.round(l*.26)})},
   {name:'황금 탐욕',slot:'ring',st:l=>({gold:80,mf:30,atk:3+Math.round(l*.5),critDmg:15+Math.round(l*.75),luk:4+Math.round(l*.18)})}];
 const LEGEND=[
   {name:'천뢰의 마도서',slot:'weapon',st:l=>({atkPct:60+Math.round(l*1.8),ene:12+Math.round(l*.45),luk:12+Math.round(l*.45),critDmg:50+Math.round(l*.25),crit:6})},
   {name:'명계의 대낫',slot:'weapon',st:l=>({atkPct:70+Math.round(l*2),critDmg:60+Math.round(l*.25),ll:5,str:10+Math.round(l*.4)})},
-  {name:'영겁의 서리관',slot:'helm',st:l=>({hpPct:20,crit:8,ene:12+Math.round(l*.4),luk:10+Math.round(l*.32),hp:30+Math.round(l*4)})},
+  {name:'영겁의 서리관',slot:'helm',st:l=>({hpPct:20,crit:8,ene:12+Math.round(l*.4),luk:10+Math.round(l*.32),hp:30+Math.round(l*4),dex:1+Math.round(l*.05)})},
   {name:'천뢰의 성갑',slot:'armor',st:l=>({hpPct:30,def:10+Math.round(l*3),dodge:6,vit:12+Math.round(l*.4),luk:12+Math.round(l*.4),atkPct:8+Math.round(l*.22)})},
-  {name:'고룡의 비늘장갑',slot:'gloves',st:l=>({aspd:20,petAtk:60,atk:6+Math.round(l*.9),atkPct:20+Math.round(l*.72),hpPct:3+Math.round(l*.015),crit:8})},
+  {name:'고룡의 비늘장갑',slot:'gloves',st:l=>({aspd:20,petAtk:60,atk:6+Math.round(l*.9),atkPct:20+Math.round(l*.72),hpPct:3+Math.round(l*.015),crit:8,str:1+Math.round(l*.055)})},
   {name:'그림자 질주',slot:'boots',st:l=>({ms:30,dodge:10,dex:12+Math.round(l*.4),hp:15+Math.round(l*2.5),hpPct:4+Math.round(l*.01),xp:15})},
-  {name:'에인션트의 심장',slot:'amulet',st:l=>({petAtk:80+Math.round(l*.5),petHp:80,critDmg:60+Math.round(l*1.4),hpPct:12,xp:20})},
+  {name:'에인션트의 심장',slot:'amulet',st:l=>({petAtk:80+Math.round(l*.5),petHp:80,critDmg:60+Math.round(l*1.4),hpPct:12,xp:20,ene:1+Math.round(l*.05)})},
   {name:'시간을 삼킨 반지',slot:'ring',st:l=>({atkPct:35+Math.round(l*.2),aspd:15,critDmg:25+Math.round(l*1.15),crit:5,gold:60,mf:40})}];
 // 세트 효과는 착용한 세트 장비의 평균 아이템 레벨(L)에 따라 커져요
 const SETS={
@@ -879,7 +879,7 @@ const SET_PIECES=[
   {set:'shadow',slot:'armor',name:'어둠추적자의 경갑',st:l=>({dodge:5,hp:12+Math.round(l*3),def:5+Math.round(l*1.5),hpPct:8})},
   {set:'shadow',slot:'gloves',name:'어둠추적자의 손길',st:l=>({crit:4,atk:4+Math.round(l*.6),aspd:6,luk:4+Math.round(l*.25)})},
   {set:'beast',slot:'ring',name:'용기사의 고리',st:l=>({petAtk:20+Math.round(l*.3),str:4+Math.round(l*.2),critDmg:15+Math.round(l*.6)})},
-  {set:'beast',slot:'amulet',name:'용기사의 송곳니',st:l=>({petHp:30,vit:5+Math.round(l*.3),critDmg:25+Math.round(l*.8)})},
+  {set:'beast',slot:'amulet',name:'용기사의 송곳니',st:l=>({petHp:30,vit:5+Math.round(l*.26),critDmg:25+Math.round(l*.72)})},
   {set:'beast',slot:'boots',name:'용기사의 발자국',st:l=>({ms:18,hp:15+Math.round(l*2.8),dex:6+Math.round(l*.3)})}];
 // 이름이 정해진 장비(세트·유니크·전설)는 불러올 때 새 수치로 맞춰요: 약해지는 능력치는 없고, 따로 붙은 옵션도 그대로 남아요
 const TPL={};for(const [r,L] of [[3,SET_PIECES],[4,UNIQ],[5,LEGEND]])for(const x of L)TPL[r+'|'+x.name]=x;
@@ -4909,7 +4909,7 @@ const raidLv=(t,s)=>t===2?Math.max(RAID_T[2].ilvl,(hellTop(s)+60)*2):RAID_T[t].i
 // rv3: 네 부위 모두 민첩(dex)·행운(luk) 추가 — scy(str)·ice(ene)는 기존 무기·투구에서 받던 것을 유지
 function raidSt(e,slot,l,t){const o=slot==='weapon'?{atkPct:55+l*1.85,critDmg:50,crit:3,str:8+l*.32,dex:8+l*.32,ene:10+l*.42,luk:10+l*.42}
   :slot==='helm'?{hp:30+l*4,hpPct:14,crit:7,vit:8+l*.3,str:4+l*.12,dex:6+l*.3,ene:8+l*.36,luk:8+l*.36,['res_'+e]:12}
-  :slot==='armor'?{hpPct:30,def:10+l*3.3,vit:10+l*.45,dex:6+l*.28,luk:8+l*.34,dodge:6,['res_'+e]:20}
+  :slot==='armor'?{hpPct:30,def:10+l*3.3,vit:10+l*.45,dex:6+l*.28,luk:8+l*.34,dodge:6,hp:120,['res_'+e]:20}
   :{critDmg:50+l*1.15,atkPct:20+l*.15,petAtk:40+l*.3,dex:8+l*.35,luk:8+l*.35,hpPct:6,['res_'+e]:8};
   for(const k in o)o[k]=Math.round(o[k]*(k.startsWith('res_')?1:RAID_Q[t]));return o;}
 // 예전 레이드 장비를 새 수치로 (강화·재련·고대 옵션은 그대로). rv<2는 기본 수치·레벨을 함께 재조정(기존 마이그레이션),
@@ -5088,6 +5088,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.25-4',d:'2026.12.25',t:'⚔️ 대전 강화 · 고대 장비 밸런스 보정',s:'강화 단계와 고대 장비에 따라 대전 승률이 직업별로 크게 기울던 문제를 고쳤어요.',L:[['⚖️ 강화 단계별 대전 보정',['무기 · 방어구 강화 단계가 낮거나 높을 때 직업별 승률이 크게 벌어지던 문제를 고쳐, 이제 강화 단계에 맞는 보정이 적용돼요.']],['✦ 고대 장비 대전 보정',['고대 장비를 많이 갖출수록 특정 직업만 유리해지던 문제를 고쳐, 고대 장비 수에 맞는 보정이 적용돼요.']],['🛡️ 대지 레이드 세트 · 얼음 보조 드래곤 반영',['대지 레이드 4세트와 얼음 보조 드래곤의 받는 피해 감소가 대전에서도 똑같이 적용돼요.']],['🗡️ 부위 하나만 바꿔도 등급 순서 유지',['투구 · 갑옷 · 장갑 등 일부 부위에서 유니크 장비가 세트 · 희귀 장비보다 약해 보이던 문제를 정리했어요.']]]},
   {v:'2026.12.25-3',d:'2026.12.25',t:'🛡️ 장비 등급 정리 · 대전 레이드 밸런스',s:'유니크 장비가 세트 장비보다 약해지던 문제와, 레이드 장비를 끼고 대전할 때 직업별 승률이 크게 기울던 문제를 고쳤어요.',L:[
     ['⚔️ 유니크 · 전설 장비 계층 정리',['아이템 레벨이 높을수록 유니크 장비가 세트 장비보다 약해지던 문제를 고쳐, 같은 레벨에서는 세트 < 유니크 < 전설 순서가 유지돼요.','전설 장갑 · 신발 · 투구 · 갑옷 · 목걸이 · 무기 일부도 유니크 장비보다 약해지지 않도록 성능을 올렸어요. 이미 가진 장비는 접속할 때 새 능력치로 자동으로 바뀌고, 강화 · 재련 · 고대 옵션은 그대로 남아요.']],
     ['🔮 유니크 · 세트 장비의 지능(INT) 보강',['유니크 · 세트 장비에 지능(INT)이 적어 심연술사가 손해를 보던 문제를 고쳤어요. 천리안 복면 · 망자의 속삭임 · 밤의 장막 · 어둠추적자의 두건 등에 지능이 붙었어요.']],
@@ -5194,7 +5195,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=31;
+const PATCH_V=32;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5963,7 +5964,18 @@ const AR_TIX=10,AR_K=32,AR_T=40,AR_TTK=14,AR_FAN=2.8;
 /* PR #24: PR #12/#17(레이드·전설 LUK/DEX, 4속성 특화) 이후 실제 game.html arSim 재실측으로 재조정 — Lv.20~90 희귀 장비 기준 + Lv.99 전설 티어·레이드 4세트(화염·물·대지·바람) 균형 */
 const AR_LV=[20,27,35,42,50,57,65,72,80,90,99],AR_CF={"scy":[0.842,0.84,0.843,0.867,0.858,0.885,0.858,0.889,0.9,0.878,0.922],"dua":[1.103,1.058,1.053,0.987,0.995,0.961,0.94,0.915,0.913,0.887,1.187],"ice":[0.975,1.022,0.997,1.021,1.057,1.044,1.079,1.098,1.049,1.076,0.94],"thu":[1.104,1.102,1.129,1.144,1.11,1.126,1.15,1.122,1.159,1.193,1.099]}
 /* PR #26: 등급·구간 보조 배율 — AR_CF(희귀 기준)는 그대로 두고, 스냅샷의 장비 등급(gr: 0 일반·1 희귀·2 전설·3~5 레이드 일반·영웅·신화)과 평균 아이템 레벨(gi)로 고른 배율을 대전 계산에만 곱해요 (PvE 스탯·대미지 불변) */
-const AR_TIER_CF={common:{"scy":[0.963,0.921,0.889,0.85,0.837,0.77,0.796,0.765,0.775,0.783,0.742],"dua":[1.021,1.072,1.068,1.098,1.024,1.061,1.025,1.018,0.94,0.924,0.672],"ice":[0.996,0.954,0.978,0.978,0.99,1.038,1.042,1.057,1.139,1.195,1.493],"thu":[1.021,1.062,1.078,1.095,1.178,1.179,1.176,1.215,1.207,1.156,1.343]},legend:{"scy":[1.206,1.244,1.295,1.289,1.27,1.252,1.316,1.263,1.214,1.206,1.136],"dua":[0.968,0.999,0.974,1.034,1.023,1.002,0.995,1.014,1.002,1.029,0.81],"ice":[1.012,0.971,1.014,0.998,0.993,1.025,0.967,0.951,1.005,0.976,1.143],"thu":[0.846,0.828,0.783,0.752,0.775,0.776,0.79,0.821,0.818,0.826,0.95]},rare99:{"scy":0.985,"dua":0.778,"ice":1.185,"thu":1.101},raid:[{"scy":[1.077,1.077,1.077,1.077,1.077,1.077,1.077,1.02,1.006,0.998,0.949],"dua":[1.195,1.195,1.195,1.195,1.195,1.195,1.195,1.231,1.229,1.282,0.941],"ice":[0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.915,0.954,0.934,1.047],"thu":[0.837,0.837,0.837,0.837,0.837,0.837,0.837,0.872,0.849,0.838,0.89]},{"scy":[1.055,1.055,1.055,1.055,1.055,1.055,1.055,1.055,1.042,1.043,1.055],"dua":[1.249,1.249,1.249,1.249,1.249,1.249,1.249,1.249,1.252,1.301,0.961],"ice":[0.894,0.894,0.894,0.894,0.894,0.894,0.894,0.894,0.932,0.906,1.074],"thu":[0.848,0.848,0.848,0.848,0.848,0.848,0.848,0.848,0.822,0.813,0.897]},{"scy":[1.052,1.052,1.052,1.052,1.052,1.052,1.052,1.052,1.052,1.052,1.083],"dua":[1.278,1.278,1.278,1.278,1.278,1.278,1.278,1.278,1.278,1.278,0.953],"ice":[0.933,0.933,0.933,0.933,0.933,0.933,0.933,0.933,0.933,0.933,1.059],"thu":[0.797,0.797,0.797,0.797,0.797,0.797,0.797,0.797,0.797,0.797,0.877]}],end:[[320,{"scy":0.967,"dua":0.921,"ice":1.086,"thu":1.034}],[380,{"scy":1.022,"dua":0.977,"ice":1.07,"thu":0.937}],[438,{"scy":1.009,"dua":0.997,"ice":1.041,"thu":0.944}]]};
+const AR_TIER_CF={common:{"scy":[0.963,0.921,0.889,0.85,0.837,0.77,0.796,0.765,0.775,0.783,0.742],"dua":[1.021,1.072,1.068,1.098,1.024,1.061,1.025,1.018,0.94,0.924,0.672],"ice":[0.996,0.954,0.978,0.978,0.99,1.038,1.042,1.057,1.139,1.195,1.493],"thu":[1.021,1.062,1.078,1.095,1.178,1.179,1.176,1.215,1.207,1.156,1.343]},legend:{"scy":[1.206,1.244,1.295,1.289,1.27,1.252,1.316,1.263,1.214,1.206,1.136],"dua":[0.968,0.999,0.974,1.034,1.023,1.002,0.995,1.014,1.002,1.029,0.81],"ice":[1.012,0.971,1.014,0.998,0.993,1.025,0.967,0.951,1.005,0.976,1.143],"thu":[0.846,0.828,0.783,0.752,0.775,0.776,0.79,0.821,0.818,0.826,0.95]},rare99:{"scy":0.985,"dua":0.778,"ice":1.185,"thu":1.101},raid:[{"scy":[1.077,1.077,1.077,1.077,1.077,1.077,1.077,1.02,1.006,0.998,0.949],"dua":[1.195,1.195,1.195,1.195,1.195,1.195,1.195,1.231,1.229,1.282,0.941],"ice":[0.93,0.93,0.93,0.93,0.93,0.93,0.93,0.915,0.954,0.934,1.047],"thu":[0.837,0.837,0.837,0.837,0.837,0.837,0.837,0.872,0.849,0.838,0.89]},{"scy":[1.055,1.055,1.055,1.055,1.055,1.055,1.055,1.055,1.042,1.043,1.055],"dua":[1.249,1.249,1.249,1.249,1.249,1.249,1.249,1.249,1.252,1.301,0.961],"ice":[0.894,0.894,0.894,0.894,0.894,0.894,0.894,0.894,0.932,0.906,1.074],"thu":[0.848,0.848,0.848,0.848,0.848,0.848,0.848,0.848,0.822,0.813,0.897]},{"scy":[1.052,1.052,1.052,1.052,1.052,1.052,1.052,1.052,1.052,1.052,1.083],"dua":[1.278,1.278,1.278,1.278,1.278,1.278,1.278,1.278,1.278,1.278,0.953],"ice":[0.933,0.933,0.933,0.933,0.933,0.933,0.933,0.933,0.933,0.933,1.059],"thu":[0.797,0.797,0.797,0.797,0.797,0.797,0.797,0.797,0.797,0.797,0.877]}],end:[[320,{"scy":0.967,"dua":0.921,"ice":1.086,"thu":1.034}],[380,{"scy":0.9626,"dua":0.9265,"ice":1.0969,"thu":1.0222}],[438,{"scy":0.9562,"dua":0.9073,"ice":1.128,"thu":1.0219}]]};
+/* PR #39: 대전 강화·고대 축 보정 — 새 형식(v2 문자열) 스냅샷에만 적용, 옛 스냅샷(v:1)은 기존 배율 그대로 */
+const AR_AX={"xR":[0,3,10,15],"xL":[0,4.75,13.5,17.0,20.25,25.75,32.5],"enhCommon":{"lv":[20,30,40,50,60,70,80,90,99],"scy":[[0.9982,0.9936,0.9909,0.9854],[1.0037,0.9996,0.9891,0.9844],[1.0052,0.9973,0.9839,1.0089],[1.0076,1.0012,0.9867,1.0425],[1.0168,1.0087,1.0032,1.0787],[1.0192,1.0087,1.0292,1.0989],[1.0099,0.9994,1.0435,1.1099],[1.0131,1.0021,1.0933,1.1515],[1.0094,0.9974,1.1012,1.1593]],"dua":[[0.9998,0.9992,0.9989,0.9943],[1.0237,1.0132,1.0148,1.0141],[0.9893,0.9861,0.9812,0.9708],[1.0038,1.0012,0.9933,0.9679],[0.9871,0.9836,0.9732,0.9661],[1.0074,1.0021,0.9812,0.9937],[1.0008,0.9993,0.9672,0.9991],[0.9962,0.9929,0.9481,0.9969],[1.0104,1.0041,0.9794,1.0325]],"ice":[[0.9984,1.002,1.0019,1.0079],[0.98,0.9889,0.9927,0.9972],[1.0032,1.0093,1.0203,1.0151],[0.998,1.0012,1.012,0.9982],[0.9984,1.0021,1.0101,0.9778],[0.9761,0.9853,0.9862,0.9487],[0.9957,0.9993,0.9966,0.9494],[0.9931,0.9991,0.9791,0.9302],[0.9931,1.0016,0.9661,0.9161]],"thu":[[1.0036,1.0053,1.0083,1.0127],[0.9932,0.9985,1.0036,1.0045],[1.0023,1.0074,1.0152,1.0058],[0.9907,0.9964,1.0083,0.9928],[0.998,1.0058,1.014,0.9813],[0.9978,1.0041,1.0041,0.9652],[0.9937,1.002,0.9943,0.9499],[0.9978,1.006,0.9854,0.9365],[0.9874,0.9969,0.9598,0.9119]]},"enhRare":{"lv":[20,30,40,50,60,70,80,90,99],"scy":[[0.9983,0.9968,1.0817,1.1202],[0.9878,0.9832,1.0889,1.1008],[0.9294,0.9896,1.1037,1.0736],[0.9443,0.9913,1.0809,1.1133],[0.9636,1.0132,1.0474,1.0603],[0.9371,0.9855,1.0819,1.0796],[0.9477,0.9963,1.0326,1.0443],[0.943,0.9978,1.0655,1.0343],[0.9487,0.9983,1.0286,1.0329]],"dua":[[0.9975,1.0002,1.013,1.0549],[1.0159,1.0182,1.0906,1.1014],[1.023,1.0184,1.0783,1.0921],[0.9727,0.9978,1.0974,1.0597],[0.9495,0.9945,1.0831,1.1107],[0.977,1.0292,1.0876,1.0994],[0.9367,0.9966,1.0963,1.0861],[0.9801,1.0095,1.0977,1.1392],[0.9411,1.0067,1.1082,1.0832]],"ice":[[1.0056,1.0006,0.9672,0.9488],[0.9992,1.0038,0.8981,0.8885],[1.0293,0.9963,0.9424,0.9562],[1.0339,1.0098,0.9025,0.9043],[1.0448,0.9995,0.9326,0.9307],[1.028,0.9818,0.8938,0.8808],[1.0973,1.0096,0.9276,0.936],[1.0523,0.9948,0.9298,0.8931],[1.0531,0.9947,0.9013,0.9062]],"thu":[[0.9986,1.0024,0.9435,0.8919],[0.9972,0.9951,0.9376,0.9283],[1.0219,0.996,0.8916,0.892],[1.053,1.0012,0.9341,0.9373],[1.046,0.9929,0.9452,0.9124],[1.0626,1.0042,0.9509,0.9565],[1.0266,0.9976,0.9523,0.9418],[1.0282,0.998,0.9196,0.9503],[1.0636,1.0005,0.9733,0.9864]]},"enhLeg":{"lv":[20,30,40,50,60,70,80,90,99],"scy":[[0.9468,0.9934,1.0704,1.0575,1.0427,1.0436,1.0678],[0.9375,0.9765,1.0268,1.0285,1.0246,1.0178,1.0202],[0.9407,0.995,0.9934,0.9597,1.0083,0.926,0.9247],[0.9426,0.9908,1.0279,0.9694,0.9856,0.9428,0.8956],[0.9333,1.0082,0.9605,0.9219,0.9824,0.866,0.8221],[0.964,1.0034,0.9684,0.8766,0.9363,0.8114,0.7998],[0.9834,0.9811,0.9638,0.8544,0.8846,0.825,0.8103],[0.964,1.0033,0.8898,0.8458,0.862,0.8264,0.8252],[1.0026,0.9892,0.9047,0.8539,0.8892,0.8509,0.8648]],"dua":[[0.9817,0.9953,1.0217,1.0475,1.046,1.039,1.007],[0.9822,1.0364,1.0517,1.0223,1.0623,1.0231,1.0407],[0.9396,0.9937,1.0397,1.0298,1.0046,1.0424,1.0351],[0.95,1.0022,0.9651,0.9939,1.0124,1.0274,1.0857],[0.9789,0.9936,1.0523,1.0682,1.0181,1.1329,1.1648],[0.9525,1.0059,1.0089,1.1259,1.0541,1.1768,1.1905],[0.9464,0.9908,1.0665,1.1691,1.1335,1.1919,1.2348],[0.9452,0.9984,1.1091,1.1667,1.1597,1.2051,1.2335],[0.9424,0.9983,1.0945,1.1482,1.1069,1.1951,1.2032]],"ice":[[1.0341,1.0011,0.969,0.9721,0.9479,0.9535,0.9873],[1.0205,0.9846,0.937,0.9874,0.9416,0.9721,0.9259],[1.0507,0.9995,0.9568,0.9635,0.9756,0.9715,0.9432],[1.0485,1.0028,0.9588,0.9439,0.9627,0.9122,0.9213],[1.0511,0.9683,0.9675,0.9356,0.9272,0.906,0.9133],[1.0499,0.979,0.9834,0.9389,0.9474,0.9445,0.949],[1.0377,0.9975,0.9474,0.9152,0.9143,0.933,0.9402],[1.0494,0.9834,0.9523,0.9355,0.9354,0.9546,0.9424],[1.0342,0.9826,0.9542,0.9607,0.9621,0.9516,0.9466]],"thu":[[1.0404,1.0103,0.9436,0.9286,0.9673,0.9673,0.9419],[1.0641,1.0036,0.9883,0.9633,0.9758,0.988,1.0173],[1.0767,1.0119,1.0119,1.0503,1.0118,1.0664,1.1077],[1.065,1.0042,1.0513,1.0995,1.041,1.1318,1.1162],[1.0414,1.0309,1.0226,1.0852,1.0782,1.1251,1.1434],[1.0373,1.012,1.0408,1.0791,1.0695,1.1089,1.1067],[1.0355,1.0313,1.0268,1.0938,1.0907,1.09,1.0631],[1.0458,1.015,1.0641,1.0832,1.0694,1.0518,1.0425],[1.0233,1.0306,1.0583,1.0617,1.056,1.0334,1.0153]]},"enhEnd":{"scy":[1.0661,1.015,0.9662,1.0,0.9669,1.0,1.0],"dua":[0.9331,0.972,0.9908,1.0,1.0051,1.0,1.0],"ice":[0.9951,1.0002,1.0262,1.0,1.0156,1.0,1.0],"thu":[1.0102,1.0133,1.018,1.0,1.0133,1.0,1.0]},"ancEnd":{"scy":0.0027,"dua":0.0722,"ice":-0.0101,"thu":-0.0649}};
+function arLogRow(a,b,t){return a.map((v,i)=>arLogLerp(v,b[i],t));}
+function arAxArr(A,x,XA){const E=XA||AR_AX.xL;if(x<=E[0])return A[0];for(let i=1;i<E.length;i++)if(x<=E[i]){const t=(x-E[i-1])/(E[i]-E[i-1]);return arLogLerp(A[i-1],A[i],t);}return A[A.length-1];}
+function arAx2D(T,c,lv,x,XA){const LV=T.lv,R=T[c]||T.scy;let row=R[0];if(lv>=LV[LV.length-1])row=R[R.length-1];else if(lv>LV[0]){for(let i=1;i<LV.length;i++)if(lv<=LV[i]){row=arLogRow(R[i-1],R[i],(lv-LV[i-1])/(LV[i]-LV[i-1]));break;}}return arAxArr(row,x,XA);}
+function arAxisMult(f){if(!f||!f.v2)return 1;const c=AR_CF[f.cls]?f.cls:'scy',gr=f.gr==null?-1:f.gr|0,L=f.lv|0,gi=+f.gi||0;if(gr>=3)return 1;
+  let m=1;if(gr>=0){const ea=Math.max(0,Math.min(15,+f.ea||0)),enw=Math.max(0,Math.min(15,+f.enw||0));const w=Math.min(7,(+f.aa||0)+(f.aw?1:0));
+    if(L>=99&&gi>=300){const X=Math.min(32.5,ea+0.35*enw+1.75*w);m*=Math.pow(Math.max(.01,arAxArr(AR_AX.enhEnd[c]||AR_AX.enhEnd.scy,X)),Math.max(0,Math.min(1,(420-gi)/40)));if(w>0)m*=Math.exp((AR_AX.ancEnd[c]||0)*Math.min(1,w/6));}
+    else if(gr===2){const X=Math.min(32.5,ea+0.35*enw+1.75*w);m*=arAx2D(AR_AX.enhLeg,c,L,X);}
+    else{const X=Math.min(15,ea);m*=arAx2D(gr===0?AR_AX.enhCommon:AR_AX.enhRare,c,L,X,AR_AX.xR);}}
+  return m;}
 const arLogLerp=(a,b,t)=>Math.exp(Math.log(a)*(1-t)+Math.log(b)*t),arLerpArr=(arr,L)=>{if(L<=AR_LV[0])return arr[0];for(let i=1;i<AR_LV.length;i++)if(L<=AR_LV[i]){const t=(L-AR_LV[i-1])/(AR_LV[i]-AR_LV[i-1]);return arLogLerp(arr[i-1],arr[i],t);}return arr[arr.length-1];};
 function arTierMult(f){const c=AR_CF[f.cls]?f.cls:'scy',L=f.lv|0,gr=f.gr==null?-1:f.gr|0,gi=+f.gi||0;if(!(gr>=0)||!(gi>0))return 1; /* PR #26 이전 스냅샷(등급 정보 없음)은 기존 AR_CF 그대로 */
   if(gr>=3){const R=AR_TIER_CF.raid[Math.min(2,gr-3)],A=R&&R[c];return Array.isArray(A)?(arLerpArr(A,L)||1):(A||1);} /* 레이드 4세트(일반·영웅·신화) — 레벨별 보간 */
@@ -5972,7 +5984,7 @@ function arTierMult(f){const c=AR_CF[f.cls]?f.cls:'scy',L=f.lv|0,gr=f.gr==null?-
   if(gr===2)return arLerpArr(AR_TIER_CF.legend[c],L); /* 전설 등급(Lv.99 열은 저ilvl) */
   if(L>=99)return AR_TIER_CF.rare99[c]||1; /* Lv.99 저ilvl 희귀·기타 */
   return 1;}
-const arCF=f=>{const c=AR_CF[f.cls]||AR_CF.scy,L=f.lv;let b;if(L<=AR_LV[0])b=c[0];else{b=c[c.length-1];for(let i=1;i<AR_LV.length;i++)if(L<=AR_LV[i]){const t=(L-AR_LV[i-1])/(AR_LV[i]-AR_LV[i-1]);b=arLogLerp(c[i-1],c[i],t);break;}}return b*arTierMult(f);};
+const arCF=f=>{const c=AR_CF[f.cls]||AR_CF.scy,L=f.lv;let b;if(L<=AR_LV[0])b=c[0];else{b=c[c.length-1];for(let i=1;i<AR_LV.length;i++)if(L<=AR_LV[i]){const t=(L-AR_LV[i-1])/(AR_LV[i]-AR_LV[i-1]);b=arLogLerp(c[i-1],c[i],t);break;}}return b*arTierMult(f)*arAxisMult(f);};
 const AR_SKL={scy:{n:2,m:1.45,k:'reap'},dua:{n:3,m:.95,k:'spin'},ice:{n:1,m:3,k:'ice'},thu:{n:3,m:1,k:'thunder'},as:{n:1,m:AR_FAN,fc:1,k:'fan',nm:'그림자 부채!'},ds:{n:3,m:.95,k:'spin',nm:'회전 베기!'},war:{n:1,m:2.9,k:'quake',nm:'지진 파동!'},mage:{n:1,m:3.1,k:'fire',nm:'화염구!'},arch:{n:4,m:.75,k:'multi',nm:'다발 사격!'}};
 const AR={on:false,list:null,loading:false,err:'',fight:null,def:[]};
 const arDay=()=>{const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();};
@@ -5980,6 +5992,9 @@ const hashS=s=>{let h=2166136261;for(const c of String(s))h=Math.imul(h^c.charCo
 function rng(seed){let a=seed>>>0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const agoTxt=t=>{const s=(Date.now()-t)/1000;return s<60?'방금':s<3600?Math.floor(s/60)+'분 전':s<86400?Math.floor(s/3600)+'시간 전':Math.floor(s/86400)+'일 전';};
 function arFix(){S.ar=Object.assign({ap:1000,w:0,l:0,day:'',n:0,hon:0,seen:Date.now(),dfw:0,rec:[]},S.ar||{});const t=arDay();if(S.ar.day!==t){S.ar.day=t;S.ar.n=0;S.ar.dfw=0;}if(!Array.isArray(S.ar.rec))S.ar.rec=[];return S.ar;}
+/* PR #39: 강화·고대 축 정보를 기존 v 키 문자열 하나로 압축 (v:1 스냅샷은 옛 형식 그대로) */
+function arAxisInfo(){let enW=0,sumA=0,nA=0,aw=0,aa=0;for(const s of SLOT_KEYS){const it=S.equip&&S.equip[s];if(!it)continue;const en=clamp(it.en|0,0,15);if(s==='weapon'){enW=en;if(it.anc)aw=1;}else{sumA+=en;nA++;if(it.anc)aa++;}}
+  return '2|'+enW+'|'+Math.round((nA?sumA/nA:0)*10)+'|'+aw+'|'+aa+'|'+Math.round(P.dr||0)+'|'+Math.round(P.supDr||0);}
 /* PR #26: 대전 등급(gr)·평균 아이템 레벨(gi) — 스냅샷에만 기록하고 세이브 구조(S)는 그대로 */
 function arGearInfo(){let sum=0,il=0,cnt=0,rt=-1;for(const s of SLOT_KEYS){const it=S.equip&&S.equip[s];if(!it)continue;sum+=clamp(it.r|0,0,5);il+=Math.max(1,Math.round(+it.ilvl||1));cnt++;}
   const gi=cnt?Math.round(il/cnt):Math.min(400,2*Math.max(1,S.lv|0)),el=raidSetEl();
@@ -5989,7 +6004,8 @@ function arGearInfo(){let sum=0,il=0,cnt=0,rt=-1;for(const s of SLOT_KEYS){const
 function arSnap(){calc();const p=S.pets.find(x=>x.id===S.activePet);let pt=null;
   if(p){const st=petStatsOf(p);pt={sp:p.sp,n:txt(p.name,12),rb:p.rb,lv:p.lv,atk:Math.round(st.atk-petInh(p)*.65),def:st.def,hp:st.hp,agi:st.agi};}
   const g=arGearInfo(); /* [PR #26] gr(장비 등급 코드)·gi(평균 아이템 레벨) */
-  return{v:1,lv:S.lv,rb:S.rebirth,cls:S.cls||'scy',rs:raidSkinOn()?1:0,re:raidSetEl(),look:Object.assign({},S.look),hp:P.maxHp,mn:P.minD,mx:P.maxD,cr:+P.crit.toFixed(1),cd:Math.round(P.critDmg),as:+P.aspd.toFixed(2),df:P.def,dg:+P.dodge.toFixed(1),ll:P.ll,pw:Math.round(power()/10),pet:pt,gr:g[0],gi:g[1]};}
+  const ax=arAxisInfo(); /* [PR #39] 강화·고대·받피해감소 축을 v 키 하나에 저장(키 수 20 유지) */
+  return{v:ax,lv:S.lv,rb:S.rebirth,cls:S.cls||'scy',rs:raidSkinOn()?1:0,re:raidSetEl(),look:Object.assign({},S.look),hp:P.maxHp,mn:P.minD,mx:P.maxD,cr:+P.crit.toFixed(1),cd:Math.round(P.critDmg),as:+P.aspd.toFixed(2),df:P.def,dg:+P.dodge.toFixed(1),ll:P.ll,pw:Math.round(power()/10),pet:pt,gr:g[0],gi:g[1]};}
 function arClean(o){if(!o||typeof o!=='object')return null;const n=num,lk=o.look&&typeof o.look==='object'?o.look:{},st=costNorm(Math.round(n(lk.style,0,1e6,0))),R=v=>Math.round(v);
   const f={lv:R(n(o.lv,1,MAXLV,1)),rb:R(n(o.rb,0,100,0)),cls:Object.prototype.hasOwnProperty.call(CLS,o.cls)?o.cls:'scy',rs:o.rs?1:0,re:RAID_EL.includes(o.re)?o.re:'',
     look:{hair:R(n(lk.hair,0,LOOK.hair.length-1,0)),eye:R(n(lk.eye,0,LOOK.eye.length-1,0)),face:R(n(lk.face,0,2,2)),style:st,sex:R(n(lk.sex,0,1,0)),hs:R(n(lk.hs,0,4,0)),outfit:R(n(lk.outfit,0,Math.max(0,outfitCount(st)-1),0)),aura:typeof auraNorm==='function'?auraNorm(lk.aura):'',wp:R(n(lk.wp,0,3,0))},
@@ -5997,17 +6013,19 @@ function arClean(o){if(!o||typeof o!=='object')return null;const n=num,lk=o.look
   f.mx=Math.max(f.mn,R(n(o.mx,1,1e6,f.mn)));
   const p=o.pet;if(p&&typeof p==='object'&&Object.prototype.hasOwnProperty.call(SPEC,p.sp))f.pet={sp:p.sp,n:txt(p.n,12)||SPEC[p.sp].n,rb:clamp(p.rb|0,0,3),lv:R(n(p.lv,1,MAXLV,1)),atk:R(n(p.atk,0,1e8,0)),def:R(n(p.def,0,1e6,0)),hp:R(n(p.hp,0,1e8,0)),agi:R(n(p.agi,0,1e5,0))};
   f.gr=R(n(o.gr,-1,5,-1));f.gi=R(n(o.gi,0,4000,0)); /* [PR #26] 등급·평균 ilvl (옛 스냅샷은 -1/0 → 기존 AR_CF) */
+  f.v2=0;f.enw=0;f.ea=0;f.aw=0;f.aa=0;f.drv=0;f.sdv=0; /* [PR #39] 강화·고대 축(옛 스냅샷 v:1 → 0/옛 배율) */
+  if(typeof o.v==='string'&&o.v.slice(0,2)==='2|'){const q=o.v.split('|');f.v2=1;f.enw=R(n(q[1],0,15,0));f.ea=R(n(q[2],0,150,0))/10;f.aw=q[3]==='1'?1:0;f.aa=R(n(q[4],0,6,0));f.drv=R(n(q[5],0,30,0));f.sdv=R(n(q[6],0,25,0));}
   return f;}
 function arDelta(me,op,win){const E=1/(1+Math.pow(10,(op-me)/400));let d=Math.round(AR_K*((win?1:0)-E));if(win&&d<1)d=1;if(!win&&d>-1)d=-1;return d;}
 /* 전투 계산: 시작할 때 끝까지 미리 계산하고, 화면은 그 기록을 재생해요 */
-function arDps(x,y){const red=Math.min(.7,y.df/(y.df+50+8*x.lv)),hitv=(x.mn+x.mx)/2*arCF(x),cm=1+x.cr/100*(x.cd/100-1),ev=1-y.dg*.006;
+function arDps(x,y){const red=1-(1-Math.min(.7,y.df/(y.df+50+8*x.lv)))*(1-(y.drv||0)/100)*(1-(y.sdv||0)/100),hitv=(x.mn+x.mx)/2*arCF(x),cm=1+x.cr/100*(x.cd/100-1),ev=1-y.dg*.006;
   const AS=AR_SKL[x.cls]||AR_SKL.scy,sk=AS.fc?hitv*AS.m*(x.cd/100)/5:hitv*cm*AS.m*AS.n/5,pet=x.pet?x.pet.atk*(1-red*.6)*Math.min(3,.8+x.pet.agi*.012):0;
   return Math.max(.1,(hitv*cm*x.as+sk)*(1-red)*ev+pet*arCF(x));}
 function arSim(A,B,seed){const R=rng(seed),dt=.05,ev=[];
   const tA=B.hp/arDps(A,B),tB=A.hp/arDps(B,A),HM=clamp(AR_TTK/Math.min(tA,tB),1.5,60);
   const mk=f=>({f,hp:f.hp*HM,mh:f.hp*HM,at:.3+R()*.4,sk:2.4+R()*.8,pt:f.pet?.6+R()*.5:0});
   const a=mk(A),b=mk(B);
-  const red=(x,y)=>Math.min(.7,y.f.df/(y.f.df+50+8*x.f.lv));
+  const red=(x,y)=>1-(1-Math.min(.7,y.f.df/(y.f.df+50+8*x.f.lv)))*(1-(y.f.drv||0)/100)*(1-(y.f.sdv||0)/100);
   const hit=(t,s,x,y,mult,k,i,fc)=>{if(!fc&&R()*100<y.f.dg*.6){ev.push({t,s,k:'miss',i});return;}
     let d=(x.f.mn+R()*(x.f.mx-x.f.mn))*mult*arCF(x.f);const c=fc||R()*100<x.f.cr;if(c)d*=x.f.cd/100;
     d*=1-red(x,y);if(t>20)d*=1.5;d=Math.max(1,Math.round(d));y.hp=Math.max(0,y.hp-d);
@@ -6556,7 +6574,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.25-3';let UPD=null;
+const BUILD='2026.12.25-4';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
