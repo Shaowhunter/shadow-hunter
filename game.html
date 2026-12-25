@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.25-7' -->
+<!-- const BUILD='2026.12.25-8' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -5088,6 +5088,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.25-8',d:'2026.12.25',t:'🛠️ 초고전투력 랭킹 저장 오류 수정',s:'전투력이 아주 높아진 계정에서 랭킹 저장이 막히던 문제를 고쳤어요.',L:[['🏆 초고전투력 랭킹 저장 오류 수정',['전투력이 1조를 넘는 아주 높은 구간에 도달한 계정에서 랭킹 반영이 실패하고 저장 오류가 뜨던 문제를 고쳤어요.','이제 전투력이 아무리 높아도 랭킹 기록이 막히지 않고 안전하게 저장돼요. 게임에서 보이는 내 실제 전투력과 사냥 능력은 그대로예요.']]]},
   {v:'2026.12.25-7',d:'2026.12.25',t:'🛠️ 저장 오류 상세 안내 추가',s:'저장 오류가 표시될 때 어느 단계에서 막혔는지 함께 보여 주도록 안내를 자세히 바꿨어요.',L:[['🩺 저장 오류 위치 표시',['저장이 막힐 때 오류 문구에 “저장” 단계인지 “랭킹” 단계인지 함께 표시돼요.','랭킹 반영만 막힌 경우에는 내 기록이 이미 안전하게 저장됐다는 안내도 함께 보여요.']]]},
   {v:'2026.12.25-6',d:'2026.12.25',t:'🛠️ 신규 코스튬 착용 시 저장 오류 수정',s:'서리 마도 · 황혼 암살자 · 심연의 지배자를 입은 채로 저장이 막히던 문제를 고쳤어요.',L:[['❄️ 신규 코스튬 저장 오류 수정',['서리 마도 · 황혼 암살자 · 심연의 지배자를 착용하고 클라우드 저장을 하면 저장 오류가 뜨던 문제를 고쳤어요.','이제 이 세 가지 의상을 입어도 기록이 막히지 않고 자동으로 저장돼요. 입고 있던 의상과 캐릭터는 그대로 남아요.']]]},
   {v:'2026.12.25-5',d:'2026.12.25',t:'🛠️ 화면 글씨·줄바꿈 정리',s:'한국어 낱말 중간에서 어색하게 끊기던 글씨를 단어 단위로 정리하고, 좁은 화면에서 두 줄로 넘치던 항목도 다듬었어요.',L:[['📝 낱말 중간에서 끊기던 글씨 정리',['타이틀·메뉴 설명·공지·심연 안내 등에서 낱말 중간이 아닌 자연스러운 자리에서 줄이 바뀌도록 정리했어요.']],['🏷️ 직업 카드 · 능력치 · 환생 화면 정리',['직업 선택 카드에서 역할과 고유 무기를 두 줄로 나눠 보여 주고, 능력치 칸 · 환생 조건 · 공지 날짜가 두 줄로 깨지지 않게 다듬었어요.']],['📌 좁은 화면 글씨 넘침 방지',['화면이 좁아도 칸을 뚫고 나가거나 글자 끝이 잘리지 않도록 카드·버튼·안내 문구를 정리했어요.']]]},
@@ -5198,7 +5199,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=35;
+const PATCH_V=36;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5786,7 +5787,9 @@ async function onUpload(force){
     const a=arFix();
     await tmo(svRef(uid).set({data:raw,lv:S.lv,at:FV()}));
     _st='ranks';
-    const rk={name:ON.name,lv:S.lv,rb:S.rebirth,score:S.rebirth*100+S.lv+Math.min(9000,(S.pg&&S.pg.lv)|0),floor:GP(),power:Math.round(power()/10),cls:S.cls||'scy',ss:SEASON,ap:Math.round(a.ap),aw:a.w,al:a.l,ar:arSnap(),rec:a.rec.slice(0,10),rift:riftRk(),at:FV()};if(S.pg&&S.pg.lv)rk.pg=Math.min(100000,S.pg.lv);if(S.hw&&S.hw.f&&S.hw.w===kstWeek())rk.hw=S.hw.w*100000+Math.min(99999,S.hw.f);
+    /* [PR #43] ranks 규칙 상한 안으로 숫자 필드를 안전 클램프 (인게임 power() 표시·능력치는 그대로) */
+    const _rlv=clamp(S.lv|0,1,99),_rrb=clamp(S.rebirth|0,0,5);
+    const rk={name:ON.name,lv:_rlv,rb:_rrb,score:Math.min(10099,Math.max(0,_rrb*100+_rlv+Math.min(9000,(S.pg&&S.pg.lv)|0))),floor:Math.min(1000000,Math.max(0,Math.round(GP())||0)),power:Math.min(1000000000000,Math.max(0,Math.round(power()/10)||0)),cls:S.cls||'scy',ss:SEASON,ap:clamp(Math.round(a.ap)||0,0,1000000),aw:clamp(Math.round(a.w)||0,0,1000000),al:clamp(Math.round(a.l)||0,0,1000000),ar:arSnap(),rec:a.rec.slice(0,10),rift:riftRk(),at:FV()};if(S.pg&&S.pg.lv)rk.pg=Math.max(0,Math.min(100000,S.pg.lv|0));if(S.hw&&S.hw.f&&S.hw.w===kstWeek())rk.hw=Math.min(1000000000000,Math.max(0,Math.round((S.hw.w*100000+Math.min(99999,S.hw.f))||0)));
     // 게시된 규칙은 ranks에 rift(is map, 6키 이하)를 필수로 검사하므로 noRift 폴백을 쓰지 않아요.
     // 선택 필드(pg/hw) 호환 재시도는 성공한 뒤에만 플래그를 켜서, 실패한 설정이 세션에 남지 않게 해요.
     if(ON.rkLite){delete rk.pg;delete rk.hw;}
@@ -6583,7 +6586,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.25-7';let UPD=null;
+const BUILD='2026.12.25-8';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
