@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.25-1' -->
+<!-- const BUILD='2026.12.25-2' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -4901,21 +4901,26 @@ function raidInst(e,t){const p=raidPool(t),w=RDI.w===kstWeek();
   for(let k=1;k<=RAID_KMAX;k++){const tot=(w&&RDI.tot[raidKey(e,t,k)])||0;if(!raidDown1(tot,p))return{k,tot,pool:p};}
   return{k:0,tot:p,pool:p};}
 function raidSlotName(e,slot){const B=RAID_B[e];return slot==='weapon'?`${B.pre}의 송곳니`:slot==='helm'?`${B.pre}의 왕관`:slot==='armor'?`${B.pre}의 비늘갑옷`:`${B.pre}의 ${B.am}`;}
-// 레이드 장비는 고대 전설과 같은 기준(1.3배, 신화는 1.36배)으로 만들고, 신화는 내 헬 최고 층에 맞춰 아이템 레벨이 올라가요 (최소 150층)
-const RAID_Q=[1.3,1.3,1.36],RAID_BM=1.82;
+// [PR #37] 레이드 장비는 같은 레벨 고대 전설보다 한 단계 위(기본 2.06배, 능력치 1.36/1.46/1.70배)로 만들고, 신화는 내 헬 최고 층에 맞춰 아이템 레벨이 올라가요 (최소 150층)
+// [PR #37] 레이드 장비는 같은 레벨 필드 전설·고대보다 확실히 위 — 기본 배율 1.82→2.06, 능력치 배율 1.3/1.3/1.36→1.36/1.46/1.70
+const RAID_Q=[1.36,1.46,1.70],RAID_BM=2.06;
 const hellTop=s=>{s=s||S;return Math.max((s.best&&s.best[2])|0,(s.dg&&s.dg[2]&&s.dg[2].m)|0);};
 const raidLv=(t,s)=>t===2?Math.max(RAID_T[2].ilvl,(hellTop(s)+60)*2):RAID_T[t].ilvl;
 // rv3: 네 부위 모두 민첩(dex)·행운(luk) 추가 — scy(str)·ice(ene)는 기존 무기·투구에서 받던 것을 유지
 function raidSt(e,slot,l,t){const o=slot==='weapon'?{atkPct:55+l*1.85,critDmg:50,crit:3,str:8+l*.32,dex:8+l*.32,ene:10+l*.42,luk:10+l*.42}
   :slot==='helm'?{hp:30+l*4,hpPct:14,crit:7,vit:8+l*.3,str:4+l*.12,dex:6+l*.3,ene:8+l*.36,luk:8+l*.36,['res_'+e]:12}
-  :slot==='armor'?{hpPct:25,def:10+l*2.8,vit:10+l*.35,dex:6+l*.28,luk:6+l*.28,dodge:5,['res_'+e]:15}
+  :slot==='armor'?{hpPct:30,def:10+l*3.3,vit:10+l*.45,dex:6+l*.28,luk:8+l*.34,dodge:6,['res_'+e]:20}
   :{critDmg:50+l*1.15,atkPct:20+l*.15,petAtk:40+l*.3,dex:8+l*.35,luk:8+l*.35,hpPct:6,['res_'+e]:8};
   for(const k in o)o[k]=Math.round(o[k]*(k.startsWith('res_')?1:RAID_Q[t]));return o;}
 // 예전 레이드 장비를 새 수치로 (강화·재련·고대 옵션은 그대로). rv<2는 기본 수치·레벨을 함께 재조정(기존 마이그레이션),
 // rv2는 rv3에서 추가된 dex/luk만 Math.max로 채워요 — 이미 조정된 무기 공격력·방어력을 다시 올리지 않아요
-function raidFix(it,lv){if(!it||!it.rd)return it;const rv=it.rv|0;if(rv>=3)return it;const {el,t}=it.rd,l0=it.ilvl;let l=l0;
+// [PR #37] rv3 장비도 불러올 때 새 수치로 다시 맞춰요(Math.max라 이미 높은 값·강화·재련·고대 옵션은 그대로).
+// 신화(t=2) rv3 장비는 헬 최고 기록이 올라가면 아이템 레벨과 기본 피해·방어력도 함께 올라가요(내려가지 않아요).
+function raidFix(it,lv){if(!it||!it.rd)return it;const rv=it.rv|0,{el,t}=it.rd,l0=it.ilvl;let l=l0;
   if(rv<2){const oq=[1,1.2,1.45][t],m=RAID_BM/(1.25*oq);l=Math.max(l0,lv||0);
     if(it.minD){const k=m*(3+l*1.1)/(3+l0*1.1);it.minD=Math.round(it.minD*k);it.maxD=Math.round(it.maxD*k);}if(it.def)it.def=Math.round(it.def*m*(2+l*.9)/(2+l0*.9));}
+  else if(rv>=3&&t===2&&(lv|0)>l0)l=lv|0;
+  if(rv>=3&&l>l0){const k=(3+l*1.1)/(3+l0*1.1),kd=(2+l*.9)/(2+l0*.9);if(it.minD){it.minD=Math.round(it.minD*k);it.maxD=Math.round(it.maxD*k);}if(it.def)it.def=Math.round(it.def*kd);}
   it.ilvl=l;const st=raidSt(el,it.slot,l,t),a=it.anc?1.3:1;for(const k in st)it.st[k]=Math.max(it.st[k]||0,Math.round(st[k]*a));it.rv=3;return it;}
 function genRaidItem(e,t,slot){const T=RAID_T[t],l=raidLv(t),it={id:S.nid++,ilvl:l,r:3,st:{},slot,icon:SLOT_ICON[slot],set:'r_'+e,rd:{el:e,t},rv:3};
   it.name=`${T.n} · ${raidSlotName(e,slot)}`;setBase(it,l,RAID_BM);Object.assign(it.st,raidSt(e,slot,l,t));
@@ -5083,6 +5088,11 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.25-2',d:'2026.12.25',t:'⚖️ 레이드 장비(심연 홍염 등) 성능 상향',s:'심연 홍염처럼 주간 레이드에서 얻는 장비가 필드의 최고급 장비보다 확실히 강해지도록 능력을 올렸어요.',L:[
+    ['🔥 레이드 장비 능력치 상향',['일반 · 영웅 · 신화 레이드 장비의 능력치와 무기 피해 · 방어력이 올라서, 같은 레벨의 필드 전설 · 고대 장비보다 확실히 강해졌어요.','특히 신화 레이드 장비는 좋은 옵션이 붙은 고대 장비보다도 강하고, 4세트를 갖추면 필드 장비로는 따라오기 어려운 성능이 돼요.']],
+    ['🛡️ 레이드 갑옷 · 세트 강화',['레이드 갑옷의 생명력 · 방어력 · 활력이 더 올라서 갑옷 부위도 필드 장비보다 좋아요.','이미 가지고 있는 레이드 장비도 불러올 때 새 능력치로 자동으로 바뀌고, 강화(+) 단계와 재련 · 고대 옵션은 그대로 남아요.']],
+    ['🔺 신화 레이드 장비 레벨 연동',['신화 레이드 장비의 아이템 레벨이 내 최고 헬 기록에 맞춰 올라가요. 예전에 얻어 둔 장비도 접속할 때 지금 기록에 맞게 함께 올라가요.']],
+    ['⚔️ 대전 밸런스',['레이드 장비가 강해진 만큼 대전에서도 네 직업이 비슷한 승률을 내도록 보정을 다시 맞췄어요.']]]},
   {v:'2026.12.25-1',d:'2026.12.25',t:'⚔️ 나머지 의상도 직업 고유 무기 완성',s:'서리 마도(남) · 황혼 암살자 · 심연의 지배자까지, 이제 모든 의상을 어떤 직업으로 입어도 그 직업 고유 무기를 들어요.',L:[
     ['⚔️ 남은 17가지 모습 완성',['서리 마도(남)의 심연술사 · 사슬사신 모습과 황혼 암살자(여/남) · 심연의 지배자(여/남)의 직업별 무기 그림을 모두 채웠어요.','이제 7가지 의상 모두, 네 직업 어느 쪽을 골라도 흑영 대검 · 월영 흑궁 · 영혼 마도서 · 쌍사슬 낫이 그대로 보여요.']]]},
   {v:'2026.12.24-15',d:'2026.12.24',t:'⚔️ 새 직업명 적용 · 코스튬 직업별 무기 고정',s:'네 직업의 이름이 암흑기사 · 그림자궁수 · 심연술사 · 사슬사신으로 바뀌었어요. 홍련 · 성좌 기사 · 혈월 · 교복 · 서리 마도 의상도 직업 고유 무기(흑영 대검 · 월영 흑궁 · 영혼 마도서 · 쌍사슬 낫)를 들고 나와요.',L:[
@@ -5180,7 +5190,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=29;
+const PATCH_V=30;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5949,7 +5959,7 @@ const AR_TIX=10,AR_K=32,AR_T=40,AR_TTK=14,AR_FAN=2.8;
 /* PR #24: PR #12/#17(레이드·전설 LUK/DEX, 4속성 특화) 이후 실제 game.html arSim 재실측으로 재조정 — Lv.20~90 희귀 장비 기준 + Lv.99 전설 티어·레이드 4세트(화염·물·대지·바람) 균형 */
 const AR_LV=[20,27,35,42,50,57,65,72,80,90,99],AR_CF={"scy":[0.842,0.84,0.843,0.867,0.858,0.885,0.858,0.889,0.9,0.878,0.922],"dua":[1.103,1.058,1.053,0.987,0.995,0.961,0.94,0.915,0.913,0.887,1.187],"ice":[0.975,1.022,0.997,1.021,1.057,1.044,1.079,1.098,1.049,1.076,0.94],"thu":[1.104,1.102,1.129,1.144,1.11,1.126,1.15,1.122,1.159,1.193,1.099]}
 /* PR #26: 등급·구간 보조 배율 — AR_CF(희귀 기준)는 그대로 두고, 스냅샷의 장비 등급(gr: 0 일반·1 희귀·2 전설·3~5 레이드 일반·영웅·신화)과 평균 아이템 레벨(gi)로 고른 배율을 대전 계산에만 곱해요 (PvE 스탯·대미지 불변) */
-const AR_TIER_CF={common:{"scy":[0.963,0.921,0.889,0.85,0.837,0.77,0.796,0.765,0.775,0.783,0.742],"dua":[1.021,1.072,1.068,1.098,1.024,1.061,1.025,1.018,0.94,0.924,0.672],"ice":[0.996,0.954,0.978,0.978,0.99,1.038,1.042,1.057,1.139,1.195,1.493],"thu":[1.021,1.062,1.078,1.095,1.178,1.179,1.176,1.215,1.207,1.156,1.343]},legend:{"scy":[1.185,1.219,1.269,1.263,1.25,1.237,1.312,1.248,1.205,1.224,1.191],"dua":[0.985,1.018,0.996,1.046,1.043,1.028,1.013,1.024,1.005,1.013,0.79],"ice":[0.964,0.928,0.954,0.945,0.934,0.971,0.917,0.913,0.972,0.941,1.098],"thu":[0.889,0.868,0.83,0.801,0.822,0.809,0.821,0.857,0.849,0.857,0.968]},rare99:{"scy":0.985,"dua":0.778,"ice":1.185,"thu":1.101},raid:[{"scy":0.966,"dua":1.027,"ice":1.058,"thu":0.953},{"scy":1.043,"dua":0.995,"ice":1.042,"thu":0.924},{"scy":1.065,"dua":0.988,"ice":1.034,"thu":0.919}],end:[[320,{"scy":1.015,"dua":0.921,"ice":1.004,"thu":1.066}],[380,{"scy":0.993,"dua":1.008,"ice":1.008,"thu":0.993}],[438,{"scy":0.962,"dua":1.023,"ice":0.993,"thu":1.023}]]};
+const AR_TIER_CF={common:{"scy":[0.963,0.921,0.889,0.85,0.837,0.77,0.796,0.765,0.775,0.783,0.742],"dua":[1.021,1.072,1.068,1.098,1.024,1.061,1.025,1.018,0.94,0.924,0.672],"ice":[0.996,0.954,0.978,0.978,0.99,1.038,1.042,1.057,1.139,1.195,1.493],"thu":[1.021,1.062,1.078,1.095,1.178,1.179,1.176,1.215,1.207,1.156,1.343]},legend:{"scy":[1.185,1.219,1.269,1.263,1.25,1.237,1.312,1.248,1.205,1.224,1.191],"dua":[0.985,1.018,0.996,1.046,1.043,1.028,1.013,1.024,1.005,1.013,0.79],"ice":[0.964,0.928,0.954,0.945,0.934,0.971,0.917,0.913,0.972,0.941,1.098],"thu":[0.889,0.868,0.83,0.801,0.822,0.809,0.821,0.857,0.849,0.857,0.968]},rare99:{"scy":0.985,"dua":0.778,"ice":1.185,"thu":1.101},raid:[{"scy":0.979,"dua":1.022,"ice":1.057,"thu":0.947},{"scy":1.066,"dua":0.992,"ice":1.043,"thu":0.906},{"scy":1.083,"dua":0.983,"ice":1.049,"thu":0.895}],end:[[320,{"scy":1.015,"dua":0.921,"ice":1.004,"thu":1.066}],[380,{"scy":0.993,"dua":1.008,"ice":1.008,"thu":0.993}],[438,{"scy":0.962,"dua":1.023,"ice":0.993,"thu":1.023}]]};
 const arLogLerp=(a,b,t)=>Math.exp(Math.log(a)*(1-t)+Math.log(b)*t),arLerpArr=(arr,L)=>{if(L<=AR_LV[0])return arr[0];for(let i=1;i<AR_LV.length;i++)if(L<=AR_LV[i]){const t=(L-AR_LV[i-1])/(AR_LV[i]-AR_LV[i-1]);return arLogLerp(arr[i-1],arr[i],t);}return arr[arr.length-1];};
 function arTierMult(f){const c=AR_CF[f.cls]?f.cls:'scy',L=f.lv|0,gr=f.gr==null?-1:f.gr|0,gi=+f.gi||0;if(!(gr>=0)||!(gi>0))return 1; /* PR #26 이전 스냅샷(등급 정보 없음)은 기존 AR_CF 그대로 */
   if(gr>=3)return AR_TIER_CF.raid[Math.min(2,gr-3)][c]||1; /* 레이드 4세트: 일반·영웅·신화 */
@@ -6542,7 +6552,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.25-1';let UPD=null;
+const BUILD='2026.12.25-2';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
