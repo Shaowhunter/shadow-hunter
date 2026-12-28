@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.29-2' -->
+<!-- const BUILD='2026.12.29-3' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -548,8 +548,11 @@ function sfxVolInfo(){try{return {sfxVol:sfxVolN(sfxState().vol,SFX_VOL_DEF),bgm
 function sfxOn(){return !!sfxState().on;}
 function sfxVibOn(){return !!sfxState().vib;}
 function sfxCtor(){try{if(typeof window!=='undefined')return window.AudioContext||window.webkitAudioContext||null;}catch(e){}return null;}
-function sfxCtx(){try{if(SFX_AC&&SFX_AC.state==='closed')SFX_AC=null;}catch(e){}if(SFX_AC)return SFX_AC;const C=sfxCtor();if(!C)return null;try{SFX_AC=new C();}catch(e){SFX_AC=null;}
-  if(SFX_AC){try{SFX_AC.onstatechange=()=>{try{if(sfxRunning())sfxOnRunning();}catch(e){}};}catch(e){}}
+/* [PR #48] iOS 무음 스위치 우회 · 백그라운드 복귀 후 재잠금 대비 */
+function sfxAudioSession(){try{if(typeof navigator!=='undefined'&&navigator.audioSession&&navigator.audioSession.type!=='playback')navigator.audioSession.type='playback';}catch(e){}}
+function sfxRebind(){try{if(!sfxRunning())sfxBind();}catch(e){}}
+function sfxCtx(){sfxAudioSession();try{if(SFX_AC&&SFX_AC.state==='closed')SFX_AC=null;}catch(e){}if(SFX_AC)return SFX_AC;const C=sfxCtor();if(!C)return null;try{SFX_AC=new C();}catch(e){SFX_AC=null;}
+  if(SFX_AC){try{SFX_AC.onstatechange=()=>{try{if(sfxRunning())sfxOnRunning();else sfxRebind();}catch(e){}};}catch(e){}}
   return SFX_AC;}
 function sfxRunning(){try{return !!SFX_AC&&SFX_AC.state==='running';}catch(e){return false;}}
 function sfxDetach(){if(!SFX_LISTEN)return;SFX_LISTEN=false;try{for(const t of SFX_EVS)window.removeEventListener(t,sfxGesture,true);}catch(e){}}
@@ -570,7 +573,7 @@ function sfxPollResume(){try{if(sfxRunning()){sfxOnRunning();return;}const ac=SF
 function sfxOut(ac){try{if(!ac._sfxOut){const g=ac.createGain();g.gain.value=sfxVolGain();g.connect(ac.destination);ac._sfxOut=g;}return ac._sfxOut;}catch(e){return null;}}
 const SFX_EVS=['pointerdown','mousedown','click','keydown','touchstart','touchend'];
 function sfxGesture(){try{SFX_POLLS=0;if(!sfxRunning()&&SFX_TESTP&&typeof sfxTest==='function'){sfxTest();return;}sfxUnlock();}catch(e){}}
-function sfxUnlock(){try{if(typeof document!=='undefined'&&document.hidden)return false;const ok=sfxTryResume();if(ok)sfxOnRunning();return ok;}catch(e){return false;}}
+function sfxUnlock(){try{if(typeof document!=='undefined'&&document.hidden)return false;sfxAudioSession();const ok=sfxTryResume();if(ok)sfxOnRunning();return ok;}catch(e){return false;}}
 function sfxBind(){try{if(typeof window==='undefined'||!window.addEventListener)return;if(SFX_LISTEN)return;SFX_LISTEN=true;for(const t of SFX_EVS)window.addEventListener(t,sfxGesture,true);}catch(e){}}
 function sfxVib(ms){try{if(!sfxVibOn())return;if(typeof navigator==='undefined'||!navigator.vibrate)return;navigator.vibrate(ms);}catch(e){}}
 function sfxTone(ac,o){const t0=(ac.currentTime||0)+(o.delay||0),dur=Math.max(0.02,o.dur||0.08),out=sfxOut(ac);if(!out)return;
@@ -616,14 +619,14 @@ function sfxStatusText(){try{if(!sfxCtor())return '이 브라우저에서는 소
 function sfxTestInfo(){try{const el=document.getElementById('sfxTestSt');if(!el)return;const ok=sfxRunning();el.textContent=(ok?'✅ 오디오 상태: ':'🔒 오디오 상태: ')+sfxStatusText();el.style.color=ok?'#7dffb0':'#ffd447';}catch(e){}}
 function sfxTestTone(ac){try{if(!ac||ac.state!=='running')return false;if(typeof sfxSampleSeq==='function'&&sfxSampleSeq(ac,['crit','drop']))return true;const t=ac.currentTime||0;
   sfxTone(ac,{type:'sine',f0:880,dur:0.14,vol:0.5});sfxTone(ac,{type:'triangle',f0:1174.66,dur:0.16,vol:0.42,delay:0.13});sfxTone(ac,{type:'sine',f0:1567.98,dur:0.26,vol:0.36,delay:0.27});return true;}catch(e){return false;}}
-function sfxTest(){try{const ac=sfxCtx();if(!ac){sfxTestInfo();return false;}
+function sfxTest(){try{sfxAudioSession();const ac=sfxCtx();if(!ac){sfxTestInfo();return false;}
   SFX_LAST={};const ok=sfxUnlock();
   if(ok){SFX_TESTP=0;sfxTestTone(ac);}else{SFX_TESTP=1;if(typeof setTimeout==='function')setTimeout(()=>{try{if(SFX_TESTP&&sfxRunning()){SFX_TESTP=0;sfxTestTone(ac);}sfxTestInfo();}catch(e){}},320);}
   sfxTestInfo();return ok;}catch(e){return false;}}
 function sfxCard(){const s=sfxState(),b=bgmState();return `<div class="card" id="secSfx"><b>🔊 소리·진동</b><div class="row opt" role="switch" aria-checked="${!!s.on}" data-act="sfx" data-k="on"><div><b>효과음</b><div class="sub">타격·치명타·스킬·드롭·레벨업 소리를 내요 (기본 켜짐 · 은은한 볼륨)</div></div><span class="swt${s.on?' on':''}"></span></div><div class="row opt" role="switch" aria-checked="${!!s.vib}" data-act="sfx" data-k="vib"><div><b>진동</b><div class="sub">치명타·보스 처치 때 짧게 울려요 (진동을 지원하는 기기만)</div></div><span class="swt${s.vib?' on':''}"></span></div><div class="row opt" role="switch" aria-checked="${!!b.on}" data-act="sfx" data-k="bgm"><div><b>🎵 배경음(BGM)</b><div class="sub">사냥 중 은은하게 흐르는 배경 음악 · 보스·대전에서는 긴장감 있는 톤으로 바뀌어요 (기본 켜짐 · 매우 은은)</div></div><span class="swt${b.on?' on':''}"></span></div><div class="volrow"><div class="volh"><b>🎚️ 효과음 볼륨</b><span class="volv" id="sfxVolVal">${sfxVolN(s.vol,SFX_VOL_DEF)}%</span></div><input type="range" class="volsl" id="sfxVol" data-vol="sfx" min="0" max="100" step="5" value="${sfxVolN(s.vol,SFX_VOL_DEF)}" aria-label="효과음 볼륨"></div><div class="volrow"><div class="volh"><b>🎚️ 배경음 볼륨</b><span class="volv" id="bgmVolVal">${bgmVolN(b.vol,BGM_VOL_DEF)}%</span></div><input type="range" class="volsl" id="bgmVol" data-vol="bgm" min="0" max="100" step="5" value="${bgmVolN(b.vol,BGM_VOL_DEF)}" aria-label="배경음 볼륨"></div><div class="sub" style="margin-top:6px;line-height:1.6">소리 설정은 이 기기에만 저장돼요 · 화면 오른쪽 ⋯ 메뉴의 🔊 버튼은 효과음과 배경음을 함께 끄고 켜요.</div><div class="row opt" id="sfxTestRow"><div><b>🔔 소리 테스트</b><div class="sub">버튼을 누르면 새 치명타음과 전설 드롭음이 연달아 울리고 지금 소리 상태를 알려줘요</div></div><button class="btn sm" id="sfxTestBtn" data-act="sfxtest" style="flex:none;min-width:88px">🔔 테스트</button></div><div class="sub" id="sfxTestSt" style="margin-top:4px;font-weight:700;color:${sfxRunning()?'#7dffb0':'#ffd447'}">${sfxRunning()?'✅ 오디오 상태: ':'🔒 오디오 상태: '}${sfxStatusText()}</div></div>`;}
 
 /* ---------- [PR #28] 다크 판타지 BGM (WebAudio 즉석 합성 · PR#27 AudioContext 재사용 · localStorage 전용 shadow_hunter_bgm) ---------- */
-const BGM_KEY='shadow_hunter_bgm',BGM_MASTER=0.11,BGM_FADE=1.5,BGM_VOL_DEF=50;
+const BGM_KEY='shadow_hunter_bgm',BGM_MASTER=0.24,BGM_FADE=1.5,BGM_VOL_DEF=50;
 let BGM_ST=null,BGM_MOOD='explore',BGM_TIMER=0,BGM_ON=false,BGM_NEXT={ex:0,bell:0,pulse:0,pad:0,ping:0},BGM_CH=0;
 const BGM_EX_CH=[[73.42,110.0,174.61,220.0],[58.27,87.31,146.83,174.61],[65.41,98.0,155.56,196.0],[55.0,82.41,130.81,164.81]];
 const BGM_EX_SCALE=[293.66,349.23,392.0,440.0,523.25,587.33];
@@ -637,7 +640,7 @@ function bgmSetVol(v){const s=bgmState();s.vol=bgmVolN(v,BGM_VOL_DEF);bgmSave();
 function bgmOn(){return !!bgmState().on;}
 function bgmActive(){return BGM_ON;}
 function bgmMoodFor(){try{if(typeof MODE!=='undefined'&&MODE)return 'boss';if(typeof AR!=='undefined'&&AR&&AR.on)return 'boss';if(typeof G!=='undefined'&&G&&G.boss&&!G.boss.dead&&G.boss.aggro)return 'boss';}catch(e){}return 'explore';}
-function bgmGraph(ac){try{if(ac._bgmMix)return ac;const mix=ac.createGain();mix.gain.value=0;let lp=null;if(ac.createBiquadFilter){lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=420;lp.Q.value=0.6;mix.connect(lp);lp.connect(ac.destination);}else mix.connect(ac.destination);const ex=ac.createGain(),bo=ac.createGain();ex.gain.value=0;bo.gain.value=0;ex.connect(mix);bo.connect(mix);ac._bgmMix=mix;ac._bgmLp=lp;ac._bgmEx=ex;ac._bgmBo=bo;return ac;}catch(e){return null;}}
+function bgmGraph(ac){try{if(ac._bgmMix)return ac;const mix=ac.createGain();mix.gain.value=0;let lp=null;if(ac.createBiquadFilter){lp=ac.createBiquadFilter();lp.type='lowpass';lp.frequency.value=900;lp.Q.value=0.6;mix.connect(lp);lp.connect(ac.destination);}else mix.connect(ac.destination);const ex=ac.createGain(),bo=ac.createGain();ex.gain.value=0;bo.gain.value=0;ex.connect(mix);bo.connect(mix);ac._bgmMix=mix;ac._bgmLp=lp;ac._bgmEx=ex;ac._bgmBo=bo;return ac;}catch(e){return null;}}
 function bgmRamp(g,v,t,d){try{if(!g||!g.gain)return;const p=g.gain;if(p.cancelScheduledValues)p.cancelScheduledValues(t);const cur=typeof p.value==='number'?p.value:v;p.setValueAtTime(cur,t);p.linearRampToValueAtTime(v,t+d);}catch(e){}}
 function bgmVoice(ac,bus,t0,o){try{if(!bus||!ac.createOscillator||!ac.createGain)return;const dur=Math.max(.1,o.dur||1),vol=Math.max(.0005,o.vol||.1),att=Math.min(dur*.45,o.att||.3);const g=ac.createGain(),osc=ac.createOscillator();osc.type=o.type||'sine';try{osc.frequency.setValueAtTime(Math.max(20,o.f0),t0);if(o.f1)osc.frequency.exponentialRampToValueAtTime(Math.max(20,o.f1),t0+dur);}catch(e){}try{if(o.det&&osc.detune)osc.detune.value=o.det;}catch(e){}try{g.gain.setValueAtTime(0.0001,t0);g.gain.linearRampToValueAtTime(vol,t0+att);g.gain.setValueAtTime(vol,t0+Math.max(att,dur*.55));g.gain.exponentialRampToValueAtTime(0.0001,t0+dur);}catch(e){}osc.connect(g);g.connect(bus);osc.start(t0);osc.stop(t0+dur+.05);}catch(e){}}
 function bgmExplore(ac,t0){try{const bus=ac._bgmEx,ch=BGM_EX_CH[BGM_CH%BGM_EX_CH.length];BGM_CH++;for(let i=0;i<4;i++)bgmVoice(ac,bus,t0+i*.05,{type:i<2?'sine':'triangle',f0:ch[i],dur:6.4,att:1.6,vol:[.22,.15,.11,.09][i],det:i>1?(i===2?-5:5):0});bgmVoice(ac,bus,t0,{type:'sine',f0:ch[0]/2,dur:6.2,att:1.8,vol:.12});}catch(e){}}
@@ -5226,6 +5229,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.29-3',d:'2026.12.29',t:'🎧 소리·배경음 안정화 · 저장 지연 완화',s:'휴대폰이 무음 모드일 때도 게임 소리가 들리도록 고치고, 다른 앱을 다녀오거나 화면을 잠갔다 열어도 소리와 배경음이 다시 이어지게 했어요. 연결이 느릴 때도 저장을 조금 더 여유 있게 기다려요.',L:[['📱 무음 모드에서도 들리는 소리',['아이폰이 무음 모드여도 게임 소리와 배경음이 나오도록 바꿨어요.','소리 설정의 「🔔 소리 테스트」 버튼으로 바로 확인할 수 있어요.']],['🔄 다른 앱에 다녀와도 이어지는 소리',['화면을 잠갔다 열거나 다른 앱을 다녀오면 화면을 한 번 누르는 것으로 소리와 배경음이 다시 이어져요.']],['🎵 폰 스피커에서 더 잘 들리는 배경음',['배경음이 낮게 묻히지 않도록 조금 더 또렷하게 조정했어요. 볼륨 슬라이더로 크기를 그대로 맞출 수 있어요.']],['☁️ 저장이 느릴 때 안내',['연결이 느려 저장이 늦어지면 조금 더 오래 기다린 뒤, 와이파이로 바꿔 다시 눌러 달라는 안내를 보여 줘요.']]]},
   {v:'2026.12.29-2',d:'2026.12.29',t:'🛠️ 레벨업 속도 조정 · 튕김 수정',s:'레벨업이 조금 더 길어지도록 성장 속도를 조정하고, 환생을 여러 번 한 캐릭터의 레벨업이 지나치게 느려지던 부분을 완화했어요. 심연 닫기 버튼과 새 버전 안내 때 튕기던 문제도 고쳤어요.',L:[['⚖️ 레벨업 속도 조정',['1레벨에서 99레벨까지 약 2.8시간 정도 걸리도록 성장 곡선을 다시 맞췄어요. 여러 번 환생한 캐릭터가 오히려 더 느려지던 불편도 줄어 0환생과 비슷한 속도가 돼요.','이미 키운 캐릭터의 레벨과 경험치는 그대로이고, 드래곤 레벨업도 같은 비율로 함께 조정돼요.']],['🛠️ 튕김 · 멈춤 수정',['심연에서 ✕를 눌러도 닫히지 않던 문제를 고쳤어요.','새 버전이 나온 뒤 앱으로 돌아오면 하던 사냥이 타이틀로 튕기던 문제를 고쳤어요. 이제 사냥 중에는 새 버전 안내가 화면에 뜨고, 타이틀에서만 새 버전으로 바뀌어요.','캐릭터 미리보기가 계속 돌거나 화면이 멈추던 문제도 다듬었어요.']]]},
   {v:'2026.12.29-1',d:'2026.12.29',t:'⚔️ 네 직업 새 스킬 12종',s:'암흑기사 · 그림자궁수 · 심연술사 · 사슬사신 모두 새 스킬 3종씩이 늘어 스킬이 10종이 됐어요. 교체 액티브 · 각성 패시브 · 궁극기가 추가됐어요.',L:[['🔁 2번 버튼 교체 스킬',['Lv.15부터 2번 자리에 새 스킬을 장착해 원래 스킬 대신 쓸 수 있어요. 스킬 화면에서 「장착」/「사용 중」 버튼으로 바로 바꿔요.','그림자 회전참 · 월영 화살비 · 영혼 블랙홀 · 사슬 회전낫이 추가됐어요.']],['🌑 Lv.18 각성 패시브',['어둠의 군세 · 달빛 매의 눈 · 공허의 공명 · 행운의 징벌이 추가돼 전투를 한층 더 강하게 만들어요.','새 스킬 3종은 스킬 포인트를 쓰지 않고 캐릭터 레벨이 오르면 저절로 강해져요.']],['👑 Lv.20 궁극기',['흑영 강림 · 은월 천격 · 심연의 붕괴 · 명계 처형식이 추가됐어요. 전투 화면에 5번째 궁극기 버튼이 생기고, 자동 사냥도 궁극기를 스스로 써요.','궁극기는 재사용 시간이 길고, 대전에서는 위력과 기절 시간이 안전하게 조정돼요.']]]},
   {v:'2026.12.28-1',d:'2026.12.28',t:'🛠️ 캐릭터 기록 지키기 강화',s:'앱 안 브라우저에서 다른 브라우저로 옮길 때 캐릭터가 사라지지 않도록 기록 코드 복사 버튼과 로그인 전 기록 되살리기를 추가했어요.',L:[['📤 앱 안 브라우저에서 기록 옮기기',['카카오톡·밴드·텔레그램·디스코드·슬랙 등 앱 안에서 게임을 연 화면에서 구글 로그인을 누르면 안내 창이 떠요.','안내 창의 “📤 기록 코드 복사하고 브라우저로 열기” 버튼을 누르면 지금 캐릭터의 기록 코드가 복사되고 브라우저로 이동해요. 새 화면에서 메뉴 → ☰ 기타 → 설정·건의 → 📦 기록 옮기기 → 📥 가져오기에 붙여 넣으면 캐릭터를 그대로 이어서 할 수 있어요.']],['↩️ 로그인 전 기기 기록 되살리기',['클라우드 기록을 불러오기 전에 이 브라우저에 있던 캐릭터를 자동으로 따로 보관해요.','타이틀 화면에 생기는 “↩️ 로그인 전 기기 기록 되살리기” 버튼을 누르면 로그인 전에 쓰던 캐릭터로 되돌릴 수 있어요.']],['☁️ 빈 기록을 최신으로 추천하지 않아요',['캐릭터가 없는 빈 기록은 저장 시각이 더 최신이어도 추천하지 않아요. 캐릭터가 있는 기록을 먼저 추천하고, 빈 기록을 불러오려면 한 번 더 확인해요.']],['📝 타이틀 안내 문구 정리',['타이틀의 저장 안내를 “이 브라우저에 자동 저장돼요 · 다른 앱/브라우저로 열면 이어지지 않아요 (로그인하면 이어져요)”로 더 정확하게 바꿨어요.']]]},
@@ -5341,7 +5345,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=40;
+const PATCH_V=41;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5748,7 +5752,7 @@ function titleScreen(hot){
   if($('#tCloud'))$('#tCloud').onclick=()=>pickW(cl,0,'cloud');
   if($('#tLocal'))$('#tLocal').onclick=()=>pickW(loc,1,'local');
   if($('#tStart'))$('#tStart').onclick=()=>pickA(cl||loc);if($('#tBak'))$('#tBak').onclick=()=>bakDlg(lb,cl||loc);
-  if(re&&ON.user&&cl&&!ON.ro){try{sessionStorage.removeItem('sh_sess_re');}catch(e){}setTimeout(()=>{if(ON.user&&ON.cloud&&state==='title'){pickA(ON.cloud);sessStart();sessRegister();}},80);return;} /* [PR #25] 다른 기기 접속으로 종료된 뒤 [다시 연결]: 클라우드 최신 기록으로 바로 연결 */
+  if(re&&ON.user&&cl&&!ON.ro){try{sessionStorage.removeItem('sh_sess_re');}catch(e){}const _lc=cnt(loc),_cMs=cloudMsFor(cl),_lMs=saveTimeMs(loc);if(!_lc||_cMs+SAVE_SAME_MS>=_lMs){setTimeout(()=>{if(ON.user&&ON.cloud&&state==='title'){pickA(ON.cloud);sessStart();sessRegister();}},80);return;}} /* [PR #25] 다른 기기 접속으로 종료된 뒤 [다시 연결]: 클라우드 최신 기록으로 바로 연결 */ /* [PR #48] 기기 기록이 클라우드보다 최신이면 자동으로 덮어쓰지 않고 타이틀 선택 화면 유지 */
   if($('#tLogin'))$('#tLogin').onclick=onSignIn;if($('#tEmail'))$('#tEmail').onclick=()=>emailDlg('in');if($('#tPriv'))$('#tPriv').onclick=privacyDlg;if($('#tRetry'))$('#tRetry').onclick=()=>{if(ON.st!=='loading')ensureFB();};}
 function goSlot(s){ON.loaded=!!ON.user&&!ON.ro;startGame(s);if(ON.user){sessStart();onUpload(true);mkClaim(true);}}
 function slotPower(s){const oS=S,oP=P;try{S=s;calc();return power();}catch(e){return 0;}finally{S=oS;P=oP;}}
@@ -5817,7 +5821,7 @@ const svRef=uid=>ON.kind==='ad'?ON.db.doc('data/users/'+uid+'/save'):ON.db.colle
 const defName=uid=>'사냥꾼'+(1000+hashS(uid)%9000);
 const isRO=e=>ON.kind==='ad'&&e&&e.code==='invalid_argument';
 const QUOTA=e=>e&&['resource-exhausted','resource_exhausted','quota_exceeded'].includes(e.code);
-const errTxt=(pre,e)=>QUOTA(e)?'오늘 서버 무료 사용량을 다 썼어요 · 한국 시간 오후 4~5시쯤 다시 열려요 (게임 기록은 이 기기에 계속 저장돼요)':pre+(e&&(e.code||e.message)||'');
+const errTxt=(pre,e)=>QUOTA(e)?'오늘 서버 무료 사용량을 다 썼어요 · 한국 시간 오후 4~5시쯤 다시 열려요 (게임 기록은 이 기기에 계속 저장돼요)':pre+(e&&e.code==='timeout'?'네트워크가 느려 저장이 지연됐어요 · 와이파이 전환 후 다시 눌러 주세요':(e&&(e.code||e.message)||''));
 // 한 사람만 처리해야 하는 거래(구매·취소·정산): Firebase는 트랜잭션, Claude 아티팩트 저장소는 짧은 잠금으로 처리해요
 async function atomic(ref,fn){
   if(ON.kind==='fb')return ON.db.runTransaction(async tx=>{const s=await tx.get(ref);const r=fn(s);if(r.del)tx.delete(ref);else if(r.upd)tx.update(ref,r.upd);return r.ret;});
@@ -5967,7 +5971,7 @@ async function onUpload(force){
     if(!ACC)ACC=newAcct();ACC.slots[ACC.cur]=S;const db=ON.db,uid=ON.user.uid,sv=S.savedAt,ssx=(typeof MY_SID!=='undefined'&&MY_SID)?{id:MY_SID,at:MY_SAT}:null,raw=JSON.stringify(ssx?Object.assign({},ACC,{_sess:ssx}):ACC);_raw=raw;
     if(raw.length>(ON.kind==='ad'?240000:780000)){ON.err='저장 데이터가 너무 커서 클라우드에 올리지 못했어요';ON.failAt=Date.now();return;}
     const a=arFix();
-    await tmo(svRef(uid).set({data:raw,lv:S.lv,at:FV()}));
+    await tmo(svRef(uid).set({data:raw,lv:S.lv,at:FV()}),25000);
     _st='ranks';
     /* [PR #43] ranks 규칙 상한 안으로 숫자 필드를 안전 클램프 (인게임 power() 표시·능력치는 그대로) */
     const _rlv=clamp(S.lv|0,1,99),_rrb=clamp(S.rebirth|0,0,5);
@@ -6771,7 +6775,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.29-2';let UPD=null;
+const BUILD='2026.12.29-3';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -6782,7 +6786,7 @@ function updCheck(auto){if(!FB_CONFIG||!/^https?:$/.test(location.protocol)||/cl
 function showUpd(){if(document.getElementById('updBar'))return;const d=document.createElement('div');d.id='updBar';d.innerHTML='<span>🆕 새 버전이 나왔어요</span><button class="btn sm gold">지금 업데이트</button>';
   d.querySelector('button').onclick=async()=>{d.querySelector('button').disabled=true;try{saveGame();await Promise.race([onUpload(true),new Promise(r=>setTimeout(r,2500))]);}catch(e){}applyUpd();};document.body.appendChild(d);}
 setInterval(()=>updCheck(false),3*60*1000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{bgmKick();}catch(e){}if(UPD){if(state==='title')applyUpd();else showUpd();}else updCheck(true);}else{try{bgmPause();}catch(e){}if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{bgmKick();}catch(e){}try{if(typeof SFX_AC!=='undefined'&&SFX_AC&&!sfxRunning())sfxBind();}catch(e){}try{setTimeout(()=>{try{bgmKick();}catch(e){}},140);}catch(e){}if(UPD){if(state==='title')applyUpd();else showUpd();}else updCheck(true);}else{try{bgmPause();}catch(e){}if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}}});
 addEventListener('pagehide',()=>{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}});
 function boot(d){titleScreen(d||{});requestAnimationFrame(frame);onInit();setTimeout(()=>updCheck(false),1500);setTimeout(()=>{try{loadLord();}catch(e){}},500);}
 window.claude?.hot?.snapshot?.(()=>({ACC:ACC?JSON.stringify(ACC):null}));
