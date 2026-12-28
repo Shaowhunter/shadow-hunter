@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.26-1' -->
+<!-- const BUILD='2026.12.28-1' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1136,7 +1136,7 @@ const RB_TITLE=['암살자','그림자 암살자','밤의 암살자','망령 암
 const RB_COL=['#ece6f3','#8fd3ff','#7dffb0','#ffd447','#ff9b5a','#ff6ad5'];
 
 /* ---------- 저장 ---------- */
-const KEY='shadow_hunter_v1',KEY3='shadow_hunter_v3',SEASON=3,NSLOT=4,MAXINV=100,MAXSTASH=60,MAXASTASH=60,AST_KEY='shadow_hunter_astash',SV=2,BAK_KEY='shadow_hunter_backup';let ACC=null,AST=null,BAGV='inv';
+const KEY='shadow_hunter_v1',KEY3='shadow_hunter_v3',SEASON=3,NSLOT=4,MAXINV=100,MAXSTASH=60,MAXASTASH=60,AST_KEY='shadow_hunter_astash',SV=2,BAK_KEY='shadow_hunter_backup',LOCAL_BAK_KEY='shadow_hunter_local_bak';let ACC=null,AST=null,BAGV='inv';
 /* ---------- [PR #44] 골드 안전 범위·자동 복구 (32비트 |0 오버플로우 · NaN · 음수 방지) ---------- */
 const GOLD_MAX=Number.MAX_SAFE_INTEGER,GOLD_WRAP=4294967296,GOLD_I32_MIN=-2147483648;
 // 0 이상 정수(최대 Number.MAX_SAFE_INTEGER)로 맞춰요. NaN·무한대는 0이 돼요.
@@ -1209,6 +1209,12 @@ function parseAcct(raw,src){try{const o=typeof raw==='string'?JSON.parse(raw):ra
   if(broken&&!need)saveBackup(rawStr,src); // 깨진 슬롯을 버리기 전에도 원본을 남겨요
   return a;}catch(e){return null;}}
 function loadAcct(){let raw=null;try{raw=localStorage.getItem(KEY3);}catch(e){}if(!raw)raw=memStore;if(!raw)return null;const a=parseAcct(raw,'local');if(a&&Array.isArray(a.astash)&&a.astash.length)astashMerge(a.astash);return a;}
+/* ---------- [PR #45] 로그인 전 기기 기록 백업·되살리기 · 빈 기록 구분 ---------- */
+function cntAcct(a){return a&&Array.isArray(a.slots)?a.slots.filter(Boolean).length:0;}
+function acctSig(a){if(!a||!Array.isArray(a.slots))return '';return a.slots.map(s=>s?[s.cls||'',s.lv|0,s.savedAt||0,s.gold|0].join(':'):'-').join('|');}
+function bakLocalRaw(){try{const raw=localStorage.getItem(KEY3);if(!raw)return false;const a=parseAcct(raw,'local');if(!a||cntAcct(a)<1)return false;localStorage.setItem(LOCAL_BAK_KEY,JSON.stringify({at:Date.now(),raw:String(raw)}));return true;}catch(e){return false;}}
+function readLocalBak(){try{const o=JSON.parse(localStorage.getItem(LOCAL_BAK_KEY)||'null');if(!o||typeof o.raw!=='string')return null;const a=parseAcct(o.raw,'bak');if(!a||cntAcct(a)<1)return null;return {at:+o.at||0,raw:o.raw,acct:a};}catch(e){return null;}}
+/* ---------- [PR #45 끝] ---------- */
 function persistAcct(up){if(!ACC)return;if(AST)ACC.astash=AST;ACC.savedAt=Date.now();const raw=JSON.stringify(ACC);memStore=raw;try{localStorage.setItem(KEY3,raw);}catch(e){}
   if(up&&ON.user&&ON.loaded&&!ON.ro&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){const _s=(typeof MY_SID!=='undefined'&&MY_SID)?Object.assign({},ACC,{_sess:{id:MY_SID,at:MY_SAT}}):ACC;tmo(svRef(ON.user.uid).set({data:JSON.stringify(_s),lv:0,at:FV()})).catch(()=>{});}}
 /* ---------- [PR21] 장비 착용 레벨 · 개인/계정 창고 ---------- */
@@ -5097,6 +5103,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.28-1',d:'2026.12.28',t:'🛠️ 캐릭터 기록 지키기 강화',s:'앱 안 브라우저에서 다른 브라우저로 옮길 때 캐릭터가 사라지지 않도록 기록 코드 복사 버튼과 로그인 전 기록 되살리기를 추가했어요.',L:[['📤 앱 안 브라우저에서 기록 옮기기',['카카오톡·밴드·텔레그램·디스코드·슬랙 등 앱 안에서 게임을 연 화면에서 구글 로그인을 누르면 안내 창이 떠요.','안내 창의 “📤 기록 코드 복사하고 브라우저로 열기” 버튼을 누르면 지금 캐릭터의 기록 코드가 복사되고 브라우저로 이동해요. 새 화면에서 메뉴 → ☰ 기타 → 설정·건의 → 📦 기록 옮기기 → 📥 가져오기에 붙여 넣으면 캐릭터를 그대로 이어서 할 수 있어요.']],['↩️ 로그인 전 기기 기록 되살리기',['클라우드 기록을 불러오기 전에 이 브라우저에 있던 캐릭터를 자동으로 따로 보관해요.','타이틀 화면에 생기는 “↩️ 로그인 전 기기 기록 되살리기” 버튼을 누르면 로그인 전에 쓰던 캐릭터로 되돌릴 수 있어요.']],['☁️ 빈 기록을 최신으로 추천하지 않아요',['캐릭터가 없는 빈 기록은 저장 시각이 더 최신이어도 추천하지 않아요. 캐릭터가 있는 기록을 먼저 추천하고, 빈 기록을 불러오려면 한 번 더 확인해요.']],['📝 타이틀 안내 문구 정리',['타이틀의 저장 안내를 “이 브라우저에 자동 저장돼요 · 다른 앱/브라우저로 열면 이어지지 않아요 (로그인하면 이어져요)”로 더 정확하게 바꿨어요.']]]},
   {v:'2026.12.26-1',d:'2026.12.26',t:'🛠️ 골드 마이너스 오류 수정',s:'골드가 아주 많아진 상태에서 심연 보상을 받으면 골드가 마이너스로 바뀌던 문제를 고쳤어요.',L:[['🪙 골드 마이너스 오류 수정',['골드가 아주 많이 쌓인 상태에서 심연 보상을 받으면 골드가 마이너스로 바뀌어 구매 · 강화가 막히던 문제를 고쳤어요.','이제 골드가 얼마나 많아도 마이너스로 바뀌지 않고 안전하게 쌓여요. 이미 골드가 마이너스가 된 기록도 접속하면 안전한 값으로 자동 복구되고, 코스튬 · 오라 해금도 정상적으로 돼요.']]]},
   {v:'2026.12.25-8',d:'2026.12.25',t:'🛠️ 초고전투력 랭킹 저장 오류 수정',s:'전투력이 아주 높아진 계정에서 랭킹 저장이 막히던 문제를 고쳤어요.',L:[['🏆 초고전투력 랭킹 저장 오류 수정',['전투력이 1조를 넘는 아주 높은 구간에 도달한 계정에서 랭킹 반영이 실패하고 저장 오류가 뜨던 문제를 고쳤어요.','이제 전투력이 아무리 높아도 랭킹 기록이 막히지 않고 안전하게 저장돼요. 게임에서 보이는 내 실제 전투력과 사냥 능력은 그대로예요.']]]},
   {v:'2026.12.25-7',d:'2026.12.25',t:'🛠️ 저장 오류 상세 안내 추가',s:'저장 오류가 표시될 때 어느 단계에서 막혔는지 함께 보여 주도록 안내를 자세히 바꿨어요.',L:[['🩺 저장 오류 위치 표시',['저장이 막힐 때 오류 문구에 “저장” 단계인지 “랭킹” 단계인지 함께 표시돼요.','랭킹 반영만 막힌 경우에는 내 기록이 이미 안전하게 저장됐다는 안내도 함께 보여요.']]]},
@@ -5209,7 +5216,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=37;
+const PATCH_V=38;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5375,6 +5382,7 @@ function onAct(e){
     case 'privacy':privacyDlg();return;
     case 'extopen':extOpen();return;
     case 'copylink':copyLink();return;
+    case 'inappcopy':inAppCopyGo();return;
     case 'emailin':closeModal();emailDlg('in');return;
     case 'gpop':closeModal();onSignIn();return;
     case 'raput':S.opt.ra[n]=+k;if(bagOn()){saveGame();if(state==='menu')renderMenu();bagDlg();return;}break;
@@ -5415,10 +5423,11 @@ function onAct(e){
     case 'mksell':mkSellDlg(k,id);return;
     case 'mklist':mkList(k,id);return;
     case 'mkset':{const el=document.getElementById('mkPrice');if(el)el.value=b.dataset.n;return;}
-    case 'oncloud':if(saveWarn('cloud',cloudSaveMs(),saveTimeMs(ACC)))return;useCloud();return;
-    case 'onlocal':if(saveWarn('local',cloudSaveMs(),saveTimeMs(ACC)))return;useLocal();return;
+    case 'oncloud':if(saveWarn('cloud',cloudSaveMs(),saveTimeMs(ACC),null,ON.cloud,ACC))return;useCloud();return;
+    case 'onlocal':if(saveWarn('local',cloudSaveMs(),saveTimeMs(ACC),null,ON.cloud,ACC))return;useLocal();return;
     case 'saveyes':{const g=SAVE_GO;SAVE_GO=null;closeModal();if(g)g();return;}
     case 'savecancel':SAVE_GO=null;closeModal();return;
+    case 'bakgo':restoreBak();return;
     case 'stat':{const m=Math.min(n,S.statPts);S.stats[k]+=m;S.statPts-=m;break;}
     case 'autostat':autoAlloc();break;
     case 'preset':S.opt.preset=k;S.statFree=0;resetStats();if(S.opt.autoStat)autoAlloc();toast(`${PRESETS[k].n}으로 다시 분배했어요`,'#c9a6ff');break;
@@ -5592,26 +5601,27 @@ function die(){if(menuOpen()){$('#menu').classList.add('hidden');closeModal();}i
   $('#deadTxt').textContent=back?`${flTxt()}은(는) 아직 버거워요. 자동 사냥이 두 층 아래에서 장비를 모으고 5분 뒤 다시 도전해요. 골드 ${fmt(lost)}을(를) 잃어요.`:`${flTxt()}을(를) 새로 시작해요. 골드 ${fmt(lost)}을(를) 잃어요.`;$('#dead').classList.remove('hidden');
   $('#reviveBtn').onclick=()=>{S.gold=goldSum(S.gold,-lost);if(back){RETR={d:S.diff,f:f-1,t:300};DLOG=[];S.floor=Math.max(1,f-2);syncDg();}$('#dead').classList.add('hidden');calc();genFloor();state='play';saveGame();};}
 function titleScreen(hot){
-  const loc=loadAcct()||(hot&&hot.ACC?parseAcct(hot.ACC,'hot'):null),cl=ON.user?ON.cloud:null,cnt=a=>a?a.slots.filter(Boolean).length:0;
+  const loc=loadAcct()||(hot&&hot.ACC?parseAcct(hot.ACC,'hot'):null),cl=ON.user?ON.cloud:null,cnt=a=>a?a.slots.filter(Boolean).length:0,lb=readLocalBak();
   const tb=$('#tbtns');tb.classList.remove('wide');$('#title').classList.remove('cr');let h='',re=0;try{re=sessionStorage.getItem('sh_sess_re')||0;}catch(e){}
-  if(cl&&loc&&cnt(loc))h+=saveTimesHTML(cloudMsFor(cl),saveTimeMs(loc)); /* [PR #25] 클라우드·기기 저장 시각과 🟢 최신 표시 */
+  if(cl&&loc&&cnt(loc))h+=saveTimesHTML(cloudMsFor(cl),saveTimeMs(loc),pickNewer(cl,loc,cloudMsFor(cl),saveTimeMs(loc))); /* [PR #45] 빈 쪽은 🟢 최신으로 표시하지 않아요 */ /* [PR #25] 클라우드·기기 저장 시각과 🟢 최신 표시 */
   if(cl&&loc&&cnt(loc)&&loc.savedAt!==cl.savedAt)h+=`<button class="btn gold" id="tLocal"><span class="tbl">📱 이 기기 기록으로</span><small>${acctSum(loc)}</small><small>이 기기에 자동 저장돼요 · 클라우드 기록은 덮어써요</small></button><button class="btn" id="tCloud"><span class="tbl">☁️ 클라우드 기록으로</span><small>${acctSum(cl)}</small></button>`;
   else if(ON.user&&cl)h+=`<button class="btn gold" id="tStart">☁️ ${cnt(cl)?'캐릭터 선택':'시작하기'}</button>`;
   else h+=`<button class="btn gold" id="tStart">📱 ${cnt(loc)?`이 기기 기록으로 계속하기`:'이 기기에서 시작하기'}${cnt(loc)?`<small>${acctSum(loc)}</small>`:''}</button>`;
-  if((ON.st==='ready'||ON.st==='idle')&&!ON.user)h+=`<button class="btn" id="tLogin">☁️ 구글로 로그인</button><button class="btn" id="tEmail">✉️ 이메일로 로그인·가입</button><div class="sub" style="text-align:center;line-height:1.6">로그인 없이도 이 기기에 자동 저장돼요.<br>로그인하면 클라우드에 수시로 자동 저장되고, 다른 기기에서도 이어서 할 수 있어요.<br>로그인하면 <u id="tPriv" style="cursor:pointer">개인정보 처리방침</u>에 동의하게 돼요 · 만 14세 미만은 보호자 동의가 필요해요</div>`;
+  if((ON.st==='ready'||ON.st==='idle')&&!ON.user)h+=`<button class="btn" id="tLogin">☁️ 구글로 로그인</button><button class="btn" id="tEmail">✉️ 이메일로 로그인·가입</button><div class="sub" style="text-align:center;line-height:1.6">로그인 없이도 이 브라우저에 자동 저장돼요 · 다른 앱/브라우저로 열면 이어지지 않아요 (로그인하면 이어져요).<br>로그인하면 클라우드에 수시로 자동 저장되고, 다른 기기에서도 이어서 할 수 있어요.<br>로그인하면 <u id="tPriv" style="cursor:pointer">개인정보 처리방침</u>에 동의하게 돼요 · 만 14세 미만은 보호자 동의가 필요해요</div>`;
   else if(ON.user)h+=ON.ro?`<div class="sub" style="text-align:center">👀 ${esc(ON.name)}님 · 보기 전용으로 열렸어요 (방장에게 편집자 초대를 요청하세요)</div>`:`<div class="sub" style="text-align:center">✅ ${esc(ON.name)}님 ${ON.kind==='ad'?'연결됨':'로그인됨'} · 기록이 클라우드에 자동 저장돼요</div>`;
   if(ON.kind==='ad')h+=`<div class="clrow"><claude-people></claude-people><claude-share></claude-share></div>`;
   else if(ON.st==='loading')h+=`<div class="sub" style="text-align:center">서버에 연결하는 중…</div>`;
   // [PR #22] Firebase 로드 실패해도 안내 + 다시 시도 버튼을 보여 주고, 「이 기기에서 시작하기」는 그대로 누를 수 있어요
   else if(ON.st==='error')h+=`<div class="sub" style="text-align:center;line-height:1.6;color:#ffb0b0;word-break:keep-all">☁️ 서버에 연결하지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 시도해 주세요.<br>지금도 이 기기에 자동 저장되며 혼자 플레이할 수 있어요.</div><button class="btn" id="tRetry">🔄 다시 시도</button>`;
+  if(lb&&acctSig(lb.acct)!==acctSig(cl||loc)&&acctSig(lb.acct)!==acctSig(loc))h+=`<button class="btn" id="tBak"><span class="tbl">↩️ 로그인 전 기기 기록 되살리기</span><small>${acctSum(lb.acct)}</small><small>${fmtSaveTime(saveTimeMs(lb.acct))} 저장 · 지금 기록을 덮어써요</small></button>`; /* [PR #45] */
   h+=`<div class="beta">🧪 베타 테스트 기간이에요 · 업데이트로 데이터가 초기화될 수 있어요</div>`;
   if(!cnt(cl||loc)){let old=null;try{old=localStorage.getItem(KEY)||localStorage.getItem(KEY3);}catch(e){}if(old)h+=`<div class="sub" style="text-align:center;line-height:1.6">🐉 대규모 업데이트로 드래곤·직업 4종·캐릭터 슬롯이 생겼어요.<br>베타 기간이라 이전 기록은 새로 시작돼요.</div>`;}
   tb.innerHTML=h;
-  const pickA=(a,up)=>{ACC=a||newAcct();if(ON.user&&!ON.ro)ON.loaded=true;astashMerge(ACC.astash);ACC.astash=astashLoad();if(up)persistAcct(true);slotScreen();};
-  const pickW=(a,up,side)=>{const go=()=>pickA(a,up);if(saveWarn(side,cloudMsFor(cl),saveTimeMs(loc),go))return;go();}; /* [PR #25] 더 오래된 쪽을 고르면 한 번 더 확인 */
+  const pickA=(a,up)=>{if(cl&&a===cl)bakLocalRaw();/* [PR #45] 클라우드 기록으로 덮어쓰기 전 로그인 전 기기 기록 백업 */ACC=a||newAcct();if(ON.user&&!ON.ro)ON.loaded=true;astashMerge(ACC.astash);ACC.astash=astashLoad();if(up)persistAcct(true);slotScreen();};
+  const pickW=(a,up,side)=>{const go=()=>pickA(a,up);if(saveWarn(side,cloudMsFor(cl),saveTimeMs(loc),go,cl,loc))return;go();}; /* [PR #25] 더 오래된 쪽을 고르면 한 번 더 확인 */
   if($('#tCloud'))$('#tCloud').onclick=()=>pickW(cl,0,'cloud');
   if($('#tLocal'))$('#tLocal').onclick=()=>pickW(loc,1,'local');
-  if($('#tStart'))$('#tStart').onclick=()=>pickA(cl||loc);
+  if($('#tStart'))$('#tStart').onclick=()=>pickA(cl||loc);if($('#tBak'))$('#tBak').onclick=()=>bakDlg(lb,cl||loc);
   if(re&&ON.user&&cl&&!ON.ro){try{sessionStorage.removeItem('sh_sess_re');}catch(e){}setTimeout(()=>{if(ON.user&&ON.cloud&&state==='title'){pickA(ON.cloud);sessStart();sessRegister();}},80);return;} /* [PR #25] 다른 기기 접속으로 종료된 뒤 [다시 연결]: 클라우드 최신 기록으로 바로 연결 */
   if($('#tLogin'))$('#tLogin').onclick=onSignIn;if($('#tEmail'))$('#tEmail').onclick=()=>emailDlg('in');if($('#tPriv'))$('#tPriv').onclick=privacyDlg;if($('#tRetry'))$('#tRetry').onclick=()=>{if(ON.st!=='loading')ensureFB();};}
 function goSlot(s){ON.loaded=!!ON.user&&!ON.ro;startGame(s);if(ON.user){sessStart();onUpload(true);mkClaim(true);}}
@@ -5671,7 +5681,7 @@ const FB_CONFIG={apiKey:"AIzaSyBj6TxXCggxFKa9mjox1HvKC_pjhgA6zM0",authDomain:"sh
 const ON={st:'off',kind:'',ro:false,why:'',us:null,user:null,name:'',db:null,auth:null,err:'',sub:'rank',rk:'lv',mk:'item',ranks:{},market:null,mine:null,busy:false,loaded:false,cloud:null,upAt:0,upSv:0,tk:0,upBusy:false,dTim:0,failAt:0,needFlush:0};
 const MK_FEE=.05,MK_MAX=5,FBV='10.12.5';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const inApp=()=>/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\//i.test(navigator.userAgent);
+const inApp=()=>/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|BAND|Discord|Telegram|Slack|DaumApps|WhatsApp/i.test(navigator.userAgent); /* [PR #45] 밴드·디스코드·텔레그램·슬랙·다음·왓츠앱 추가 */
 const FV=()=>ON.kind==='fb'?firebase.firestore.FieldValue.serverTimestamp():Date.now();
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,r)=>setTimeout(()=>r(Object.assign(new Error('서버 응답이 늦어요'),{code:'timeout'})),ms||12000))]);
 const svRef=uid=>ON.kind==='ad'?ON.db.doc('data/users/'+uid+'/save'):ON.db.collection('saves').doc(uid);
@@ -5712,14 +5722,33 @@ async function adInit(){ON.kind='ad';ON.st='loading';onRefresh();
     let cw=null;try{cw=await us.can('data.write');}catch(e){}
     ON.db=db;ON.us=us;ON.ro=cw===false;ON.st='ready';ON.user={uid};onLogin(ON.user);}
   catch(e){clearTimeout(slow);ON.st='error';ON.err=e.message||String(e);onRefresh();}}
-function extOpen(){const u=location.href.split('#')[0],ua=navigator.userAgent;
+function extOpen(keepClip){const u=location.href.split('#')[0],ua=navigator.userAgent;
   if(/KAKAOTALK/i.test(ua)){location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(u);return;}
   if(/Android/i.test(ua)){location.href='intent://'+u.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';return;}
+  if(keepClip)return; /* [PR #45] 방금 복사한 기록 코드를 주소로 덮어쓰지 않아요 */
   copyLink();}
 function copyLink(){const u=location.href.split('#')[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('주소를 복사했어요 · 사파리나 크롬 주소창에 붙여 넣어 주세요','#7dffb0',true)).catch(()=>{prompt('이 주소를 복사해서 사파리나 크롬에서 열어 주세요',u);});}
+/* ---------- [PR #45] 인앱 브라우저 → 다른 브라우저로 캐릭터 옮기기 ---------- */
+function curCharForCode(){if(typeof S!=='undefined'&&S)return S;let a=(typeof ACC!=='undefined'&&ACC)?ACC:null;if(!a){try{a=loadAcct();}catch(e){}}if(!a||!Array.isArray(a.slots))return null;return a.slots[a.cur]||a.slots.find(Boolean)||null;}
+function svCodeOf(ch){return 'SH3:'+btoa(unescape(encodeURIComponent(JSON.stringify(ch))));}
+function svShowCode(code,title,sub){openModal(`<div class="iname">${title||'📦 기록 코드'}</div><div class="sub" style="line-height:1.6">${sub||'아래 코드를 길게 눌러 전체 선택한 뒤 복사해 주세요.'}</div>
+    <textarea id="svCode" class="inp" readonly style="width:100%;height:110px;margin-top:8px;font-size:11px;word-break:break-all">${code}</textarea>
+    <div class="btns"><button class="btn gold" data-act="svcopy">복사하기</button><button class="btn" data-act="closeModal">닫기</button></div>`);}
+async function inAppCopyGo(){const ch=curCharForCode();
+  if(!ch){toast('아직 저장된 캐릭터가 없어요 · 브라우저로 열어 시작해 주세요','#ffd447',true);extOpen();return;}
+  const code=svCodeOf(ch);let ok=false;try{if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(code);ok=true;}}catch(e){}
+  if(!ok){svShowCode(code,'📤 기록 코드','클립보드에 자동으로 복사하지 못했어요. 아래 코드를 길게 눌러 복사한 뒤, 브라우저에서 기록 가져오기에 붙여 넣어 주세요.');return;}
+  toast('기록 코드를 복사했어요 · 새로 연 브라우저에서 설정 → 기록 옮기기 → 가져오기에 붙여 넣으세요','#7dffb0',true);
+  const ua=navigator.userAgent,kak=/KAKAOTALK/i.test(ua),and=/Android/i.test(ua),ios=/iPhone|iPad/i.test(ua);
+  if(kak||and){setTimeout(()=>extOpen(true),500);return;}
+  const how=ios?'오른쪽 위 <b>공유</b> 버튼 → <b>Safari로 열기</b>(또는 다른 브라우저로 열기)로 새 화면을 연 뒤,':'브라우저에서 게임을 연 뒤,';
+  openModal(`<div class="iname">📤 기록 코드를 복사했어요</div><div class="sub" style="line-height:1.7;margin-top:6px">${how}<br>메뉴 → ☰ 기타 → <b>설정·건의</b> → <b>📦 기록 옮기기 → 📥 가져오기</b>에 붙여 넣으면 캐릭터가 그대로 이어져요.</div>
+    <div class="btns"><button class="btn gold" data-act="closeModal">확인</button></div>`);}
+/* ---------- [PR #45 끝] ---------- */
 function inAppDlg(){$('#modal').classList.add('top');const k=/KAKAOTALK/i.test(navigator.userAgent),ios=/iPhone|iPad/i.test(navigator.userAgent);
   openModal(`<div class="iname">🔑 구글 로그인 안내</div><div class="sub" style="line-height:1.7;margin-top:6px">${k?'카카오톡':'앱'} 안에서 열린 화면에서는 구글이 로그인을 막아요.<br>${k||!ios?'아래 버튼으로 ':'오른쪽 아래(또는 위) 메뉴의 <b>Safari로 열기</b>로 '}브라우저에서 다시 열면 구글 로그인이 돼요. 이메일 로그인은 여기서도 바로 쓸 수 있어요.</div>
-  <div class="btns" style="flex-direction:column">${k||!ios?`<button class="btn gold" data-act="extopen">🌐 ${k?'기본 브라우저로 열기':'크롬으로 열기'}</button>`:''}<button class="btn" data-act="copylink">🔗 주소 복사하기</button><button class="btn" data-act="emailin">✉️ 이메일로 로그인</button><button class="btn" data-act="closeModal">닫기</button></div>`);}
+  <div class="sub r" style="line-height:1.7;margin-top:8px;font-weight:700">⚠️ 지금 캐릭터는 이 앱 안 브라우저에만 저장돼 있어요. 다른 브라우저로 열면 캐릭터가 안 보여요.</div>
+  <div class="btns" style="flex-direction:column"><button class="btn gold" data-act="inappcopy">📤 기록 코드 복사하고 브라우저로 열기</button>${k||!ios?`<button class="btn" data-act="extopen">🌐 ${k?'기본 브라우저로 열기':'크롬으로 열기'}</button>`:''}<button class="btn" data-act="copylink">🔗 주소 복사하기</button><button class="btn" data-act="emailin">✉️ 이메일로 로그인</button><button class="btn" data-act="closeModal">닫기</button></div>`);}
 function loginMsg(t){$('#modal').classList.toggle('top',state==='title');openModal(`<div class="iname">🔑 구글 로그인</div><div class="sub" style="line-height:1.7;margin-top:6px">${t}</div><div class="btns"><button class="btn gold" data-act="gpop">다시 시도</button><button class="btn" data-act="emailin">✉️ 이메일로 로그인</button><button class="btn" data-act="closeModal">닫기</button></div>`);}
 async function onSignIn(){if(ON.st==='idle'||ON.st==='error'){const ok=await ensureFB();if(!ok){toast('서버에 연결하지 못했어요 · 잠시 후 다시 시도해 주세요','#ff9a9a',true);return;}}if(ON.st==='loading'){toast('서버에 연결하는 중이에요 · 잠시 후 다시 눌러 주세요','#ffd447',true);return;}if(ON.st!=='ready'){toast('서버에 연결하지 못했어요 · 잠시 후 다시 시도해 주세요','#ff9a9a',true);return;}
   if(inApp()){inAppDlg();return;}
@@ -5764,15 +5793,29 @@ async function onLogin(u){const db=ON.db;
     const sv=await tmo(svRef(u.uid).get());ON.cloud=sv.exists?parseAcct(sv.data().data,'cloud'):null;ON.cloudAt=sv.exists?tsMs(sv.data().at):0;ON.upSv=0;ON.upAt=0;if(ON.cloud&&Array.isArray(ON.cloud.astash)&&ON.cloud.astash.length)astashMerge(ON.cloud.astash);
     if(state==='title'){toast(`${ON.name}님 연결됐어요`,'#7dffb0');onRefresh();return;}
     if(!ON.cloud||!ACC||ON.cloud.savedAt===ACC.savedAt){ON.loaded=true;sessStart();await onUpload(true);mkClaim(true);toast(ON.cloud?'클라우드 기록과 연결했어요':'지금 기록을 클라우드에 저장했어요','#7dffb0');onRefresh();return;}
-    const c=ON.cloud,cMs=cloudMsFor(c),lMs=saveTimeMs(ACC),nw=saveNewer(cMs,lMs);openModal(`<div class="iname">어떤 기록으로 할까요?</div><div class="sub">이 계정에 저장된 기록과 지금 기록이 달라요. 고르지 않은 쪽은 사라져요.</div>
-      ${saveTimesHTML(cMs,lMs)}
-      <div class="cur"><b>☁️ 클라우드 기록${nw==='cloud'?' <span class="stb new">🟢 최신</span>':''}</b><div class="sub">${acctSum(c)}</div></div>
-      <div class="cur"><b>📱 지금 기록${nw==='local'?' <span class="stb new">🟢 최신</span>':''}</b><div class="sub">${acctSum(ACC)}</div></div>
+    const c=ON.cloud,cMs=cloudMsFor(c),lMs=saveTimeMs(ACC),cc=cntAcct(c),lc=cntAcct(ACC),nw=pickNewer(c,ACC,cMs,lMs);/* [PR #45] 빈 기록은 시각과 무관하게 추천하지 않아요 */openModal(`<div class="iname">어떤 기록으로 할까요?</div><div class="sub">이 계정에 저장된 기록과 지금 기록이 달라요. 고르지 않은 쪽은 사라져요.</div>
+      ${saveTimesHTML(cMs,lMs,nw)}
+      <div class="cur"><b>☁️ 클라우드 기록${nw==='cloud'?' <span class="stb new">🟢 최신</span>':''}</b><div class="sub">${acctSum(c)}${cc===0?' · 빈 기록이라 불러와도 캐릭터가 없어요':''}</div></div>
+      <div class="cur"><b>📱 지금 기록${nw==='local'?' <span class="stb new">🟢 최신</span>':''}</b><div class="sub">${acctSum(ACC)}${lc===0?' · 빈 기록이라 덮어써도 캐릭터가 없어요':''}</div></div>
       <div class="btns"><button class="btn ${nw==='local'?'':'gold'}" data-act="oncloud">클라우드 기록 불러오기</button><button class="btn ${nw==='local'?'gold':''}" data-act="onlocal">지금 기록으로 덮어쓰기</button></div>`);}
   catch(e){ON.err=errTxt('서버 연결 오류: ',e);toast(ON.err,'#ff9a9a');onRefresh();}}
 function acctSum(a){const L=a.slots.filter(Boolean);return L.length?L.map(s=>`${(CLS[s.cls]||CLS.scy).ic} Lv.${s.lv}${s.rebirth?`·환생${s.rebirth}`:''}`).join(' · '):'캐릭터 없음';}
-function useCloud(){const c=ON.cloud;if(!c)return;closeModal();$('#menu').classList.add('hidden');ON.loaded=true;ACC=c;astashMerge(c.astash);ACC.astash=astashLoad();astashSave();const s=ACC.slots[ACC.cur]||ACC.slots.find(Boolean);if(s){ACC.cur=ACC.slots.indexOf(s);startGame(s);sessStart();onUpload(true);mkClaim(true);}else toTitle();}
+function useCloud(){const c=ON.cloud;if(!c)return;closeModal();$('#menu').classList.add('hidden');ON.loaded=true;bakLocalRaw();/* [PR #45] 클라우드 기록으로 덮어쓰기 직전 기기 기록 1회 백업 */ACC=c;astashMerge(c.astash);ACC.astash=astashLoad();astashSave();const s=ACC.slots[ACC.cur]||ACC.slots.find(Boolean);if(s){ACC.cur=ACC.slots.indexOf(s);startGame(s);sessStart();onUpload(true);mkClaim(true);}else toTitle();}
 async function useLocal(){closeModal();ON.loaded=true;sessStart();await onUpload(true);mkClaim(true);toast('지금 기록을 클라우드에 저장했어요','#7dffb0');onRefresh();}
+let BAK_PEND=null;
+function bakDlg(bk,cur){if(!bk)return;BAK_PEND=bk;$('#modal').classList.toggle('top',state==='title');
+  openModal(`<div class="iname">↩️ 로그인 전 기기 기록 되살리기</div><div class="sub">이 브라우저에서 로그인하기 전에 쓰던 기록을 되살려요.</div>
+    <div class="cur"><b>↩️ 되살릴 기록</b><div class="sub">${acctSum(bk.acct)} · ${fmtSaveTime(saveTimeMs(bk.acct))}</div></div>
+    <div class="cur"><b>📱 지금 기록</b><div class="sub">${acctSum(cur)} · ${fmtSaveTime(saveTimeMs(cur))}</div></div>
+    <div class="sub r">되살리면 지금 기록${ON.user?'과 클라우드 기록':''}은 이 기록으로 바뀌어요.</div>
+    <div class="btns"><button class="btn gold" data-act="bakgo">되살리기</button><button class="btn" data-act="closeModal">취소</button></div>`);}
+function restoreBak(){const bk=BAK_PEND||readLocalBak();BAK_PEND=null;if(!bk)return;closeModal();
+  try{localStorage.removeItem(LOCAL_BAK_KEY);}catch(e){}
+  const a=bk.acct,up=!!(ON.user&&!ON.ro);if(up)ON.loaded=true;
+  if(state==='title'){ACC=a;astashMerge(ACC.astash);ACC.astash=astashLoad();persistAcct(up);if(up&&ON.user){ON.cloud=parseAcct(JSON.stringify(a),'cloud')||a;ON.cloudAt=Date.now();ON.upSv=0;ON.upAt=0;}slotScreen();}
+  else{ACC=a;astashMerge(ACC.astash);ACC.astash=astashLoad();persistAcct(false);const s=ACC.slots[ACC.cur]||ACC.slots.find(Boolean);if(s){ACC.cur=ACC.slots.indexOf(s);startGame(s);if(ON.user){sessStart();onUpload(true);mkClaim(true);}}else toTitle();}
+  toast('로그인 전 기기 기록을 되살렸어요','#7dffb0',true);}
+
 /* ---------- 클라우드 수시 자동 저장: 변경 후 8초 디바운스 · 30초 주기 확인 · 백그라운드/종료 시 즉시 저장 ---------- */
 const CLOUD_AUTO_MS=8000,CLOUD_PERIOD_MS=30000;
 function cloudMarkDirty(){if(!S||!ON.user||!ON.loaded||ON.ro)return;if(typeof MY_LOCK!=='undefined'&&MY_LOCK)return;if(ON.upBusy||ON.dTim)return;ON.dTim=setTimeout(()=>{ON.dTim=0;cloudFlush();},CLOUD_AUTO_MS);}
@@ -5827,13 +5870,14 @@ const tsMs=v=>!v?0:(typeof v==='number'?v:(typeof v.toMillis==='function'?v.toMi
 function saveTimeMs(a){if(!a)return 0;let t=+a.savedAt||0;if(!(t>0)&&Array.isArray(a.slots)){for(const s of a.slots){const v=s&&+s.savedAt||0;if(v>t)t=v;}}return t>0&&isFinite(t)?t:0;}
 function fmtSaveTime(t){if(!t||!isFinite(t)||t<=0)return '기록 없음';const d=new Date(t),p=n=>(n<10?'0':'')+n;return `${p(d.getMonth()+1)}/${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;}
 function saveNewer(c,l){const C=+c||0,L=+l||0;if(!(C>0)&&!(L>0))return 'none';if(!(C>0))return 'local';if(!(L>0))return 'cloud';if(Math.abs(C-L)<=SAVE_SAME_MS)return 'same';return C>L?'cloud':'local';}
-function saveTimesHTML(cMs,lMs){const w=saveNewer(cMs,lMs),bd=side=>w==='same'?'<span class="stb same">동일</span>':(w===side?'<span class="stb new">🟢 최신</span>':'');const row=(side,label,t)=>`<div class="strow${w===side?' win':''}"><div class="sth"><span class="stk">${label}</span>${bd(side)}</div><span class="stt">${fmtSaveTime(t)}</span></div>`;return `<div class="stimes">`+row('cloud','☁️ 클라우드 저장',cMs)+row('local','📱 기기 저장',lMs)+`</div>`;}
+function pickNewer(c,l,cMs,lMs){const cc=cntAcct(c),lc=cntAcct(l);if(cc===0&&lc>0)return 'local';if(lc===0&&cc>0)return 'cloud';return saveNewer(cMs,lMs);} /* [PR #45] 빈 기록은 시각이 더 최신이어도 추천하지 않아요 */
+function saveTimesHTML(cMs,lMs,wOv){const w=wOv||saveNewer(cMs,lMs),bd=side=>w==='same'?'<span class="stb same">동일</span>':(w===side?'<span class="stb new">🟢 최신</span>':'');const row=(side,label,t)=>`<div class="strow${w===side?' win':''}"><div class="sth"><span class="stk">${label}</span>${bd(side)}</div><span class="stt">${fmtSaveTime(t)}</span></div>`;return `<div class="stimes">`+row('cloud','☁️ 클라우드 저장',cMs)+row('local','📱 기기 저장',lMs)+`</div>`;}
 function cloudSaveMs(){if(ON.upSv>0)return ON.upSv;const t=saveTimeMs(ON.cloud);return t||ON.cloudAt||0;}
 function cloudMsFor(c){return saveTimeMs(c)||ON.cloudAt||0;}
 let SAVE_GO=null;
-function saveWarn(side,cMs,lMs,go){const w=saveNewer(cMs,lMs);const older=(side==='cloud'&&w==='local')||(side==='local'&&w==='cloud');if(!older)return false;const cl=side==='cloud';
+function saveWarn(side,cMs,lMs,go,cA,lA){const clA=cA!==undefined?cA:ON.cloud,loA=lA!==undefined?lA:(ACC||loadAcct()),w=pickNewer(clA,loA,cMs,lMs);const older=(side==='cloud'&&w==='local')||(side==='local'&&w==='cloud');if(!older)return false;const cl=side==='cloud',emp=cl?(cntAcct(clA)===0&&cntAcct(loA)>0):(cntAcct(loA)===0&&cntAcct(clA)>0);
   SAVE_GO=go||(()=>{if(cl)useCloud();else useLocal();});
-  openModal(`<div class="iname">⚠️ 더 오래된 기록이에요</div><div class="sub">${cl?'클라우드':'이 기기'} 기록이 ${cl?'이 기기':'클라우드'} 기록보다 오래됐어요.<br>그래도 ${cl?'불러오면':'덮어쓰면'} 지금 최신 기록은 사라져요.</div>${saveTimesHTML(cMs,lMs)}<div class="btns"><button class="btn" data-act="savecancel">취소</button><button class="btn red" data-act="saveyes">${cl?'그래도 불러오기':'그래도 덮어쓰기'}</button></div>`);try{$('#modal').classList.toggle('top',state==='title');}catch(e){}return true;}
+  openModal(emp?`<div class="iname">⚠️ ${cl?'클라우드':'이 기기'} 기록에 캐릭터가 없어요</div><div class="sub">빈 기록으로 바꾸면 캐릭터가 있는 지금 기록이 덮여요.<br>그래도 ${cl?'불러오면':'덮어쓰면'} 지금 캐릭터가 화면에서 사라져요.</div>${saveTimesHTML(cMs,lMs,w)}<div class="btns"><button class="btn" data-act="savecancel">취소</button><button class="btn red" data-act="saveyes">${cl?'그래도 불러오기':'그래도 덮어쓰기'}</button></div>`:`<div class="iname">⚠️ 더 오래된 기록이에요</div><div class="sub">${cl?'클라우드':'이 기기'} 기록이 ${cl?'이 기기':'클라우드'} 기록보다 오래됐어요.<br>그래도 ${cl?'불러오면':'덮어쓰면'} 지금 최신 기록은 사라져요.</div>${saveTimesHTML(cMs,lMs,w)}<div class="btns"><button class="btn" data-act="savecancel">취소</button><button class="btn red" data-act="saveyes">${cl?'그래도 불러오기':'그래도 덮어쓰기'}</button></div>`);try{$('#modal').classList.toggle('top',state==='title');}catch(e){}return true;}
 /* 단일 세션: saves/{uid}.data JSON 안에 _sess:{id,at} 를 함께 적어 규칙 변경 없이 세션을 구분해요 */
 const SESS_POLL_MS=15000;
 let MY_SID='',MY_SAT=0,MY_LOCK=false,MY_UNSUB=null,MY_POLL=null;
@@ -6596,7 +6640,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.26-1';let UPD=null;
+const BUILD='2026.12.28-1';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
