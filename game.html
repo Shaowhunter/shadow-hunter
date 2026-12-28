@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.29-1' -->
+<!-- const BUILD='2026.12.29-2' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1064,7 +1064,7 @@ const CLS={scy:{base:'sw',n:'암흑기사',ic:'🌑',wn:'흑영 대검',d:'힘(S
 const CLS_SK={scy:SKILLS_SCY,dua:SKILLS_DUA,ice:SKILLS_ICE,thu:SKILLS_THU},
   CLS_T={scy:['암흑기사','그림자 기사','흑영 기사','심연의 기사','명계의 집행자','암영의 군주'],dua:['그림자궁수','은월 사수','흑월 사수','망령 사수','심연의 사수','월영의 신궁'],
     ice:['심연술사','그림자 술사','망령 술사','흑요석 술사','심연의 대현자','공허의 지배자'],thu:['사슬사신','사슬 처형자','밤의 처형자','망령 집행자','심연의 처형자','영혼의 사신']};
-const RB_MAX=5,XPRB=[1,.8,.6,.45,.35,.25],PG_XPM=.7,CLS_CHG=10,RB_MS=.1;let MS_CAP=600;const rbMs=()=>1+RB_MS*Math.min(S.rebirth|0,RB_MAX);
+const RB_MAX=5,XPRB=[1,.88,.78,.68,.6,.5],PG_XPM=.7,CLS_CHG=10,RB_MS=.1;let MS_CAP=600;const rbMs=()=>1+RB_MS*Math.min(S.rebirth|0,RB_MAX);
 const ALL_SK=()=>Object.fromEntries(Object.values(CLS_SK).flat().map(x=>[x.k,0]));
 const clsK=()=>S&&CLS[S.cls]?S.cls:'scy',clsD=()=>CLS[clsK()],isRng=()=>clsD().rng>0;
 const isDS=()=>!!S&&S.cls==='dua',curSK=()=>CLS_SK[clsK()];
@@ -1370,7 +1370,7 @@ function calc(){
   P.res={};for(const e of ['water','fire','earth','wind'])P.res[e]=Math.min(60,g('res_'+e));P.atkEl=['water','fire','earth','wind'].find(e=>g('el_'+e)>0)||null;
 }
 // 2026.12.23-10 밸런스 추천 조합: hpG·dmK 완화, dmG는 lv 220 이상 성장을 둔화(dmCap), 초반 레벨업 비용 할인(early), 보스·정예 배율을 BAL로 통합
-const BAL={hpK:1.35,hpG:.042,dmK:1.45,dmG:.018,dmCap:220,xpK:48,xpE:1.66,xpL:.05,early:[.8,10,.92,20],goldK:1,petXp:1,bHp:19,bDm:1.75,eHp:3.2,eDm:1.3,bXp:25,eXp:4};
+const BAL={hpK:1.35,hpG:.042,dmK:1.45,dmG:.018,dmCap:220,xpK:56,xpE:1.90,xpL:.05,early:[.8,10,.92,20],goldK:1,petXp:1,bHp:19,bDm:1.75,eHp:3.2,eDm:1.3,bXp:25,eXp:4};
 const need=l=>Math.round((BAL.xpK*Math.pow(l,BAL.xpE)+10)*(l<BAL.early[1]?BAL.early[0]:l<BAL.early[3]?BAL.early[2]:1)*(l>60?1+(l-60)*BAL.xpL:1));
 let GT=0,DLOG=[],RETR=null,MODE='',RFT=null,WB=null,SIMQ=0,MQ=[];
 const live=()=>state==='play'||state==='menu';
@@ -2726,7 +2726,7 @@ function csIdle(raw){if(!G||!G.mons)return;if((CSscan-=raw)<=0){CSscan=.4;const 
 function creSprite(d,fr,v,sc,force){const key=csKey(d,fr,v,sc);let c=CC.get(key);if(c)return c;
   if(!force&&CSB>4){for(let k=1;k<8;k++){const c2=CC.get(csKey(d,(fr+k)&7,v,sc));if(c2){csQ(d,fr,v,sc);return c2;}}
     if(v!=='n'){const c3=CC.get(csKey(d,fr,'n',sc));if(c3){csQ(d,fr,v,sc);return c3;}}}
-  if(CC.size>520){let n=140;for(const k of CC.keys()){CC.delete(k);if(--n<=0)break;}}
+  if(CC.size>240){let n=80;for(const k of CC.keys()){CC.delete(k);if(--n<=0)break;}}
   const t0=performance.now(),px=Math.ceil(BOX*sc*DPR);c=document.createElement('canvas');c.width=px;c.height=px;const g=c.getContext('2d');
   g.setTransform(sc*DPR,0,0,sc*DPR,FX*sc*DPR,FY*sc*DPR);
   const im=mimgOK(d);
@@ -5226,6 +5226,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.29-2',d:'2026.12.29',t:'🛠️ 레벨업 속도 조정 · 튕김 수정',s:'레벨업이 조금 더 길어지도록 성장 속도를 조정하고, 환생을 여러 번 한 캐릭터의 레벨업이 지나치게 느려지던 부분을 완화했어요. 심연 닫기 버튼과 새 버전 안내 때 튕기던 문제도 고쳤어요.',L:[['⚖️ 레벨업 속도 조정',['1레벨에서 99레벨까지 약 2.8시간 정도 걸리도록 성장 곡선을 다시 맞췄어요. 여러 번 환생한 캐릭터가 오히려 더 느려지던 불편도 줄어 0환생과 비슷한 속도가 돼요.','이미 키운 캐릭터의 레벨과 경험치는 그대로이고, 드래곤 레벨업도 같은 비율로 함께 조정돼요.']],['🛠️ 튕김 · 멈춤 수정',['심연에서 ✕를 눌러도 닫히지 않던 문제를 고쳤어요.','새 버전이 나온 뒤 앱으로 돌아오면 하던 사냥이 타이틀로 튕기던 문제를 고쳤어요. 이제 사냥 중에는 새 버전 안내가 화면에 뜨고, 타이틀에서만 새 버전으로 바뀌어요.','캐릭터 미리보기가 계속 돌거나 화면이 멈추던 문제도 다듬었어요.']]]},
   {v:'2026.12.29-1',d:'2026.12.29',t:'⚔️ 네 직업 새 스킬 12종',s:'암흑기사 · 그림자궁수 · 심연술사 · 사슬사신 모두 새 스킬 3종씩이 늘어 스킬이 10종이 됐어요. 교체 액티브 · 각성 패시브 · 궁극기가 추가됐어요.',L:[['🔁 2번 버튼 교체 스킬',['Lv.15부터 2번 자리에 새 스킬을 장착해 원래 스킬 대신 쓸 수 있어요. 스킬 화면에서 「장착」/「사용 중」 버튼으로 바로 바꿔요.','그림자 회전참 · 월영 화살비 · 영혼 블랙홀 · 사슬 회전낫이 추가됐어요.']],['🌑 Lv.18 각성 패시브',['어둠의 군세 · 달빛 매의 눈 · 공허의 공명 · 행운의 징벌이 추가돼 전투를 한층 더 강하게 만들어요.','새 스킬 3종은 스킬 포인트를 쓰지 않고 캐릭터 레벨이 오르면 저절로 강해져요.']],['👑 Lv.20 궁극기',['흑영 강림 · 은월 천격 · 심연의 붕괴 · 명계 처형식이 추가됐어요. 전투 화면에 5번째 궁극기 버튼이 생기고, 자동 사냥도 궁극기를 스스로 써요.','궁극기는 재사용 시간이 길고, 대전에서는 위력과 기절 시간이 안전하게 조정돼요.']]]},
   {v:'2026.12.28-1',d:'2026.12.28',t:'🛠️ 캐릭터 기록 지키기 강화',s:'앱 안 브라우저에서 다른 브라우저로 옮길 때 캐릭터가 사라지지 않도록 기록 코드 복사 버튼과 로그인 전 기록 되살리기를 추가했어요.',L:[['📤 앱 안 브라우저에서 기록 옮기기',['카카오톡·밴드·텔레그램·디스코드·슬랙 등 앱 안에서 게임을 연 화면에서 구글 로그인을 누르면 안내 창이 떠요.','안내 창의 “📤 기록 코드 복사하고 브라우저로 열기” 버튼을 누르면 지금 캐릭터의 기록 코드가 복사되고 브라우저로 이동해요. 새 화면에서 메뉴 → ☰ 기타 → 설정·건의 → 📦 기록 옮기기 → 📥 가져오기에 붙여 넣으면 캐릭터를 그대로 이어서 할 수 있어요.']],['↩️ 로그인 전 기기 기록 되살리기',['클라우드 기록을 불러오기 전에 이 브라우저에 있던 캐릭터를 자동으로 따로 보관해요.','타이틀 화면에 생기는 “↩️ 로그인 전 기기 기록 되살리기” 버튼을 누르면 로그인 전에 쓰던 캐릭터로 되돌릴 수 있어요.']],['☁️ 빈 기록을 최신으로 추천하지 않아요',['캐릭터가 없는 빈 기록은 저장 시각이 더 최신이어도 추천하지 않아요. 캐릭터가 있는 기록을 먼저 추천하고, 빈 기록을 불러오려면 한 번 더 확인해요.']],['📝 타이틀 안내 문구 정리',['타이틀의 저장 안내를 “이 브라우저에 자동 저장돼요 · 다른 앱/브라우저로 열면 이어지지 않아요 (로그인하면 이어져요)”로 더 정확하게 바꿨어요.']]]},
   {v:'2026.12.26-1',d:'2026.12.26',t:'🛠️ 골드 마이너스 오류 수정',s:'골드가 아주 많아진 상태에서 심연 보상을 받으면 골드가 마이너스로 바뀌던 문제를 고쳤어요.',L:[['🪙 골드 마이너스 오류 수정',['골드가 아주 많이 쌓인 상태에서 심연 보상을 받으면 골드가 마이너스로 바뀌어 구매 · 강화가 막히던 문제를 고쳤어요.','이제 골드가 얼마나 많아도 마이너스로 바뀌지 않고 안전하게 쌓여요. 이미 골드가 마이너스가 된 기록도 접속하면 안전한 값으로 자동 복구되고, 코스튬 · 오라 해금도 정상적으로 돼요.']]]},
@@ -5340,7 +5341,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=39;
+const PATCH_V=40;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5691,7 +5692,7 @@ function bindBtn(el,fn){el.addEventListener('pointerdown',e=>{e.preventDefault()
 bindBtn(skBtn.strike,cast1);bindBtn(skBtn.fan,cast2);bindBtn(skBtn.smoke,cast3);bindBtn(skBtn.buff,cast4);bindBtn(skBtn.ult,cast5);bindBtn($('#potBtn'),usePotion);
 bindBtn(hud.auto,toggleAuto);bindBtn(hud.stair,()=>{if(dist(G.stairs,PL)<80&&!bossAlive())nextFloor();});
 function setMore(open){const s=$('#hudSide'),b=$('#moreBtn'),d=$('#hudDrawer');const on=open==null?!s.classList.contains('open'):!!open;if(s.classList.contains('open')===on)return;s.classList.toggle('open',on);b.classList.toggle('open',on);b.setAttribute('aria-expanded',on?'true':'false');d.setAttribute('aria-hidden',on?'false':'true');$('#moreIc').textContent=on?'✕':'⋯';if(on)updateMoreDot();}
-bindBtn(hud.menuBtn,()=>openMenu());bindBtn($('#raidBtn'),()=>{setMore(false);openMenu('chal','secRaid');});bindBtn($('#petBtn'),()=>{setMore(false);openMenu('pet');});bindBtn($('#chatBtn'),()=>openMenu('chat'));bindBtn($('#setBtn'),()=>{setMore(false);openMenu('set');});bindBtn($('#diffBtn'),()=>{if(state==='play'){setMore(false);diffDlg();}});bindBtn($('#chalBtn'),()=>{setMore(false);openMenu('chal');});bindBtn($('#saveBtn'),()=>{if(state==='play'){setMore(false);psOn();}});bindBtn($('#arenaBtn'),()=>{if(state==='play')openMenu('arena');});bindBtn($('#moreBtn'),()=>setMore());bindBtn($('#sfxBtn'),()=>{sfxToggle('on');});bindBtn($('#abyssBtn'),()=>{setMore(false);abOpen();});{const _abx=document.getElementById('abClose');if(_abx)_abx.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{sfxPlay('ui');}catch(_){}abClose();});}$('#sfxBtn').addEventListener('pointerdown',sfxMuteSync);$('#psExit').addEventListener('click',psOff);sfxSync();{const _ob=$('#onbChip');if(_ob){const xb=_ob.querySelector('.onb-x'),gb=_ob.querySelector('.onb-go');if(xb)xb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();onbClose();});if(gb)gb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();onbGo();});}}
+bindBtn(hud.menuBtn,()=>openMenu());bindBtn($('#raidBtn'),()=>{setMore(false);openMenu('chal','secRaid');});bindBtn($('#petBtn'),()=>{setMore(false);openMenu('pet');});bindBtn($('#chatBtn'),()=>openMenu('chat'));bindBtn($('#setBtn'),()=>{setMore(false);openMenu('set');});bindBtn($('#diffBtn'),()=>{if(state==='play'){setMore(false);diffDlg();}});bindBtn($('#chalBtn'),()=>{setMore(false);openMenu('chal');});bindBtn($('#saveBtn'),()=>{if(state==='play'){setMore(false);psOn();}});bindBtn($('#arenaBtn'),()=>{if(state==='play')openMenu('arena');});bindBtn($('#moreBtn'),()=>setMore());bindBtn($('#sfxBtn'),()=>{sfxToggle('on');});bindBtn($('#abyssBtn'),()=>{setMore(false);abOpen();});try{abBindX();}catch(e){}$('#sfxBtn').addEventListener('pointerdown',sfxMuteSync);$('#psExit').addEventListener('click',psOff);sfxSync();{const _ob=$('#onbChip');if(_ob){const xb=_ob.querySelector('.onb-x'),gb=_ob.querySelector('.onb-go');if(xb)xb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();onbClose();});if(gb)gb.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();onbGo();});}}
 document.addEventListener('pointerdown',e=>{if(state==='play'&&$('#hudSide').classList.contains('open')&&!(e.target.closest&&e.target.closest('#hudSide')))setMore(false);},true);
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#mbody,.mcard,.overlay,#psave,#tabs,.hsc'))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
@@ -5781,25 +5782,28 @@ function creScreen(go){const tb=$('#tbtns'),C={sex:0,cls:'scy',st:0};tb.classLis
     tb.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{const k=b.dataset.c,v=b.dataset.v;if(k==='locked'){const c=STYLES.find(x=>x.id===v);if(c)toast(`${c.ic} ${c.n} 코스튬은 게임에서 ${costPriceTxt(c)}로 잠금을 해제할 수 있어요`,'#ffd447');return;}if(k==='cls')C.cls=v;else if(k==='sex')C.sex=+v;else if(k==='st')C.st=+v;draw();});
     $('#tGo').onclick=()=>{const s=newSave();s.look.sex=C.sex;s.look.style=C.st;s.cls=C.cls;s.opt.preset=CLS[C.cls].pre;s.skills=Object.assign(ALL_SK(),{[CLS[C.cls].first]:1});giveDragon(s,'normal','start');go(s);};
     $('#tBack').onclick=()=>slotScreen();
-    const cp=$('#crePrev');if(cp){cp.onclick=()=>{R3.joyT=performance.now()/1000+1.6;};const loop=()=>{if(!cp.isConnected)return;const w=cp.clientWidth||300,h=cp.clientHeight||160;if(cp.width!==Math.round(w*DPR)||cp.height!==Math.round(h*DPR)){cp.width=Math.round(w*DPR);cp.height=Math.round(h*DPR);}const g=cp.getContext('2d'),n0=performance.now()/1000,el=(R3.joyT||0)>n0?1.6-(R3.joyT-n0):9;let su=-1;if(el<.36)su=el/.36;else if(el<.72)su=(el-.36)/.36;else if(el<1.08)su=(el-.72)/.36;
+    const cp=$('#crePrev');if(cp){cp.onclick=()=>{R3.joyT=performance.now()/1000+1.6;};const loop=()=>{if(!cp.isConnected||cp.clientWidth===0)return;const w=cp.clientWidth||300,h=cp.clientHeight||160;if(cp.width!==Math.round(w*DPR)||cp.height!==Math.round(h*DPR)){cp.width=Math.round(w*DPR);cp.height=Math.round(h*DPR);}const g=cp.getContext('2d'),n0=performance.now()/1000,el=(R3.joyT||0)>n0?1.6-(R3.joyT-n0):9;let su=-1;if(el<.36)su=el/.36;else if(el<.72)su=(el-.36)/.36;else if(el<1.08)su=(el-.72)/.36;
       g.setTransform(DPR,0,0,DPR,0,0);g.clearRect(0,0,w,h);const sp=costSprite(C.cls,C.sex,C.st);if(!sp){g.textAlign='center';g.textBaseline='middle';g.font='54px sans-serif';g.fillText(CLS[C.cls].ic,w/2,h/2);}else{const sc=(h-14)/64;g.save();g.translate(w/2,h-8);g.scale(sc,sc);try{drawCharImg(g,0,0,0,{cls:C.cls,sex:C.sex,style:C.st,key:sp.key,im:sp.im,aura:'',t:n0,mk:0,ph:0,su,flip:1,rng:costOf(C.st).id==='basic'?CLS[C.cls].rng>0:false,env:su<0?SW_ENV[0]:kfI(SW_ENV,su),hurt:0,side:1});}catch(e){}g.restore();}requestAnimationFrame(loop);};requestAnimationFrame(loop);}};
   draw();}
 let last=performance.now(),hudT=0,qT=0,qN=0,qSkip=3,rT=0;
-function frame(now){const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;CSB=DTB=0;
-  if(MY_LOCK){requestAnimationFrame(frame);return;} /* [PR #25] 다른 기기 접속으로 종료되면 사냥·타이머 정지 */
-  if(PSAVE&&(state==='play'||state==='dead'||state==='res')){psFrame(raw);onTick(raw);try{wbClock(raw);}catch(e){}setTimeout(()=>requestAnimationFrame(frame),45);return;}
+let FR_ET=0,FR_EM='';
+function frErr(tag,e){const n=performance.now(),m=tag+': '+((e&&(e.message||e.name))||String(e||''));if(m===FR_EM&&n-FR_ET<3000)return;if(n-FR_ET<1000)return;FR_EM=m;FR_ET=n;try{errLog(m,'frame',0,0);}catch(_){}}
+function frame(now){let keep=1;try{const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;CSB=DTB=0;
+  if(MY_LOCK)return; /* [PR #25] 다른 기기 접속으로 종료되면 사냥·타이머 정지 */
+  if(PSAVE&&(state==='play'||state==='dead'||state==='res')){keep=0;psFrame(raw);onTick(raw);try{wbClock(raw);}catch(e){}setTimeout(()=>requestAnimationFrame(frame),45);return;}
   const dprR=window.devicePixelRatio||1,rsOk=!S||!S.opt.rsLock&&(S.opt.rs||2)>1&&dprR>1.05;
   if(state==='play'&&S&&((S.opt.hq!==false&&!S.opt.hqLock)||(S.opt.c3d&&(R3.ok||SK3.ok||SK4.ok||DK3.ok)&&!S.opt.c3dLock)||rsOk)){if(qSkip>0)qSkip-=raw;else{qT+=raw;qN++;if(qT>=5){if(qN/qT<36){if(S.opt.hq!==false&&!S.opt.hqLock){S.opt.hq=false;toast('기기 성능에 맞춰 그래픽을 가볍게 바꿨어요 · 설정 탭에서 바꿀 수 있어요','#c9a6ff');}
         else if(rsOk){S.opt.rs=(S.opt.rs||2)>1.5&&dprR>1.5?1.5:1;resize();qSkip=1.5;toast('기기 성능에 맞춰 화면 해상도를 낮췄어요 · 설정 탭에서 바꿀 수 있어요','#c9a6ff');}
         else if(S.opt.c3d&&(R3.ok||SK3.ok||SK4.ok||DK3.ok)&&!S.opt.c3dLock){S.opt.c3d=false;loadDrg();toast('기기 성능에 맞춰 드래곤을 그림으로 바꿨어요 · 설정 탭에서 바꿀 수 있어요','#c9a6ff');}saveGame();}qT=0;qN=0;}}}
   else if(state!=='play'){qSkip=Math.max(qSkip,1.5);qT=0;qN=0;}
-  if(state==='play'){kbVec();if(performance.now()>=FXE.stopUntil)update(dt);}
-  else if(state==='menu'&&S&&G&&!AR.on){input.kx=input.ky=0;SIMQ=1;try{if(!S.auto&&PL.hp<P.maxHp*.35)usePotion();update(dt);}finally{SIMQ=0;}if(state!=='menu'&&state!=='dead'&&state!=='res'&&menuOpen())$('#menu').classList.add('hidden');}
-  fxTick(raw);onTick(raw);try{wbClock(raw);}catch(e){}
-  const cov=AR.on||state==='menu'||state==='title'||state==='dead'||state==='abyss';if(!cov||(rT-=raw)<=0){rT=.5;render();}
-  if(AR.on)arFrame(raw);else if(state==='menu'&&tab==='char')drawPreview();else if(state==='menu'&&tab==='pet')drawDPrev();if((hudT-=dt)<=0&&state==='play'){hudT=.08;updateHUD();}
+  if(state==='play'){kbVec();if(performance.now()>=FXE.stopUntil)try{update(dt);}catch(e){frErr('update',e);}}
+  else if(state==='menu'&&S&&G&&!AR.on){input.kx=input.ky=0;SIMQ=1;try{if(!S.auto&&PL.hp<P.maxHp*.35)usePotion();update(dt);}catch(e){frErr('update',e);}finally{SIMQ=0;}if(state!=='menu'&&state!=='dead'&&state!=='res'&&menuOpen())$('#menu').classList.add('hidden');}
+  try{fxTick(raw);}catch(e){frErr('fxTick',e);}onTick(raw);try{wbClock(raw);}catch(e){}
+  const cov=AR.on||state==='menu'||state==='title'||state==='dead'||state==='abyss';if(!cov||(rT-=raw)<=0){rT=.5;try{render();}catch(e){frErr('render',e);}}
+  try{if(AR.on)arFrame(raw);else if(state==='menu'&&tab==='char')drawPreview();else if(state==='menu'&&tab==='pet')drawDPrev();}catch(e){frErr('ui',e);}
+  if((hudT-=dt)<=0&&state==='play'){hudT=.08;try{updateHUD();}catch(e){frErr('hud',e);}}
   if(state==='play')try{csIdle(raw);artIdle();}catch(e){}
-  requestAnimationFrame(frame);}
+  }catch(e){frErr('frame',e);}finally{if(keep)requestAnimationFrame(frame);}}
 /* ---------- 온라인 (Firebase: 구글 로그인 · 클라우드 저장 · 랭킹 · 거래소) ---------- */
 // Firebase 웹 앱 설정을 아래에 넣으면 온라인 기능이 켜져요. null 이면 지금처럼 오프라인으로만 동작해요.
 const FB_CONFIG={apiKey:"AIzaSyBj6TxXCggxFKa9mjox1HvKC_pjhgA6zM0",authDomain:"shadowhunter-c6529.firebaseapp.com",projectId:"shadowhunter-c6529",storageBucket:"shadowhunter-c6529.firebasestorage.app",messagingSenderId:"652350460569",appId:"1:652350460569:web:bc87d30b2282b727ed1e08"};
@@ -6638,7 +6642,9 @@ function abRenderResult(){const o=abFxEl('abModal');if(!o||!AB)return;const R=AB
   const out=abFxEl('abOut');if(out)out.addEventListener('click',ev=>{if(ev){ev.preventDefault();ev.stopPropagation();}try{sfxPlay('ui');}catch(e){}abClose();});
 }
 function abInfo(){if(!AB)return null;return{wave:AB.wave,phase:AB.phase,over:AB.over,hp:AB.hp,maxHp:AB.maxHp,sh:AB.sh,cards:AB.cards.slice(),paid:AB.paid,kills:AB.kills,offer:AB.offer.slice(),mini:AB.ens.some(e=>e.mini),boss:AB.ens.some(e=>e.boss),ens:AB.ens.map(e=>({n:e.n,hp:e.hp,max:e.max})),reward:AB.reward?Object.assign({},AB.reward):null,tags:abTags(),fx:Object.assign({},AB.fx)};}
+function abBindX(){const x=document.getElementById('abClose');if(x&&!x._b){x._b=1;x.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{sfxPlay('ui');}catch(_){}abClose();});}}
 function abOpen(){try{
+  abBindX();
   if(!S||!G||!PL)return;
   if(typeof MODE!=='undefined'&&MODE){toast('심연은 균열·레이드 밖에서만 들어갈 수 있어요','#ff9a9a');return;}
   if(state==='menu')closeMenu();
@@ -6765,18 +6771,18 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.29-1';let UPD=null;
+const BUILD='2026.12.29-2';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
 function updPeek(u){return fetch(u,{cache:'no-store',headers:{Range:'bytes=0-1999'}}).then(async r=>{if(!r.ok)return'';if(r.status===206||!r.body||!r.body.getReader)return r.text();const rd=r.body.getReader(),td=new TextDecoder();let s='';while(s.length<4000){const{done,value}=await rd.read();if(done)break;s+=td.decode(value,{stream:true});}rd.cancel().catch(()=>{});return s;});}
 function updCheck(auto){if(!FB_CONFIG||!/^https?:$/.test(location.protocol)||/claude/i.test(location.hostname))return;
   updPeek(updSrc()+'?_='+Date.now()).then(t=>{const m=t.match(/const BUILD='([^']+)'/);if(!m||m[1]===BUILD)return;UPD=m[1];
-    if(state==='title'||auto)applyUpd();else showUpd();}).catch(()=>{});}
+    if(state==='title')applyUpd();else showUpd();}).catch(()=>{});}
 function showUpd(){if(document.getElementById('updBar'))return;const d=document.createElement('div');d.id='updBar';d.innerHTML='<span>🆕 새 버전이 나왔어요</span><button class="btn sm gold">지금 업데이트</button>';
   d.querySelector('button').onclick=async()=>{d.querySelector('button').disabled=true;try{saveGame();await Promise.race([onUpload(true),new Promise(r=>setTimeout(r,2500))]);}catch(e){}applyUpd();};document.body.appendChild(d);}
 setInterval(()=>updCheck(false),3*60*1000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{bgmKick();}catch(e){}if(UPD)applyUpd();else updCheck(true);}else{try{bgmPause();}catch(e){}if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{bgmKick();}catch(e){}if(UPD){if(state==='title')applyUpd();else showUpd();}else updCheck(true);}else{try{bgmPause();}catch(e){}if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}}});
 addEventListener('pagehide',()=>{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}});
 function boot(d){titleScreen(d||{});requestAnimationFrame(frame);onInit();setTimeout(()=>updCheck(false),1500);setTimeout(()=>{try{loadLord();}catch(e){}},500);}
 window.claude?.hot?.snapshot?.(()=>({ACC:ACC?JSON.stringify(ACC):null}));
