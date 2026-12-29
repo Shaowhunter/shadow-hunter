@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.29-6' -->
+<!-- const BUILD='2026.12.29-7' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -181,7 +181,7 @@ body:has(#onbChip:not(.hidden)) #lootLog{display:none}
 <div id="onbChip" class="hidden" role="region" aria-label="첫걸음 안내"><button class="onb-go" type="button" aria-label="첫걸음 안내 열기"><span class="onb-ic">🧭</span><span class="onb-t"></span></button><button class="onb-x" type="button" aria-label="첫걸음 안내 닫기">✕</button></div>
 <div id="psave" class="hidden"><div class="psin"><div class="pst1">🔋 절전 모드</div><div id="psClock" class="psck"></div><div class="sub">화면을 어둡게 하고 그래픽을 멈춰 배터리를 아껴요 · 자동 사냥은 계속돼요</div>
   <div id="psStats" class="psg"></div><div class="pst2">최근 획득</div><div id="psLoot" class="psl"></div>
-  <button class="btn gold" id="psExit">돌아가기</button><div class="sub" style="margin-top:6px">폰 화면이 꺼지면 게임도 멈춰요 · 다시 켜면 그동안의 오프라인 경험치를 받아요</div></div></div>
+  <button class="btn gold" id="psExit">돌아가기</button><div id="psFoot" class="sub" style="margin-top:6px">폰 화면이 꺼지면 게임도 멈춰요 · 다시 켜면 그동안의 오프라인 경험치를 받아요</div><div id="psWl" style="display:none;color:#9fe0ff;font-weight:700;font-size:12px;margin-top:6px">🔒 화면 꺼짐 방지 켜짐</div></div></div>
 <div id="miniChat" class="hidden"></div>
 
 <style>
@@ -1888,7 +1888,7 @@ function usePotion(){
   S.potions--;PL.potCd=1;const h=P.maxHp*.4;PL.hp=Math.min(P.maxHp,PL.hp+h);
   addText(PL.x,PL.y,'+'+fmt(h),'#7dff8a',14,true,78);petHeal(.4,true);
   for(let i=0;i<10;i++)G.parts.push({x:PL.x+rand(-12,12),y:PL.y+rand(-4,10),vx:0,vy:rand(-60,-30),life:.6,max:.6,c:'#ff6a6a',s:4});}
-function toggleAuto(){S.auto=!S.auto;G.autoTgt=null;toast(S.auto?'자동 사냥 켜짐':'자동 사냥 꺼짐','#c9a6ff');}
+function toggleAuto(){S.auto=!S.auto;G.autoTgt=null;wlSync();toast(S.auto?'자동 사냥 켜짐':'자동 사냥 꺼짐','#c9a6ff');}
 
 /* ---------- 이펙트 ---------- */
 function pickText(s,c,size){G.pickN=(G.pickN||0)+1;addText(PL.x,PL.y,s,c,size,false,82+(G.pickN%3)*14);}
@@ -4503,10 +4503,10 @@ const CATS=[['me','캐릭터','👤',[['char','능력·외형'],['skill','스킬
 // [PR19] 공지·패치 / 설정·건의는 한 화면에 합쳐 보여 주고, 예전 딥링크(patch · sugg)는 그대로 받아요
 const CATL={},TAB_ALIAS={patch:'notice',sugg:'set'},tabAlias=t=>TAB_ALIAS[t]||t,catOf=t=>{const s=tabAlias(t);return CATS.find(c=>c[3].some(x=>x[0]===s))||CATS[0];};
 let MENUJUMP='';
-function openMenu(t,jump){if(state!=='play')return;setMore(false);state='menu';for(const k in keys)keys[k]=false;input.kx=input.ky=0;if(t)tab=t;MENUJUMP=jump||'';confirmKey=null;travel=S.floor;resetJoy();$('#menu').classList.remove('hidden');renderMenu();try{onbRender();}catch(e){}}
-function closeMenu(){$('#menu').classList.add('hidden');closeModal();state='play';saveGame();miniChat();mqFlush();try{onbTick();}catch(e){}}
+function openMenu(t,jump){if(state!=='play')return;setMore(false);state='menu';wlSync();for(const k in keys)keys[k]=false;input.kx=input.ky=0;if(t)tab=t;MENUJUMP=jump||'';confirmKey=null;travel=S.floor;resetJoy();$('#menu').classList.remove('hidden');renderMenu();try{onbRender();}catch(e){}}
+function closeMenu(){$('#menu').classList.add('hidden');closeModal();state='play';wlSync();saveGame();miniChat();mqFlush();try{onbTick();}catch(e){}}
 function openModal(h){$('#mcard').innerHTML=h;$('#modal').classList.remove('hidden');}
-function closeModal(){$('#modal').classList.add('hidden');$('#modal').classList.remove('top');if(state==='res'){state='play';mqFlush();}}
+function closeModal(){$('#modal').classList.add('hidden');$('#modal').classList.remove('top');if(state==='res'){state='play';mqFlush();}wlSync();}
 let MPTR=0,MPEND=0;
 function bgRender(t){if(state!=='menu'||(t&&tabAlias(tab)!==tabAlias(t)))return;if(MPTR)MPEND=1;else renderMenu();}
 function renderMenu(){
@@ -4855,10 +4855,10 @@ function sweepLoot(){if(!G)return;for(const d of G.drops){if(d.k==='gold')S.gold
     if(S.inv.length<MAXINV)S.inv.push(it);else S.gold=goldSum(S.gold,itemValue(it));}
   G.items=[];calc();}
 function giveItems(L){for(const it of L){if((it.r|0)>=3||it.rd)sfxPlay('drop');if(S.inv.length<MAXINV)S.inv.push(it);else S.gold=goldSum(S.gold,itemValue(it));lootItem(it,'보상');}}
-function resModal(title,sub,lines,items){if(menuOpen())$('#menu').classList.add('hidden');state='res';resetJoy();
+function resModal(title,sub,lines,items){if(menuOpen())$('#menu').classList.add('hidden');state='res';wlSync();resetJoy();
   openModal(`<div class="iname">${title}</div><div class="sub">${sub}</div><div class="cur">${lines.map(l=>`<div style="margin:2px 0">${l}</div>`).join('')}${(items||[]).map(it=>`<div style="color:${RAR[it.r].c};margin-top:3px">${icoHTML(it,'sm-ic')} ${it.en?`+${it.en} `:''}${esc(it.name)} <small class="sub">${RAR[it.r].n}</small></div>`).join('')}</div><div class="btns"><button class="btn gold" data-act="mdone">확인</button></div>`);}
 function modeBlock(){if(!MODE)return false;toast(MODE==='rift'?'균열 안에서는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':MODE==='raid'?'레이드 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':'월드 보스 전투 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요','#ff9a9a');return true;}
-function modeDie(){state='res';resetJoy();const m=MODE;setTimeout(()=>{if(m==='rift')riftEnd('dead');else if(m==='raid')raidEnd('dead');else wbEnd('dead');},0);}
+function modeDie(){state='res';wlSync();resetJoy();const m=MODE;setTimeout(()=>{if(m==='rift')riftEnd('dead');else if(m==='raid')raidEnd('dead');else wbEnd('dead');},0);}
 function modeQuit(){const m=MODE;if(!m)return;closeMenu();if(m==='rift')riftEnd('quit');else if(m==='raid')raidEnd('quit');else wbEnd('quit');}
 function modeTick(dt){
   if(MODE==='raid')return raidTick(dt);
@@ -5229,6 +5229,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.29-7',d:'2026.12.29',t:'🐉 드래곤 바로 보기 · 화면 꺼짐 방지',s:'드래곤을 얻었을 때 뜨는 창에서 「드래곤 보러 가기」를 누르면 바로 드래곤 화면이 열려요. 자동 사냥이나 절전 모드로 사냥하는 동안에는 휴대폰 화면이 꺼지지 않게 했어요.',L:[['🐉 드래곤 보러 가기',['드래곤을 처음 얻으면 뜨는 획득 창에서 「드래곤 보러 가기」를 눌러도 아무 반응이 없던 문제를 고쳤어요.','이제 버튼을 누르면 창이 닫히고 드래곤 목록이 바로 열려요.']],['🔆 화면 꺼짐 방지',['자동 사냥이나 절전 모드로 사냥하는 동안 휴대폰 화면이 저절로 꺼지지 않아요. 화면이 꺼지면서 사냥이 멈추던 문제도 함께 줄었어요.','절전 모드 화면 아래에 「화면 꺼짐 방지 켜짐」 안내가 보여요.']]]},
   {v:'2026.12.29-6',d:'2026.12.29',t:'⚡ 서버 안정화 & 결투장 화면 개선',s:'서버를 덜 불러오고 덜 쓰도록 정리해 한도가 차는 일이 줄어요. 직접 결투장에서는 기술이 닿을 자리를 미리 보여 주는 표시가 투기장 안에 깔끔하게 그려지고, 버튼에 남은 시간 숫자도 또렷하게 보여요.',L:[['⚡ 서버 사용량 아끼기',['월드 보스 · 주간 레이드 · 전체 채팅 · 거래소 · 순위표를 살펴볼 때 서버를 덜 불러오도록 정리했어요.','휴대폰 화면이 꺼져 있는 동안에는 전체 채팅 확인을 잠시 멈추고, 절전 모드에서 자동 저장 간격을 두 배로 늘려요. 같은 시간에 많은 사람이 함께 놀아도 기록이 더 오래 이어져요.']],['🎯 결투장 예고 표시 정리',['직접 결투에서 상대 기술이 닿을 자리를 미리 보여 주는 부채꼴 · 원 · 직선 표시가 투기장 바닥 밖으로 삐져나오지 않고 안에만 깔끔하게 그려져요.']],['🔢 남은 시간 숫자 또렷하게',['기술 · 회피 · 공격 버튼을 다시 쓸 수 있기까지 남은 시간 숫자가 버튼 글씨와 겹치지 않아요. 기다리는 동안 버튼 그림과 글씨는 흐려지고 숫자만 크고 밝게 보여요.','피할 때 뜨는 「회피!」 와 막아낼 때 뜨는 「패링!」 글씨도 더 또렷하게 보여요.']]]},
   {v:'2026.12.29-5',d:'2026.12.29',t:'⚔️ 수동 결투장 추가 · 직접 이동·회피·방어',s:'대전에서 이제 내 캐릭터를 직접 움직여 실시간으로 결투할 수 있어요. 이동·공격·회피·방어와 직업마다 다른 기술 2종을 쓰고, 상대도 내 공격을 보고 피하거나 막아요. 원할 때는 예전처럼 자동 재생도 고를 수 있어요.',L:[['🕹️ 직접 조작하는 결투장',['대전 상대를 고를 때 「⚔️ 직접 결투」를 누르면 원형 투기장에서 내 캐릭터를 직접 움직여 싸워요.','휴대폰은 왼쪽 아래 조이스틱으로 움직이고, 오른쪽 아래 버튼으로 공격·회피·방어·기술을 눌러요. 컴퓨터는 WASD·방향키로 움직이고 Space(공격), Shift(회피), L(방어), 1·2(기술)를 써요.']],['🏃 회피 · 🛡️ 방어 · ✨ 패링',['회피는 빠르게 굴러 상대 공격을 잠깐 피할 수 있고, 방어는 누르고 있으면 받는 피해를 크게 줄여요.','상대 공격이 닿기 직전에 방어를 올리면 「패링!」이 터져 피해 없이 상대를 잠시 굳게 만들고 반격할 틈을 줘요.']],['⚔️ 직업마다 다른 기술 2종 · 똑똑해진 상대',['암흑기사·그림자궁수·심연술사·사슬사신마다 쓰임새가 다른 기술이 2종씩 준비돼 있어요. 기술을 쓰기 전에 바닥에 붉은 예고 표시가 나타나니 잘 보고 피해요.','상대도 내 공격 예고를 보고 피하거나 막아요. 가까이에서 싸우는 직업은 달려들고, 멀리서 싸우는 직업은 거리를 두고 견제해요. 연습 상대는 쉬움·보통·어려움에 따라 반응 속도가 달라요.']],['🤖 자동 재생도 그대로',['예전처럼 지켜보기만 하는 「🤖 자동 재생」도 상대 카드에서 그대로 고를 수 있어요. 점수·골드·명예·도전권 규칙은 직접 결투와 똑같아요.']]]},
   {v:'2026.12.29-4',d:'2026.12.29',t:'☁️ 클라우드 자동 저장 안정화 · 서버 사용량 절감',s:'자동 사냥 중 클라우드 자동 저장이 너무 자주 일어나지 않도록 간격을 조정했어요. 저장할 내용이 그대로면 순위표도 다시 쓰지 않아 서버 사용량이 크게 줄어요.',L:[['☁️ 더 차분해진 자동 저장',['자동 사냥 중 클라우드 자동 저장이 1분에 한 번씩 차분하게 이뤄져요. 「지금 저장」을 누르거나 게임을 닫거나 다른 앱으로 넘어갈 때의 저장은 예전처럼 바로 돼요.']],['🏆 순위표는 바뀔 때만',['레벨 · 층수 · 전투력 · 대전 기록처럼 순위표에 보이는 내용이 그대로면 순위표를 다시 쓰지 않아요.']],['🛡️ 서버 사용량이 가득 찼을 때',['같은 시간에 많은 사람이 몰려 서버 무료 사용량이 잠시 가득 차면, 10분쯤 기다렸다가 다시 저장을 시도해요. 기다리는 동안에도 게임 기록은 이 기기에 안전하게 저장돼요.']]]},
@@ -5348,12 +5349,21 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=44;
+const PATCH_V=45;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
 /* ---------- 메인 UI: 사냥 효율 · 획득 기록 · 퀘스트 · 가방 · 절전 ---------- */
 let EFFX=0,EFFG=0,EFFT=0,EFFS=[],EFFlg=null,LOOT=[],LOOTv='',PSAVE=false,PSACC=0,PSdead=0,PSuiT=0;
+/* ---------- [PR #52] 화면 꺼짐 방지 (Screen Wake Lock) ---------- */
+let WL_LOCK=null,WL_PEND=0;
+function wlSupported(){try{return typeof navigator!=='undefined'&&'wakeLock' in navigator&&!!navigator.wakeLock&&typeof navigator.wakeLock.request==='function';}catch(e){return false;}}
+function wlWant(){try{if(typeof document!=='undefined'&&document.visibilityState==='hidden')return false;if(typeof state==='undefined'||state==='title')return false;return state==='play'||(typeof PSAVE!=='undefined'&&PSAVE)||!!(typeof S!=='undefined'&&S&&S.auto);}catch(e){return false;}}
+function wlLabel(){try{if(typeof document==='undefined'||!document.getElementById)return;const el=document.getElementById('psWl'),ft=document.getElementById('psFoot');const sup=wlSupported(),on=sup&&!!WL_LOCK;if(el)el.style.display=on?'block':'none';if(ft&&sup)ft.style.display=on?'none':'';}catch(e){}}
+function wlRel(){try{const k=WL_LOCK;WL_LOCK=null;if(k&&typeof k.release==='function'){const p=k.release();if(p&&typeof p.catch==='function')p.catch(()=>{});}}catch(e){}wlLabel();}
+function wlReq(){try{if(WL_LOCK||WL_PEND||!wlWant()||!wlSupported())return;WL_PEND=1;const p=navigator.wakeLock.request('screen');if(!p||typeof p.then!=='function'){WL_PEND=0;return;}p.then(l=>{WL_PEND=0;try{if(!l)return;if(!wlWant()){try{const r=l.release();if(r&&typeof r.catch==='function')r.catch(()=>{});}catch(e){}return;}WL_LOCK=l;try{l.addEventListener('release',()=>{if(WL_LOCK===l)WL_LOCK=null;wlLabel();});}catch(e){}wlLabel();}catch(e){}},()=>{WL_PEND=0;});}catch(e){WL_PEND=0;}}
+function wlSync(){try{if(wlWant())wlReq();else wlRel();}catch(e){}wlLabel();}
+try{const wlG=()=>wlSync();document.addEventListener('pointerdown',wlG,{once:true,passive:true});document.addEventListener('keydown',wlG,{once:true});if(typeof window!=='undefined')window.addEventListener('touchstart',wlG,{once:true,passive:true});}catch(e){}
 const fmtS=n=>{n=Math.max(0,n);return n>=1e8?(n/1e8).toFixed(n>=1e9?1:2)+'억':n>=1e4?(n/1e4).toFixed(n>=1e5?0:1)+'만':fmt(n);};
 const fmtMin=m=>!isFinite(m)||m<0?'—':m<1?'1분 안':m<60?`${Math.ceil(m)}분`:m<600?`${Math.floor(m/60)}시간 ${Math.round(m%60)}분`:'10시간+';
 function effTick(dt){if(!live()||!S)return;const _g=goldRepair(S.gold);if(EFFlg!=null&&_g>EFFlg)EFFG+=_g-EFFlg;EFFlg=_g;EFFT+=dt;
@@ -5378,8 +5388,8 @@ function hudExtra(){
   {const h=questLine();if(hud.qh!==h){hud.qh=h;$('#hQuest').innerHTML=h;}}
   {const n=S.inv.length,t=`${n}/${MAXINV}`,el=$('#bagC');if(hud.bg!==t){hud.bg=t;el.textContent=t;el.classList.toggle('full',n>=MAXINV-6);}}
   lootRender(false);{try{onbTick();}catch(e){}}}
-function psOn(){if(PSAVE||state!=='play')return;PSAVE=true;try{bgmPause();}catch(e){}document.body.classList.add('ps');resetJoy();if(!S.auto){toggleAuto();}$('#psave').classList.remove('hidden');psUI(true);toast('🔋 절전 모드 · 자동 사냥은 계속돼요','#9fe0ff');}
-function psOff(){if(!PSAVE)return;PSAVE=false;document.body.classList.remove('ps');$('#psave').classList.add('hidden');hud.eh=hud.qh=hud.bg=null;LOOTv='';try{bgmKick();}catch(e){}}
+function psOn(){if(PSAVE||state!=='play')return;PSAVE=true;try{bgmPause();}catch(e){}document.body.classList.add('ps');resetJoy();if(!S.auto){toggleAuto();}$('#psave').classList.remove('hidden');wlSync();psUI(true);toast('🔋 절전 모드 · 자동 사냥은 계속돼요','#9fe0ff');}
+function psOff(){if(!PSAVE)return;PSAVE=false;document.body.classList.remove('ps');$('#psave').classList.add('hidden');hud.eh=hud.qh=hud.bg=null;LOOTv='';wlSync();try{bgmKick();}catch(e){}}
 function psUI(force){if(!PSAVE)return;const now=Date.now();if(!force&&now-PSuiT<1000)return;PSuiT=now;const r=effRate();
   $('#psStats').innerHTML=`<div><span>레벨</span><b>Lv.${S.lv}${S.pg&&S.pg.lv?` ✦${S.pg.lv}`:''}</b><small>${S.lv>=MAXLV?(pgOn()?'초월 '+(S.pg.xp/pgNeed(S.pg.lv)*100).toFixed(1)+'%':'최대'):(S.xp/need(S.lv)*100).toFixed(1)+'%'}</small></div>
     <div><span>위치</span><b>${esc(flTxt())}</b></div><div><span>⚔️ 전투력</span><b>${fmtPow(Math.round(power()/10))}</b></div>
@@ -5387,7 +5397,7 @@ function psUI(force){if(!PSAVE)return;const now=Date.now();if(!force&&now-PSuiT<
     <div><span>✨ 경험치</span><b>${r?fmtS(r.xp)+'/분':'계산 중'}</b></div><div><span>🪙 골드</span><b>${r?fmtS(r.g)+'/분':'계산 중'}</b></div>
     <div><span>보유</span><b>🪙 ${fmtS(goldRepair(S.gold))} · 💎 ${fmt(S.soul)}</b></div><div><span>가방</span><b>${S.inv.length}/${MAXINV}</b></div>`;
   $('#psLoot').innerHTML=LOOT.length?LOOT.map(x=>`<div>${x.html}</div>`).join(''):'<div class="sub">최근 얻은 희귀 이상 장비가 여기에 보여요</div>';
-  $('#psClock').textContent=fmtHM(now);}
+  $('#psClock').textContent=fmtHM(now);wlLabel();}
 function psFrame(raw){
   if(state==='dead'){PSdead+=raw;if(PSdead>2){PSdead=0;const b=$('#reviveBtn');if(b&&b.onclick)b.onclick();}}
   else if(state==='res'){closeModal();}
@@ -5503,7 +5513,7 @@ function onAct(e){
   sfxPlay('ui');
   const ask=key=>{if(confirmKey!==key){confirmKey=key;renderMenu();return true;}confirmKey=null;return false;};
   switch(a){
-    case 'cat':case 'tab':{const c=a==='cat'&&CATS.find(x=>x[0]===k);tab=c?CATL[k]||c[3][0][0]:k;MENUJUMP=a==='tab'&&TAB_ALIAS[k]?'sec'+(k==='patch'?'Patch':'Sugg'):'';}confirmKey=null;$('#mbody').scrollTop=0;if(tabAlias(tab)==='arena'&&ON.user){AR.err='';arLoad();}if(tabAlias(tab)==='online'&&ON.user){if(ON.sub==='rank')loadRanks(ON.rk);else if(ON.sub==='market')loadMarket();else{loadMine();mkClaim(true);}}else if(tabAlias(tab)==='online'&&ON.st==='idle')ensureFB();break;
+    case 'cat':case 'tab':{const c=a==='cat'&&CATS.find(x=>x[0]===k);tab=c?CATL[k]||c[3][0][0]:k;MENUJUMP=a==='tab'&&TAB_ALIAS[k]?'sec'+(k==='patch'?'Patch':'Sugg'):'';}if(state!=='menu'){ /* [PR #52] 사냥 중 모달의 탭 바로가기(드래곤 보러 가기 등): 모달을 닫고 해당 메뉴 탭을 연다 */closeModal();$('#mbody').scrollTop=0;if(state==='play')openMenu(tab,MENUJUMP);return;}confirmKey=null;$('#mbody').scrollTop=0;if(tabAlias(tab)==='arena'&&ON.user){AR.err='';arLoad();}if(tabAlias(tab)==='online'&&ON.user){if(ON.sub==='rank')loadRanks(ON.rk);else if(ON.sub==='market')loadMarket();else{loadMine();mkClaim(true);}}else if(tabAlias(tab)==='online'&&ON.st==='idle')ensureFB();break;
     case 'sfxtest':sfxTest();return;
     case 'abyss':abOpen();return;
     case 'onlogin':onSignIn();return;
@@ -5722,7 +5732,7 @@ function resize(){hudPlace();DPR=Math.min(S&&S.opt&&S.opt.rs||2,window.devicePix
 addEventListener('resize',resize);resize();
 function newPL(){return{x:0,y:0,r:14,hp:1,mp:1,face:{x:0,y:1},atkT:0,cds:{strike:0,fan:0,smoke:0,buff:0,ult:0},bf:{},shield:0,frenzy:0,spin:null,rspin:null,whirl:null,salvo:null,exec:null,dl:null,veCd:0,inv:0,stealth:0,potCd:0,swing:0,swingD:.16,side:1,hurt:0,walk:0,ltx:0,lty:0,leanS:0,dustT:0};}
 function startGame(save){MODE='';RFT=null;WB=null;RD=null;effReset();fxReset();LOOT=[];LOOTv='';psOff();
-  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();astashLoad();if(ACC&&Array.isArray(ACC.astash)&&ACC.astash.length)astashMerge(ACC.astash);fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();syncFree();calc();PL=newPL();genFloor();state='play';try{bgmKick();}catch(e){}try{onbTick();}catch(e){}
+  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();astashLoad();if(ACC&&Array.isArray(ACC.astash)&&ACC.astash.length)astashMerge(ACC.astash);fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();syncFree();calc();PL=newPL();genFloor();state='play';wlSync();try{bgmKick();}catch(e){}try{onbTick();}catch(e){}
   if(S.opt.autoEquip){const got=autoEquipAll();if(got.length)setTimeout(()=>toast(`가방의 더 좋은 장비 ${got.length}개를 자동으로 착용했어요`,'#c9a6ff'),600);}
   $('#title').classList.add('hidden');setMore(false);for(const id of['#hud','#mm','#hudSide','#ctrls','#joy'])$(id).classList.remove('hidden');hud.ck=null;hud.pv=null;hud.ml=null;hud.cls=null;hud.fk=null;hud.rd=null;updateMoreDot();updateRaidDot();
   toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);
@@ -5731,10 +5741,10 @@ function startGame(save){MODE='';RFT=null;WB=null;RD=null;effReset();fxReset();L
   setTimeout(()=>{if(S)ensureDragonArt();},700);
   if(!S.k59){S.k59=1;if(!S.opt.c3dLock)S.opt.c3d=true;}
   saveGame();}
-function die(){if(menuOpen()){$('#menu').classList.add('hidden');closeModal();}if(MODE){modeDie();return;}state='dead';resetJoy();const lost=Math.floor(Math.min(goldRepair(S.gold)*.1,80*(2+EF()*3.2)*P.goldM*dfD().gold)),f=S.floor;
+function die(){if(menuOpen()){$('#menu').classList.add('hidden');closeModal();}if(MODE){modeDie();return;}state='dead';wlSync();resetJoy();const lost=Math.floor(Math.min(goldRepair(S.gold)*.1,80*(2+EF()*3.2)*P.goldM*dfD().gold)),f=S.floor;
   DLOG=DLOG.filter(x=>x.d===S.diff&&x.f===f&&GT-x.t<600);DLOG.push({t:GT,d:S.diff,f});const back=S.auto&&DLOG.length>=2&&f>1;
   $('#deadTxt').textContent=back?`${flTxt()}은(는) 아직 버거워요. 자동 사냥이 두 층 아래에서 장비를 모으고 5분 뒤 다시 도전해요. 골드 ${fmt(lost)}을(를) 잃어요.`:`${flTxt()}을(를) 새로 시작해요. 골드 ${fmt(lost)}을(를) 잃어요.`;$('#dead').classList.remove('hidden');
-  $('#reviveBtn').onclick=()=>{S.gold=goldSum(S.gold,-lost);if(back){RETR={d:S.diff,f:f-1,t:300};DLOG=[];S.floor=Math.max(1,f-2);syncDg();}$('#dead').classList.add('hidden');calc();genFloor();state='play';saveGame();};}
+  $('#reviveBtn').onclick=()=>{S.gold=goldSum(S.gold,-lost);if(back){RETR={d:S.diff,f:f-1,t:300};DLOG=[];S.floor=Math.max(1,f-2);syncDg();}$('#dead').classList.add('hidden');calc();genFloor();state='play';wlSync();saveGame();};}
 function titleScreen(hot){
   const loc=loadAcct()||(hot&&hot.ACC?parseAcct(hot.ACC,'hot'):null),cl=ON.user?ON.cloud:null,cnt=a=>a?a.slots.filter(Boolean).length:0,lb=readLocalBak();
   const tb=$('#tbtns');tb.classList.remove('wide');$('#title').classList.remove('cr');let h='',re=0;try{re=sessionStorage.getItem('sh_sess_re')||0;}catch(e){}
@@ -5776,7 +5786,7 @@ function slotScreen(){const tb=$('#tbtns');tb.classList.add('wide');$('#title').
       else if(k==='del'){if(armed!==i){armed=i;draw();return;}ACC.slots[i]=null;armed=-1;persistAcct(true);draw();}});
     $('#tBack').onclick=()=>titleScreen();};
   draw();}
-function toTitle(slots){if(UPD){applyUpd();return;}try{if(state==='abyss'&&typeof abClose==='function')abClose();}catch(e){}psOff();try{bgmPause();}catch(e){}fxReset();MODE='';RD=null;RFT=null;WB=null;state='title';resetJoy&&resetJoy();setMore(false);for(const id of['#hud','#mm','#hudSide','#ctrls','#joy','#miniChat'])$(id)&&$(id).classList.add('hidden');$('#title').classList.remove('hidden');if(slots&&ACC)slotScreen();else titleScreen();}
+function toTitle(slots){if(UPD){applyUpd();return;}try{if(state==='abyss'&&typeof abClose==='function')abClose();}catch(e){}psOff();try{bgmPause();}catch(e){}fxReset();MODE='';RD=null;RFT=null;WB=null;state='title';wlSync();resetJoy&&resetJoy();setMore(false);for(const id of['#hud','#mm','#hudSide','#ctrls','#joy','#miniChat'])$(id)&&$(id).classList.add('hidden');$('#title').classList.remove('hidden');if(slots&&ACC)slotScreen();else titleScreen();}
 const CLS_BARS=k=>{const b=CLS[k].bars||[80,70,60,30];return [['공격',b[0]],['생존',b[1]],['속도',b[2]],['사거리',b[3]]];};
 const CLS_ROLE={scy:'근접 · 광역',dua:'근접 · 치명타 연사',ice:'원거리 · 공간 왜곡',thu:'원거리 · 연쇄 처형'};
 const STAT_HINT={scy:'묵직한 피해 + 생명력·방어력',dua:'빠른 공격 + 치명타 연사',ice:'강력한 마법 피해 + 생명력·마나',thu:'치명타 잭팟 + 연쇄 처형'};
@@ -7186,7 +7196,7 @@ function abOpen(){try{
   if(state==='menu')closeMenu();
   if(state!=='play')return;
   try{if(typeof PSAVE!=='undefined'&&PSAVE&&typeof psOff==='function')psOff();}catch(e){}
-  setMore(false);resetJoy();state='abyss';
+  setMore(false);resetJoy();state='abyss';wlSync();
   abLoad();
   const el=abFxEl('abyss');if(el)el.classList.remove('hidden');
   abShowIntro();
@@ -7196,7 +7206,7 @@ function abClose(){try{
   if(AB_TIMER&&typeof clearInterval==='function'){clearInterval(AB_TIMER);AB_TIMER=0;}
   AB=null;
   const el=abFxEl('abyss');if(el)el.classList.add('hidden');
-  if(state==='abyss'){state='play';try{setMore(false);resetJoy();if(typeof saveGame==='function')saveGame();}catch(e){}}
+  if(state==='abyss'){state='play';wlSync();try{setMore(false);resetJoy();if(typeof saveGame==='function')saveGame();}catch(e){}}
 }catch(e){}}
 /* ---------- [PR #32] 🌑 5막 쉐도우 바이옴 · 스토리 배너 · 동적 조명 · 전투 흔적 · 자연스러운 이동 모션 ---------- */
 const SH_ACTS=[
@@ -7307,7 +7317,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.29-6';let UPD=null;
+const BUILD='2026.12.29-7';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -7318,7 +7328,7 @@ function updCheck(auto){if(!FB_CONFIG||!/^https?:$/.test(location.protocol)||/cl
 function showUpd(){if(document.getElementById('updBar'))return;const d=document.createElement('div');d.id='updBar';d.innerHTML='<span>🆕 새 버전이 나왔어요</span><button class="btn sm gold">지금 업데이트</button>';
   d.querySelector('button').onclick=async()=>{d.querySelector('button').disabled=true;try{saveGame();await Promise.race([onUpload(true),new Promise(r=>setTimeout(r,2500))]);}catch(e){}applyUpd();};document.body.appendChild(d);}
 setInterval(()=>updCheck(false),3*60*1000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{bgmKick();}catch(e){}try{if(typeof SFX_AC!=='undefined'&&SFX_AC&&!sfxRunning())sfxBind();}catch(e){}try{setTimeout(()=>{try{bgmKick();}catch(e){}},140);}catch(e){}if(UPD){if(state==='title')applyUpd();else showUpd();}else updCheck(true);if(ON.user&&ON.db&&state!=='title')chatOpen(); /* [PR #51] 화면 복귀 시 채팅 다시 구독 */}else{try{bgmPause();}catch(e){}chatClose(); /* [PR #51] 화면이 꺼지면 채팅 구독 해제 */if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){wlSync();try{bgmKick();}catch(e){}try{if(typeof SFX_AC!=='undefined'&&SFX_AC&&!sfxRunning())sfxBind();}catch(e){}try{setTimeout(()=>{try{bgmKick();}catch(e){}},140);}catch(e){}if(UPD){if(state==='title')applyUpd();else showUpd();}else updCheck(true);if(ON.user&&ON.db&&state!=='title')chatOpen(); /* [PR #51] 화면 복귀 시 채팅 다시 구독 */}else{wlSync();try{bgmPause();}catch(e){}chatClose(); /* [PR #51] 화면이 꺼지면 채팅 구독 해제 */if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}}});
 addEventListener('pagehide',()=>{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}});
 function boot(d){titleScreen(d||{});requestAnimationFrame(frame);onInit();setTimeout(()=>updCheck(false),1500);setTimeout(()=>{try{loadLord();}catch(e){}},500);}
 window.claude?.hot?.snapshot?.(()=>({ACC:ACC?JSON.stringify(ACC):null}));
