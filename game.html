@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.29-5' -->
+<!-- const BUILD='2026.12.29-6' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -4913,9 +4913,9 @@ function riftEnd(why){if(MODE!=='rift')return;sweepLoot();const R=riftS(),st=RFT
   resModal('🌀 균열 결과',why==='dead'?'쓰러져서 균열이 닫혔어요':why==='quit'?'균열에서 나왔어요':'시간이 다 됐어요',
     [cl?`<b>${st}단계 → ${top}단계 돌파</b> (${cl}단계)`:'<b>돌파한 단계가 없어요</b>',rec?'<b class="g">🏆 이번 주 최고 기록!</b>':'',`🪙 +${fmt(gold)}${soul?` · 💎 +${soul}`:''}`].filter(Boolean),items);}
 function riftWeekList(w){return(ON.rr||[]).map(r=>{const x=r.rift||{};return{id:r.id,name:r.name,cls:r.cls,b:(x.w===w?x.b:x.pw===w?x.pb:0)|0};}).filter(r=>r.b>0).sort((a,b)=>b.b-a.b);}
-async function loadRiftRank(){if(!ON.db||!ON.user||ON.rbusy)return;ON.rbusy=1;ON.rrErr='';
-  try{const q=await tmo(ON.db.collection('ranks').orderBy('score','desc').limit(100).get());ON.rr=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.ss===SEASON&&r.rift);ON.rrAt=Date.now();}
-  catch(e){ON.rrErr=errTxt('균열 랭킹을 불러오지 못했어요 ',e);}finally{ON.rbusy=0;}bgRender('chal');}
+async function loadRiftRank(force){if(!ON.db||!ON.user||ON.rbusy)return;if(!force&&ON.qLd>Date.now()){ON.rrErr=QUOTA_MSG;bgRender('chal');return;}if(force)ON.qLd=0;ON.rbusy=1;ON.rrErr='';
+  try{const q=await tmo(ON.db.collection('ranks').orderBy('score','desc').limit(50).get());ON.rr=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.ss===SEASON&&r.rift);ON.rrAt=Date.now();}
+  catch(e){if(QUOTA(e))ON.qLd=Date.now()+QUOTA_WAIT;ON.rrErr=errTxt('균열 랭킹을 불러오지 못했어요 ',e);}finally{ON.rbusy=0;}bgRender('chal');}
 const riftPrevOK=()=>{const R=S&&S.rift;return!!(R&&R.pw&&!R.pw.cl&&R.pw.b>0);};
 function riftWeekly(){riftS();const p=S.rift.pw;if(!p||p.cl)return;let rank=0;
   if(ON.rr&&ON.user){const i=riftWeekList(p.w).findIndex(x=>x.id===ON.user.uid);if(i>=0)rank=i+1;}
@@ -4980,12 +4980,12 @@ function wbClaim(){const W=S.wb;if(!W||W.cl||!(W.u>=WB_MIN))return null;if(!W.k&
 async function wbPush(force){const W=S&&S.wb;if(!W||!ON.user||!ON.db||ON.ro||!ON.loaded)return;const u=Math.round(W.u*1000)/1000;
   if(!force&&WB&&u===WB.pu)return;if(WB)WB.pu=u;
   try{await tmo(ON.db.collection('wbd').doc(ON.user.uid).set({bid:W.bid,u,name:ON.name,cls:S.cls,lv:S.lv,at:Date.now()}));}catch(e){WBI.err=/permission/.test(e.code||'')?'월드 보스 서버 설정이 아직 안 됐어요 · 운영자에게 알려 주세요 (보안 규칙 업데이트)':errTxt('월드 보스 기록을 올리지 못했어요 ',e);}}
-async function wbPoll(){if(!ON.db||!ON.user||WBI.busy)return;const w=wbWin();WBI.busy=1;
-  try{const q=await tmo(ON.db.collection('wbd').where('bid','==',w.bid).get());const L=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.bid===w.bid).sort((a,b)=>(+b.u||0)-(+a.u||0));
-    WBI={bid:w.bid,docs:L,tot:L.reduce((a,x)=>a+(+x.u||0),0),at:Date.now(),err:''};
+async function wbPoll(force){if(!ON.db||!ON.user||WBI.busy)return;if(!force&&ON.qWb>Date.now())return;if(force)ON.qWb=0;const w=wbWin();WBI.busy=1;
+  try{const q=await tmo(ON.db.collection('wbd').where('bid','==',w.bid).limit(100).get());const L=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.bid===w.bid).sort((a,b)=>(+b.u||0)-(+a.u||0));
+    WBI={bid:w.bid,docs:L,tot:L.reduce((a,x)=>a+(+x.u||0),0),at:Date.now(),err:''};ON.qWb=0;
     if(WBI.tot>=WB_POOL-.005&&S.wb&&S.wb.bid===w.bid)S.wb.k=1;
     if(MODE==='wb'&&WB.bid===w.bid){WB.others=L.filter(x=>x.id!==ON.user.uid).reduce((a,x)=>a+(+x.u||0),0);wbHp();}}
-  catch(e){WBI.err=/permission/.test(e.code||'')?'월드 보스 서버 설정이 아직 안 됐어요 · 운영자에게 알려 주세요 (보안 규칙 업데이트)':errTxt('월드 보스 정보를 불러오지 못했어요 ',e);}finally{WBI.busy=0;}
+  catch(e){if(QUOTA(e))ON.qWb=Date.now()+QUOTA_WAIT;WBI.err=/permission/.test(e.code||'')?'월드 보스 서버 설정이 아직 안 됐어요 · 운영자에게 알려 주세요 (보안 규칙 업데이트)':errTxt('월드 보스 정보를 불러오지 못했어요 ',e);}finally{WBI.busy=0;}
   bgRender('chal');}
 async function chatPost(t,sys){if(!ON.user||!ON.db||ON.ro)return;
   const m={uid:ON.user.uid,name:ON.name,text:String(t).slice(0,100),at:Date.now(),ss:SEASON,lv:S.lv,cls:S.cls,sys};if(S.pg&&S.pg.lv&&!ON.chLite)m.pg=Math.min(100000,S.pg.lv);
@@ -5002,7 +5002,7 @@ function wbClock(raw){if(!S||state==='title')return;WBCLK+=raw;if(WBCLK<1)return
     {const lb=hot?fmtMS(w.end-now):`보스 ${new Date(w.next).getHours()}시`;if(hud.cl!==lb){hud.cl=lb;$('#chalLb').textContent=lb;}}
     const dot=wbClaimOK()||riftPrevOK();cb.classList.toggle('dotted',dot);}}
 function wbNet(raw){if(!ON.user||!ON.loaded)return;const w=wbWin();if(!w.active&&MODE!=='wb'){ON.tw=0;return;}
-  ON.tw=(ON.tw||0)+raw;const iv=MODE==='wb'?4:(state==='menu'&&tab==='chal')?10:60;if(ON.tw>=iv||ON.twb!==w.bid){ON.tw=0;ON.twb=w.bid;if(MODE==='wb')wbPush(false);wbPoll();}}
+  ON.tw=(ON.tw||0)+raw;const iv=MODE==='wb'?8:(state==='menu'&&tab==='chal')?20:120; /* [PR #51] 폴링 완화 4/10/60 → 8/20/120초 */if(ON.tw>=iv||ON.twb!==w.bid){ON.tw=0;ON.twb=w.bid;if(MODE==='wb')wbPush(false);wbPoll();}}
 /* ---------- 주간 속성 레이드 (서버 전체가 한 연합) ---------- */
 const RAID_EL=['water','fire','earth','wind'];
 const RAID_T=[
@@ -5165,14 +5165,14 @@ function raidClaims(){const R=raidS();return R.pend.filter(key=>{if(R.got[key])r
 async function raidPush(force){const R=S&&S.raid;if(!R||!ON.user||!ON.db||ON.ro||!ON.loaded)return;if(MODE==='raid'&&RD&&RD.test)return;if(MODE==='raid'&&RD)R.c[RD.key]=RD.my;
   const c={};for(const k in R.c)c[k]=Math.ceil(R.c[k]);const sig=JSON.stringify(c);if(!force&&sig===RDI.ps)return;RDI.ps=sig;
   try{await tmo(ON.db.collection('rdd').doc(ON.user.uid).set({w:R.w,c,name:ON.name,cls:S.cls,lv:S.lv,at:Date.now()}));}catch(e){RDI.err=/permission/.test(e.code||'')?'레이드 서버 설정이 아직 안 됐어요 · 운영자에게 알려 주세요 (보안 규칙 업데이트)':errTxt('레이드 기록을 올리지 못했어요 ',e);}}
-async function raidPoll(){if(!ON.db||!ON.user||RDI.busy)return;const w=kstWeek();RDI.busy=1;
-  try{const q=await tmo(ON.db.collection('rdd').where('w','==',w).get());const L=q.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.w===w&&x.c&&typeof x.c==='object');
+async function raidPoll(force){if(!ON.db||!ON.user||RDI.busy)return;if(!force&&ON.qRd>Date.now())return;if(force)ON.qRd=0;const w=kstWeek();RDI.busy=1;
+  try{const q=await tmo(ON.db.collection('rdd').where('w','==',w).limit(100).get());const L=q.docs.map(d=>Object.assign({},d.data(),{id:d.id})).filter(x=>x.w===w&&x.c&&typeof x.c==='object');
     const tot={};for(const d of L)for(const k in d.c){const t=+k.split('_')[1],ks=+k.split('_')[2];if(!RAID_T[t]||!(ks>=1&&ks<=RAID_KMAX)){delete d.c[k];continue;}const v=Math.min(+d.c[k],raidPool(t));d.c[k]=v;if(isFinite(v)&&v>0)tot[k]=(tot[k]||0)+v;}
-    Object.assign(RDI,{w,docs:L,tot,at:Date.now(),err:''});
+    Object.assign(RDI,{w,docs:L,tot,at:Date.now(),err:''});ON.qRd=0;
     if(MODE==='raid'&&RD){RD.others=Math.max(0,(tot[RD.key]||0)-((L.find(x=>x.id===ON.user.uid)||{c:{}}).c[RD.key]||0));raidHp();}}
-  catch(e){RDI.err=/permission/.test(e.code||'')?'레이드 서버 설정이 아직 안 됐어요 · 운영자에게 알려 주세요 (보안 규칙 업데이트)':errTxt('레이드 정보를 불러오지 못했어요 ',e);}finally{RDI.busy=0;}
+  catch(e){if(QUOTA(e))ON.qRd=Date.now()+QUOTA_WAIT;RDI.err=/permission/.test(e.code||'')?'레이드 서버 설정이 아직 안 됐어요 · 운영자에게 알려 주세요 (보안 규칙 업데이트)':errTxt('레이드 정보를 불러오지 못했어요 ',e);}finally{RDI.busy=0;}
   bgRender('chal');}
-function raidNet(raw){if(!ON.user||!ON.loaded)return;if(MODE==='raid'&&RD&&RD.test)return;RDcl+=raw;const iv=MODE==='raid'?4:(state==='menu'&&tab==='chal')?15:0;if(!iv)return;
+function raidNet(raw){if(!ON.user||!ON.loaded)return;if(MODE==='raid'&&RD&&RD.test)return;RDcl+=raw;const iv=MODE==='raid'?8:(state==='menu'&&tab==='chal')?30:0;if(!iv)return; /* [PR #51] 폴링 완화 4/15 → 8/30초 (raidPush도 8초) */
   if(RDcl>=iv||RDI.w!==kstWeek()&&!RDI.busy){RDcl=0;if(MODE==='raid')raidPush(false);raidPoll();}}
 let REXT={};
 function raidBuyExtra(e,t){if(!ELM[e]||!RAID_T[t])return;const R=raidS(),rk=e+'_'+t,used=raidExV(R,rk),now=Date.now();
@@ -5229,6 +5229,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.29-6',d:'2026.12.29',t:'⚡ 서버 안정화 & 결투장 화면 개선',s:'서버를 덜 불러오고 덜 쓰도록 정리해 한도가 차는 일이 줄어요. 직접 결투장에서는 기술이 닿을 자리를 미리 보여 주는 표시가 투기장 안에 깔끔하게 그려지고, 버튼에 남은 시간 숫자도 또렷하게 보여요.',L:[['⚡ 서버 사용량 아끼기',['월드 보스 · 주간 레이드 · 전체 채팅 · 거래소 · 순위표를 살펴볼 때 서버를 덜 불러오도록 정리했어요.','휴대폰 화면이 꺼져 있는 동안에는 전체 채팅 확인을 잠시 멈추고, 절전 모드에서 자동 저장 간격을 두 배로 늘려요. 같은 시간에 많은 사람이 함께 놀아도 기록이 더 오래 이어져요.']],['🎯 결투장 예고 표시 정리',['직접 결투에서 상대 기술이 닿을 자리를 미리 보여 주는 부채꼴 · 원 · 직선 표시가 투기장 바닥 밖으로 삐져나오지 않고 안에만 깔끔하게 그려져요.']],['🔢 남은 시간 숫자 또렷하게',['기술 · 회피 · 공격 버튼을 다시 쓸 수 있기까지 남은 시간 숫자가 버튼 글씨와 겹치지 않아요. 기다리는 동안 버튼 그림과 글씨는 흐려지고 숫자만 크고 밝게 보여요.','피할 때 뜨는 「회피!」 와 막아낼 때 뜨는 「패링!」 글씨도 더 또렷하게 보여요.']]]},
   {v:'2026.12.29-5',d:'2026.12.29',t:'⚔️ 수동 결투장 추가 · 직접 이동·회피·방어',s:'대전에서 이제 내 캐릭터를 직접 움직여 실시간으로 결투할 수 있어요. 이동·공격·회피·방어와 직업마다 다른 기술 2종을 쓰고, 상대도 내 공격을 보고 피하거나 막아요. 원할 때는 예전처럼 자동 재생도 고를 수 있어요.',L:[['🕹️ 직접 조작하는 결투장',['대전 상대를 고를 때 「⚔️ 직접 결투」를 누르면 원형 투기장에서 내 캐릭터를 직접 움직여 싸워요.','휴대폰은 왼쪽 아래 조이스틱으로 움직이고, 오른쪽 아래 버튼으로 공격·회피·방어·기술을 눌러요. 컴퓨터는 WASD·방향키로 움직이고 Space(공격), Shift(회피), L(방어), 1·2(기술)를 써요.']],['🏃 회피 · 🛡️ 방어 · ✨ 패링',['회피는 빠르게 굴러 상대 공격을 잠깐 피할 수 있고, 방어는 누르고 있으면 받는 피해를 크게 줄여요.','상대 공격이 닿기 직전에 방어를 올리면 「패링!」이 터져 피해 없이 상대를 잠시 굳게 만들고 반격할 틈을 줘요.']],['⚔️ 직업마다 다른 기술 2종 · 똑똑해진 상대',['암흑기사·그림자궁수·심연술사·사슬사신마다 쓰임새가 다른 기술이 2종씩 준비돼 있어요. 기술을 쓰기 전에 바닥에 붉은 예고 표시가 나타나니 잘 보고 피해요.','상대도 내 공격 예고를 보고 피하거나 막아요. 가까이에서 싸우는 직업은 달려들고, 멀리서 싸우는 직업은 거리를 두고 견제해요. 연습 상대는 쉬움·보통·어려움에 따라 반응 속도가 달라요.']],['🤖 자동 재생도 그대로',['예전처럼 지켜보기만 하는 「🤖 자동 재생」도 상대 카드에서 그대로 고를 수 있어요. 점수·골드·명예·도전권 규칙은 직접 결투와 똑같아요.']]]},
   {v:'2026.12.29-4',d:'2026.12.29',t:'☁️ 클라우드 자동 저장 안정화 · 서버 사용량 절감',s:'자동 사냥 중 클라우드 자동 저장이 너무 자주 일어나지 않도록 간격을 조정했어요. 저장할 내용이 그대로면 순위표도 다시 쓰지 않아 서버 사용량이 크게 줄어요.',L:[['☁️ 더 차분해진 자동 저장',['자동 사냥 중 클라우드 자동 저장이 1분에 한 번씩 차분하게 이뤄져요. 「지금 저장」을 누르거나 게임을 닫거나 다른 앱으로 넘어갈 때의 저장은 예전처럼 바로 돼요.']],['🏆 순위표는 바뀔 때만',['레벨 · 층수 · 전투력 · 대전 기록처럼 순위표에 보이는 내용이 그대로면 순위표를 다시 쓰지 않아요.']],['🛡️ 서버 사용량이 가득 찼을 때',['같은 시간에 많은 사람이 몰려 서버 무료 사용량이 잠시 가득 차면, 10분쯤 기다렸다가 다시 저장을 시도해요. 기다리는 동안에도 게임 기록은 이 기기에 안전하게 저장돼요.']]]},
   {v:'2026.12.29-3',d:'2026.12.29',t:'🎧 소리·배경음 안정화 · 저장 지연 완화',s:'휴대폰이 무음 모드일 때도 게임 소리가 들리도록 고치고, 다른 앱을 다녀오거나 화면을 잠갔다 열어도 소리와 배경음이 다시 이어지게 했어요. 연결이 느릴 때도 저장을 조금 더 여유 있게 기다려요.',L:[['📱 무음 모드에서도 들리는 소리',['아이폰이 무음 모드여도 게임 소리와 배경음이 나오도록 바꿨어요.','소리 설정의 「🔔 소리 테스트」 버튼으로 바로 확인할 수 있어요.']],['🔄 다른 앱에 다녀와도 이어지는 소리',['화면을 잠갔다 열거나 다른 앱을 다녀오면 화면을 한 번 누르는 것으로 소리와 배경음이 다시 이어져요.']],['🎵 폰 스피커에서 더 잘 들리는 배경음',['배경음이 낮게 묻히지 않도록 조금 더 또렷하게 조정했어요. 볼륨 슬라이더로 크기를 그대로 맞출 수 있어요.']],['☁️ 저장이 느릴 때 안내',['연결이 느려 저장이 늦어지면 조금 더 오래 기다린 뒤, 와이파이로 바꿔 다시 눌러 달라는 안내를 보여 줘요.']]]},
@@ -5347,7 +5348,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=43;
+const PATCH_V=44;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5405,7 +5406,7 @@ async function admLoad(){if(!ADM.ok||ADM.busy)return;ADM.busy=1;ADM.err='';
   try{let L=[];
     if(ON.kind==='ad'){const q=await tmo(ON.db.collection('feedback').get());const dn=admDoneL();
       for(const d of q.docs){const v=d.data()||{};(Array.isArray(v.items)?v.items:[]).forEach((it,i)=>{const id=d.id+'#'+(it.at||i);L.push(Object.assign({},it,{id,uid:v.uid||d.id,done:!!dn[id]}));});}}
-    else{const q=await tmo(ON.db.collection('feedback').orderBy('at','desc').limit(200).get());L=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));}
+    else{const q=await tmo(ON.db.collection('feedback').orderBy('at','desc').limit(100).get());L=q.docs.map(d=>Object.assign({},d.data(),{id:d.id}));}
     ADM.list=L.sort((a,b)=>(+b.at||0)-(+a.at||0));ADM.at=Date.now();}
   catch(e){ADM.err=/permission/.test(e.code||String(e.message||''))?'건의함을 읽을 권한이 없어요 · Firebase 보안 규칙을 새 버전으로 바꿔 주세요':errTxt('건의함을 불러오지 못했어요 ',e);}
   finally{ADM.busy=0;}bgRender('sugg');}
@@ -5447,7 +5448,7 @@ const chatList=()=>[...CH.msgs,...CH.sys].sort((a,b)=>(+a.at||0)-(+b.at||0)).sli
 const BADW=['씨발','시발','씨바','시바','ㅅㅂ','ㅆㅂ','병신','ㅂㅅ','븅신','좆','존나','졸라','개새','새끼','쌔끼','미친놈','미친년','지랄','ㅈㄹ','닥쳐','꺼져','엿먹','니미','느금','애미','애비','fuck','shit','bitch','asshole'];
 function clean(t){let o=String(t||'');for(const w of BADW){const re=new RegExp(w.split('').map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s*'),'gi');o=o.replace(re,m=>'＊'.repeat(Math.max(1,m.replace(/\s/g,'').length)));}return o;}
 function blocked(){try{return JSON.parse(localStorage.getItem('sh_block')||'[]');}catch(e){return[];}}
-function chatOpen(){if(CH.on||!ON.db||!ON.user)return;CH.on=true;CH.seen=null;const q=ON.db.collection('chat').orderBy('at','desc').limit(50);
+function chatOpen(){if(CH.on||!ON.db||!ON.user)return;CH.on=true;CH.seen=null;const q=ON.db.collection('chat').orderBy('at','desc').limit(25);
   const take=snap=>{const L=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(m=>m.ss===SEASON).reverse(),me=ON.user&&ON.user.uid,bl=new Set(blocked());
     if(CH.seen){const viewing=state==='menu'&&tab==='chat';for(const m of L)if(!CH.seen.has(m.id)&&m.uid!==me&&!bl.has(m.uid)){if(!viewing)CH.unread=(CH.unread||0)+1;CH.fresh=Date.now();}}
     CH.seen=new Set(L.map(m=>m.id));CH.msgs=L;CH.err='';if(state==='menu'&&tab==='chat')chatRender();miniChat();};
@@ -5462,13 +5463,13 @@ function miniChat(){const el=$('#miniChat');if(!el)return;const show=S&&S.opt.mi
 function chatRender(){const box=document.getElementById('chatBox');if(!box)return;const atB=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.innerHTML=chatHTML();if(atB)box.scrollTop=box.scrollHeight;const e=document.getElementById('chatErr');if(e)e.textContent=CH.err;}
 function tabChat(){if(!ON.user||!ON.db)return `<div class="card"><b>💬 전체 채팅</b><div class="sub" style="margin-top:6px">채팅은 로그인하면 쓸 수 있어요. 타이틀 화면이나 온라인 탭에서 로그인해 주세요.</div></div>`;
   setTimeout(()=>{const b=document.getElementById('chatBox');if(b)b.scrollTop=b.scrollHeight;},0);
-  return `<div class="card"><div class="row"><b>💬 전체 채팅</b><span class="sub">최근 50개 · 메시지를 누르면 신고·차단</span></div><div id="chatBox" class="chatbox">${chatHTML()}</div><div id="chatErr" class="sub r">${esc(CH.err)}</div>
+  return `<div class="card"><div class="row"><b>💬 전체 채팅</b><span class="sub">최근 25개 · 메시지를 누르면 신고·차단</span></div><div id="chatBox" class="chatbox">${chatHTML()}</div><div id="chatErr" class="sub r">${esc(CH.err)}</div>
   <div class="row" style="gap:6px;margin-top:6px"><input id="chatIn" class="inp" maxlength="100" placeholder="${ON.ro?'보기 전용이라 보낼 수 없어요':'메시지 (최대 100자)'}" style="flex:1" ${ON.ro?'disabled':''} enterkeyhint="send"><button class="btn sm gold" data-act="chatsend" ${ON.ro?'disabled':''}>보내기</button></div>
   <div class="sub" style="margin-top:4px">욕설은 자동으로 가려져요. 3초에 한 번 보낼 수 있어요.</div></div>`;}
 async function chatSend(){const el=document.getElementById('chatIn');if(!el||!ON.user||!ON.db||ON.ro)return;const t=el.value.replace(/\s+/g,' ').trim().slice(0,100);if(!t)return;
   const now=Date.now();if(now-CH.last<3000){toast('조금 천천히 보내 주세요','#ff9a9a');return;}
   if(CH.msgs.slice(-3).filter(m=>m.uid===ON.user.uid&&m.text===t).length){toast('같은 메시지를 반복해서 보낼 수 없어요','#ff9a9a');return;}
-  CH.last=now;el.value='';const cm={uid:ON.user.uid,name:ON.name,text:clean(t),at:now,ss:SEASON,lv:S.lv,cls:S.cls};if(S.pg&&S.pg.lv&&!ON.chLite)cm.pg=Math.min(100000,S.pg.lv);try{try{await tmo(ON.db.collection('chat').doc().set(cm));}catch(e){if(!('pg' in cm)||!/permission/.test(e.code||''))throw e;ON.chLite=1;delete cm.pg;await tmo(ON.db.collection('chat').doc().set(cm));}if(!CH.unsub){const q=await tmo(ON.db.collection('chat').orderBy('at','desc').limit(50).get());CH.msgs=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(m=>m.ss===SEASON).reverse();chatRender();}}
+  CH.last=now;el.value='';const cm={uid:ON.user.uid,name:ON.name,text:clean(t),at:now,ss:SEASON,lv:S.lv,cls:S.cls};if(S.pg&&S.pg.lv&&!ON.chLite)cm.pg=Math.min(100000,S.pg.lv);try{try{await tmo(ON.db.collection('chat').doc().set(cm));}catch(e){if(!('pg' in cm)||!/permission/.test(e.code||''))throw e;ON.chLite=1;delete cm.pg;await tmo(ON.db.collection('chat').doc().set(cm));}if(!CH.unsub){const q=await tmo(ON.db.collection('chat').orderBy('at','desc').limit(25).get());CH.msgs=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(m=>m.ss===SEASON).reverse();chatRender();}}
   catch(e){toast(errTxt('보내지 못했어요',e),'#ff9a9a');}}
 function chatMsgDlg(id){const m=CH.msgs.find(x=>x.id===id);if(!m)return;const mine=ON.user&&m.uid===ON.user.uid;
   openModal(`<div class="iname">${esc(txt(m.name,12))}</div><div class="cur">${esc(clean(txt(m.text,100)))}</div><div class="sub">${new Date(m.at).toLocaleString()}</div>
@@ -5539,7 +5540,7 @@ function onAct(e){
     case 'svcopy':{const el=document.getElementById('svCode');if(!el)return;el.select();(navigator.clipboard?navigator.clipboard.writeText(el.value):Promise.reject()).then(()=>toast('코드를 복사했어요','#7dffb0'),()=>{try{document.execCommand('copy');toast('코드를 복사했어요','#7dffb0');}catch(e){toast('길게 눌러서 직접 복사해 주세요','#ff9a9a');}});return;}
     case 'svread':svRead();return;
     case 'svgo':svGo();return;
-    case 'arload':AR.err='';arLoad();break;
+    case 'arload':AR.err='';arLoad(true);break;
     case 'arfight':{if(modeBlock())return;const op=(AR.list||[]).find(r=>r.id===b.dataset.id);if(op)arStart(op,true);return;}
     case 'arprac':{if(modeBlock())return;const bt=arBots()[+b.dataset.n];if(bt)arStart(bt,false);return;}
     case 'armfight':{if(modeBlock())return;const op=(AR.list||[]).find(r=>r.id===b.dataset.id);if(op)arStart(op,true,true);return;}
@@ -5548,9 +5549,9 @@ function onAct(e){
     case 'onlogout':onSignOut().then(onRefresh);return;
     case 'onname':onSetName();return;
     case 'onsave':onUpload(true).then(()=>{toast(ON.err||'클라우드에 저장했어요',ON.err?'#ff9a9a':'#7dffb0');onRefresh();});return;
-    case 'onsub':ON.sub=k;if(k==='rank')loadRanks(ON.rk);else if(k==='market')loadMarket();else{loadMine();mkClaim(true);}break;
-    case 'onrk':ON.rk=k;loadRanks(k);break;
-    case 'onmk':ON.mk=k;loadMarket();break;
+    case 'onsub':{const same=k===ON.sub;ON.sub=k;if(k==='rank')loadRanks(ON.rk,same);else if(k==='market')loadMarket(same);else{loadMine(same);mkClaim(true);}}break; /* [PR #51] 같은 탭 새로고침 버튼은 캐시 무시 */
+    case 'onrk':{const same=k===ON.rk;ON.rk=k;loadRanks(k,same);}break;
+    case 'onmk':{const same=k===ON.mk;ON.mk=k;loadMarket(same);}break;
     case 'mkbuy':mkBuy(b.dataset.id);return;
     case 'mkcancel':mkCancel(b.dataset.id);return;
     case 'mksell':mkSellDlg(k,id);return;
@@ -5584,12 +5585,12 @@ function onAct(e){
     case 'pgreset':if(ask('pgreset'))return;pgReset();break;
     case 'enhgo':enhGo(id);return;
     case 'wbgo':wbEnter();return;
-    case 'wbref':wbPoll();return;
+    case 'wbref':wbPoll(true);return;
     case 'wbclaim':{const r=wbClaim();if(r){closeMenu();resModal('🎁 월드 보스 보상',`내 기여 ${(S.wb.u/WB_POOL*100).toFixed(1)}%${r.rank<99?` · ${r.rank}위`:''}`,[`🪙 +${fmt(r.gold)} · 💎 +${r.soul}`],r.items);}return;}
     case 'riftgo':riftStart();return;
     case 'rsel':riftSel=Math.max(1,(riftSel||1)+n);break;
     case 'riftwk':{const go=()=>{closeMenu();riftWeekly();};if(ON.db&&ON.user&&!ON.rr)loadRiftRank().then(go);else go();return;}
-    case 'rrref':ON.rr=null;ON.rrErr='';loadRiftRank();break;
+    case 'rrref':ON.rr=null;ON.rrErr='';loadRiftRank(true);break;
     case 'modequit':modeQuit();return;
     case 'rdel':RSEL=k;break;
     case 'rdgo':raidEnter(k,n);return;
@@ -5815,7 +5816,7 @@ function frame(now){let keep=1;try{const raw=(now-last)/1000,dt=Math.min(.05,raw
 /* ---------- 온라인 (Firebase: 구글 로그인 · 클라우드 저장 · 랭킹 · 거래소) ---------- */
 // Firebase 웹 앱 설정을 아래에 넣으면 온라인 기능이 켜져요. null 이면 지금처럼 오프라인으로만 동작해요.
 const FB_CONFIG={apiKey:"AIzaSyBj6TxXCggxFKa9mjox1HvKC_pjhgA6zM0",authDomain:"shadowhunter-c6529.firebaseapp.com",projectId:"shadowhunter-c6529",storageBucket:"shadowhunter-c6529.firebasestorage.app",messagingSenderId:"652350460569",appId:"1:652350460569:web:bc87d30b2282b727ed1e08"};
-const ON={st:'off',kind:'',ro:false,why:'',us:null,user:null,name:'',db:null,auth:null,err:'',sub:'rank',rk:'lv',mk:'item',ranks:{},market:null,mine:null,busy:false,loaded:false,cloud:null,upAt:0,upSv:0,tk:0,upBusy:false,dTim:0,failAt:0,needFlush:0,rkKey:'',rkAt:0,failWait:0};
+const ON={st:'off',kind:'',ro:false,why:'',us:null,user:null,name:'',db:null,auth:null,err:'',sub:'rank',rk:'lv',mk:'item',ranks:{},market:null,mine:null,busy:false,loaded:false,cloud:null,upAt:0,upSv:0,upBusy:false,dTim:0,failAt:0,needFlush:0,rkKey:'',rkAt:0,failWait:0,rkTs:{},rkBusy:{},mkBusy:false,mkAt:0,mnBusy:false,mnAt:0,qWb:0,qRd:0,qLd:0};
 const MK_FEE=.05,MK_MAX=5,FBV='10.12.5';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inApp=()=>/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|BAND|Discord|Telegram|Slack|DaumApps|WhatsApp/i.test(navigator.userAgent); /* [PR #45] 밴드·디스코드·텔레그램·슬랙·다음·왓츠앱 추가 */
@@ -5825,7 +5826,9 @@ const svRef=uid=>ON.kind==='ad'?ON.db.doc('data/users/'+uid+'/save'):ON.db.colle
 const defName=uid=>'사냥꾼'+(1000+hashS(uid)%9000);
 const isRO=e=>ON.kind==='ad'&&e&&e.code==='invalid_argument';
 const QUOTA=e=>e&&['resource-exhausted','resource_exhausted','quota_exceeded'].includes(e.code);
-const errTxt=(pre,e)=>QUOTA(e)?'오늘 서버 무료 사용량을 다 썼어요 · 한국 시간 오후 4~5시쯤 다시 열려요 (게임 기록은 이 기기에 계속 저장돼요)':pre+(e&&e.code==='timeout'?'네트워크가 느려 저장이 지연됐어요 · 와이파이 전환 후 다시 눌러 주세요':(e&&(e.code||e.message)||''));
+const QUOTA_WAIT=300000,LD_TTL=45000; /* [PR #51] 무료 한도 초과(QUOTA) 시 5분 백오프 · 탭 목록 캐시 45초 */
+const QUOTA_MSG='오늘 서버 무료 사용량을 다 썼어요 · 한국 시간 오후 4~5시쯤 다시 열려요 (게임 기록은 이 기기에 계속 저장돼요)';
+const errTxt=(pre,e)=>QUOTA(e)?QUOTA_MSG:pre+(e&&e.code==='timeout'?'네트워크가 느려 저장이 지연됐어요 · 와이파이 전환 후 다시 눌러 주세요':(e&&(e.code||e.message)||''));
 // 한 사람만 처리해야 하는 거래(구매·취소·정산): Firebase는 트랜잭션, Claude 아티팩트 저장소는 짧은 잠금으로 처리해요
 async function atomic(ref,fn){
   if(ON.kind==='fb')return ON.db.runTransaction(async tx=>{const s=await tx.get(ref);const r=fn(s);if(r.del)tx.delete(ref);else if(r.upd)tx.update(ref,r.upd);return r.ret;});
@@ -5841,7 +5844,7 @@ function ensureFB(){if(FBP)return FBP;if(!FB_CONFIG)return Promise.resolve(false
     try{if(!window.firebase)for(const f of['app','auth','firestore'])await loadJS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${f}-compat.js`);
       if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);ON.auth=firebase.auth();ON.db=firebase.firestore();ON.st='ready';
       try{await ON.auth.getRedirectResult();}catch(e){}
-      ON.auth.onAuthStateChanged(u=>{ON.user=u;if(u){try{localStorage.setItem(FB_HINT,'1');}catch(e){}onLogin(u);}else{ON.loaded=false;ON.cloud=null;ON.name='';ON.rkKey='';ON.rkAt=0;ON.failWait=0;ON.failAt=0;onRefresh();}});
+      ON.auth.onAuthStateChanged(u=>{ON.user=u;if(u){try{localStorage.setItem(FB_HINT,'1');}catch(e){}onLogin(u);}else{chatClose();sessStop();ON.loaded=false;ON.cloud=null;ON.name='';ON.rkKey='';ON.rkAt=0;ON.failWait=0;ON.failAt=0;ON.ranks={};ON.rkTs={};ON.market=null;ON.mkAt=0;ON.mine=null;ON.mnAt=0;ON.qWb=0;ON.qRd=0;ON.qLd=0;onRefresh();}});
       onRefresh();return true;}
     catch(e){ON.st='error';ON.err=e.message||String(e);FBP=null;onRefresh();return false;}})();
   return FBP;}
@@ -5955,7 +5958,8 @@ function restoreBak(){const bk=BAK_PEND||readLocalBak();BAK_PEND=null;if(!bk)ret
 
 /* ---------- 클라우드 수시 자동 저장: 변경 후 60초 디바운스 · 60초 주기 확인 · 백그라운드/종료 시 즉시 저장 ---------- */
 const CLOUD_AUTO_MS=60000,CLOUD_PERIOD_MS=60000; /* [PR #49] 8초/30초 → 60초/60초 (서버 쓰기량 절감) */
-function cloudMarkDirty(){if(!S||!ON.user||!ON.loaded||ON.ro)return;if(typeof MY_LOCK!=='undefined'&&MY_LOCK)return;if(ON.upBusy||ON.dTim)return;if(ON.failAt&&Date.now()-ON.failAt<(ON.failWait||CLOUD_PERIOD_MS))return; /* [PR #49] 한도 초과 백오프 중에는 자동 저장 예약을 하지 않아요 */ON.dTim=setTimeout(()=>{ON.dTim=0;cloudFlush();},CLOUD_AUTO_MS);}
+const cloudAutoMs=()=>(typeof PSAVE!=='undefined'&&PSAVE)?CLOUD_AUTO_MS*2:CLOUD_AUTO_MS; /* [PR #51] 절전 모드에서는 자동 저장 120초 간격 */
+function cloudMarkDirty(){if(!S||!ON.user||!ON.loaded||ON.ro)return;if(typeof MY_LOCK!=='undefined'&&MY_LOCK)return;if(ON.upBusy||ON.dTim)return;if(ON.failAt&&Date.now()-ON.failAt<(ON.failWait||CLOUD_PERIOD_MS))return; /* [PR #49] 한도 초과 백오프 중에는 자동 저장 예약을 하지 않아요 */ON.dTim=setTimeout(()=>{ON.dTim=0;cloudFlush();},cloudAutoMs());}
 function cloudFlush(){
   if(ON.dTim){clearTimeout(ON.dTim);ON.dTim=0;}
   if(!S||!ON.user||!ON.loaded||ON.ro)return;
@@ -5964,7 +5968,7 @@ function cloudFlush(){
   if(ON.upBusy){ON.needFlush=1;return;}
   onUpload(false);
 }
-setInterval(()=>{if(!S||!ON.user||!ON.loaded||ON.ro||ON.upBusy)return;if(S.savedAt===ON.upSv)return;if(ON.failAt&&Date.now()-ON.failAt<(ON.failWait||CLOUD_PERIOD_MS))return;cloudFlush();},CLOUD_PERIOD_MS);
+setInterval(()=>{if(!S||!ON.user||!ON.loaded||ON.ro||ON.upBusy)return;if(S.savedAt===ON.upSv)return;if((typeof PSAVE!=='undefined'&&PSAVE)&&Date.now()-(ON.upAt||0)<CLOUD_AUTO_MS*2)return; /* [PR #51] 절전 모드는 120초 주기 */if(ON.failAt&&Date.now()-ON.failAt<(ON.failWait||CLOUD_PERIOD_MS))return;cloudFlush();},CLOUD_PERIOD_MS);
 async function onUpload(force){
   if(!ON.user||!ON.loaded||ON.ro||!S)return;
   if(typeof MY_LOCK!=='undefined'&&MY_LOCK)return;
@@ -5987,7 +5991,8 @@ async function onUpload(force){
     const rkKey=JSON.stringify(rk,(k,v)=>k==='at'?undefined:v);
     /* [PR #42] 실패 단계(저장/랭킹)와 원인 특정용 개인정보 0건 요약 (uid 문자열은 절대 넣지 않아요) */
     _dbgs='lv='+rk.lv+' rb='+rk.rb+' sc='+rk.score+' fl='+rk.floor+' pw='+rk.power+' c='+rk.cls+' st='+rk.ar.look.style+' ak='+Object.keys(rk.ar).length+' vt='+typeof rk.ar.v+' pg='+('pg' in rk?rk.pg:'-')+' hw='+('hw' in rk?rk.hw:'-')+' rec='+rk.rec.length+' rk='+Object.keys(rk.rift).length;
-    if(force||!ON.rkAt||rkKey!==ON.rkKey){
+    /* [PR #51] ranks는 내용(rkKey)이 바뀔 때만 써요 — force는 saves만 보장하고자 같은 내용이면 건너뛰어요 */
+    if(!ON.rkAt||rkKey!==ON.rkKey){
       try{await tmo(db.collection('ranks').doc(uid).set(rk));}catch(e){if(!/permission/.test(e.code||''))throw e;
         if(('pg' in rk)||('hw' in rk)){delete rk.pg;delete rk.hw;try{await tmo(db.collection('ranks').doc(uid).set(rk));ON.rkLite=1;e=null;}catch(e2){e=e2;}}
         if(e)throw e;}
@@ -6039,12 +6044,13 @@ function sessLock(){if(MY_LOCK)return;MY_LOCK=true;sessUnwatch();try{if(ON.dTim)
 /* ---------- [PR #25 끝] ---------- */
 async function onSetName(){const el=document.getElementById('onName');if(!el||!ON.user)return;if(ON.ro){toast('보기 전용이라 바꿀 수 없어요','#ff9a9a');return;}const v=el.value.replace(/[<>]/g,'').trim().slice(0,10);if(!v){toast('닉네임을 입력해 주세요','#ff9a9a');return;}
   try{await ON.db.collection('users').doc(ON.user.uid).set({name:v});ON.name=v;await onUpload(true);toast('닉네임을 바꿨어요','#7dffb0');}catch(e){toast('바꾸지 못했어요 ('+(e.code||e.message)+')','#ff9a9a');}onRefresh();}
-async function loadRanks(k){if(!ON.db)return;const f={lv:'score',floor:'floor',power:'power',arena:'ap',hw:'hw'}[k];
-  try{const q=await tmo(ON.db.collection('ranks').orderBy(f,'desc').limit(50).get());ON.ranks[k]=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.ss===SEASON&&(k!=='hw'||Math.floor((+r.hw||0)/1e5)===kstWeek()));}catch(e){ON.err='랭킹 오류: '+(e.code||e.message);}onRefresh();}
-async function loadMarket(){if(!ON.user)return;
-  try{const q=await tmo(ON.db.collection('market').where('status','==','open').limit(150).get());ON.market=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.ss===SEASON).sort((a,b)=>(b.ts||0)-(a.ts||0));}catch(e){ON.err='거래소 오류: '+(e.code||e.message);}onRefresh();}
-async function loadMine(){if(!ON.user)return;
-  try{const q=await tmo(ON.db.collection('market').where('seller','==',ON.user.uid).limit(50).get());ON.mine=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.status!=='claimed'&&x.ss===SEASON).sort((a,b)=>(b.ts||0)-(a.ts||0));}catch(e){ON.err='거래소 오류: '+(e.code||e.message);}onRefresh();}
+/* [PR #51] 탭 목록 쿼리: limit 축소 · 중복 요청 가드 · 45초 캐시(새로고침 버튼/거래 직후 force=true는 캐시 무시) · QUOTA 5분 백오프 */
+async function loadRanks(k,force){if(!ON.db||ON.rkBusy[k])return;if(!force&&ON.qLd>Date.now()){ON.err=QUOTA_MSG;onRefresh();return;}if(!force&&ON.ranks[k]&&Date.now()-(ON.rkTs[k]||0)<LD_TTL){onRefresh();return;}if(force)ON.qLd=0;const f={lv:'score',floor:'floor',power:'power',arena:'ap',hw:'hw'}[k];ON.rkBusy[k]=1;
+  try{const q=await tmo(ON.db.collection('ranks').orderBy(f,'desc').limit(30).get());ON.ranks[k]=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.ss===SEASON&&(k!=='hw'||Math.floor((+r.hw||0)/1e5)===kstWeek()));ON.rkTs[k]=Date.now();ON.err='';}catch(e){if(QUOTA(e))ON.qLd=Date.now()+QUOTA_WAIT;ON.err=errTxt('랭킹 오류: ',e);}finally{ON.rkBusy[k]=0;}onRefresh();}
+async function loadMarket(force){if(!ON.user||ON.mkBusy)return;if(!force&&ON.qLd>Date.now()){ON.err=QUOTA_MSG;onRefresh();return;}if(!force&&ON.market&&Date.now()-ON.mkAt<LD_TTL){onRefresh();return;}if(force)ON.qLd=0;ON.mkBusy=true;
+  try{const q=await tmo(ON.db.collection('market').where('status','==','open').limit(100).get());ON.market=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.ss===SEASON).sort((a,b)=>(b.ts||0)-(a.ts||0));ON.mkAt=Date.now();ON.err='';}catch(e){if(QUOTA(e))ON.qLd=Date.now()+QUOTA_WAIT;ON.err=errTxt('거래소 오류: ',e);}finally{ON.mkBusy=false;}onRefresh();}
+async function loadMine(force){if(!ON.user||ON.mnBusy)return;if(!force&&ON.qLd>Date.now()){ON.err=QUOTA_MSG;onRefresh();return;}if(!force&&Array.isArray(ON.mine)&&Date.now()-ON.mnAt<LD_TTL){onRefresh();return;}if(force)ON.qLd=0;ON.mnBusy=true;
+  try{const q=await tmo(ON.db.collection('market').where('seller','==',ON.user.uid).limit(30).get());ON.mine=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.status!=='claimed'&&x.ss===SEASON).sort((a,b)=>(b.ts||0)-(a.ts||0));ON.mnAt=Date.now();ON.err='';}catch(e){if(QUOTA(e))ON.qLd=Date.now()+QUOTA_WAIT;ON.err=errTxt('거래소 오류: ',e);}finally{ON.mnBusy=false;}onRefresh();}
 const num=(v,a,b,d)=>{v=+v;return Number.isFinite(v)?clamp(v,a,b):d;},txt=(v,n)=>String(v??'').replace(/[<>&"']/g,'').slice(0,n);
 function cleanItem(o){if(!o||!SLOT_KEYS.includes(o.slot))return null;const it={id:0,slot:o.slot,name:txt(o.name,40)||'장비',r:Math.round(num(o.r,0,5,0)),ilvl:Math.round(num(o.ilvl,1,4000,1)),icon:txt(o.icon,4)||SLOT_ICON[o.slot],st:{}};
   if(o.minD!=null){it.minD=Math.round(num(o.minD,1,1e5,1));it.maxD=Math.max(it.minD,Math.round(num(o.maxD,1,1e5,it.minD)));}
@@ -6079,8 +6085,9 @@ async function mkList(kind,id){if(!ON.user||ON.busy)return;const el=document.get
     const ref=ON.db.collection('market').doc();
     await ref.set({seller:ON.user.uid,sellerName:ON.name,kind,title:title.slice(0,60),data:JSON.stringify(obj),price,status:'open',ss:SEASON,ts:Date.now(),r:kind==='item'?obj.r:-1,grade:kind==='pet'?obj.grade:'',lv:kind==='pet'?obj.lv:obj.ilvl});
     if(kind==='pet')S.pets=S.pets.filter(x=>x!==obj);else S.inv=S.inv.filter(x=>x!==obj);
+    if(Array.isArray(ON.mine))ON.mine.unshift({id:ref.id,seller:ON.user.uid,sellerName:ON.name,kind,title:title.slice(0,60),price,status:'open',ss:SEASON,ts:Date.now(),r:kind==='item'?obj.r:-1,grade:kind==='pet'?obj.grade:'',lv:kind==='pet'?obj.lv:obj.ilvl});ON.mnAt=Date.now(); /* [PR #51] 등록 직후 목록 재조회 없이 바로 반영 */
     closeModal();saveGame();await onUpload(true);toast('거래소에 올렸어요','#7dffb0');ON.sub='mine';
-  }catch(e){toast('올리지 못했어요 ('+(e.code||e.message)+')','#ff9a9a');}finally{ON.busy=false;}loadMine();}
+  }catch(e){toast('올리지 못했어요 ('+(e.code||e.message)+')','#ff9a9a');}finally{ON.busy=false;}}
 async function mkBuy(id){if(!ON.user||ON.busy)return;if(!ON.loaded||ON.ro){toast(ON.ro?'보기 전용이라 거래할 수 없어요':'온라인 탭에서 먼저 기록을 연결해 주세요','#ff9a9a');return;}const L=(ON.market||[]).find(x=>x.id===id);if(!L)return;
   if(L.seller===ON.user.uid){toast('내가 올린 물건이에요','#ff9a9a');return;}
   if(!(goldRepair(S.gold)>=L.price)){toast('골드가 부족해요','#ff9a9a');return;}
@@ -6092,12 +6099,12 @@ async function mkBuy(id){if(!ON.user||ON.busy)return;if(!ON.loaded||ON.ro){toast
     let obj=null;try{obj=JSON.parse(d.data);}catch(e){}obj=d.kind==='pet'?cleanPet(obj):cleanItem(obj);
     S.gold=goldSum(S.gold,-d.price);if(obj){obj.id=S.nid++;if(d.kind==='pet'){S.pets.push(obj);S.dex[obj.sp]=1;}else S.inv.push(obj);}
     calc();saveGame();await onUpload(true);toast(`구매 완료: ${d.title} · -${fmt(d.price)}G`,'#7dffb0',true);
-  }catch(e){toast(e.message==='gone'?'이미 팔렸거나 내려간 물건이에요':e.message==='busy'?'다른 사람이 사는 중이에요 · 잠시 후 다시 눌러 주세요':'구매하지 못했어요 ('+(e.code||e.message)+')','#ff9a9a');}finally{ON.busy=false;}loadMarket();}
+  }catch(e){toast(e.message==='gone'?'이미 팔렸거나 내려간 물건이에요':e.message==='busy'?'다른 사람이 사는 중이에요 · 잠시 후 다시 눌러 주세요':'구매하지 못했어요 ('+(e.code||e.message)+')','#ff9a9a');}finally{ON.busy=false;}loadMarket(true);}
 async function mkCancel(id){if(!ON.user||ON.busy)return;const ref=ON.db.collection('market').doc(id),uid=ON.user.uid;ON.busy=true;
   try{const d=await atomic(ref,s=>{if(!s.exists)throw new Error('gone');const v=s.data();if(!v||v.seller!==uid)throw new Error('own');if(v.status!=='open')throw new Error('sold');return{del:true,ret:v};});
     let obj=null;try{obj=JSON.parse(d.data);}catch(e){}obj=d.kind==='pet'?cleanPet(obj):cleanItem(obj);
     if(obj){obj.id=S.nid++;if(d.kind==='pet')S.pets.push(obj);else S.inv.push(obj);}saveGame();await onUpload(true);toast(`판매를 취소했어요 · ${d.title}`,'#c9a6ff');
-  }catch(e){toast(e.message==='sold'?'이미 팔렸어요 · 대금이 곧 들어와요':'취소하지 못했어요 ('+(e.code||e.message)+')','#ff9a9a');}finally{ON.busy=false;}loadMine();mkClaim(true);}
+  }catch(e){toast(e.message==='sold'?'이미 팔렸어요 · 대금이 곧 들어와요':'취소하지 못했어요 ('+(e.code||e.message)+')','#ff9a9a');}finally{ON.busy=false;}loadMine(true);mkClaim(true);}
 async function mkClaim(quiet){if(!ON.user||!ON.loaded||ON.ro||ON.claiming)return;ON.claiming=true;const db=ON.db,uid=ON.user.uid;let got=0,n=0;
   try{const q=await tmo(db.collection('market').where('seller','==',uid).limit(50).get());
     for(const doc of q.docs){const v=doc.data();if(v.ss!==SEASON)continue;if(v.status==='claimed'){db.collection('market').doc(doc.id).delete().catch(()=>{});continue;}if(v.status!=='sold')continue;
@@ -6105,7 +6112,7 @@ async function mkClaim(quiet){if(!ON.user||!ON.loaded||ON.ro||ON.claiming)return
       try{const ok=await atomic(ref,s=>{const v=s.exists?s.data():null;if(!v||v.status!=='sold')return{ret:0};return{upd:{status:'claimed',claimedAt:Date.now()},ret:v.price};});
         if(ok){const g=Math.floor(ok*(1-MK_FEE));S.gold=goldSum(S.gold,g);got+=g;n++;ref.delete().catch(()=>{});}}catch(e){}}
     if(got){saveGame();await onUpload(true);toast(`거래소 판매 ${n}건 · +${fmt(got)}G (수수료 5% 제외)`,'#ffd447',true);}
-  }catch(e){if(!quiet)toast('판매 대금을 확인하지 못했어요','#ff9a9a');}finally{ON.claiming=false;}if(got||!quiet)loadMine();}
+  }catch(e){if(!quiet)toast('판매 대금을 확인하지 못했어요','#ff9a9a');}finally{ON.claiming=false;}if(got||!quiet)loadMine(true);}
 function privacyDlg(){const fb=ON.kind==='fb',ad=ON.kind==='ad';$('#modal').classList.toggle('top',state==='title');
   const where=fb?'Google Firebase(Google LLC) 서버':ad?'이 게임이 올라가 있는 Claude 아티팩트 저장소(Anthropic)':'';
   openModal(`<div class="iname">🔒 개인정보 처리방침</div><div class="sub" style="line-height:1.75;margin-top:6px">
@@ -6122,7 +6129,7 @@ async function onDelete(){if(!ON.user||!ON.db||ON.busy)return;const db=ON.db,uid
   try{if(ON.loaded){ON.busy=false;await mkClaim(true);ON.busy=true;}
     const q=await tmo(db.collection('market').where('seller','==',uid).limit(50).get());
     for(const d of q.docs){const v=d.data()||{};if(v.status==='open'&&ON.loaded){ON.busy=false;await mkCancel(d.id);ON.busy=true;}else if(v.status==='claimed'||v.status==='open'){try{await db.collection('market').doc(d.id).delete();}catch(e){left++;}}else left++;}
-    ON.loaded=false;ON.upSv=null;
+    ON.loaded=false;ON.upSv=null;chatClose();sessStop(); /* [PR #51] 삭제 후 리스너 누수·재로그인 채팅 정지 수정 */
     try{const cq=await tmo(db.collection('chat').where('uid','==',uid).limit(100).get());for(const d of cq.docs)await db.collection('chat').doc(d.id).delete().catch(()=>{});}catch(e){}
     const refs=[svRef(uid),db.collection('ranks').doc(uid),db.collection('users').doc(uid),db.collection('wbd').doc(uid),db.collection('rdd').doc(uid)];
     for(const r of refs)await tmo(r.delete());
@@ -6131,7 +6138,7 @@ async function onDelete(){if(!ON.user||!ON.db||ON.busy)return;const db=ON.db,uid
     if(ON.kind==='fb'){const cu=ON.auth.currentUser,gg=(cu.providerData||[]).some(p=>p&&p.providerId==='google.com');try{await cu.delete();}catch(e){if(e&&e.code==='auth/requires-recent-login'&&gg){try{await cu.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await cu.delete();}catch(e2){await ON.auth.signOut();}}else{await ON.auth.signOut();if(!gg)left=-1;}}}
     toast(left<0?'온라인 기록을 지웠어요 · 로그인 계정까지 지우려면 다시 로그인한 뒤 한 번 더 눌러 주세요':`온라인 기록을 지웠어요${left?` · 정산 중인 거래 ${left}건은 거래가 끝나면 사라져요`:''} · 이 기기의 게임 기록은 남아 있어요`,'#7dffb0',true);}
   catch(e){toast(errTxt('삭제하지 못했어요: ',e),'#ff9a9a');}finally{ON.busy=false;onRefresh();}}
-function onTick(raw){if(!ON.user||!ON.loaded||state==='title')return;if(!CH.on&&ON.db)chatOpen();try{wbNet(raw);raidNet(raw);}catch(e){}ON.tk+=raw;ON.tc=(ON.tc||0)+raw;if(ON.tk>=120){ON.tk=0;onUpload(false);}if(ON.tc>=180){ON.tc=0;mkClaim(true);}}
+function onTick(raw){if(!ON.user||!ON.loaded||state==='title')return;if(!CH.on&&ON.db&&!(typeof document!=='undefined'&&document.hidden))chatOpen();try{wbNet(raw);raidNet(raw);}catch(e){}ON.tc=(ON.tc||0)+raw;if(ON.tc>=600){ON.tc=0;mkClaim(true);} /* [PR #51] mkClaim 3분→10분, onTick 120초 중복 업로드 제거 */}
 function tabOnline(){
   if(ON.st==='off')return ON.kind==='ad'?`<div class="card"><b>온라인 연결 안 됨</b><div class="sub" style="margin-top:6px">${ON.why==='slow'?'서버 응답을 기다리는 중이에요. 잠시 후 다시 열어 보세요.':'Claude에 로그인한 상태로 이 게임 링크를 열면 랭킹·대전·거래소·클라우드 저장을 쓸 수 있어요.'} 지금은 이 기기에만 저장돼요.</div></div>`
     :`<div class="card"><b>온라인 기능 준비 중</b><div class="sub" style="margin-top:6px">랭킹·대전·거래소·클라우드 저장은 Firebase 설정값을 게임 파일에 넣으면 켜져요. 지금은 이 기기에만 저장돼요.</div></div>`;
@@ -6255,11 +6262,11 @@ function arBots(){const me=arClean(arSnap()),R=rng(hashS(arDay()+'bot'));
     f.look={hair:Math.floor(R()*LOOK.hair.length),eye:Math.floor(R()*LOOK.eye.length),face:Math.floor(R()*3),style:st,sex:R()<.5?1:0,hs:Math.floor(R()*4),outfit:Math.floor(R()*Math.max(1,outfitCount(st))),aura:''};if(i===2&&!f.look.sex&&COST_BY_ST[5]){f.look.style=5;f.look.outfit=0;}if(i===3||i===0){if(COST_BY_ST[6])f.look.style=6;f.look.sex=0;}f.look.outfit=Math.min(f.look.outfit,Math.max(0,outfitCount(f.look.style)-1));
     f.rs=0;f.pw=Math.round(f.pw*m);if(f.pet)for(const k of['atk','def','hp'])f.pet[k]=Math.round(f.pet[k]*m);
     return{id:'bot'+i,name:n,bot:1,ap:0,f};});}
-async function arLoad(){if(!ON.user||!ON.db||AR.loading)return;AR.loading=true;AR.err='';
-  try{const q=await tmo(ON.db.collection('ranks').orderBy('ap','desc').limit(100).get());
+async function arLoad(force){if(!ON.user||!ON.db||AR.loading)return;if(!force&&ON.qLd>Date.now()){AR.err=QUOTA_MSG;if(!AR.on)bgRender('arena');return;}if(force)ON.qLd=0;AR.loading=true;AR.err='';
+  try{const q=await tmo(ON.db.collection('ranks').orderBy('ap','desc').limit(50).get());
     AR.list=q.docs.filter(d=>(d.data()||{}).ss===SEASON).map(d=>{const v=d.data()||{};return{id:d.id,name:txt(v.name,12)||'사냥꾼',ap:Math.round(num(v.ap,0,1e6,1000)),aw:Math.round(num(v.aw,0,1e6,0)),al:Math.round(num(v.al,0,1e6,0)),f:arClean(v.ar),rec:Array.isArray(v.rec)?v.rec.slice(0,12):[]};}).filter(r=>r.f);
     arDefense();}
-  catch(e){AR.err='대전 목록을 불러오지 못했어요 ('+(e.code||e.message)+')';}finally{AR.loading=false;}
+  catch(e){if(QUOTA(e))ON.qLd=Date.now()+QUOTA_WAIT;AR.err=errTxt('대전 목록을 불러오지 못했어요 ',e);}finally{AR.loading=false;}
   if(!AR.on)bgRender('arena');}
 function arDefense(){if(!AR.list||!ON.user||!S)return;const me=ON.user.uid,a=arFix(),D=[];
   for(const r of AR.list){if(r.id===me)continue;for(const e of r.rec)if(e&&e.o===me&&+e.t>0)D.push({by:r.name,ok:e.w?0:1,t:+e.t});}
@@ -6294,20 +6301,21 @@ function arUI(){if($('#arena'))return;
 #mdQuit{position:absolute;top:calc(env(safe-area-inset-top) + 8px);right:10px;z-index:5;min-height:36px;min-width:44px;font-size:12px}
 #mdJoy{position:absolute;left:14px;bottom:calc(env(safe-area-inset-bottom) + 24px);width:118px;height:118px;border-radius:50%;background:radial-gradient(circle at 40% 35%,rgba(90,60,130,.5),rgba(20,12,32,.62));border:2px solid rgba(200,170,255,.4);box-shadow:0 0 18px rgba(120,80,200,.25) inset;touch-action:none}
 #mdStick{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#e2d2ff,#6a48a0 72%);border:2px solid rgba(255,255,255,.45);box-shadow:0 4px 12px rgba(0,0,0,.45);pointer-events:none;will-change:transform}
-#mdBtns{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:176px;height:180px;touch-action:none}
+#mdBtns{position:absolute;right:10px;bottom:calc(env(safe-area-inset-bottom) + 22px);width:190px;height:194px;touch-action:none}
 .md-b{position:absolute;border-radius:50%;border:2px solid rgba(210,185,255,.55);background:radial-gradient(circle at 40% 30%,rgba(72,46,104,.92),rgba(24,14,38,.92));color:#fff;font-family:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;line-height:1.05;touch-action:none;user-select:none;-webkit-user-select:none;box-shadow:0 4px 14px rgba(0,0,0,.45)}
-.md-b i{font-style:normal;font-size:20px}
-.md-b b{font-size:10.5px;font-weight:800;margin-top:1px;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.md-b .cd{position:absolute;inset:0;border-radius:50%;display:none;align-items:center;justify-content:center;background:rgba(8,4,14,.68);font-size:17px;font-weight:900;color:#ffe9a8}
+.md-b i{position:relative;z-index:1;font-style:normal;font-size:20px;transition:opacity .12s linear}
+.md-b b{position:relative;z-index:1;font-size:10.5px;font-weight:800;margin-top:1px;max-width:92%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .12s linear}
+.md-b .cd{position:absolute;inset:0;z-index:2;border-radius:50%;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 45%,rgba(8,4,14,.94),rgba(8,4,14,.78));font-size:20px;font-weight:900;line-height:1;letter-spacing:-.5px;color:#fff;text-shadow:0 0 7px rgba(255,208,110,.95),0 2px 3px rgba(0,0,0,.95);pointer-events:none} /* [PR #51] 쿨타임 숫자 선명하게 중앙 배치 */
 .md-b.cool .cd{display:flex}
+.md-b.cool i,.md-b.cool b{opacity:.28} /* [PR #51] 쿨타임 중 아이콘·라벨은 흐리게 */
 .md-b.poor{opacity:.55}
 .md-b.atk{right:0;bottom:0;width:78px;height:78px;border-color:rgba(255,190,120,.75);background:radial-gradient(circle at 40% 30%,rgba(150,72,40,.95),rgba(46,18,16,.95))}
 .md-b.atk i{font-size:26px}
-#mdDodge{left:6px;bottom:4px;width:58px;height:58px}
-#mdGuard{left:0;bottom:76px;width:58px;height:58px}
+#mdDodge{left:2px;bottom:2px;width:58px;height:58px}
+#mdGuard{left:0;bottom:82px;width:58px;height:58px}
 #mdGuard.on{border-color:#8fe0ff;box-shadow:0 0 16px rgba(120,210,255,.65);background:radial-gradient(circle at 40% 30%,rgba(60,110,150,.95),rgba(18,34,52,.95))}
-#mdS1{right:58px;bottom:86px;width:58px;height:58px;border-color:rgba(255,215,120,.6)}
-#mdS2{right:0;bottom:86px;width:58px;height:58px;border-color:rgba(255,215,120,.6)}
+#mdS1{right:64px;bottom:92px;width:58px;height:58px;border-color:rgba(255,215,120,.6)}
+#mdS2{right:2px;bottom:96px;width:58px;height:58px;border-color:rgba(255,215,120,.6)}
 #mdHint{display:none;position:absolute;left:50%;bottom:calc(env(safe-area-inset-bottom) + 26px);transform:translateX(-50%);font-size:11px;color:#c9b6e8;background:rgba(12,8,20,.55);padding:4px 10px;border-radius:10px;white-space:nowrap;pointer-events:none}
 @media (hover:hover) and (pointer:fine){#mdHint{display:block}}
 @media (min-width:700px){#mdBtns{transform:scale(1.22);transform-origin:100% 100%}#mdJoy{transform:scale(1.22);transform-origin:0 100%}}
@@ -6551,7 +6559,7 @@ function mdApplyHit(F,att,def,mult,kind){
   let base=Math.max(1,Math.round((att.dps||1)*mult*(0.9+F.rnd()*.2)));
   const cr=att.f.cr||0,crit=cr>0&&F.rnd()*100<Math.min(25,cr*.5);
   if(crit)base=Math.round(base*((att.f.cd||150)/100));
-  if(def.inv>0){F.fx.push({x:def.x,y:def.y-10,txt:'회피!',c:'#bfe6ff',t:0,big:false});return {res:'dodge',dmg:0};}
+  if(def.inv>0){F.fx.push({x:def.x,y:def.y-10,txt:'회피!',c:'#e8f6ff',t:0,big:true});return {res:'dodge',dmg:0};} /* [PR #51] 회피! 글씨 시인성 */
   if(def.guard&&def.guardAge<=MD_PARRY){
     att.stun=Math.max(att.stun,MD_STUN);att.tele=null;att.anim.hurt=.15;
     F.fx.push({x:def.x,y:def.y-14,txt:'패링!',c:'#ffe066',t:0,big:true});
@@ -6820,6 +6828,7 @@ function mdDrawFighter(f,X,x,y,dir,ghost,time,moving,walk){
   PL.rfOff=1;G.time=time===undefined?performance.now()/1000:time;
   try{drawPlayer(x,y,ghost);}finally{FIGHTER=0;RSO=rso0;RSOEL=rse0;S.look=sv.look;S.rebirth=sv.rb;S.cls=sv.cls;S.opt.c3d=sv.c3d;PL.rfOff=sv.rfOff;G.time=gt;for(const k of pk)PL[k]=pv[k];}}
 function mdDrawTele(F,g,V,W2S,T){
+  g.save();g.beginPath();g.ellipse(V.cx,V.cy,MD_RX*V.s,MD_RY*V.s*V.ky,0,0,TAU);g.clip(); /* [PR #51] 모든 바닥 예고 장판을 투기장 타원 안으로 클리핑 */
   for(const E of [F.A,F.B]){const tel=E.tele;if(!tel)continue;
     const col=E===F.A?'255,205,110':'255,70,85';const k=Math.max(0,Math.min(1,tel.t/tel.wind));
     if(tel.shape==='fan'){const p=W2S(E.x,E.y),a0=Math.atan2(tel.dy,tel.dx);
@@ -6835,6 +6844,7 @@ function mdDrawTele(F,g,V,W2S,T){
       g.beginPath();g.ellipse(p.x,p.y,rx,ry,0,0,TAU);g.fillStyle=`rgba(${col},${(.14+.3*k).toFixed(2)})`;g.fill();g.strokeStyle=`rgba(${col},${(.6+.4*k).toFixed(2)})`;g.lineWidth=2.5;g.stroke();
       g.beginPath();g.ellipse(p.x,p.y,Math.max(1,rx*(1-k)),Math.max(1,ry*(1-k)),0,0,TAU);g.strokeStyle=`rgba(${col},.9)`;g.lineWidth=1.5;g.stroke();}
   }
+  g.restore();
 }
 function mdDrawHud(F,g,V,T){
   const w=V.w,top=(V.sat||0)+8;
@@ -6866,7 +6876,7 @@ function mdDraw(F){const c=$('#arC');if(!c)return;const V=mdView();const w=V.w,h
   const W2S=(x,y)=>({x:V.cx+x*V.s,y:V.cy+y*V.s*V.ky});
   const csc=Math.max(.9,Math.min(1.9,V.s*1.05));
   mdDrawTele(F,g,V,W2S,T);
-  g.save();g.globalCompositeOperation='lighter';
+  g.save();g.globalCompositeOperation='lighter';g.beginPath();g.ellipse(V.cx,V.cy,MD_RX*V.s,MD_RY*V.s*V.ky,0,0,TAU);g.clip(); /* [PR #51] 타격 바닥 링도 투기장 안으로 */
   for(const b of F.bursts){const z=b.z,k=1-b.t;g.strokeStyle=`rgba(255,220,150,${(k*.8).toFixed(2)})`;g.lineWidth=3*k+1;
     if(z.shape==='circle'){const p=W2S(z.cx,z.cy),rr=z.r*(.6+.4*b.t);g.beginPath();g.ellipse(p.x,p.y,rr*V.s,rr*V.s*V.ky,0,0,TAU);g.stroke();}
     else if(z.shape==='line'){const p1=W2S(z.ox,z.oy),p2=W2S(z.ox+z.dx*z.len,z.oy+z.dy*z.len);g.beginPath();g.moveTo(p1.x,p1.y);g.lineTo(p2.x,p2.y);g.stroke();}
@@ -6900,7 +6910,7 @@ function mdDraw(F){const c=$('#arC');if(!c)return;const V=mdView();const w=V.w,h
   g.save();g.globalCompositeOperation='lighter';
   for(const p of F.parts){const q=W2S(p.x,p.y);g.globalAlpha=Math.max(0,Math.min(1,p.life*2.4));g.drawImage(glowSpr(hex2rgba(p.c)),q.x-p.r*4,q.y-p.r*4,p.r*8,p.r*8);g.fillStyle='#fff';g.fillRect(q.x-p.r*.5,q.y-p.r*.5,p.r,p.r);}
   g.restore();g.globalAlpha=1;
-  for(const f of F.fx){const q=W2S(f.x,f.y),y=q.y-26*csc-f.t*34;g.globalAlpha=1-f.t*f.t;g.textAlign='center';g.font=`900 ${f.big?19:14}px ${FONT}`;g.lineWidth=3.5;g.strokeStyle='rgba(0,0,0,.78)';g.strokeText(f.txt,q.x,y);g.fillStyle=f.c;g.fillText(f.txt,q.x,y);}
+  for(const f of F.fx){const q=W2S(f.x,f.y),y=q.y-26*csc-f.t*34;g.globalAlpha=Math.min(1,(1-f.t*f.t)*1.25);g.textAlign='center';g.font=`900 ${f.big?19:14}px ${FONT}`;g.lineWidth=4;g.strokeStyle='rgba(0,0,0,.85)';g.strokeText(f.txt,q.x,y);g.fillStyle=f.c;g.fillText(f.txt,q.x,y);}
   g.globalAlpha=1;
   if(F.flash>0){g.fillStyle=`rgba(255,250,235,${Math.min(.8,F.flash)})`;g.fillRect(0,0,w,h);}
   g.restore();
@@ -7297,7 +7307,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.29-5';let UPD=null;
+const BUILD='2026.12.29-6';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -7308,7 +7318,7 @@ function updCheck(auto){if(!FB_CONFIG||!/^https?:$/.test(location.protocol)||/cl
 function showUpd(){if(document.getElementById('updBar'))return;const d=document.createElement('div');d.id='updBar';d.innerHTML='<span>🆕 새 버전이 나왔어요</span><button class="btn sm gold">지금 업데이트</button>';
   d.querySelector('button').onclick=async()=>{d.querySelector('button').disabled=true;try{saveGame();await Promise.race([onUpload(true),new Promise(r=>setTimeout(r,2500))]);}catch(e){}applyUpd();};document.body.appendChild(d);}
 setInterval(()=>updCheck(false),3*60*1000);
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{bgmKick();}catch(e){}try{if(typeof SFX_AC!=='undefined'&&SFX_AC&&!sfxRunning())sfxBind();}catch(e){}try{setTimeout(()=>{try{bgmKick();}catch(e){}},140);}catch(e){}if(UPD){if(state==='title')applyUpd();else showUpd();}else updCheck(true);}else{try{bgmPause();}catch(e){}if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){try{bgmKick();}catch(e){}try{if(typeof SFX_AC!=='undefined'&&SFX_AC&&!sfxRunning())sfxBind();}catch(e){}try{setTimeout(()=>{try{bgmKick();}catch(e){}},140);}catch(e){}if(UPD){if(state==='title')applyUpd();else showUpd();}else updCheck(true);if(ON.user&&ON.db&&state!=='title')chatOpen(); /* [PR #51] 화면 복귀 시 채팅 다시 구독 */}else{try{bgmPause();}catch(e){}chatClose(); /* [PR #51] 화면이 꺼지면 채팅 구독 해제 */if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}}});
 addEventListener('pagehide',()=>{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){try{saveGame();}catch(e){}try{cloudFlush();}catch(e){}}});
 function boot(d){titleScreen(d||{});requestAnimationFrame(frame);onInit();setTimeout(()=>updCheck(false),1500);setTimeout(()=>{try{loadLord();}catch(e){}},500);}
 window.claude?.hot?.snapshot?.(()=>({ACC:ACC?JSON.stringify(ACC):null}));
