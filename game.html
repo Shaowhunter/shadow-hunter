@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.29-12' -->
+<!-- const BUILD='2026.12.29-13' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1048,7 +1048,7 @@ const SKILLS_DUA=[
 const SKILLS_ICE=[
   {k:'frost',slot:'strike',n:'그림자 균열',ic:'📖',req:1,max:20,mp:l=>8,cd:l=>Math.max(1.1,2.8-l*.08),desc:l=>`영혼 마도서로 그림자 균열을 일으켜 일직선 위 모든 적에게 ${200+l*25}% 피해를 주고 2초 동안 느리게 해요.`},
   SKX('blizzard',{n:'망령 폭풍',req:3,desc:l=>`광역 · 적 무리 위에 3초 동안 망령 폭풍을 일으켜 0.5초마다 범위 안 모든 적에게 ${30+l*4}% 피해, 느려지게 해요.`}),
-  {k:'void_hole',free:1,slot:'fan',n:'영혼 블랙홀',ic:'🕳️',req:15,max:20,mp:l=>16+Math.floor(l/2),cd:l=>5.5,desc:l=>`광역 · 적 무리 중심에 영혼 블랙홀을 열어 3.2초 동안 적을 안쪽으로 끌어당기며 0.4초마다 ${45+l*5}% 피해를 주고 느려지게 해요.`},
+  {k:'void_hole',free:1,slot:'fan',n:'영혼 블랙홀',ic:'🕳️',req:15,max:20,mp:l=>16+Math.floor(l/2),cd:l=>5.5,desc:l=>`광역 · 적 무리 중심에 영혼 블랙홀을 열어 3.2초 동안 적을 안쪽으로 끌어당기며 0.4초마다 ${Math.round(36+l*4)}% 피해를 주고 느려지게 해요.`},
   SKX('nova',{n:'공간 왜곡',req:6}),SKX('aegis',{n:'심연 보호막',req:10}),
   {k:'ult_ice',free:1,slot:'ult',n:'심연의 붕괴',ic:'❄️',req:20,max:20,mp:l=>34+Math.floor(l*.8),cd:l=>Math.max(22,38-l*.75),desc:l=>`궁극기 · 공간을 찢는 대폭발로 넓은 범위의 적에게 ${380+l*38}% 피해와 3초 빙결·둔화를 걸고, 3초 동안 영혼 피해를 계속 입혀요.`},
   SKX('arcane',{n:'마도 숙련',req:2}),SKX('manaf',{n:'영혼 증폭',req:4}),
@@ -1075,7 +1075,7 @@ const CLS={scy:{base:'sw',n:'암흑기사',ic:'🌑',wn:'흑영 대검',d:'힘(S
 const CLS_SK={scy:SKILLS_SCY,dua:SKILLS_DUA,ice:SKILLS_ICE,thu:SKILLS_THU},
   CLS_T={scy:['암흑기사','그림자 기사','흑영 기사','심연의 기사','명계의 집행자','암영의 군주'],dua:['그림자궁수','은월 사수','흑월 사수','망령 사수','심연의 사수','월영의 신궁'],
     ice:['심연술사','그림자 술사','망령 술사','흑요석 술사','심연의 대현자','공허의 지배자'],thu:['사슬사신','사슬 처형자','밤의 처형자','망령 집행자','심연의 처형자','영혼의 사신']};
-const RB_MAX=5,XPRB=[1,.88,.78,.68,.6,.5],PG_XPM=.7,CLS_CHG=10,RB_MS=.1;let MS_CAP=600;const rbMs=()=>1+RB_MS*Math.min(S.rebirth|0,RB_MAX);
+const RB_MAX=5,XPRB=[1,0.75,0.65,0.56,0.5,0.45],PG_XPM=.7,CLS_CHG=10,RB_MS=.1;let MS_CAP=600;const rbMs=()=>1+RB_MS*Math.min(S.rebirth|0,RB_MAX);
 const ALL_SK=()=>Object.fromEntries(Object.values(CLS_SK).flat().map(x=>[x.k,0]));
 const clsK=()=>S&&CLS[S.cls]?S.cls:'scy',clsD=()=>CLS[clsK()],isRng=()=>clsD().rng>0;
 const isDS=()=>!!S&&S.cls==='dua',curSK=()=>CLS_SK[clsK()];
@@ -1382,11 +1382,13 @@ function calc(){
 }
 // 2026.12.23-10 밸런스 추천 조합: hpG·dmK 완화, dmG는 lv 220 이상 성장을 둔화(dmCap), 초반 레벨업 비용 할인(early), 보스·정예 배율을 BAL로 통합
 const BAL={hpK:1.35,hpG:.042,dmK:1.45,dmG:.018,dmCap:220,xpK:56,xpE:1.90,xpL:.05,early:[.8,10,.92,20],goldK:1,petXp:1,bHp:19,bDm:1.75,eHp:3.2,eDm:1.3,bXp:25,eXp:4};
-const need=l=>Math.round((BAL.xpK*Math.pow(l,BAL.xpE)+10)*(l<BAL.early[1]?BAL.early[0]:l<BAL.early[3]?BAL.early[2]:1)*(l>60?1+(l-60)*BAL.xpL:1));
+/* [2026.12.29-13] 레벨업 속도: 초반은 그대로, 30레벨부터 약 두 배 */
+const xpSlow=l=>1+clamp((l-8)/22,0,1)*1.35+clamp((l-60)/39,0,1)*0.0;
+const need=l=>Math.round((BAL.xpK*Math.pow(l,BAL.xpE)+10)*(l<BAL.early[1]?BAL.early[0]:l<BAL.early[3]?BAL.early[2]:1)*(l>60?1+(l-60)*BAL.xpL:1)*xpSlow(l));
 let GT=0,DLOG=[],RETR=null,MODE='',RFT=null,WB=null,SIMQ=0,MQ=[];
 const live=()=>state==='play'||state==='menu';
 const menuOpen=()=>!$('#menu').classList.contains('hidden');
-const petNeed=l=>Math.round(need(l)*.8);
+const petNeed=l=>Math.round(need(l)*.8/xpSlow(l)*(1+(xpSlow(l)-1)*.5));
 // 드래곤은 주인의 초당 피해 일부를 이어받아요: 공격 성장률·진화·레벨이 높을수록 많이 (레벨이 낮아도 절반은 받아요)
 const PET_INH=.27,PET_INHP=.25,PET_EV=[1,1.12,1.24,1.36],PET_BR=4,PET_SPL=[30,40,50,60],PET_PW=.25,PET_RAID=.4,petRate=agi=>Math.min(3,.8+agi*.012);
 const petInhQ=(p,k)=>(p.rt[k]/2)*PET_EV[p.rb]*(.5+.5*Math.min(1,p.lv/Math.max(20,S.lv)));
@@ -1421,7 +1423,7 @@ function genItem(l,r){
 const itemValue=it=>Math.round((4+it.ilvl*1.5)*RAR[it.r].v*(1+(it.en|0)*.2)*(it.anc?2:1));
 function statLine(k,v){const L=STAT_LBL[k]||[k,''],r=Math.round((+v||0)*10)/10,f=Number.isInteger(r)?Math.round(r).toLocaleString('ko-KR'):r.toLocaleString('ko-KR',{minimumFractionDigits:1,maximumFractionDigits:1});return `${L[0]} +${f}${L[1]}`;}
 function power(){let pd=0;const p=S.pets.find(x=>x.id===S.activePet);if(p)pd=petDpsOf(p)*PET_PW;return(P.dps+pd)*Math.pow(P.maxHp,.6);}
-const powerTxt=()=>fmt(power()/10);
+const powerTxt=()=>{const n=power()/10;return n<1e12?fmt(n):fmtPow(n);};
 // 자동 장착용 점수: 전투력에 방어력(현재 층 몬스터 기준 피해 감소)과 회피까지 넣어 실제로 버티는 힘을 반영해요
 function gearScore(){let pd=0;const p=S.pets.find(x=>x.id===S.activePet);if(p)pd=petDpsOf(p)*PET_PW;
   let lv=40;try{lv=Math.max(20,EF()*2);}catch(e){}const df=P.def,dr=df/(df+40+lv*8),eh=P.maxHp/Math.max(.05,(1-dr)*(1-Math.min(40,P.dodge)/100));
@@ -1568,9 +1570,11 @@ function genFloor(){
   if(!md&&G.bi!==prevBi){SHAB.lastBi=G.bi;shActBanner(G.act);}SHAB.lastBi=G.bi;
   input.jx=input.jy=0;
 }
+/* [2026.12.29-13] 깊은 층일수록 몬스터가 더 단단해져요 (장비가 곱으로 강해지는 속도에 맞춤) */
+const deepHp=e=>e<=300?1:Math.pow(e/300,2.9),deepDm=e=>e<=400?1:Math.pow(e/400,0.3);
 function makeMon(t,x,y,o={}){
   const D=dfD(),lv=EF()*2,el=G&&G.th?G.th.el:null;
-  const hpM=t.hp*(o.elite?BAL.eHp:1)*(o.boss?BAL.bHp:1)*D.hp,dmgM=t.dmg*(o.elite?BAL.eDm:1)*(o.boss?BAL.bDm:1)*D.dmg;
+  const hpM=t.hp*(o.elite?BAL.eHp:1)*(o.boss?BAL.bHp:1)*D.hp*(MODE?1:deepHp(EF())),dmgM=t.dmg*(o.elite?BAL.eDm:1)*(o.boss?BAL.bDm:1)*D.dmg*(MODE?1:deepDm(EF()));
   const m={fly:t.fly||0,d:t.d||'skel',ps:t.ps||1,fl:1,anim:Math.random(),x,y,r:o.boss?32:Math.round(t.sz*(o.elite?1.15:1)),icon:t.i,name:(o.elite?'정예 ':'')+t.n,lv,gx:t.gold||1,lx:t.loot||1,
     maxHp:Math.round((12+lv*10)*(1+lv*BAL.hpG)*BAL.hpK*hpM),dmg:(2+lv*1.5)*(1+lv*BAL.dmG/(1+lv/BAL.dmCap))*BAL.dmK*dmgM,sp:t.sp*(o.elite?1.08:1),range:t.r||0,
     atkCd:rand(.3,1.2),aggro:false,elite:!!o.elite,boss:!!o.boss,pet:o.pet||null,hitFlash:0,poison:null,pacc:0,ptxt:0,lunge:0,
@@ -1690,8 +1694,8 @@ let XPR={a:0,t:0},OFFX=null;
 function xpTick(dt){if(!live())return;XPR.t+=dt;if(XPR.t>=20){const r=XPR.a/XPR.t;S.xpr=S.xpr?S.xpr*.75+r*.25:r;XPR={a:0,t:0};}}
 function offlineXp(sv){const el=(Date.now()-(sv.savedAt||Date.now()))/1000;if(el<120||!(sv.xpr>0)||(sv.lv>=MAXLV&&(sv.rebirth|0)<RB_MAX))return 0;const sec=Math.min(el,12*3600);return{xp:Math.round(sv.xpr*sec/10),sec};}
 function addXpRaw(x){S.xp+=x;let n=0;while(S.lv<MAXLV&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;n++;S.statPts+=5;S.skillPts+=1;}if(S.lv>=MAXLV){if(pgOn()&&S.xp>0)pgAdd(S.xp,true);S.xp=0;}if(n){if(S.opt.autoStat)autoAlloc();if(S.opt.autoSkill)autoSkill();syncFree();}calc();return n;}
-const XG_FREE=15,XG_K=.04;
-function xpGapM(pen){if(MODE||S.lv>=MAXLV)return pen;const gap=EF()-S.lv;return gap<=XG_FREE?pen:Math.min(pen,Math.max(.1,1.3-(gap-XG_FREE)*XG_K));}
+const XG_FREE=30,XG_K=0.025;
+function xpGapM(pen){if(MODE||S.lv>=MAXLV)return pen;const gap=EF()-S.lv;return gap<=XG_FREE?pen:Math.min(pen,Math.max(0.25,1.3-(gap-XG_FREE)*XG_K));}
 function gainXp(raw){
   const pen=clamp(1-(S.lv-EF()*2-5)*.08,.2,1.3),pp=xpGapM(pen);
   const xm=pgOn()?PG_XPM:XPRB[Math.min(RB_MAX,S.rebirth)];{const v=raw*P.xpM*pp*xm;if(S.lv<MAXLV){S.xp+=v;EFFX+=v;}else if(pgOn()){pgAdd(v);EFFX+=v;}}XPR.a+=raw*P.xpM*pp*xm;
@@ -1855,7 +1859,7 @@ function salvoStep(){const s=PL.salvo;s.n--;s.t=.065;const t=tgtNear(600)||neare
   shoot(a,{spd:1500,r:8,life:.5,mul:s.mul,pierce:99,kind:'moonbolt',gcrit:1,sk:1});
   G.fx.push({k:'bflash',x:PL.x,y:PL.y,a,life:.16,max:.16});G.shake=Math.max(G.shake,.08);if(s.n<=0)PL.salvo=null;}
 function castVoidHole(){const t=tgtNear(500);const l=useSk('void_hole');if(!l)return;faceTo(t);swingNow();const c=zoneAt(t);
-  G.zones.push({k:'void',x:c.x,y:c.y,R:130,t:0,dur:3.2,tick:.4,nx:.1,mul:(45+l*5)/100,slw:1.5});G.shake=Math.max(G.shake,.12);}
+  G.zones.push({k:'void',x:c.x,y:c.y,R:130,t:0,dur:3.2,tick:.4,nx:.1,mul:(36+l*4)/100,slw:1.5});G.shake=Math.max(G.shake,.12);}
 function castUltIce(){const t=tgtNear(520);const l=useSk('ult_ice');if(!l)return;faceTo(t);swingNow(1);const c=zoneAt(t),R=155,cap=pvpUltCap((380+l*38)/100,3);
   for(const m of G.mons){if(m.dead||m.stun>0)continue;if(Math.hypot(m.x-c.x,m.y-c.y)<R+m.r){const[d,cr]=roll(cap.mul);hitMon(m,d,cr,'pl',1);if(!m.dead){ccMon(m,cap.cc,cap.cc,'빙결');applyBleed(m,d*(.25+l*.02),3,'#c9a6ff');}}}
   G.fx.push({k:'rift',x:c.x,y:c.y,R,life:.9,max:.9});fxRing(c.x,c.y,R,'rgba(170,140,255,',.55);fxRing(c.x,c.y,R*.6,'rgba(140,220,255,',.6);
@@ -2023,7 +2027,7 @@ function autoStep(dt){const w=autoStep0(dt);G.stT=(G.stT||0)+dt;
     if(G.stuck>=4){const o=G.autoItem||G.autoTgt;if(o){(G.ban||(G.ban=new Map())).set(o,G.time+5);}G.autoItem=null;G.autoTgt=null;G.autoT=0;G.stuck=0;}}
   G.wantMv=!!(w&&(w.x||w.y));return w;}
 function autoStep0(dt){if(MODE==='raid'){const dv=hazDodge();if(dv)return dv;}const banned=o=>G.ban&&G.ban.get(o)>G.time,ok=o=>!G.stuck&&los(PL,o);
-  const cT=G.autoTgt,cI=G.autoItem,tGone=cT&&(cT.dead||cT.stun>0),iGone=cI&&(cI.dead||!(G.items.includes(cI)||G.drops.includes(cI))||(cI.k&&dist(cI,PL)<magR()-12));
+  const cT=G.autoTgt,cI=G.autoItem,tGone=cT&&(cT.dead||cT.stun>0),iGone=cI&&(cI.dead||(cI.item&&S.inv.length>=MAXINV&&!sellOK(cI.item)&&!salvOK(cI.item))||!(G.items.includes(cI)||G.drops.includes(cI))||(cI.k&&dist(cI,PL)<magR()-12));
   if((G.autoT-=dt)<=0||tGone||iGone){G.autoT=.25;let best=null,bv=1e9;
     const fv=o=>{const tx=Math.floor(o.x/TILE),ty=Math.floor(o.y/TILE);return isFloor(tx,ty)?G.flow[ty*MW+tx]:-1;};
     const fc=RF(),bh=o=>{const dx=o.x-PL.x,dy=o.y-PL.y,l=Math.hypot(dx,dy)||1;return (dx*fc.x+dy*fc.y)/l<-.25?1.2:0;};
@@ -4465,7 +4469,9 @@ const SKILL_ICON_SRC={reap:'assets/skills/reap.png',harvest:'assets/skills/harve
 const skIcoHTML=(k,fallbackIc,cls)=>{const src=SKILL_ICON_SRC[k],c=cls?' '+cls:'';if(!src)return `<span class="sicf${c}">${fallbackIc||''}</span>`;return `<img class="sico${c}" src="${src}" alt="" draggable="false" onerror="this.hidden=true;var f=this.nextElementSibling;if(f)f.hidden=false"><span class="sicf${c}" hidden>${fallbackIc||''}</span>`;};
 const skBtn={strike:$('#sk_strike'),fan:$('#sk_fan'),smoke:$('#sk_smoke'),buff:$('#sk_buff'),ult:$('#sk_ult')};
 const titleOf=()=>(CLS_T[clsK()]||(isDS()?RB_TITLE2:RB_TITLE))[Math.min(S.rebirth,5)],rbColor=()=>RB_COL[Math.min(S.rebirth,5)];
-const fmtPow=n=>n<1e6?fmt(n):n<1e8?(n/1e4).toFixed(n<1e7?1:0)+'만':(n/1e8).toFixed(2)+'억';
+const fmtPow=n=>n<1e6?fmt(n):n<1e8?(n/1e4).toFixed(n<1e7?1:0)+'만':n<1e12?(n/1e8).toFixed(2)+'억':n<1e16?(n/1e12).toFixed(2)+'조':(n/1e16).toFixed(2)+'경';
+/* 순위표의 power 칸은 서버 규칙 때문에 1조까지만 담겨요 → 함께 올린 대전 기록(ar.pw)의 실제 전투력을 써요 */
+const rkPw=r=>{const v=+(r&&r.ar&&r.ar.pw)||0;return Math.max(+(r&&r.power)||0,v>=1e12&&v<1e19&&(+r.power||0)>=999999999999?v:0);};
 function hudPow(){const v=Math.round(power()/10);if(v===hud.pv)return;const old=hud.pv;hud.pv=v;hud.pow.textContent=fmtPow(v);
   if(old!=null&&old>0&&Math.abs(v-old)>=Math.max(1,old*.002)){const o=hud.powBox.querySelector('small');if(o)o.remove();const e=document.createElement('small');e.className=v>old?'up':'dn';e.textContent=`${v>old?'▲':'▼'} ${fmtPow(Math.abs(v-old))}`;hud.powBox.appendChild(e);setTimeout(()=>e.remove(),1900);}}
 function updateHUD(){
@@ -5240,6 +5246,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.29-13',d:'2026.12.29',t:'⚖️ 전체 밸런스 조정 · 랭킹 전투력 수정',s:'레벨업이 전보다 천천히 오르고, 너무 쉽던 심연과 결투에서 너무 강하던 심연술사를 맞췄어요. 랭킹 전투력이 1조에서 멈춰 보이던 문제도 고쳤어요.',L:[['🐢 레벨업 속도',['초반 10레벨까지는 그대로이고, 그 뒤로 30레벨까지 조금씩 느려져서 30레벨부터는 예전의 두 배쯤 걸려요. 환생한 뒤의 레벨업도 조금 느려졌어요.','이미 키운 캐릭터의 레벨은 그대로이고, 경험치 막대도 지금 채운 비율 그대로 이어져요. 드래곤은 절반만 느려져요.','내 레벨보다 깊은 층에서 사냥할 때 경험치가 줄어드는 폭은 줄였어요.']],['🎲 심연 로그라이크',['거의 항상 정복되던 심연이 어려워졌어요. 이제 두 번 중 한 번쯤 정복할 수 있어요.','적의 공격이 세지고, 방어력·회피가 아주 높아도 피해를 다 막지는 못해요. 흡혈은 한 번에 회복하는 양에 한도가 생겼어요.','보상은 그대로예요.']],['⚔️ 직접 결투 · 실시간 대전 직업 균형',['사람이 조종하면 거리를 벌리기 쉬운 심연술사가 훨씬 유리해서, 네 직업의 피해량을 다시 맞췄어요. 심연술사는 약해지고 암흑기사는 강해졌어요.','심연술사 서리 장판의 둔화가 2초에서 1.5초로 줄었어요.']],['🕳️ 사냥 기술',['심연술사의 영혼 블랙홀 피해를 20% 줄였어요.']],['🔥 깊은 층',['헬 240층부터 몬스터가 층마다 더 단단해져요. 한 방에 지나가던 아주 깊은 층이 다시 싸울 만해져요.']],['🛠️ 고친 것',['랭킹에서 전투력이 모두 1조로 보이던 문제를 고쳤어요. 이제 실제 전투력이 6.35조처럼 보이고 순서도 맞게 나와요.','가방이 가득 찼을 때 자동 사냥이 줍지 못하는 장비 앞에서 계속 맴돌던 문제를 고쳤어요.','자동 사냥 중에 쓰러지면 5초 뒤 스스로 부활해요.']]]},
   {v:'2026.12.29-12',d:'2026.12.29',t:'🌐 친구와 실시간 1:1 대전',s:'친구와 둘 다 접속해서 직접 조종하는 1:1 대전이 생겼어요. 레벨이 달라도 겨룰 수 있는 공평 모드도 있어요.',L:[['🌐 실시간 1:1 대전',['친구와 둘 다 접속해서 직접 조종하며 싸울 수 있어요. 모험 → 대전 → 「실시간 대전 열기」에서 방을 만들거나 친구 방에 들어가요.','「공평하게」는 체력과 공격력을 똑같이 맞춰서 레벨이 달라도 실력으로 겨뤄요. 「내 능력치로」는 장비와 레벨 그대로 싸워요.','점수는 바뀌지 않고, 하루 5판까지 이기면 명예 +5, 져도 +2를 받아요. 끝나고 바로 한 번 더 할 수 있어요.','「채팅으로 알리기」를 누르면 방이 열렸다고 전체 채팅에 알려요.']]]},
   {v:'2026.12.29-11',d:'2026.12.29',t:'🧠 능력치와 버릇이 살아 있는 결투',s:'공격 속도·회피·방어·흡혈이 직접 결투의 움직임에 드러나요. 친구에게 도전하면 AI가 그 친구의 버릇대로 싸워요.',L:[['⚖️ 능력치가 느껴지는 움직임',['직업마다 무기 무게가 달라요. 암흑기사의 대검은 느리지만 묵직하고, 사슬사신의 쌍낫은 가볍고 빨라요.','공격 속도가 높으면 실제로 더 빨리 휘두르고, 회피가 높으면 더 자주 구르고, 방어가 높으면 더 오래 막고 잘 넘어지지 않아요. 흡혈도 결투에 적용돼요.','대전 화면에서 「내 움직임」을 볼 수 있어요.']],['🧠 친구 버릇을 따라 하는 AI',['직접 결투를 하면 공격 빈도, 방어와 회피, 자주 쓰는 기술, 거리 같은 버릇이 기록돼요.','친구에게 도전하면 AI가 그 친구 버릇대로 싸워요. 상대 목록과 결투 시작 전에 버릇을 미리 볼 수 있어요.','연습 상대도 성격이 저마다 달라요.']]]},
   {v:'2026.12.29-10',d:'2026.12.29',t:'🤺 살아 움직이는 결투',s:'직접 결투에서 캐릭터가 관절로 움직여요. 진짜로 무기를 휘두르고, 막고, 비틀거리고, 넘어졌다 일어나요. 근접끼리 동시에 때리면 무기가 부딪쳐요.',L:[['🤺 진짜로 휘두르고 막는 동작',['직접 결투에서 캐릭터가 관절로 움직여요. 무기를 들어 올렸다 내려치고, 활시위를 당겨 쏘고, 막을 때는 무기를 세우고, 무릎을 굽혀 걷고 달려요.','기본 모습 8종은 팔과 무기까지 따로 움직이고, 의상과 레이드 갑주는 몸과 다리가 움직여요.']],['💥 타격감',['큰 기술에 맞으면 비틀거리고, 짧은 시간에 많이 맞은 뒤 기술을 맞으면 넘어졌다가 일어나요. 넘어져 있는 동안은 맞지 않아요.','근접 직업끼리 거의 동시에 휘두르면 무기가 부딪쳐 둘 다 튕겨 나가요.','맞은 방향으로 튀는 불꽃, 발밑 먼지, 무기마다 다른 소리를 넣었어요.']]]},
@@ -5365,7 +5372,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=50;
+const PATCH_V=51;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5749,7 +5756,7 @@ function resize(){hudPlace();DPR=Math.min(S&&S.opt&&S.opt.rs||2,window.devicePix
 addEventListener('resize',resize);resize();
 function newPL(){return{x:0,y:0,r:14,hp:1,mp:1,face:{x:0,y:1},atkT:0,cds:{strike:0,fan:0,smoke:0,buff:0,ult:0},bf:{},shield:0,frenzy:0,spin:null,rspin:null,whirl:null,salvo:null,exec:null,dl:null,veCd:0,inv:0,stealth:0,potCd:0,swing:0,swingD:.16,side:1,hurt:0,walk:0,ltx:0,lty:0,leanS:0,dustT:0};}
 function startGame(save){MODE='';RFT=null;WB=null;RD=null;effReset();fxReset();LOOT=[];LOOTv='';psOff();
-  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();astashLoad();if(ACC&&Array.isArray(ACC.astash)&&ACC.astash.length)astashMerge(ACC.astash);fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();syncFree();calc();PL=newPL();genFloor();state='play';wlSync();try{bgmKick();}catch(e){}try{onbTick();}catch(e){}
+  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();astashLoad();if(ACC&&Array.isArray(ACC.astash)&&ACC.astash.length)astashMerge(ACC.astash);fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;if(!S.xs1){S.xs1=1;if(S.lv<MAXLV)S.xp=Math.round((+S.xp||0)*xpSlow(S.lv));for(const p of S.pets||[])if(p&&p.lv<MAXLV)p.xp=Math.round((+p.xp||0)*(1+(xpSlow(p.lv)-1)*.5));}if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();syncFree();calc();PL=newPL();genFloor();state='play';wlSync();try{bgmKick();}catch(e){}try{onbTick();}catch(e){}
   if(S.opt.autoEquip){const got=autoEquipAll();if(got.length)setTimeout(()=>toast(`가방의 더 좋은 장비 ${got.length}개를 자동으로 착용했어요`,'#c9a6ff'),600);}
   $('#title').classList.add('hidden');setMore(false);for(const id of['#hud','#mm','#hudSide','#ctrls','#joy'])$(id).classList.remove('hidden');hud.ck=null;hud.pv=null;hud.ml=null;hud.cls=null;hud.fk=null;hud.rd=null;updateMoreDot();updateRaidDot();
   toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);
@@ -5762,7 +5769,9 @@ function startGame(save){MODE='';RFT=null;WB=null;RD=null;effReset();fxReset();L
 function die(){if(menuOpen()){$('#menu').classList.add('hidden');closeModal();}if(MODE){modeDie();return;}state='dead';wlSync();resetJoy();const lost=Math.floor(Math.min(goldRepair(S.gold)*.1,80*(2+EF()*3.2)*P.goldM*dfD().gold)),f=S.floor;
   DLOG=DLOG.filter(x=>x.d===S.diff&&x.f===f&&GT-x.t<600);DLOG.push({t:GT,d:S.diff,f});const back=S.auto&&DLOG.length>=2&&f>1;
   $('#deadTxt').textContent=back?`${flTxt()}은(는) 아직 버거워요. 자동 사냥이 두 층 아래에서 장비를 모으고 5분 뒤 다시 도전해요. 골드 ${fmt(lost)}을(를) 잃어요.`:`${flTxt()}을(를) 새로 시작해요. 골드 ${fmt(lost)}을(를) 잃어요.`;$('#dead').classList.remove('hidden');
-  $('#reviveBtn').onclick=()=>{S.gold=goldSum(S.gold,-lost);if(back){RETR={d:S.diff,f:f-1,t:300};DLOG=[];S.floor=Math.max(1,f-2);syncDg();}$('#dead').classList.add('hidden');calc();genFloor();state='play';wlSync();saveGame();};}
+  $('#reviveBtn').onclick=()=>{S.gold=goldSum(S.gold,-lost);if(back){RETR={d:S.diff,f:f-1,t:300};DLOG=[];S.floor=Math.max(1,f-2);syncDg();}$('#dead').classList.add('hidden');calc();genFloor();state='play';wlSync();saveGame();};
+  {const b=$('#reviveBtn');clearTimeout(DIE_T);b.textContent='부활하기';if(S.auto){let n=5;const tk=()=>{if(state!=='dead')return;if(n<=0){b.textContent='부활하기';b.onclick();return;}b.textContent=`부활하기 · ${n}초 뒤 자동`;n--;DIE_T=setTimeout(tk,1000);};tk();}}}
+let DIE_T=0;
 function titleScreen(hot){
   const loc=loadAcct()||(hot&&hot.ACC?parseAcct(hot.ACC,'hot'):null),cl=ON.user?ON.cloud:null,cnt=a=>a?a.slots.filter(Boolean).length:0,lb=readLocalBak();
   const tb=$('#tbtns');tb.classList.remove('wide');$('#title').classList.remove('cr');let h='',re=0;try{re=sessionStorage.getItem('sh_sess_re')||0;}catch(e){}
@@ -6074,7 +6083,7 @@ async function onSetName(){const el=document.getElementById('onName');if(!el||!O
   try{await ON.db.collection('users').doc(ON.user.uid).set({name:v});ON.name=v;await onUpload(true);toast('닉네임을 바꿨어요','#7dffb0');}catch(e){toast('바꾸지 못했어요 ('+(e.code||e.message)+')','#ff9a9a');}onRefresh();}
 /* [PR #51] 탭 목록 쿼리: limit 축소 · 중복 요청 가드 · 45초 캐시(새로고침 버튼/거래 직후 force=true는 캐시 무시) · QUOTA 5분 백오프 */
 async function loadRanks(k,force){if(!ON.db||ON.rkBusy[k])return;if(!force&&ON.qLd>Date.now()){ON.err=QUOTA_MSG;onRefresh();return;}if(!force&&ON.ranks[k]&&Date.now()-(ON.rkTs[k]||0)<LD_TTL){onRefresh();return;}if(force)ON.qLd=0;const f={lv:'score',floor:'floor',power:'power',arena:'ap',hw:'hw'}[k];ON.rkBusy[k]=1;
-  try{const q=await tmo(ON.db.collection('ranks').orderBy(f,'desc').limit(30).get());ON.ranks[k]=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.ss===SEASON&&(k!=='hw'||Math.floor((+r.hw||0)/1e5)===kstWeek()));ON.rkTs[k]=Date.now();ON.err='';}catch(e){if(QUOTA(e))ON.qLd=Date.now()+QUOTA_WAIT;ON.err=errTxt('랭킹 오류: ',e);}finally{ON.rkBusy[k]=0;}onRefresh();}
+  try{const q=await tmo(ON.db.collection('ranks').orderBy(f,'desc').limit(30).get());ON.ranks[k]=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.ss===SEASON&&(k!=='hw'||Math.floor((+r.hw||0)/1e5)===kstWeek()));if(k==='power')ON.ranks[k].sort((a,b)=>rkPw(b)-rkPw(a));ON.rkTs[k]=Date.now();ON.err='';}catch(e){if(QUOTA(e))ON.qLd=Date.now()+QUOTA_WAIT;ON.err=errTxt('랭킹 오류: ',e);}finally{ON.rkBusy[k]=0;}onRefresh();}
 async function loadMarket(force){if(!ON.user||ON.mkBusy)return;if(!force&&ON.qLd>Date.now()){ON.err=QUOTA_MSG;onRefresh();return;}if(!force&&ON.market&&Date.now()-ON.mkAt<LD_TTL){onRefresh();return;}if(force)ON.qLd=0;ON.mkBusy=true;
   try{const q=await tmo(ON.db.collection('market').where('status','==','open').limit(100).get());ON.market=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.ss===SEASON).sort((a,b)=>(b.ts||0)-(a.ts||0));ON.mkAt=Date.now();ON.err='';}catch(e){if(QUOTA(e))ON.qLd=Date.now()+QUOTA_WAIT;ON.err=errTxt('거래소 오류: ',e);}finally{ON.mkBusy=false;}onRefresh();}
 async function loadMine(force){if(!ON.user||ON.mnBusy)return;if(!force&&ON.qLd>Date.now()){ON.err=QUOTA_MSG;onRefresh();return;}if(!force&&Array.isArray(ON.mine)&&Date.now()-ON.mnAt<LD_TTL){onRefresh();return;}if(force)ON.qLd=0;ON.mnBusy=true;
@@ -6184,7 +6193,7 @@ function tabOnline(){
   if(ON.sub==='rank'){const L=ON.ranks[ON.rk];
     h+=`<div class="card"><div class="row" style="padding-top:0"><b>🏆 랭킹</b><button class="btn sm" data-act="onrk" data-k="${ON.rk}">새로고침</button></div>${segB([['lv','레벨'],['floor','최고층'],['hw','주간 헬'],['power','전투력'],['arena','대전']],ON.rk,'onrk')}<div style="height:6px"></div>`;
     if(ON.rk==='hw')h+=`<div class="sub">이번 주(월요일 0시 초기화) 헬에서 가장 깊이 내려간 층 순위예요.</div>`;if(!L)h+=`<div class="sub">불러오는 중…</div>`;else if(!L.length)h+=`<div class="sub">아직 기록이 없어요.</div>`;
-    else L.forEach((r,i)=>{const me=r.id===ON.user.uid,pc=pgCol(pgTierOf(+r.pg|0)),val=ON.rk==='lv'?`Lv.${r.lv}${r.rb?` · 환생 ${r.rb}`:''}${r.pg?` · ✦초월 ${r.pg|0}`:''}`:ON.rk==='floor'?gpTxt(r.floor|0):ON.rk==='hw'?`🔥 헬 ${(+r.hw||0)%1e5}층`:ON.rk==='arena'?`${r.ap??1000}점 · ${r.aw||0}승 ${r.al||0}패`:`전투력 ${fmt(r.power)}`;
+    else L.forEach((r,i)=>{const me=r.id===ON.user.uid,pc=pgCol(pgTierOf(+r.pg|0)),val=ON.rk==='lv'?`Lv.${r.lv}${r.rb?` · 환생 ${r.rb}`:''}${r.pg?` · ✦초월 ${r.pg|0}`:''}`:ON.rk==='floor'?gpTxt(r.floor|0):ON.rk==='hw'?`🔥 헬 ${(+r.hw||0)%1e5}층`:ON.rk==='arena'?`${r.ap??1000}점 · ${r.aw||0}승 ${r.al||0}패`:`전투력 ${fmtPow(rkPw(r))}`;
       h+=`<div class="row" style="${me?'background:#2a2140;border-radius:8px;padding:6px 8px':''}"><span><b style="display:inline-block;width:28px;color:${i<3?['#ffd447','#d6d6e6','#e0a070'][i]:'var(--sub)'}">${i+1}</b>${(CLS[r.cls]||CLS.scy).ic} <span${pc?` style="color:${pc};font-weight:700"`:''}>${esc(r.name)}</span>${me?' <span class="sub">(나)</span>':''}</span><span>${val}</span></div>`;});
     h+=`</div>`;}
   else if(ON.sub==='market'){const L=(ON.market||[]).filter(x=>x.kind===ON.mk);
@@ -6252,7 +6261,7 @@ function arSnap(){calc();const p=S.pets.find(x=>x.id===S.activePet);let pt=null;
 function arClean(o){if(!o||typeof o!=='object')return null;const n=num,lk=o.look&&typeof o.look==='object'?o.look:{},st=costNorm(Math.round(n(lk.style,0,1e6,0))),R=v=>Math.round(v);
   const f={lv:R(n(o.lv,1,MAXLV,1)),rb:R(n(o.rb,0,100,0)),cls:Object.prototype.hasOwnProperty.call(CLS,o.cls)?o.cls:'scy',rs:o.rs?1:0,re:RAID_EL.includes(o.re)?o.re:'',
     look:{hair:R(n(lk.hair,0,LOOK.hair.length-1,0)),eye:R(n(lk.eye,0,LOOK.eye.length-1,0)),face:R(n(lk.face,0,2,2)),style:st,sex:R(n(lk.sex,0,1,0)),hs:R(n(lk.hs,0,4,0)),outfit:R(n(lk.outfit,0,Math.max(0,outfitCount(st)-1),0)),aura:typeof auraNorm==='function'?auraNorm(lk.aura):'',wp:R(n(lk.wp,0,3,0))},
-    hp:R(n(o.hp,1,1e7,100)),mn:R(n(o.mn,1,1e6,5)),mx:1,cr:n(o.cr,0,75,5),cd:n(o.cd,100,1000,150),as:n(o.as,.3,4,1.6),df:R(n(o.df,0,1e6,0)),dg:n(o.dg,0,40,0),ll:n(o.ll,0,20,0),pw:R(n(o.pw,0,1e9,0)),pet:null};
+    hp:R(n(o.hp,1,1e7,100)),mn:R(n(o.mn,1,1e6,5)),mx:1,cr:n(o.cr,0,75,5),cd:n(o.cd,100,1000,150),as:n(o.as,.3,4,1.6),df:R(n(o.df,0,1e6,0)),dg:n(o.dg,0,40,0),ll:n(o.ll,0,20,0),pw:R(n(o.pw,0,1e18,0)),pet:null};
   f.mx=Math.max(f.mn,R(n(o.mx,1,1e6,f.mn)));
   const p=o.pet;if(p&&typeof p==='object'&&Object.prototype.hasOwnProperty.call(SPEC,p.sp))f.pet={sp:p.sp,n:txt(p.n,12)||SPEC[p.sp].n,rb:clamp(p.rb|0,0,3),lv:R(n(p.lv,1,MAXLV,1)),atk:R(n(p.atk,0,1e8,0)),def:R(n(p.def,0,1e6,0)),hp:R(n(p.hp,0,1e8,0)),agi:R(n(p.agi,0,1e5,0))};
   f.gr=R(n(o.gr,-1,5,-1));f.gi=R(n(o.gi,0,4000,0)); /* [PR #26] 등급·평균 ilvl (옛 스냅샷은 -1/0 → 기존 AR_CF) */
@@ -6490,9 +6499,9 @@ function tabArena(){const a=arFix(),on=!!(ON.user&&ON.db),me=on?ON.user.uid:'',r
     if(!AR.list)h+=AR.err?'':`<div class="sub">불러오는 중…</div>`;
     else{const L=AR.list.filter(r=>r.id!==me).sort((x,y)=>Math.abs(x.ap-a.ap)-Math.abs(y.ap-a.ap)).slice(0,10);
       if(!L.length)h+=`<div class="sub" style="margin-top:4px">아직 대전 기록을 올린 친구가 없어요. 친구를 초대해 보세요!</div><div class="clrow"><claude-share></claude-share></div>`;
-      for(const r of L){const pt=r.f.pet;h+=`<div class="row arop" style="border-top:1px dashed #2e2539"><div><b>${(CLS[r.f.cls]||CLS.scy).ic} ${esc(r.name)}</b><div class="sub">Lv.${r.f.lv}${r.f.rb?` · 환생 ${r.f.rb}`:''} · ${r.ap}점 · 전투력 ${fmt(r.f.pw)}${pt?` · ${SPEC[pt.sp].i} ${STAGE[pt.rb|0]}`:''}${arVs(a,r.id)?` · <span style="color:${arVs(a,r.id)>=MD_OP_MAX?'#ffb070':'#9fe0ff'}">오늘 ${arVs(a,r.id)}번${arVs(a,r.id)>=MD_OP_MAX?' (점수 끝)':''}</span>`:''}</div>${r.f.hb?`<div class="sub" style="color:#b9a6e0">🧠 ${hbTag(r.f.hb,r.f.cls)||'두루두루 싸움'}</div>`:''}</div><div style="display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm gold" data-act="armfight" data-id="${esc(r.id)}" ${ready&&a.n<AR_TIX?'':'disabled'}>⚔️ 직접 결투</button><button class="btn sm" data-act="arfight" data-id="${esc(r.id)}" ${ready&&a.n<AR_TIX?'':'disabled'}>🤖 자동 재생</button></div></div>`;}}}
+      for(const r of L){const pt=r.f.pet;h+=`<div class="row arop" style="border-top:1px dashed #2e2539"><div><b>${(CLS[r.f.cls]||CLS.scy).ic} ${esc(r.name)}</b><div class="sub">Lv.${r.f.lv}${r.f.rb?` · 환생 ${r.f.rb}`:''} · ${r.ap}점 · 전투력 ${fmtPow(r.f.pw)}${pt?` · ${SPEC[pt.sp].i} ${STAGE[pt.rb|0]}`:''}${arVs(a,r.id)?` · <span style="color:${arVs(a,r.id)>=MD_OP_MAX?'#ffb070':'#9fe0ff'}">오늘 ${arVs(a,r.id)}번${arVs(a,r.id)>=MD_OP_MAX?' (점수 끝)':''}</span>`:''}</div>${r.f.hb?`<div class="sub" style="color:#b9a6e0">🧠 ${hbTag(r.f.hb,r.f.cls)||'두루두루 싸움'}</div>`:''}</div><div style="display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:flex-end"><button class="btn sm gold" data-act="armfight" data-id="${esc(r.id)}" ${ready&&a.n<AR_TIX?'':'disabled'}>⚔️ 직접 결투</button><button class="btn sm" data-act="arfight" data-id="${esc(r.id)}" ${ready&&a.n<AR_TIX?'':'disabled'}>🤖 자동 재생</button></div></div>`;}}}
   h+=`</div><div class="card"><b>연습 상대</b><div class="sub">점수·보상 없이 언제든 연습할 수 있어요. 내 능력치를 기준으로 매일 바뀌어요.</div>`;
-  h+='';arBots().forEach((b,i)=>{h+=`<div class="row arop" style="border-top:1px dashed #2e2539"><div><b>${(CLS[b.f.cls]||CLS.scy).ic} ${b.name}</b><div class="sub">전투력 ${fmt(b.f.pw)} · ${['쉬움','보통','어려움'][i]}</div><div class="sub" style="color:#b9a6e0">${hbTag(b.f.hb,b.f.cls)}</div></div><div style="display:flex;gap:6px;flex:none"><button class="btn sm gold" data-act="armprac" data-n="${i}">⚔️ 직접 결투</button><button class="btn sm" data-act="arprac" data-n="${i}">🤖 자동 재생</button></div></div>`;});
+  h+='';arBots().forEach((b,i)=>{h+=`<div class="row arop" style="border-top:1px dashed #2e2539"><div><b>${(CLS[b.f.cls]||CLS.scy).ic} ${b.name}</b><div class="sub">전투력 ${fmtPow(b.f.pw)} · ${['쉬움','보통','어려움'][i]}</div><div class="sub" style="color:#b9a6e0">${hbTag(b.f.hb,b.f.cls)}</div></div><div style="display:flex;gap:6px;flex:none"><button class="btn sm gold" data-act="armprac" data-n="${i}">⚔️ 직접 결투</button><button class="btn sm" data-act="arprac" data-n="${i}">🤖 자동 재생</button></div></div>`;});
   h+=`</div>`;
   if(on&&AR.list&&AR.list.length){h+=`<div class="card"><b>🏆 대전 랭킹</b>`;AR.list.slice(0,20).forEach((r,i)=>{const m=r.id===me;h+=`<div class="row" style="${m?'background:#2a2140;border-radius:8px;padding:6px 8px':''}"><span><b style="display:inline-block;width:28px;color:${i<3?['#ffd447','#d6d6e6','#e0a070'][i]:'var(--sub)'}">${i+1}</b>${(CLS[r.f.cls]||CLS.scy).ic} ${esc(r.name)}${m?' <span class="sub">(나)</span>':''}</span><span>${m?a.ap:r.ap}점 <span class="sub">${m?a.w:r.aw}승 ${m?a.l:r.al}패</span></span></div>`;});h+=`</div>`;}
   const rec=a.rec.map(x=>({t:x.t,h:`⚔️ ${esc(x.on)}에게 도전 · ${x.w?'<span class="g">승리</span>':'<span class="r">패배</span>'} <span class="sub">${x.d>=0?'+':''}${x.d}점</span>`})).concat((AR.def||[]).map(x=>({t:x.t,h:`🛡️ ${esc(x.by)}님의 도전 · ${x.ok?'<span class="g">방어 성공</span>':'<span class="r">방어 실패</span>'}`}))).sort((x,y)=>y.t-x.t).slice(0,12);
@@ -6569,6 +6578,8 @@ const MD_GAP=38,MD_DOWN=1.05,MD_DOWN_IMM=6.5,MD_POISE=.27; /* 넘어짐: 길이 
 const MD_CM={scy:.896,dua:1.05,ice:1.105,thu:.962};
 /* 실제 장비로 직업끼리 싸우게 해 본 레벨·장비 구간별 보정 */
 const MD_CMT={lo:{scy:.945,dua:.987,ice:1.199,thu:.894},mid:{scy:1.032,dua:1.015,ice:1.187,thu:.805},hi:{scy:.883,dua:1.014,ice:1.222,thu:.914},r99:{scy:.818,dua:1.064,ice:1.185,thu:.970},end:{scy:.902,dua:1.083,ice:1.079,thu:.949},raid:{scy:.866,dua:1.040,ice:1.129,thu:.983}};
+/* [2026.12.29-13] 사람이 조종하면 거리를 벌리기 쉬운 직업이 유리해서 따로 맞춘 보정: MD_HA 상대가 AI · MD_HM 친구와 실제 능력치 · MD_CF 친구와 공평 모드 */
+const MD_HA={scy:1.22,dua:0.91,ice:0.82,thu:1.08},MD_HM={scy:1.19,dua:1.03,ice:0.86,thu:0.94},MD_CF={scy:1.06,dua:1.08,ice:0.95,thu:0.92};
 const mdCm=f=>{const L=f.lv|0,g=f.gr==null?-1:f.gr|0;return((g>=3?MD_CMT.raid:L<43?MD_CMT.lo:L<73?MD_CMT.mid:L<99?MD_CMT.hi:(+f.gi||0)<280?MD_CMT.r99:MD_CMT.end)[f.cls]||1);}; /* 네 직업을 서로 싸우게 해 본 결과로 맞춘 결투 피해 보정 */
 const MD_PET={cd:7,wind:.7,spd:215,mult:.55,len:300};
 const MD_TIPS=['붉은 표시가 보이면 회피하거나 방어해요','맞기 직전에 방어하면 「패링」! 상대가 잠깐 굳어요','공격을 잠깐 쉬면 기력이 빨리 차요','기력이 바닥나면 방어가 깨져요','공격 버튼은 누르고 있으면 계속 공격해요'];
@@ -6579,7 +6590,7 @@ const MD_SK={
        {n:'암영 돌진',ic:'⚔️',shape:'line',wind:.5,cd:8,stam:38,mult:2.1,len:150,w:30,rush:1}],
   dua:[{n:'화살비',ic:'🏹',shape:'circle',wind:.65,cd:6,stam:28,mult:.65,r:58,hits:3,gap:.16},
        {n:'관통 사격',ic:'🎯',shape:'line',wind:.45,cd:5,stam:28,mult:1.7,len:240,w:18}],
-  ice:[{n:'서리 장판',ic:'❄️',shape:'circle',wind:.6,cd:6,stam:26,mult:1.6,r:66,slow:2},
+  ice:[{n:'서리 장판',ic:'❄️',shape:'circle',wind:.6,cd:6,stam:26,mult:1.6,r:66,slow:1.5},
        {n:'연쇄 번개',ic:'⚡',shape:'circle',wind:.48,cd:8,stam:34,mult:2.0,r:48,stun:.35}],
   thu:[{n:'사슬 연참',ic:'⛓️',shape:'fan',wind:.5,cd:6,stam:28,mult:.8,range:80,arc:120,hits:3,gap:.14},
        {n:'명계 사슬',ic:'💀',shape:'circle',wind:.7,cd:9,stam:38,mult:2.0,r:46,stun:.5}]
@@ -6606,7 +6617,7 @@ function mdNewFight(me,op,ranked,botIdx,seed,fair){
   if(fair){const q=f=>Object.assign({},f,{hp:2000,as:2.4,dg:12,df:9e4,ll:0,rb:0,cr:40,cd:250,hb:null,pet:fA.pet&&fB.pet?f.pet:null});const a=q(fA),b=q(fB);fA=a;fB=b;dpsA=dpsB=400;} /* 공평 모드: 체력·공격력·능력치를 똑같이, 직업과 외형만 그대로 */
   const tA=fB.hp/dpsA,tB=fA.hp/dpsB,HM=Math.max(1.5,Math.min(5000,MD_TTK/Math.min(tA,tB))); /* 고레벨에서도 한 판 길이가 같게 */
   const mk=(f,side,ap)=>({f,name:side?op.name:me.name,ap:ap||0,side,x:side?MD_RX*.42:-MD_RX*.42,y:side?22:-22,dirX:side?-1:1,
-    hp:Math.max(1,Math.round(f.hp*HM)),mhp:Math.max(1,Math.round(f.hp*HM)),dps:(side?dpsB:dpsA)*(fair?MD_CM[f.cls]||1:mdCm(f)),stam:MD_STAM,rest:9,offT:9,gLock:0,down:0,downImm:0,poise:0,st:mdStats(f),stag:0,pa:null,ps:null,tr:null,stunImm:0,kbT:0,kbx:0,kby:0,noParry:false,hpv:1,q:'',qt:0,
+    hp:Math.max(1,Math.round(f.hp*HM)),mhp:Math.max(1,Math.round(f.hp*HM)),dps:(side?dpsB:dpsA)*(fair?MD_CF[f.cls]||1:mdCm(f)*(op.rt?MD_HM[f.cls]||1:side?1:MD_HA[f.cls]||1)),stam:MD_STAM,rest:9,offT:9,gLock:0,down:0,downImm:0,poise:0,st:mdStats(f),stag:0,pa:null,ps:null,tr:null,stunImm:0,kbT:0,kbx:0,kby:0,noParry:false,hpv:1,q:'',qt:0,
     pet:f.pet?{x:side?MD_RX*.62:-MD_RX*.62,y:side?-8:-52,cd:4+(side?1.2:0),w:0,pl:0,dir:side?-1:1}:null,
     cd:{atk:0,dodge:0,s1:1.5,s2:3.5},guard:false,guardAge:0,inv:0,dashT:0,dvx:0,dvy:0,stun:0,slowT:0,tele:null,walk:0,moving:false,
     in:{mx:0,my:0,guard:false,atk:false,dodge:false,s1:false,s2:false},anim:{sw:0,side:1,lg:0,hurt:0,pl:0,fl:0,inv:0},fx:0,fy:0,dist:0,ghostAcc:0});
@@ -7355,12 +7366,12 @@ function abLoad(){if(AB_ST)return AB_ST;let o={d:'',used:0,best:0,clears:0,runs:
   if(o.d!==abDay()){o.d=abDay();o.used=0;}AB_ST=o;return AB_ST;}
 function abSave(){try{const s=abLoad();localStorage.setItem(AB_KEY,JSON.stringify({d:s.d,used:s.used|0,best:s.best|0,clears:s.clears|0,runs:s.runs|0}));}catch(e){}}
 function abLeft(){const s=abLoad();return Math.max(0,AB_LIMIT-(s.used|0));}
-const AB_TAG={thunder:{n:'번개',ic:'⚡',c:'#ffe066',d:'5타마다 낙뢰'},frost:{n:'서리',ic:'❄️',c:'#8fdcff',d:'4타마다 빙결 폭발'},blood:{n:'혈월',ic:'🩸',c:'#ff7a8a',d:'처치 시 체력 15% 흡수'}};
+const AB_TAG={thunder:{n:'번개',ic:'⚡',c:'#ffe066',d:'5타마다 낙뢰'},frost:{n:'서리',ic:'❄️',c:'#8fdcff',d:'4타마다 빙결 폭발'},blood:{n:'혈월',ic:'🩸',c:'#ff7a8a',d:'처치 시 체력 10% 흡수'}};
 const AB_CARDS=[
   {id:'b_chain',k:'b',ic:'⚡',n:'연쇄 번개',tag:'thunder',d:'치명타가 터지면 번개가 튀어 다른 적에게 공격력 120% 추가 피해'},
   {id:'b_rage',k:'b',ic:'🔥',n:'광폭화',tag:'',d:'체력이 50% 이하일 때 공격 속도 +60%'},
   {id:'b_cd',k:'b',ic:'⏱️',n:'뇌전 가속',tag:'thunder',d:'심연 스킬 쿨타임 −30%'},
-  {id:'b_leech',k:'b',ic:'🩸',n:'핏빛 갈증',tag:'blood',d:'흡혈 +15% (가한 피해의 일부를 회복)'},
+  {id:'b_leech',k:'b',ic:'🩸',n:'핏빛 갈증',tag:'blood',d:'흡혈 +15% (한 번에 최대 체력 3%까지 회복)'},
   {id:'b_spike',k:'b',ic:'❄️',n:'얼음 가시',tag:'frost',d:'타격할 때마다 얼음 가시로 공격력 35% 추가 피해'},
   {id:'b_boss',k:'b',ic:'👑',n:'심연 사냥꾼',tag:'',d:'보스에게 주는 피해 +35%'},
   {id:'b_shield',k:'b',ic:'🛡️',n:'서리 장막',tag:'frost',d:'웨이브를 시작할 때마다 최대 체력 25% 보호막'},
@@ -7483,7 +7494,7 @@ function abNextWave(){if(!AB)return;
   AB.phase='fight';abRenderWave();
 }
 function abDeal(e,dmg,o){if(!AB||!e||e.hp<=0)return 0;dmg=Math.max(1,Math.round(dmg));const real=Math.min(e.hp,dmg);e.hp-=dmg;if(e.hp<0)e.hp=0;AB.dmgDone+=real;abFloatRaw((o&&o.crit?'✦ ':'')+fmt(dmg),(o&&o.crit)?'crit':(o&&o.tag)||'');if(e.hp<=0)abKill(e);return real;}
-function abKill(e){if(!AB)return;AB.kills++;if(abSyn('blood')&&AB.hp>0){const h=abHeal(AB.maxHp*.15,true);if(h>0)abFloatRaw('🩸 +'+fmt(h),'heal');}}
+function abKill(e){if(!AB)return;AB.kills++;if(abSyn('blood')&&AB.hp>0){const h=abHeal(AB.maxHp*.1,true);if(h>0)abFloatRaw('🩸 +'+fmt(h),'heal');}}
 function abHeal(v,leech){if(!AB||AB.hp<=0||v<=0)return 0;const f=AB.fx;if(f.noHeal&&!leech)return 0;const h=Math.round(v*f.healMult),real=Math.max(0,Math.min(h,AB.maxHp-AB.hp));if(real>0){AB.hp+=real;AB.healed+=real;}return real;}
 function abAoE(mult,tag,label,freeze){if(!AB)return;const s=AB.snap,f=AB.fx;abFloatRaw(label||'',tag||'aoe');for(const e of AB.ens){if(e.hp<=0)continue;let d=rand(s.minD,s.maxD+1)*mult*f.dmgMult;if(e.boss||e.mini)d*=1+f.bossDmg;abDeal(e,d,{tag});if(freeze)e.frz=Math.max(e.frz||0,freeze);}abCheckClear();}
 function abSkill(){if(!AB||AB.phase!=='fight')return;const s=AB.snap,f=AB.fx;abAoE(2.2*f.skillDmgMult,'skill','🌑 심연 일격!');}
@@ -7494,7 +7505,7 @@ function abHit(extra){if(!AB||AB.phase!=='fight')return;const f=AB.fx,s=AB.snap;
   const crit=Math.random()*100<(s.crit+f.critAdd);if(crit)dmg*=Math.max(1,(s.critDmg+f.critDmgAdd)/100);
   if(extra)dmg*=.6;
   const dealt=abDeal(t,dmg,{crit});
-  if(f.lifesteal>0&&dealt>0)abHeal(dealt*f.lifesteal,true);
+  if(f.lifesteal>0&&dealt>0)abHeal(Math.min(dealt*f.lifesteal,AB.maxHp*0.03*(f.lifesteal/.15)),true);
   if(f.frostSpike>0&&t.hp>0)abDeal(t,rand(s.minD,s.maxD+1)*f.frostSpike,{tag:'frost'});
   if(crit&&f.chainOnCrit>0){const others=AB.ens.filter(e=>e.hp>0&&e!==t);const ct=others.length?pick(others):(t.hp>0?t:null);if(ct)abDeal(ct,rand(s.minD,s.maxD+1)*f.chainOnCrit*(others.length?1:.5),{tag:'thunder'});}
   if(!extra&&f.doubleHit>0&&Math.random()<f.doubleHit&&AB.phase==='fight')abHit(true);
@@ -7505,9 +7516,9 @@ function abHit(extra){if(!AB||AB.phase!=='fight')return;const f=AB.fx,s=AB.snap;
   abCheckClear();
 }
 function abEnemyHit(e){if(!AB||AB.phase!=='fight'||e.hp<=0)return;const f=AB.fx,s=AB.snap;
-  if(Math.random()*100<Math.min(60,s.dodge+f.dodgeAdd)){abFloatRaw('회피','dodge');return;}
-  let raw=AB.maxHp*(.017+AB.wave*.0024)*(e.boss?1.6:e.mini?1.25:1)*f.dmgTakenMult;
-  const mit=s.def/(s.def+80+s.lv*12);
+  if(Math.random()*100<Math.min(35,Math.min(20,s.dodge)+f.dodgeAdd)){abFloatRaw('회피','dodge');return;}
+  let raw=AB.maxHp*(0.03+AB.wave*0.0062)*(e.boss?1.7:e.mini?1.3:1)*f.dmgTakenMult;
+  const mit=clamp(s.def/(s.def+80+s.lv*12),.28,0.45); /* [2026.12.29-13] 방어력이 아주 높아도 심연에서는 절반 가까이까지만 막아요 */
   let dmg=Math.max(1,Math.round(raw*(1-mit)));
   if(AB.sh>0){const a=Math.min(AB.sh,dmg);AB.sh-=a;dmg-=a;}
   if(dmg>0){AB.hp-=dmg;AB.taken+=dmg;abFloatRaw('-'+fmt(dmg),'hit');}
@@ -7705,7 +7716,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.29-12';let UPD=null;
+const BUILD='2026.12.29-13';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
