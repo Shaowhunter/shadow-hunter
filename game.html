@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.29-3' -->
+<!-- const BUILD='2026.12.29-4' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -5229,6 +5229,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.29-4',d:'2026.12.29',t:'☁️ 클라우드 자동 저장 안정화 · 서버 사용량 절감',s:'자동 사냥 중 클라우드 자동 저장이 너무 자주 일어나지 않도록 간격을 조정했어요. 저장할 내용이 그대로면 순위표도 다시 쓰지 않아 서버 사용량이 크게 줄어요.',L:[['☁️ 더 차분해진 자동 저장',['자동 사냥 중 클라우드 자동 저장이 1분에 한 번씩 차분하게 이뤄져요. 「지금 저장」을 누르거나 게임을 닫거나 다른 앱으로 넘어갈 때의 저장은 예전처럼 바로 돼요.']],['🏆 순위표는 바뀔 때만',['레벨 · 층수 · 전투력 · 대전 기록처럼 순위표에 보이는 내용이 그대로면 순위표를 다시 쓰지 않아요.']],['🛡️ 서버 사용량이 가득 찼을 때',['같은 시간에 많은 사람이 몰려 서버 무료 사용량이 잠시 가득 차면, 10분쯤 기다렸다가 다시 저장을 시도해요. 기다리는 동안에도 게임 기록은 이 기기에 안전하게 저장돼요.']]]},
   {v:'2026.12.29-3',d:'2026.12.29',t:'🎧 소리·배경음 안정화 · 저장 지연 완화',s:'휴대폰이 무음 모드일 때도 게임 소리가 들리도록 고치고, 다른 앱을 다녀오거나 화면을 잠갔다 열어도 소리와 배경음이 다시 이어지게 했어요. 연결이 느릴 때도 저장을 조금 더 여유 있게 기다려요.',L:[['📱 무음 모드에서도 들리는 소리',['아이폰이 무음 모드여도 게임 소리와 배경음이 나오도록 바꿨어요.','소리 설정의 「🔔 소리 테스트」 버튼으로 바로 확인할 수 있어요.']],['🔄 다른 앱에 다녀와도 이어지는 소리',['화면을 잠갔다 열거나 다른 앱을 다녀오면 화면을 한 번 누르는 것으로 소리와 배경음이 다시 이어져요.']],['🎵 폰 스피커에서 더 잘 들리는 배경음',['배경음이 낮게 묻히지 않도록 조금 더 또렷하게 조정했어요. 볼륨 슬라이더로 크기를 그대로 맞출 수 있어요.']],['☁️ 저장이 느릴 때 안내',['연결이 느려 저장이 늦어지면 조금 더 오래 기다린 뒤, 와이파이로 바꿔 다시 눌러 달라는 안내를 보여 줘요.']]]},
   {v:'2026.12.29-2',d:'2026.12.29',t:'🛠️ 레벨업 속도 조정 · 튕김 수정',s:'레벨업이 조금 더 길어지도록 성장 속도를 조정하고, 환생을 여러 번 한 캐릭터의 레벨업이 지나치게 느려지던 부분을 완화했어요. 심연 닫기 버튼과 새 버전 안내 때 튕기던 문제도 고쳤어요.',L:[['⚖️ 레벨업 속도 조정',['1레벨에서 99레벨까지 약 2.8시간 정도 걸리도록 성장 곡선을 다시 맞췄어요. 여러 번 환생한 캐릭터가 오히려 더 느려지던 불편도 줄어 0환생과 비슷한 속도가 돼요.','이미 키운 캐릭터의 레벨과 경험치는 그대로이고, 드래곤 레벨업도 같은 비율로 함께 조정돼요.']],['🛠️ 튕김 · 멈춤 수정',['심연에서 ✕를 눌러도 닫히지 않던 문제를 고쳤어요.','새 버전이 나온 뒤 앱으로 돌아오면 하던 사냥이 타이틀로 튕기던 문제를 고쳤어요. 이제 사냥 중에는 새 버전 안내가 화면에 뜨고, 타이틀에서만 새 버전으로 바뀌어요.','캐릭터 미리보기가 계속 돌거나 화면이 멈추던 문제도 다듬었어요.']]]},
   {v:'2026.12.29-1',d:'2026.12.29',t:'⚔️ 네 직업 새 스킬 12종',s:'암흑기사 · 그림자궁수 · 심연술사 · 사슬사신 모두 새 스킬 3종씩이 늘어 스킬이 10종이 됐어요. 교체 액티브 · 각성 패시브 · 궁극기가 추가됐어요.',L:[['🔁 2번 버튼 교체 스킬',['Lv.15부터 2번 자리에 새 스킬을 장착해 원래 스킬 대신 쓸 수 있어요. 스킬 화면에서 「장착」/「사용 중」 버튼으로 바로 바꿔요.','그림자 회전참 · 월영 화살비 · 영혼 블랙홀 · 사슬 회전낫이 추가됐어요.']],['🌑 Lv.18 각성 패시브',['어둠의 군세 · 달빛 매의 눈 · 공허의 공명 · 행운의 징벌이 추가돼 전투를 한층 더 강하게 만들어요.','새 스킬 3종은 스킬 포인트를 쓰지 않고 캐릭터 레벨이 오르면 저절로 강해져요.']],['👑 Lv.20 궁극기',['흑영 강림 · 은월 천격 · 심연의 붕괴 · 명계 처형식이 추가됐어요. 전투 화면에 5번째 궁극기 버튼이 생기고, 자동 사냥도 궁극기를 스스로 써요.','궁극기는 재사용 시간이 길고, 대전에서는 위력과 기절 시간이 안전하게 조정돼요.']]]},
@@ -5345,7 +5346,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=41;
+const PATCH_V=42;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5811,7 +5812,7 @@ function frame(now){let keep=1;try{const raw=(now-last)/1000,dt=Math.min(.05,raw
 /* ---------- 온라인 (Firebase: 구글 로그인 · 클라우드 저장 · 랭킹 · 거래소) ---------- */
 // Firebase 웹 앱 설정을 아래에 넣으면 온라인 기능이 켜져요. null 이면 지금처럼 오프라인으로만 동작해요.
 const FB_CONFIG={apiKey:"AIzaSyBj6TxXCggxFKa9mjox1HvKC_pjhgA6zM0",authDomain:"shadowhunter-c6529.firebaseapp.com",projectId:"shadowhunter-c6529",storageBucket:"shadowhunter-c6529.firebasestorage.app",messagingSenderId:"652350460569",appId:"1:652350460569:web:bc87d30b2282b727ed1e08"};
-const ON={st:'off',kind:'',ro:false,why:'',us:null,user:null,name:'',db:null,auth:null,err:'',sub:'rank',rk:'lv',mk:'item',ranks:{},market:null,mine:null,busy:false,loaded:false,cloud:null,upAt:0,upSv:0,tk:0,upBusy:false,dTim:0,failAt:0,needFlush:0};
+const ON={st:'off',kind:'',ro:false,why:'',us:null,user:null,name:'',db:null,auth:null,err:'',sub:'rank',rk:'lv',mk:'item',ranks:{},market:null,mine:null,busy:false,loaded:false,cloud:null,upAt:0,upSv:0,tk:0,upBusy:false,dTim:0,failAt:0,needFlush:0,rkKey:'',rkAt:0,failWait:0};
 const MK_FEE=.05,MK_MAX=5,FBV='10.12.5';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inApp=()=>/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|BAND|Discord|Telegram|Slack|DaumApps|WhatsApp/i.test(navigator.userAgent); /* [PR #45] 밴드·디스코드·텔레그램·슬랙·다음·왓츠앱 추가 */
@@ -5837,7 +5838,7 @@ function ensureFB(){if(FBP)return FBP;if(!FB_CONFIG)return Promise.resolve(false
     try{if(!window.firebase)for(const f of['app','auth','firestore'])await loadJS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${f}-compat.js`);
       if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);ON.auth=firebase.auth();ON.db=firebase.firestore();ON.st='ready';
       try{await ON.auth.getRedirectResult();}catch(e){}
-      ON.auth.onAuthStateChanged(u=>{ON.user=u;if(u){try{localStorage.setItem(FB_HINT,'1');}catch(e){}onLogin(u);}else{ON.loaded=false;ON.cloud=null;ON.name='';onRefresh();}});
+      ON.auth.onAuthStateChanged(u=>{ON.user=u;if(u){try{localStorage.setItem(FB_HINT,'1');}catch(e){}onLogin(u);}else{ON.loaded=false;ON.cloud=null;ON.name='';ON.rkKey='';ON.rkAt=0;ON.failWait=0;ON.failAt=0;onRefresh();}});
       onRefresh();return true;}
     catch(e){ON.st='error';ON.err=e.message||String(e);FBP=null;onRefresh();return false;}})();
   return FBP;}
@@ -5915,8 +5916,8 @@ async function emSignUp(){const em=emVal('emIn').trim(),pw=emVal('pwIn'),pw2=emV
   try{await ON.auth.createUserWithEmailAndPassword(em,pw);emDone();toast('가입했어요! 이제 이 이메일로 어디서든 이어서 할 수 있어요','#7dffb0',true);}catch(e){emErr(authMsg(e));}finally{ON.abusy=false;}}
 async function emReset(){const em=emVal('emIn').trim();if(!em)return emErr('위 칸에 가입한 이메일을 먼저 입력해 주세요');
   try{await ON.auth.sendPasswordResetEmail(em);emErr('');toast('비밀번호를 바꾸는 메일을 보냈어요 · 안 보이면 스팸함도 확인해 주세요','#7dffb0',true);}catch(e){emErr(authMsg(e));}}
-async function onSignOut(){if(ON.kind!=='fb')return;try{localStorage.removeItem(FB_HINT);}catch(e){}ADM.ok=false;ADM.list=null;chatClose();CH.msgs=[];miniChat();await onUpload(true);sessStop();ON.loaded=false;await ON.auth.signOut();toast('로그아웃했어요 · 이 기기에는 기록이 그대로 남아요','#c9a6ff');}
-async function onLogin(u){const db=ON.db;
+async function onSignOut(){if(ON.kind!=='fb')return;try{localStorage.removeItem(FB_HINT);}catch(e){}ADM.ok=false;ADM.list=null;chatClose();CH.msgs=[];miniChat();await onUpload(true);sessStop();ON.rkKey='';ON.rkAt=0;ON.failWait=0;ON.failAt=0;ON.loaded=false;await ON.auth.signOut();toast('로그아웃했어요 · 이 기기에는 기록이 그대로 남아요','#c9a6ff');}
+async function onLogin(u){const db=ON.db;ON.rkKey='';ON.rkAt=0;ON.failWait=0;ON.failAt=0; /* [PR #49] 계정이 바뀌면 랭킹 비교 키·백오프 초기화 */
   try{const us=await tmo(db.collection('users').doc(u.uid).get());ON.name=us.exists?txt(us.data().name,12):'';
     const real=String(u.displayName||'').replace(/[<>]/g,'').slice(0,10);if(ON.name&&real&&ON.name===real)ON.name='';
     if(!ON.name){ON.name=defName(u.uid);
@@ -5949,9 +5950,9 @@ function restoreBak(){const bk=BAK_PEND||readLocalBak();BAK_PEND=null;if(!bk)ret
   else{ACC=a;astashMerge(ACC.astash);ACC.astash=astashLoad();persistAcct(false);const s=ACC.slots[ACC.cur]||ACC.slots.find(Boolean);if(s){ACC.cur=ACC.slots.indexOf(s);startGame(s);if(ON.user){sessStart();onUpload(true);mkClaim(true);}}else toTitle();}
   toast('로그인 전 기기 기록을 되살렸어요','#7dffb0',true);}
 
-/* ---------- 클라우드 수시 자동 저장: 변경 후 8초 디바운스 · 30초 주기 확인 · 백그라운드/종료 시 즉시 저장 ---------- */
-const CLOUD_AUTO_MS=8000,CLOUD_PERIOD_MS=30000;
-function cloudMarkDirty(){if(!S||!ON.user||!ON.loaded||ON.ro)return;if(typeof MY_LOCK!=='undefined'&&MY_LOCK)return;if(ON.upBusy||ON.dTim)return;ON.dTim=setTimeout(()=>{ON.dTim=0;cloudFlush();},CLOUD_AUTO_MS);}
+/* ---------- 클라우드 수시 자동 저장: 변경 후 60초 디바운스 · 60초 주기 확인 · 백그라운드/종료 시 즉시 저장 ---------- */
+const CLOUD_AUTO_MS=60000,CLOUD_PERIOD_MS=60000; /* [PR #49] 8초/30초 → 60초/60초 (서버 쓰기량 절감) */
+function cloudMarkDirty(){if(!S||!ON.user||!ON.loaded||ON.ro)return;if(typeof MY_LOCK!=='undefined'&&MY_LOCK)return;if(ON.upBusy||ON.dTim)return;if(ON.failAt&&Date.now()-ON.failAt<(ON.failWait||CLOUD_PERIOD_MS))return; /* [PR #49] 한도 초과 백오프 중에는 자동 저장 예약을 하지 않아요 */ON.dTim=setTimeout(()=>{ON.dTim=0;cloudFlush();},CLOUD_AUTO_MS);}
 function cloudFlush(){
   if(ON.dTim){clearTimeout(ON.dTim);ON.dTim=0;}
   if(!S||!ON.user||!ON.loaded||ON.ro)return;
@@ -5960,7 +5961,7 @@ function cloudFlush(){
   if(ON.upBusy){ON.needFlush=1;return;}
   onUpload(false);
 }
-setInterval(()=>{if(!S||!ON.user||!ON.loaded||ON.ro||ON.upBusy)return;if(S.savedAt===ON.upSv)return;if(ON.failAt&&Date.now()-ON.failAt<CLOUD_PERIOD_MS)return;cloudFlush();},CLOUD_PERIOD_MS);
+setInterval(()=>{if(!S||!ON.user||!ON.loaded||ON.ro||ON.upBusy)return;if(S.savedAt===ON.upSv)return;if(ON.failAt&&Date.now()-ON.failAt<(ON.failWait||CLOUD_PERIOD_MS))return;cloudFlush();},CLOUD_PERIOD_MS);
 async function onUpload(force){
   if(!ON.user||!ON.loaded||ON.ro||!S)return;
   if(typeof MY_LOCK!=='undefined'&&MY_LOCK)return;
@@ -5979,15 +5980,20 @@ async function onUpload(force){
     // 게시된 규칙은 ranks에 rift(is map, 6키 이하)를 필수로 검사하므로 noRift 폴백을 쓰지 않아요.
     // 선택 필드(pg/hw) 호환 재시도는 성공한 뒤에만 플래그를 켜서, 실패한 설정이 세션에 남지 않게 해요.
     if(ON.rkLite){delete rk.pg;delete rk.hw;}
+    /* [PR #49] 랭킹 내용이 지난 성공 기록과 같으면 ranks 쓰기를 건너뛰어 서버 쓰기를 아껴요 (at 시각은 비교에서 제외) */
+    const rkKey=JSON.stringify(rk,(k,v)=>k==='at'?undefined:v);
     /* [PR #42] 실패 단계(저장/랭킹)와 원인 특정용 개인정보 0건 요약 (uid 문자열은 절대 넣지 않아요) */
     _dbgs='lv='+rk.lv+' rb='+rk.rb+' sc='+rk.score+' fl='+rk.floor+' pw='+rk.power+' c='+rk.cls+' st='+rk.ar.look.style+' ak='+Object.keys(rk.ar).length+' vt='+typeof rk.ar.v+' pg='+('pg' in rk?rk.pg:'-')+' hw='+('hw' in rk?rk.hw:'-')+' rec='+rk.rec.length+' rk='+Object.keys(rk.rift).length;
-    try{await tmo(db.collection('ranks').doc(uid).set(rk));}catch(e){if(!/permission/.test(e.code||''))throw e;
-      if(('pg' in rk)||('hw' in rk)){delete rk.pg;delete rk.hw;try{await tmo(db.collection('ranks').doc(uid).set(rk));ON.rkLite=1;e=null;}catch(e2){e=e2;}}
-      if(e)throw e;}
+    if(force||!ON.rkAt||rkKey!==ON.rkKey){
+      try{await tmo(db.collection('ranks').doc(uid).set(rk));}catch(e){if(!/permission/.test(e.code||''))throw e;
+        if(('pg' in rk)||('hw' in rk)){delete rk.pg;delete rk.hw;try{await tmo(db.collection('ranks').doc(uid).set(rk));ON.rkLite=1;e=null;}catch(e2){e=e2;}}
+        if(e)throw e;}
+      ON.rkKey=JSON.stringify(rk,(k,v)=>k==='at'?undefined:v);ON.rkAt=Date.now();
+    }
     if(!ON.upSv||sv>=ON.upSv){ON.upSv=sv;ON.upAt=Date.now();}
-    ON.err='';ON.failAt=0;ok=true;
+    ON.err='';ON.failAt=0;ON.failWait=0;ok=true;
   }catch(e){
-    ON.failAt=Date.now();
+    ON.failAt=Date.now();ON.failWait=QUOTA(e)?600000:CLOUD_PERIOD_MS; /* [PR #49] 무료 한도 초과는 10분, 그 외는 60초 뒤 자동 재시도 */
     if(isRO(e)){ON.ro=true;ON.loaded=false;ON.err='';onRefresh();}
     else{const _d=_st==='ranks'?('saves=OK'+(_dbgs?' '+_dbgs:'')):('rawLen='+(_raw?_raw.length:0)+' lv='+S.lv+' uid='+!!ON.user.uid);ON.err=errTxt('저장 오류('+_st+'): ',e)+(_d?' ['+_d+']':'');}
   }finally{
@@ -6775,7 +6781,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.29-3';let UPD=null;
+const BUILD='2026.12.29-4';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
