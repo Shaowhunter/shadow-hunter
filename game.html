@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.29-14' -->
+<!-- const BUILD='2026.12.29-15' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -892,7 +892,7 @@ const LEGEND=[
 const SETS={
   shadow:{name:'어둠추적자',bonus:[[2,L=>({aspd:15,hpPct:5})],[3,L=>({crit:8,critDmg:80+Math.round(L*.2),hpPct:5})]],desc:[L=>'2세트: 공격 속도 +15%, 생명력 +5%',L=>`3세트: 치명타 확률 +8%, 치명타 피해 +${80+Math.round(L*.2)}%, 생명력 +5%`]},
   beast:{name:'용기사',bonus:[[2,L=>({petAtk:50,hpPct:10})],[3,L=>({petAtk:80,petHp:80,xp:15,atkPct:35+Math.round(L*1.05)})]],desc:[L=>'2세트: 드래곤 공격력 +50%, 생명력 +10%',L=>`3세트: 드래곤 공격력 +80%, 드래곤 생명력 +80%, 경험치 +15%, 공격력 +${35+Math.round(L*1.05)}%`]}};
-const setL=id=>{let n=0,t=0;for(const sl of SLOT_KEYS){const it=S.equip[sl];if(it&&it.set===id){n++;t+=it.ilvl;}}return n?Math.round(t/n):0;};
+const setL=id=>{let n=0,t=0;for(const sl of SLOT_KEYS){const it=S.equip[sl];if(it&&it.set===id){n++;t+=Math.min(it.ilvl,ilCap(S));}}return n?Math.round(t/n):0;};
 const SET_PIECES=[
   {set:'shadow',slot:'helm',name:'어둠추적자의 두건',st:l=>({dex:5+Math.round(l*.3),ene:4+Math.round(l*.22),hp:12+Math.round(l*3)})},
   {set:'shadow',slot:'armor',name:'어둠추적자의 경갑',st:l=>({dodge:5,hp:12+Math.round(l*3),def:5+Math.round(l*1.5),hpPct:8})},
@@ -1127,7 +1127,7 @@ function deepHTML(){const b=bestM(2),nx=DEEP0+DEEPS*((S.deep|0)+1),w=kstWeek(),h
 function pgHTML(){const g=S.pg,on=pgOn();
   if(!on&&!g.lv&&!g.pts&&!Object.values(g.a).some(v=>v>0))return `<div class="card"><div class="row"><span class="h2" style="color:#9fe8ff">✦ 초월</span><span class="sub">🔒 잠김</span></div><div class="sub" style="line-height:1.6">5차 환생 후 Lv.${MAXLV}를 달성하면 열려요. 그다음부터 얻는 경험치는 끝없는 초월 레벨로 쌓이고, 초월 레벨마다 포인트 1개로 영구 보너스를 올려요.</div></div>`;
   const nd=pgNeed(g.lv),used=Object.values(g.a).some(v=>v>0);
-  let h=`<div class="card"><div class="row"><span class="h2" style="color:${pgCol(pgTier())||'#9fe8ff'}">✦ 초월 Lv.${g.lv}</span><span>포인트 <b style="color:var(--gold)">${g.pts}</b></span></div>
+  let h=`<div class="card"><div class="row"><span class="h2" style="color:${pgCol(pgTier())||'#9fe8ff'}">✦ 초월 Lv.${g.lv}</span><span>포인트 <b style="color:var(--gold)">${g.pts}</b></span></div><div class="sub" style="line-height:1.6;word-break:keep-all">🔓 장비 봉인: 아이템 레벨 <b style="color:#9fe8ff">${fmt(ilCap(S))}</b>까지 힘이 모두 나와요. 초월 1마다 +${ILCK}</div>
   <div class="bar" style="height:7px;margin:6px 0"><i style="width:${on?Math.min(100,g.xp/nd*100):0}%;background:linear-gradient(90deg,#7de3ff,#e6a8ff)"></i></div>
   <div class="sub">${on?`다음 초월까지 ${fmt(Math.max(0,Math.ceil(nd-g.xp)))} 경험치 · 레벨 제한 없음 · 초월 보너스는 대전에도 적용돼요`:`초월 레벨은 5차 환생 후 Lv.${MAXLV}부터 올라요 · 심층 기록으로 받은 포인트는 지금 바로 쓸 수 있어요`}</div>${on||g.lv?pgTierHTML():''}${tgOpt('pgAuto','자동 분배','초월 포인트가 생기면 공격력·생명력 위주로 알아서 찍어요')}`;
   for(const c of PG_C){const n=g.a[c.k]|0,ok=g.pts>0&&n<c.max;h+=`<div class="pgrow"><div><b>${c.ic} ${c.n}</b> <span class="sub">${n}/${c.max}</span><div class="sub">${c.d(n)}${n<c.max?` → ${c.d(n+1)}`:' · 최대'}</div></div><span style="display:flex;gap:4px;flex:none"><button class="btn sm" data-act="pgup" data-k="${c.k}" data-n="1" ${ok?'':'disabled'}>+1</button><button class="btn sm" data-act="pgup" data-k="${c.k}" data-n="10" ${ok?'':'disabled'}>+10</button></span></div>`;}
@@ -1274,6 +1274,11 @@ function reqLv(it){
   if(it.rd&&typeof RAID_T!=='undefined'&&RAID_T[it.rd.t]&&RAID_T[it.rd.t].lv)lv=Math.min(lv,RAID_T[it.rd.t].lv);
   return clamp(lv,1,ML);
 }
+/* [2026.12.29-15] 장비 봉인: 아이템 레벨 420(헬 150층)을 넘는 장비는 초월 레벨만큼만 힘을 내요 (초월 1마다 +2). 업데이트 전에 끼던 장비 수준(S.ilg)까지는 그대로예요 */
+const ILC0=420,ILCK=2,ilCap=s=>{s=s||S;return Math.max(ILC0+ILCK*((s&&s.pg&&s.pg.lv)|0),(s&&s.ilg)|0);};
+const ILFLAT=new Set(['crit','aspd','ll','ms','dodge','hpPct','petHp','mf','gold','xp','dr']);
+const ilK=(it,cap)=>{const l=Math.round(+it.ilvl||1);return l<=cap?1:(cap+3)/(l+3);},ilPg=it=>Math.max(0,Math.ceil((Math.round(+it.ilvl||1)-ILC0)/ILCK));
+function ilSync(){if(!S||S.ilg!=null)return;let m=0;for(const k of SLOT_KEYS){const it=S.equip&&S.equip[k];if(it)m=Math.max(m,Math.round(+it.ilvl||0));}S.ilg=0;S.ilg=m>ilCap(S)?m:0;}
 function astAid(){return 'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
 function cleanAstItem(o){
   const it=cleanItem(o);if(!it)return null;
@@ -1340,12 +1345,12 @@ const input={jx:0,jy:0,kx:0,ky:0,joyId:null,ox:0,oy:0};
 /* ---------- 능력치 계산 ---------- */
 function calc(){
   const a={};const add=(k,v)=>{a[k]=(a[k]||0)+v;};
-  let wmin=3,wmax=6;const sc={};
+  let wmin=3,wmax=6;const sc={},CAP=ilCap(S);
   for(const sl of SLOT_KEYS){const it=S.equip[sl];if(!it)continue;
-    const em=1+(it.en|0)*.06,am=1+(it.en|0)*.025;
+    const lk=ilK(it,CAP),em=(1+(it.en|0)*.06)*lk,am=(1+(it.en|0)*.025)*lk,am0=1+(it.en|0)*.025,fx=it.r>=3;
     if(it.minD){wmin=it.minD*em;wmax=it.maxD*em;}
     if(it.def)add('def',it.def*em);
-    for(const k in it.st)add(k,it.st[k]*am);
+    for(const k in it.st)add(k,it.st[k]*(fx&&lk<1&&(ILFLAT.has(k)||k.startsWith('res_')||k.startsWith('el_'))?am0:am));
     if(it.rf&&it.rf.k)add(it.rf.k,it.rf.v*am);
     if(it.set)sc[it.set]=(sc[it.set]||0)+1;}
   for(const id in sc){const L=setL(id);SETS[id].bonus.forEach(([n,f])=>{if(sc[id]>=n){const st=f(L);for(const k in st)add(k,st[k]);}});}
@@ -1691,7 +1696,8 @@ function dropLoot(m){
   if(Math.random()<(m.boss?.5:m.elite?.05:.004))G.drops.push({...dropPos(m,14),k:'soul',v:m.boss?ri(1,3):1});
   if(m.boss||(m.elite&&Math.random()<.06))G.drops.push({...dropPos(m,14),k:'soul',v:m.boss?2:1});}
 let XPR={a:0,t:0},OFFX=null;
-function xpTick(dt){if(!live())return;XPR.t+=dt;if(XPR.t>=20){const r=XPR.a/XPR.t;S.xpr=S.xpr?S.xpr*.75+r*.25:r;XPR={a:0,t:0};}}
+let EQT=0,EQK='';function eqTick(dt){if((EQT-=dt)>0)return;EQT=6;if(!S||!S.opt.autoEquip||state!=='play')return;const k=S.lv+'|'+((S.pg&&S.pg.lv)|0);if(EQK===k)return;EQK=k;const g=autoEquipAll();if(g.length)toast(g.length===1?`자동 장착: ${g[0].name}`:`이제 낄 수 있는 더 좋은 장비 ${g.length}개를 착용했어요`,'#c9a6ff');}
+function xpTick(dt){eqTick(dt);if(!live())return;XPR.t+=dt;if(XPR.t>=20){const r=XPR.a/XPR.t;S.xpr=S.xpr?S.xpr*.75+r*.25:r;XPR={a:0,t:0};}}
 function offlineXp(sv){const el=(Date.now()-(sv.savedAt||Date.now()))/1000;if(el<120||!(sv.xpr>0)||(sv.lv>=MAXLV&&(sv.rebirth|0)<RB_MAX))return 0;const sec=Math.min(el,12*3600);return{xp:Math.round(sv.xpr*sec/10),sec};}
 function addXpRaw(x){S.xp+=x;let n=0;while(S.lv<MAXLV&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;n++;S.statPts+=5;S.skillPts+=1;}if(S.lv>=MAXLV){if(pgOn()&&S.xp>0)pgAdd(S.xp,true);S.xp=0;}if(n){if(S.opt.autoStat)autoAlloc();if(S.opt.autoSkill)autoSkill();syncFree();}calc();return n;}
 const XG_FREE=30,XG_K=0.025;
@@ -4617,6 +4623,7 @@ function bagDlg(v){if(v)BG.v=v;const now=BG.v==='now',sell=BG.m==='sell',w=sell?
 function itemHTML(it){
   const en=it.en|0,em=1+en*.06,am=1+en*.025,r1=v=>Math.round(v*10)/10,el=raidElOf(it);
   let h=`<div class="${it.r===5?'lg':it.r===4?'uq':it.r===3?'st':''}${it.anc?' ancb':''}"><div class="iname" style="color:${RAR[it.r].c}">${icoHTML(it,'iname-ic')} ${en?`<span class="enl">+${en}</span> `:''}${esc(it.name)}${it.anc?' <span class="ancg">✦고대</span>':''}</div><div class="sub">${it.anc?'고대 ':''}${RAR[it.r].n} ${SLOT_NAME[it.slot]} · 아이템 레벨 ${it.ilvl}${en?` · 강화 +${en}`:''}${el?` · <b style="color:${raidElC(it)}">${RAID_ELB[el]} ${ELM[el].n} 속성</b>`:''} · <b style="color:${(!S||(S.lv|0)>=reqLv(it))?'var(--gold)':'#ff7b7b'}">착용 Lv.${reqLv(it)}</b></div>`;
+  if(S&&it.ilvl>ilCap(S))h+=`<div class="sub" style="color:#9fe8ff;margin:3px 0;word-break:keep-all">✦ 봉인: 지금은 힘의 ${Math.round(ilK(it,ilCap(S))*100)}%만 나와요 · 초월 ${fmt(ilPg(it))}에서 모두 풀려요</div>`;
   if(it.minD)h+=`<div class="ibase">피해 ${fmt(Math.round(it.minD*em))} - ${fmt(Math.round(it.maxD*em))}${en?` <small class="g">(+${en*6}%)</small>`:''}</div>`;
   if(it.def)h+=`<div class="ibase">방어력 ${fmt(Math.round(it.def*em))}${en?` <small class="g">(+${en*6}%)</small>`:''}</div>`;
   for(const k in it.st)h+=`<div class="aff">${statLine(k,en?r1(it.st[k]*am):it.st[k])}</div>`;
@@ -5251,6 +5258,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.29-15',d:'2026.12.29',t:'✦ 초월과 장비 봉인',s:'Lv.99가 되자마자 전투력이 수백 배 뛰던 것을 완만하게 바꿨어요. 아주 높은 장비는 초월 레벨이 오를수록 힘이 풀려요.',L:[['✦ 장비 봉인',['아이템 레벨 420(헬 150층)을 넘는 장비는 언제든 낄 수 있지만, 초월 레벨만큼만 힘이 나와요. 초월 1마다 아이템 레벨 2씩 더 풀려요.','장비를 누르면 지금 힘이 몇 % 나오는지, 초월 몇에서 모두 풀리는지 보여요. 환생 화면의 초월 칸에서도 볼 수 있어요.','이미 끼고 있던 장비 수준까지는 그대로라서 지금 전투력은 떨어지지 않아요.']],['🎒 자동 장착',['레벨이나 초월이 오르면 가방에 있던 더 좋은 장비를 알아서 껴요.']]]},
   {v:'2026.12.29-14',d:'2026.12.29',t:'🗓️ 주간 대전 보상 · 🏅 명예 상점 · 📅 출석',s:'매주 대전 점수로 보상을 받고, 명예로 칭호·오라·승리 연출을 살 수 있어요. 매일 들어오면 출석 보상도 받아요.',L:[['🗓️ 주간 대전',['대전을 하면 주간 점수가 쌓여요. 직접 결투와 실시간 대전은 이기면 +3, 져도 +1, 자동 재생은 이기면 +2, 져도 +1이에요.','브론즈부터 다이아까지 다섯 단계 보상을 그 주에 바로 받을 수 있어요.','월요일 0시에 새로 시작하고, 지난주 순위에 따라 명예와 영혼석을 더 받아요. 1위는 한 주 동안 칭호 「주간 챔피언」을 달아요.']],['🏅 명예 상점',['재료, 칭호, 오라, 승리 연출 네 칸으로 나뉘었어요. 영혼석 10개와 장비 상자도 살 수 있어요.','칭호 4종은 이름 옆과 대전 화면에 보여요. 새 오라 4종도 명예로 열어요.','승리 연출 4종은 직접 결투와 실시간 대전에서 K.O.로 이겼을 때 나오고, 상대 화면에도 보여요. 사기 전에 미리 볼 수 있어요.']],['📅 출석',['하루에 한 번 보상을 받아요. 7일마다 장비 상자가 나오고, 며칠 쉬어도 이어서 받아요.','7일 · 30일 · 60일 · 100일에는 칭호와 오라 「은하수」를 받아요. 출석은 모든 캐릭터가 함께 써요.']]]},
   {v:'2026.12.29-13',d:'2026.12.29',t:'⚖️ 전체 밸런스 조정 · 랭킹 전투력 수정',s:'레벨업이 전보다 천천히 오르고, 너무 쉽던 심연과 결투에서 너무 강하던 심연술사를 맞췄어요. 랭킹 전투력이 1조에서 멈춰 보이던 문제도 고쳤어요.',L:[['🐢 레벨업 속도',['초반 10레벨까지는 그대로이고, 그 뒤로 30레벨까지 조금씩 느려져서 30레벨부터는 예전의 두 배쯤 걸려요. 환생한 뒤의 레벨업도 조금 느려졌어요.','이미 키운 캐릭터의 레벨은 그대로이고, 경험치 막대도 지금 채운 비율 그대로 이어져요. 드래곤은 절반만 느려져요.','내 레벨보다 깊은 층에서 사냥할 때 경험치가 줄어드는 폭은 줄였어요.']],['🎲 심연 로그라이크',['거의 항상 정복되던 심연이 어려워졌어요. 이제 두 번 중 한 번쯤 정복할 수 있어요.','적의 공격이 세지고, 방어력·회피가 아주 높아도 피해를 다 막지는 못해요. 흡혈은 한 번에 회복하는 양에 한도가 생겼어요.','보상은 그대로예요.']],['⚔️ 직접 결투 · 실시간 대전 직업 균형',['사람이 조종하면 거리를 벌리기 쉬운 심연술사가 훨씬 유리해서, 네 직업의 피해량을 다시 맞췄어요. 심연술사는 약해지고 암흑기사는 강해졌어요.','심연술사 서리 장판의 둔화가 2초에서 1.5초로 줄었어요.']],['🕳️ 사냥 기술',['심연술사의 영혼 블랙홀 피해를 20% 줄였어요.']],['🔥 깊은 층',['헬 240층부터 몬스터가 층마다 더 단단해져요. 한 방에 지나가던 아주 깊은 층이 다시 싸울 만해져요.']],['🛠️ 고친 것',['랭킹에서 전투력이 모두 1조로 보이던 문제를 고쳤어요. 이제 실제 전투력이 6.35조처럼 보이고 순서도 맞게 나와요.','가방이 가득 찼을 때 자동 사냥이 줍지 못하는 장비 앞에서 계속 맴돌던 문제를 고쳤어요.','자동 사냥 중에 쓰러지면 5초 뒤 스스로 부활해요.']]]},
   {v:'2026.12.29-12',d:'2026.12.29',t:'🌐 친구와 실시간 1:1 대전',s:'친구와 둘 다 접속해서 직접 조종하는 1:1 대전이 생겼어요. 레벨이 달라도 겨룰 수 있는 공평 모드도 있어요.',L:[['🌐 실시간 1:1 대전',['친구와 둘 다 접속해서 직접 조종하며 싸울 수 있어요. 모험 → 대전 → 「실시간 대전 열기」에서 방을 만들거나 친구 방에 들어가요.','「공평하게」는 체력과 공격력을 똑같이 맞춰서 레벨이 달라도 실력으로 겨뤄요. 「내 능력치로」는 장비와 레벨 그대로 싸워요.','점수는 바뀌지 않고, 하루 5판까지 이기면 명예 +5, 져도 +2를 받아요. 끝나고 바로 한 번 더 할 수 있어요.','「채팅으로 알리기」를 누르면 방이 열렸다고 전체 채팅에 알려요.']]]},
@@ -5378,7 +5386,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=52;
+const PATCH_V=53;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5769,7 +5777,7 @@ function resize(){hudPlace();DPR=Math.min(S&&S.opt&&S.opt.rs||2,window.devicePix
 addEventListener('resize',resize);resize();
 function newPL(){return{x:0,y:0,r:14,hp:1,mp:1,face:{x:0,y:1},atkT:0,cds:{strike:0,fan:0,smoke:0,buff:0,ult:0},bf:{},shield:0,frenzy:0,spin:null,rspin:null,whirl:null,salvo:null,exec:null,dl:null,veCd:0,inv:0,stealth:0,potCd:0,swing:0,swingD:.16,side:1,hurt:0,walk:0,ltx:0,lty:0,leanS:0,dustT:0};}
 function startGame(save){MODE='';RFT=null;WB=null;RD=null;effReset();fxReset();LOOT=[];LOOTv='';psOff();
-  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();astashLoad();if(ACC&&Array.isArray(ACC.astash)&&ACC.astash.length)astashMerge(ACC.astash);fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;if(!S.xs1){S.xs1=1;if(S.lv<MAXLV)S.xp=Math.round((+S.xp||0)*xpSlow(S.lv));for(const p of S.pets||[])if(p&&p.lv<MAXLV)p.xp=Math.round((+p.xp||0)*(1+(xpSlow(p.lv)-1)*.5));}if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();syncFree();calc();PL=newPL();genFloor();state='play';wlSync();try{bgmKick();}catch(e){}try{onbTick();}catch(e){}
+  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();astashLoad();if(ACC&&Array.isArray(ACC.astash)&&ACC.astash.length)astashMerge(ACC.astash);fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;ilSync();if(!S.xs1){S.xs1=1;if(S.lv<MAXLV)S.xp=Math.round((+S.xp||0)*xpSlow(S.lv));for(const p of S.pets||[])if(p&&p.lv<MAXLV)p.xp=Math.round((+p.xp||0)*(1+(xpSlow(p.lv)-1)*.5));}if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();syncFree();calc();PL=newPL();genFloor();state='play';wlSync();try{bgmKick();}catch(e){}try{onbTick();}catch(e){}
   if(S.opt.autoEquip){const got=autoEquipAll();if(got.length)setTimeout(()=>toast(`가방의 더 좋은 장비 ${got.length}개를 자동으로 착용했어요`,'#c9a6ff'),600);}
   $('#title').classList.add('hidden');setMore(false);for(const id of['#hud','#mm','#hudSide','#ctrls','#joy'])$(id).classList.remove('hidden');hud.ck=null;hud.pv=null;hud.ml=null;hud.cls=null;hud.fk=null;hud.rd=null;updateMoreDot();updateRaidDot();
   toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);
@@ -7812,7 +7820,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.29-14';let UPD=null;
+const BUILD='2026.12.29-15';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
