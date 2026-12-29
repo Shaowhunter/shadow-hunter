@@ -1,0 +1,28 @@
+{
+  "rules": {
+    "lobby": {
+      ".read": "auth != null",
+      "$u": {
+        ".write": "auth != null && auth.uid === $u",
+        ".validate": "newData.hasChildren(['n','c','lv','m','st','t']) && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('c').isString() && newData.child('c').val().length <= 4 && newData.child('lv').isNumber() && newData.child('m').isString() && newData.child('m').val().length <= 2 && newData.child('st').isString() && newData.child('st').val().length <= 2 && newData.child('t').isNumber()"
+      }
+    },
+    "duel": {
+      "$h": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === $h",
+        "h": { ".validate": "newData.isString() && newData.val().length < 6000" },
+        "s": { ".validate": "newData.isString() && newData.val().length < 9000" },
+        "g": {
+          ".write": "auth != null && ((!data.exists() && newData.child('u').val() === auth.uid && root.child('lobby').child($h).child('st').val() === 'w') || data.child('u').val() === auth.uid)",
+          ".validate": "newData.child('u').isString() && newData.child('n').isString() && newData.child('n').val().length <= 12 && newData.child('f').isString() && newData.child('f').val().length < 4000"
+        },
+        "i": {
+          ".write": "auth != null && data.parent().child('g').child('u').val() === auth.uid",
+          ".validate": "newData.isString() && newData.val().length < 1500"
+        },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}
