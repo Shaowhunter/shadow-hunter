@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.30-3' -->
+<!-- const BUILD='2026.12.30-4' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -452,6 +452,47 @@ button .riic.sm-ic{vertical-align:-5px}
 @media (max-width:374px){.cat{font-size:11.5px}.g4>.btn{font-size:12px}.tab,.tab.lg{font-size:11.5px;padding:4px 2px}}
 @media (pointer:coarse){.btn.sm{min-height:40px}.seg .btn{min-height:38px}}
 @media (orientation:portrait){body:has(#menu:not(.hidden)) #toasts,body:has(#modal:not(.hidden)) #toasts{left:0;right:0;padding:0 12px}body:has(#menu:not(.hidden)) #toasts{top:auto;bottom:calc(env(safe-area-inset-bottom) + 18px)}body:has(#modal:not(.hidden)) #toasts{top:calc(env(safe-area-inset-top) + 8px);bottom:auto}}
+/* ---------- [PR #57] 📖 스토리 웹툰 『쉐도우 헌터 : 달이 부서진 밤』 홍련 프롤로그 ---------- */
+.wt-en{position:relative;border-color:#5a2a4a;background:radial-gradient(circle at 84% -12%,rgba(255,70,70,.34),rgba(110,40,160,.18) 38%,#1a1024 70%)}
+.wt-en-fx{position:absolute;inset:0;border-radius:11px;overflow:hidden;pointer-events:none}
+.wt-en-fx::before{content:'';position:absolute;right:-22px;top:-34px;width:126px;height:126px;border-radius:50%;background:radial-gradient(circle at 42% 40%,#ffb4a0,#c9223a 46%,rgba(120,20,50,0) 72%);opacity:.5}
+.wt-en-fx::after{content:'';position:absolute;right:26px;top:-2px;width:100px;height:104px;background:linear-gradient(118deg,transparent 43%,rgba(200,150,255,.8) 49%,rgba(125,70,220,.12) 54%,transparent 61%);transform:rotate(17deg)}
+.wt-en-k,.wt-en-t,.wt-en-d,.wt-en-b{position:relative}
+.wt-en-k{font-size:10.5px;font-weight:800;letter-spacing:1.6px;color:#ffb4c4}
+.wt-en-t{display:block;font-family:var(--disp);font-size:18px;letter-spacing:.4px;margin-top:3px;color:#fff;text-shadow:0 2px 10px rgba(255,60,90,.35)}
+.wt-en-d{display:block;margin-top:3px;line-height:1.55}
+.wt-en-b{width:100%;margin-top:9px}
+.wt-en-b.new::after{content:'NEW';margin-left:7px;font-size:10px;font-weight:800;color:#ffd447;vertical-align:1px}
+#modal.wt{align-items:stretch;padding:0;background:rgba(4,2,8,.88)}
+#modal.wt .mcard{max-width:560px;height:100%;max-height:none;border-radius:0;border:none;background:#090610;padding:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.wt-hd{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 9px) 8px 9px 14px;background:linear-gradient(#090610 72%,rgba(9,6,16,.84) 88%,rgba(9,6,16,0))}
+.wt-hd b{flex:1;min-width:0;font-family:var(--disp);font-size:15px;letter-spacing:.3px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 1px 8px rgba(180,120,255,.45)}
+.wt-x{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid rgba(180,140,255,.4);background:rgba(20,12,32,.85);color:#e8dcff;font-size:22px;line-height:1;padding:0}
+.wt-body{padding:0 0 calc(env(safe-area-inset-bottom) + 26px)}
+.wt-ep{display:flex;flex-direction:column}
+.wt-cut{position:relative;margin:0;background:#0d0914;overflow:hidden;line-height:0}
+.wt-cut img{display:block;width:100%;height:auto}
+.wt-cap{position:absolute;left:0;right:0;bottom:0;padding:54px 18px 20px;background:linear-gradient(rgba(7,4,12,0),rgba(7,4,12,.78) 46%,rgba(7,4,12,.95));pointer-events:none;line-height:1.45}
+.wt-nar{font-size:15px;line-height:1.5;font-weight:800;letter-spacing:.1px;color:#f6f0ff;text-shadow:0 2px 12px #000,0 0 2px #000;text-align:center;word-break:keep-all}
+.wt-c4{text-align:center;padding:66px 16px 22px;background:linear-gradient(rgba(9,4,16,0),rgba(9,4,16,.84) 42%,rgba(9,4,16,.97))}
+.wt-k{display:inline-block;font-size:11px;font-weight:800;letter-spacing:2.5px;color:#ffb3c2;border:1px solid rgba(255,120,150,.45);background:rgba(30,8,18,.6);border-radius:20px;padding:2px 11px;margin-bottom:6px}
+.wt-ept{font-family:var(--disp);font-size:27px;letter-spacing:1px;color:#ffe9a8;text-shadow:0 2px 16px rgba(255,90,60,.75),0 2px 3px #000;line-height:1.25}
+.wt-cta{padding:14px 14px 4px;background:#090610}
+.wt-cta .btn.wide{margin-top:0;min-height:48px;font-size:14.5px}
+.wt-toc{padding:6px 14px 0}
+.wt-toc-h{display:flex;align-items:center;justify-content:space-between;padding:12px 2px 8px}
+.wt-toc-h b{font-family:var(--disp);font-size:16px;letter-spacing:.4px;color:#fff}
+.wt-now{font-size:12px;color:#cbb8e6;background:rgba(70,40,110,.35);border:1px dashed #5a4680;border-radius:10px;padding:6px 10px;margin-bottom:8px;line-height:1.5}
+.wt-ch{background:#141020;border:1px solid #33274a;border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.wt-ch.cur{border-color:#8a6ccf;background:linear-gradient(120deg,rgba(96,44,120,.5),#171024 72%)}
+.wt-ch-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.wt-ch-top b{font-size:14.5px;color:#fff}
+.wt-ch:not(.cur) .wt-ch-top b{color:#c6b8de}
+.wt-badge{flex:none;font-size:10.5px;font-weight:800;white-space:nowrap;border-radius:8px;padding:2px 8px;background:#241b36;border:1px solid #4a3d6a;color:#b9a9d0}
+.wt-ch.cur .wt-badge{background:#1d3a24;border-color:#3f8a55;color:#9dffb8}
+.wt-meta{font-size:11.5px;color:#a99cba;margin-top:2px}
+.wt-desc{font-size:12px;color:#b9a9d0;line-height:1.55;margin-top:5px}
+.wt-foot{padding:14px 16px 0;text-align:center;font-size:11px;color:#7d7194;line-height:1.6}
 </style>
 <div id="menu" class="hidden">
   <div class="mhead"><div id="tabs"></div><button id="mclose" aria-label="닫기">✕</button></div>
@@ -4547,7 +4588,76 @@ let MENUJUMP='';
 function openMenu(t,jump){if(state!=='play')return;setMore(false);state='menu';wlSync();for(const k in keys)keys[k]=false;input.kx=input.ky=0;if(t)tab=t;MENUJUMP=jump||'';confirmKey=null;travel=S.floor;resetJoy();$('#menu').classList.remove('hidden');renderMenu();try{onbRender();}catch(e){}}
 function closeMenu(){$('#menu').classList.add('hidden');closeModal();state='play';wlSync();saveGame();miniChat();mqFlush();try{onbTick();}catch(e){}}
 function openModal(h){$('#mcard').innerHTML=h;$('#modal').classList.remove('hidden');}
-function closeModal(){$('#modal').classList.add('hidden');$('#modal').classList.remove('top');if(state==='res'){state='play';mqFlush();}wlSync();}
+function closeModal(){$('#modal').classList.add('hidden');$('#modal').classList.remove('top');$('#modal').classList.remove('wt');WTV_OPEN=false;if(state==='res'){state='play';mqFlush();}wlSync();}
+/* ---------- [PR #57] 📖 스토리 웹툰 『쉐도우 헌터 : 달이 부서진 밤』 — 홍련 프롤로그 뷰어 ---------- */
+/* 이미지(assets/webtoon/ep0_1~4.webp)는 게임 첫 로딩에서 절대 받지 않고, 뷰어를 열 때만 data-src → src 로 불러와요.
+   읽음 표시는 localStorage('sh_wt_ep0_seen')에만 저장 — 세이브(S)·클라우드 스키마·규칙 변경 없음. */
+const WT_KEY='sh_wt_ep0_seen',WT_TITLE='📖 쉐도우 헌터 : 달이 부서진 밤';
+let WTV_OPEN=false;
+function wtSeen(){try{return localStorage.getItem(WT_KEY)==='1';}catch(e){return false;}}
+function wtMarkSeen(){try{localStorage.setItem(WT_KEY,'1');}catch(e){}}
+const WT_CUTS=[
+  {src:'assets/webtoon/ep0_1.webp',alt:'붉은 달이 갈라지며 보라빛 균열이 열리는 월광 묘지',w:756,h:1344},
+  {src:'assets/webtoon/ep0_2.webp',alt:'어둠 속에서 각성하는 홍련',w:780,h:1040},
+  {src:'assets/webtoon/ep0_3.webp',alt:'월광 묘지에 선 쌍검의 홍련',w:780,h:1040},
+  {src:'assets/webtoon/ep0_4.webp',alt:'심연의 균열에서 강림하는 고대 흑룡',w:780,h:1040}
+];
+const WT_NARR=[
+  '"빛이 사라진 날, 죽음마저 우리를 버렸다."',
+  '"일어나라, 홍련. 쓰러질수록 너는 더 깊어지리니."',
+  '"이름도, 내일도 필요 없다. 균열을 닫을 수만 있다면."'
+];
+/* 1~5막 챕터 목차 — 게임의 5막 진행 구간(1~5 / 6~10 / 11~15 / 16~20 / 21층~)과 짝을 이뤄요 */
+const WT_CH=[
+  {t:'제1화 월광 묘지',act:'1막',fl:'지하 1~5층',open:1,d:'붉은 달이 갈라진 밤, 홍련이 쌍검을 들고 월광 묘지에 선다.'},
+  {t:'제2화 잿빛 성벽',act:'2막',fl:'지하 6~10층',d:'왕국을 지키던 성벽엔 이제 잿빛 연기와 불티만 남았다.'},
+  {t:'제3화 서리 영혼 성채',act:'3막',fl:'지하 11~15층',d:'깨진 거울 속 그림자들이 얼음에 갇힌 채 침입자를 부른다.'},
+  {t:'제4화 흑요석 궁전',act:'4막',fl:'지하 16~20층',d:'군주가 왕좌를 빼앗은 밤, 하늘과 바닥이 보랏빛으로 물들었다.'},
+  {t:'제5화 심연의 틈',act:'5막',fl:'지하 21층~',d:'세상의 끝, 사냥꾼 자신의 그림자가 마지막 심판을 기다린다.'}
+];
+function wtEntryCard(){
+  const seen=wtSeen();
+  return `<div class="card wt-en" id="secWebtoon"><span class="wt-en-fx" aria-hidden="true"></span><div class="wt-en-k">📖 STORY WEBTOON</div><b class="wt-en-t">쉐도우 헌터 : 달이 부서진 밤</b><div class="sub wt-en-d">홍련의 프롤로그 · 제1화 월광 묘지 연재 시작</div><button class="btn gold wt-en-b${seen?'':' new'}" data-act="webtoon" id="wtOpenBtn">📖 스토리 웹툰</button></div>`;
+}
+function wtTocHTML(){
+  let cur='';
+  try{if(typeof shActFor==='function'&&typeof S==='object'&&S){const a=shActFor(S.floor||1);if(a)cur=`<div class="wt-now">📍 지금 내 위치 · 지하 ${S.floor|0}층 · ${a.no} ${a.n}</div>`;}}catch(e){}
+  let h=`<div class="wt-toc" id="wtToc"><div class="wt-toc-h"><b>📚 연재 예고</b><span class="sub">1막 ~ 5막</span></div>${cur}`;
+  for(const c of WT_CH)h+=`<div class="wt-ch${c.open?' cur':''}"><div class="wt-ch-top"><b>${c.t}</b><span class="wt-badge">${c.open?'공개':'준비 중 · 곧 연재'}</span></div><div class="wt-meta">${c.act} · ${c.fl}</div><div class="wt-desc">${c.d}</div></div>`;
+  return h+`</div>`;
+}
+function wtViewerHTML(){
+  let h=`<div class="wt-hd"><b>${WT_TITLE}</b><button class="wt-x" data-act="wtclose" aria-label="닫기">×</button></div><div class="wt-body"><div class="wt-ep">`;
+  WT_CUTS.forEach((c,i)=>{
+    h+=`<div class="wt-cut" data-cut="${i+1}"><img data-src="${c.src}" alt="${c.alt}" width="${c.w}" height="${c.h}" loading="lazy" decoding="async">`;
+    if(i<3)h+=`<div class="wt-cap"><div class="wt-nar">${WT_NARR[i]}</div></div>`;
+    else h+=`<div class="wt-cap wt-c4"><div class="wt-k">고대 흑룡 강림</div><div class="wt-ept">제1화 · 월광 묘지</div></div>`;
+    h+=`</div>`;
+  });
+  h+=`</div><div class="wt-cta"><button class="btn gold wide" data-act="wtgo" id="wtGoBtn">⚔️ 제1화 사냥하러 가기</button></div>`;
+  h+=wtTocHTML();
+  h+=`<div class="wt-foot">🖤 『쉐도우 헌터 : 달이 부서진 밤』 · 홍련의 이야기는 1막부터 5막까지 이어집니다.</div></div>`;
+  return h;
+}
+function wtOpen(){
+  if(WTV_OPEN)return;
+  const mo=$('#modal');if(!mo)return;
+  WTV_OPEN=true;
+  mo.classList.add('wt');
+  openModal(wtViewerHTML());
+  const mc=$('#mcard');if(mc)mc.scrollTop=0;
+  /* 뷰어를 여는 이 순간에만 이미지를 요청해요 (첫 로딩 0바이트) */
+  if(mc)for(const im of mc.querySelectorAll('img[data-src]')){im.src=im.getAttribute('data-src');im.removeAttribute('data-src');}
+  wtMarkSeen();
+  if(state==='menu')renderMenu();
+}
+function wtClose(){
+  if(!WTV_OPEN)return false;
+  WTV_OPEN=false;
+  closeModal();
+  if(state==='menu')renderMenu();
+  return true;
+}
 let MPTR=0,MPEND=0;
 function bgRender(t){if(state!=='menu'||(t&&tabAlias(tab)!==tabAlias(t)))return;if(MPTR)MPEND=1;else renderMenu();}
 function renderMenu(){
@@ -4862,7 +4972,7 @@ const NOTICE_V=4,NOTICES=[
   {t:'💎 확률 안내',d:'드래곤 성장률과 장비 등급 확률은 [드래곤] 탭의 확률표와 [난이도] 탭에서, 강화 확률은 강화 창의 확률표에서 볼 수 있어요.'},
   {t:'🙏 채팅 매너',d:'욕설·도배·개인정보 공유는 하지 말아 주세요. 불쾌한 메시지는 길게 눌러 신고·차단할 수 있어요.'}];
 function tabNotice(){if((S.nv|0)<NOTICE_V){S.nv=NOTICE_V;saveGame();}
-  return PATCHES.slice(0,3).map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>📢 ${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub" style="margin-top:6px;line-height:1.7">${p.s}</div><button class="btn sm" data-act="tab" data-k="patch" style="margin-top:6px">패치노트에서 자세히 보기</button></div>`).join('')+NOTICES.map(n=>`<div class="card${n.hot?' act':''}"><b>${n.t}</b><div class="sub" style="margin-top:6px;line-height:1.7">${n.d}</div></div>`).join('');}
+  return wtEntryCard()+PATCHES.slice(0,3).map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>📢 ${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub" style="margin-top:6px;line-height:1.7">${p.s}</div><button class="btn sm" data-act="tab" data-k="patch" style="margin-top:6px">패치노트에서 자세히 보기</button></div>`).join('')+NOTICES.map(n=>`<div class="card${n.hot?' act':''}"><b>${n.t}</b><div class="sub" style="margin-top:6px;line-height:1.7">${n.d}</div></div>`).join('');}
 /* ---------- 공통 시간 표시 ---------- */
 const pad2=n=>String(n).padStart(2,'0');
 const fmtMS=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(s/60)}:${pad2(s%60)}`;};
@@ -5248,7 +5358,7 @@ function raidHTML(){const R=raidS(),e=RSEL,E=ELM[e],W=ELM[BEATS[e]],L=ELM[Object
     ${help('raid','레이드 안내',`서버의 모든 사냥꾼이 한 연합이 되어 체력을 함께 깎아요. 속성·난이도마다 일주일에 기본 두 번 토벌할 수 있고, 보상은 난이도마다 기본 주 ${RAID_REW}회에 영혼석(💎)으로 추가 입장을 최대 ${RAID_EXTRA_MAX}회까지 더 사서 3·4번째 토벌과 주 최대 ${RAID_KMAX}회 보상까지 진행할 수 있어요 (추가 1회째 💎${RAID_EXTRA_COST[0]} · 2회째 💎${RAID_EXTRA_COST[1]}, 매주 월요일 0시 초기화). 기여 ${RAID_MIN*100}% 이상이면 토벌 때 자리에 없어도 보상을 받을 수 있어요. 한 번 들어가면 ${Math.round(RAID_ETIME/60e3)}분 동안 싸워요.<br>상성: 💧물 → 🔥불 → 🌪️바람 → 🪨대지 → 💧물 (화살표 쪽을 이겨요). 4세트를 맞추면 그 속성 공격이 붙어서 약한 고룡에게 피해가 크게 늘어요. 상성 속성 드래곤을 데려가도 유리해요. 고룡은 장판 공격을 써요: 🔥화염 낙하 · 💧해일(고룡 가까이 또는 멀리 피하기) · 🪨지진 · 🌪️쫓아오는 회오리.`)}</div>`;
   return h;}
 /* ---------- 도전 탭 ---------- */
-function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loaded&&!ON.ro),R=riftS();let h='';
+function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loaded&&!ON.ro),R=riftS();let h=wtEntryCard();
   {const abS=abLoad(),abL=abLeft();h+=`<div class="card" id="secAbyss"><div class="row"><b>🎲 심연 로그라이크</b><span class="sub">오늘 보상 ${abL}/${AB_LIMIT}회 · 최고 ${abS.best?Math.min(AB_WAVES,abS.best)+'/10':'기록 없음'}</span></div><div class="sub" style="margin-top:4px;line-height:1.6">내 캐릭터로 10개 웨이브 도전 · 웨이브마다 3장 중 1장(축복 12종·저주 6종) · 같은 태그 3장 시너지(⚡번개·❄️서리·🩸혈월) · 하루 보상 3회 뒤에는 자유 도전</div><div class="btns"><button class="btn gold" data-act="abyss">🎲 심연 입장</button></div></div>`;}
   if(MODE)h+=`<div class="card act"><b>${MODE==='rift'?`🌀 균열 진행 중 · ${RFT.lv}단계 · ⏱ ${fmtMS(RFT.end-now)}`:MODE==='raid'?`${RD.test?'🧪 테스트 · ':''}${ELM[RD.e].ic} ${RAID_T[RD.t].n} 레이드 전투 중 · 내 기여 ${(RD.my/RD.pool*100).toFixed(2)}%`:`${WB.b.i} 월드 보스 전투 중 · 내 기여 ${(WB.my/WB_POOL*100).toFixed(1)}%`}</b>
     <div class="sub" style="margin-top:4px">${MODE==='rift'?'나가면 지금까지 돌파한 단계만큼 보상을 받아요.':MODE==='raid'?`나가도 기여도는 그대로예요 · 이번 입장 남은 시간 ${fmtMS(RD.eEnd-now)}`:`나가도 기여도는 그대로예요 · 이번 입장 남은 시간 ${fmtMS(Math.min(WB.eEnd,WB.bid+WB_LEN)-now)} · 남은 입장 ${wbLeft(wbWin())}회`}</div><div class="btns"><button class="btn" data-act="modequit">${MODE==='rift'?'균열에서 나가기':'전투에서 나가기'}</button></div></div>`;
@@ -5274,6 +5384,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.30-4',d:'2026.12.30',t:'📖 스토리 웹툰(프롤로그 · 홍련) 오픈',s:'홍련의 시작을 그린 스토리 웹툰 「쉐도우 헌터 : 달이 부서진 밤」의 프롤로그가 열렸어요. 메뉴 → ☰ 기타 → 공지·패치나 ⚔️ 모험 → 도전에서 「📖 스토리 웹툰」을 눌러 보세요.',L:[
+    ['📖 스토리 웹툰 오픈',['붉은 달이 갈라진 월광 묘지, 쌍검을 든 홍련, 심연의 균열에서 강림하는 고대 흑룡까지 — 프롤로그 4컷을 세로로 이어 붙인 만화로 만나요.','메뉴 → ☰ 기타 → 공지·패치 또는 ⚔️ 모험 → 도전 맨 위의 「📖 스토리 웹툰」 버튼으로 열 수 있어요.','다 읽고 나면 「⚔️ 제1화 사냥하러 가기」를 눌러 바로 사냥으로 돌아갈 수 있어요.']],
+    ['📚 연재 예고',['1막 월광 묘지부터 5막 심연의 틈까지 다섯 화가 차례로 연재될 예정이에요. 아직 준비 중인 화는 웹툰 맨 아래 목차에서 언제 볼 수 있는지와 한 줄 예고를 확인할 수 있어요.','본 편은 게임을 처음 열 때는 불러오지 않고, 웹툰을 열 때만 불러와요. 읽은 표시는 이 기기에만 저장돼요.']]]},
   {v:'2026.12.30-3',d:'2026.12.30',t:'💬 안내문 켜기/끄기 · 화면 가림 개선',s:'전투 중 화면 가운데를 가리던 안내문을 화면 위쪽에 작고 반투명하게 바꿨어요. 설정에서 안내문을 끌 수 있고, 같은 안내가 두 번 쌓이지 않아요. 보스 경고도 체력바를 덮지 않아요.',L:[
     ['💬 안내문(토스트) 켜기/끄기',['메뉴 → ☰ 기타 → 설정·건의 → 게임에서 「안내문(토스트) 표시」를 끄면 전투·보상·출현 안내가 보이지 않아요.','꺼도 오류·저장 실패 안내와 버튼을 눌렀을 때의 확인 안내는 그대로 보여요. 설정은 이 기기에 저장돼요.']],
     ['📉 화면 가림 개선',['안내문이 화면 위쪽에 작고 반투명하게, 한 번에 2개까지만 떠요. 같은 문구가 다시 오면 새로 쌓지 않고 보이는 시간만 늘려요.','보스 경고 배너는 보스 체력바·다음 초월·일일 퀘스트 줄을 덮지 않는 위치로 옮겼어요.']]]},
@@ -5410,7 +5523,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=57;
+const PATCH_V=58;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5576,6 +5689,9 @@ function onAct0(e){
   if(TN.on&&TO_BLK.has(a)){toast('토너먼트 중에는 할 수 없어요 · 대전 탭에서 나갈 수 있어요','#ffd27a');return;}
   const ask=key=>{if(confirmKey!==key){confirmKey=key;renderMenu();return true;}confirmKey=null;return false;};
   switch(a){
+    case 'webtoon':wtOpen();return;
+    case 'wtclose':wtClose();return;
+    case 'wtgo':wtClose();if(state==='menu')closeMenu();return;
     case 'toaston':{const on=toastSetOn(!toastOn());if(state==='menu')renderMenu();toast(on?'💬 안내문을 켰어요':'💬 안내문을 껐어요 · 오류·버튼 확인 안내만 보여요','#c9a6ff',false,{force:true});break;}
     case 'cat':case 'tab':{const c=a==='cat'&&CATS.find(x=>x[0]===k);tab=c?CATL[k]||c[3][0][0]:k;MENUJUMP=a==='tab'&&TAB_ALIAS[k]?'sec'+(k==='patch'?'Patch':'Sugg'):'';}if(state!=='menu'){ /* [PR #52] 사냥 중 모달의 탭 바로가기(드래곤 보러 가기 등): 모달을 닫고 해당 메뉴 탭을 연다 */closeModal();$('#mbody').scrollTop=0;if(state==='play')openMenu(tab,MENUJUMP);return;}confirmKey=null;$('#mbody').scrollTop=0;if(tabAlias(tab)==='arena'&&ON.user){AR.err='';arLoad();}if(tabAlias(tab)==='online'&&ON.user){if(ON.sub==='rank')loadRanks(ON.rk);else if(ON.sub==='market')loadMarket();else{loadMine();mkClaim(true);}}else if(tabAlias(tab)==='online'&&ON.st==='idle')ensureFB();break;
     case 'sfxtest':sfxTest();return;
@@ -5790,7 +5906,7 @@ document.addEventListener('pointerdown',e=>{if(state==='play'&&$('#hudSide').cla
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#mbody,.mcard,.overlay,#psave,#tabs,.hsc'))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 const keys={};
-addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(state==='abyss'){if(k==='escape'){e.preventDefault();abClose();}return;}if(AR.on){if(AR.fight&&AR.fight.manual&&!e.repeat&&mdKey(e,true))e.preventDefault();return;}
+addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='escape'&&WTV_OPEN){e.preventDefault();wtClose();return;}if(state==='abyss'){if(k==='escape'){e.preventDefault();abClose();}return;}if(AR.on){if(AR.fight&&AR.fight.manual&&!e.repeat&&mdKey(e,true))e.preventDefault();return;}
   if(k==='i'||k==='tab'||k==='escape'){e.preventDefault();if(state==='menu')closeMenu();else if(state==='play'){if(k==='escape'&&$('#hudSide').classList.contains('open'))setMore(false);else openMenu();}return;}
   if(state!=='play')return;keys[k]=true;
   if(k==='1'||k===' '){e.preventDefault();cast1();}else if(k==='2')cast2();else if(k==='3')cast3();else if(k==='4')cast4();else if(k==='5')cast5();else if(k==='q')usePotion();else if(k==='p')openMenu('pet');else if(k==='r')toggleAuto();
@@ -8107,7 +8223,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.30-3';let UPD=null;
+const BUILD='2026.12.30-4';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
