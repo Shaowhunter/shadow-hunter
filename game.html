@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.31-2' -->
+<!-- const BUILD='2026.12.31-3' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -355,6 +355,7 @@ button .riic.sm-ic{vertical-align:-5px}
 .stimes .strow.win .stt{color:#fff}
 .stimes .stk{font-weight:700}
 .stimes .stt{display:block;font-size:14.5px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:.3px;white-space:nowrap;margin-top:1px}
+.mln{display:inline-block;background:#17402a;color:#7dffb0;border:1px solid #2f8a57;border-radius:6px;padding:0 5px;font-size:10.5px;font-weight:800;vertical-align:1px}
 .stimes .stb{border-radius:6px;padding:1px 6px;font-size:11px;font-weight:800;white-space:nowrap;flex:0 0 auto}
 .stimes .stb.new{background:#17402a;color:#7dffb0;border:1px solid #2f8a57}
 .stimes .stb.same{background:#2a2438;color:#a99cba;border:1px solid #4a3d5a}
@@ -1362,24 +1363,44 @@ function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if
   // [PR #46] 교체형(fan) 장착 스킬 정규화: 구세이브·손상값은 기본 fan 스킬로 (신규 스킬 레벨 0·하위 호환)
   {const src=o.skEq&&typeof o.skEq==='object'&&!Array.isArray(o.skEq)?o.skEq:{},ne={};for(const c of Object.keys(CLS_SK)){const list=CLS_SK[c].filter(x=>x.slot==='fan'),e=src[c]&&src[c].fan;ne[c]={fan:(list.length&&list.some(x=>x.k===e))?e:(list[0]?list[0].k:'')};}s.skEq=ne;}
   return s;}catch(e){}return null;}
-function newAcct(){return{v:3,sv:SV,ss:SEASON,cur:0,slots:Array(NSLOT).fill(null),astash:[],att:{d:0,n:0},savedAt:0};}
+function newAcct(){return{v:3,sv:SV,ss:SEASON,cur:0,slots:Array(NSLOT).fill(null),astash:[],att:{d:0,n:0},mlog:[],mseen:0,savedAt:0};}
 function saveBackup(raw,src){try{if(!raw||localStorage.getItem(BAK_KEY))return;localStorage.setItem(BAK_KEY,JSON.stringify({at:Date.now(),from:src||'local',raw:String(raw)}));}catch(e){}}
 function parseAcct(raw,src){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==3||!Array.isArray(o.slots))return null;
   const need=(+o.sv||0)<SV||o.ss!==SEASON,rawStr=typeof raw==='string'?raw:JSON.stringify(raw);
   if(need)saveBackup(rawStr,src); // [SV2] 큰 마이그레이션 전 원본 스냅샷을 localStorage(BAK_KEY)에 남겨요
-  const a=newAcct();a.cur=clamp(o.cur|0,0,NSLOT-1);a.savedAt=+o.savedAt||0;{const t=o.att&&typeof o.att==='object'?o.att:{};a.att={d:clamp(Math.floor(+t.d||0),0,1e6),n:clamp(Math.floor(+t.n||0),0,1e5)};}let broken=false;
+  const a=newAcct();a.cur=clamp(o.cur|0,0,NSLOT-1);a.savedAt=+o.savedAt||0;{const t=o.att&&typeof o.att==='object'?o.att:{};a.att={d:clamp(Math.floor(+t.d||0),0,1e6),n:clamp(Math.floor(+t.n||0),0,1e5)};}a.mlog=mlClean(o.mlog);a.mseen=Math.max(0,+o.mseen||0);let broken=false;
   for(let i=0;i<NSLOT;i++){const x=o.slots[i];if(x==null){a.slots[i]=null;continue;}const p=parseSave(x);if(!p)broken=true;a.slots[i]=p;}
   a.astash=typeof cleanItem==='function'?sanitizeAst(o.astash):[]; // [PR21] 계정 창고(모든 캐릭터 공용) — 저장 JSON 문자열 안에 함께 보관해 규칙 변경 없이 클라우드 동기화
   if(broken&&!need)saveBackup(rawStr,src); // 깨진 슬롯을 버리기 전에도 원본을 남겨요
   return a;}catch(e){return null;}}
 function loadAcct(){let raw=null;try{raw=localStorage.getItem(KEY3);}catch(e){}if(!raw)raw=memStore;if(!raw)return null;const a=parseAcct(raw,'local');if(a&&Array.isArray(a.astash)&&a.astash.length)astashMerge(a.astash);return a;}
+/* ---------- [2026.12.31-3] 계정마다 기기 기록 따로 보관 ----------
+   이 기기 기록(KEY3)이 어느 계정 것인지 이름표(OWN_KEY)를 붙여요. 다른 계정으로 로그인하면 예전 계정 기록은 OWN_PRE+계정 칸으로 옮겨 두고, 그 계정으로 다시 로그인하면 되돌려요.
+   이름표가 없는 기록(로그인한 적 없는 기록)은 예전처럼 새 계정으로 가져갈 수 있어요. */
+const OWN_KEY='sh_owner',OWN_PRE='sh_own_',OWN_MAX=3;let ACC_OWN='';
+function ownGet(){try{const o=JSON.parse(localStorage.getItem(OWN_KEY)||'null');return o&&typeof o.u==='string'&&o.u?{u:o.u,n:txt(o.n,12)}:null;}catch(e){return null;}}
+function ownSet(){try{const u=ON.user.uid,o=ownGet();ACC_OWN=u;if(o&&o.u===u&&o.n===ON.name)return;localStorage.setItem(OWN_KEY,JSON.stringify({u,n:ON.name||''}));}catch(e){}}
+function ownStash(o,raw,bak,ast){if(!raw)return;try{const ks=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.indexOf(OWN_PRE)===0&&k!==OWN_PRE+o.u)ks.push(k);}
+    if(ks.length>=OWN_MAX){const at=k=>{try{return +JSON.parse(localStorage.getItem(k)).at||0;}catch(e){return 0;}};ks.sort((a,b)=>at(a)-at(b)).slice(0,ks.length-OWN_MAX+1).forEach(k=>localStorage.removeItem(k));}
+    const v=k=>JSON.stringify({at:Date.now(),n:o.n||'',raw,bak:k?bak||null:null,ast:ast||null});
+    try{localStorage.setItem(OWN_PRE+o.u,v(1));}catch(e){/* 저장 공간이 모자라면 다른 보관분을 비우고 한 번 더 */for(const k of ks)localStorage.removeItem(k);localStorage.setItem(OWN_PRE+o.u,v(0));}}catch(e){}}
+function ownSwap(o,uid){const g=k=>{try{return localStorage.getItem(k);}catch(e){return null;}},put=(k,v)=>{try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k);}catch(e){}};
+  let m=null;try{m=JSON.parse(g(OWN_PRE+uid)||'null');}catch(e){}ownStash(o,g(KEY3),g(LOCAL_BAK_KEY),g(AST_KEY));
+  if(!m||typeof m.raw!=='string')m=null;put(KEY3,m&&m.raw);put(LOCAL_BAK_KEY,m&&m.bak);put(AST_KEY,m&&m.ast);put(OWN_KEY,m?JSON.stringify({u:uid,n:m.n||''}):null);put(OWN_PRE+uid,null);}
+/* 로그인한 계정과 기기 기록의 주인이 다르면 바꿔 끼우고 true를 돌려줘요 */
+function ownCheck(uid){const o=ownGet(),play=state!=='title';let sw=false;
+  if(play&&ACC_OWN&&ACC_OWN!==uid){if(S&&ACC){S.savedAt=Date.now();ACC.slots[ACC.cur]=S;persistAcct();}sw=true;}
+  if(o&&o.u!==uid){ownSwap(o,uid);sw=true;}
+  if(!sw)return false;ON.oldN=o&&o.u!==uid?o.n||'다른':'다른';S=null;G=null;ACC=null;AST=null;memStore=null;ACC_OWN='';return true;}
+/* 새 계정에서 '새로 시작하기': 이 기기 기록은 되살리기용으로 남겨 두고 빈 기록으로 시작해요 */
+function ownFresh(){bakLocalRaw();try{localStorage.removeItem(KEY3);localStorage.removeItem(OWN_KEY);}catch(e){}memStore=null;S=null;G=null;AST=[];try{localStorage.setItem(AST_KEY,'[]');}catch(e){}return newAcct();}
 /* ---------- [PR #45] 로그인 전 기기 기록 백업·되살리기 · 빈 기록 구분 ---------- */
 function cntAcct(a){return a&&Array.isArray(a.slots)?a.slots.filter(Boolean).length:0;}
 function acctSig(a){if(!a||!Array.isArray(a.slots))return '';return a.slots.map(s=>s?[s.cls||'',s.lv|0,s.savedAt||0,s.gold|0].join(':'):'-').join('|');}
 function bakLocalRaw(){try{const raw=localStorage.getItem(KEY3);if(!raw)return false;const a=parseAcct(raw,'local');if(!a||cntAcct(a)<1)return false;localStorage.setItem(LOCAL_BAK_KEY,JSON.stringify({at:Date.now(),raw:String(raw)}));return true;}catch(e){return false;}}
 function readLocalBak(){try{const o=JSON.parse(localStorage.getItem(LOCAL_BAK_KEY)||'null');if(!o||typeof o.raw!=='string')return null;const a=parseAcct(o.raw,'bak');if(!a||cntAcct(a)<1)return null;return {at:+o.at||0,raw:o.raw,acct:a};}catch(e){return null;}}
 /* ---------- [PR #45 끝] ---------- */
-function persistAcct(up){if(!ACC)return;if(AST)ACC.astash=AST;ACC.savedAt=Date.now();const raw=JSON.stringify(ACC);memStore=raw;try{localStorage.setItem(KEY3,raw);}catch(e){}
+function persistAcct(up){if(!ACC)return;if(AST)ACC.astash=AST;ACC.savedAt=Date.now();const raw=JSON.stringify(ACC);memStore=raw;if(ON.user&&ON.loaded&&!ON.ro)ownSet();{const o=ACC_OWN&&ownGet();if(o&&o.u!==ACC_OWN)ownStash({u:ACC_OWN},raw,null,JSON.stringify(ACC.astash||[]));else try{localStorage.setItem(KEY3,raw);}catch(e){}}
   if(up&&ON.user&&ON.loaded&&!ON.ro&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK)){const _s=(typeof MY_SID!=='undefined'&&MY_SID)?Object.assign({},ACC,{_sess:{id:MY_SID,at:MY_SAT}}):ACC;tmo(svRef(ON.user.uid).set({data:JSON.stringify(_s),lv:0,at:FV()})).catch(()=>{});}}
 /* ---------- [PR21] 장비 착용 레벨 · 개인/계정 창고 ---------- */
 // 장비 착용 레벨: 아이템 레벨이 오를수록 필요한 레벨이 오르고, 최대 레벨(99)을 넘지 않아요.
@@ -4800,7 +4821,7 @@ function updateHUD(){
   hud.stair.classList.toggle('hidden',!(dist(G.stairs,PL)<70&&!bossAlive()));
   hud.auto.textContent=S.auto?'자동 사냥 ON':'자동 사냥 OFF';hud.auto.classList.toggle('on',S.auto);
   if(modeHUD()){}else if(G.boss&&!G.boss.dead&&G.boss.aggro){hud.boss.classList.remove('hidden');hud.bossN.textContent=G.boss.name;bossSub(`체력 ${Math.max(0,G.boss.hp/G.boss.maxHp*100).toFixed(0)}%`);hud.bossI.style.width=(G.boss.hp/G.boss.maxHp*100)+'%';}else hud.boss.classList.add('hidden');
-  const alert=S.statPts>0||S.skillPts>0||rbOK()||questReady();
+  const alert=S.statPts>0||S.skillPts>0||rbOK()||questReady()||mlNew()>0;
   let dot=hud.menuBtn.querySelector('.dot');if(alert&&!dot){dot=document.createElement('span');dot.className='dot';hud.menuBtn.appendChild(dot);}else if(!alert&&dot)dot.remove();
   drawMini();}
 /* ---------- [PR #54] 안내문 토스트: ON/OFF 설정(localStorage · 기본 ON) · 같은 문구 중복 제거 · 최대 2개 · 컴팩트/반투명 ---------- */
@@ -4956,7 +4977,7 @@ function renderMenu(){
   const sub=tabAlias(tab),jump=MENUJUMP||(tab==='patch'?'secPatch':tab==='sugg'?'secSugg':'');MENUJUMP='';if(TAB_ALIAS[tab])tab=sub;if(sub==='skill')try{onbMarkSeen('skill');}catch(e){}
   const f={char:tabChar,equip:tabEquip,skill:tabSkill,pet:tabPet,quest:tabQuest,rebirth:tabRebirth,shop:tabShop,diff:tabDiff,arena:tabArena,online:tabOnline,chat:tabChat,notice:()=>`<div id="secNotice">${tabNotice()}</div><div id="secPatch">${tabPatch()}</div>`,chal:tabChal,set:()=>`<div id="secSet">${tabSet()}</div><div id="secSugg">${tabSugg()}</div>`}[sub]||tabChar;if(sub==='chat'){chatOpen();CH.unread=0;}
   const body=f();
-  const dots={sugg:ADM.ok&&admOpen()>0,set:ADM.ok&&admOpen()>0,chal:wbHot()||wbClaimOK()||riftPrevOK()||(S.raid&&raidClaims().length>0),patch:(S.pv|0)<PATCH_V,notice:(S.nv|0)<NOTICE_V||(S.pv|0)<PATCH_V,pet:S.pets.some(p=>p.lv>=MAXLV&&p.rb<3),char:S.statPts>0,skill:S.skillPts>0,rebirth:rbOK(),quest:questReady(),arena:!!(ON.loaded&&!ON.ro&&arFix().n===0)||wkClaimOK()};
+  const dots={sugg:ADM.ok&&admOpen()>0,set:ADM.ok&&admOpen()>0,chal:wbHot()||wbClaimOK()||riftPrevOK()||(S.raid&&raidClaims().length>0),patch:(S.pv|0)<PATCH_V,notice:(S.nv|0)<NOTICE_V||(S.pv|0)<PATCH_V,pet:S.pets.some(p=>p.lv>=MAXLV&&p.rb<3),char:S.statPts>0,skill:S.skillPts>0,rebirth:rbOK(),quest:questReady(),online:mlNew()>0,arena:!!(ON.loaded&&!ON.ro&&arFix().n===0)||wkClaimOK()};
   {const C=catOf(tab),dot=on=>on?'<span class="dot"></span>':'';CATL[C[0]]=sub;
     $('#tabs').innerHTML=`<div class="cats">${CATS.map(c=>`<button class="cat${c===C?' on':''}" data-act="cat" data-k="${c[0]}"><i>${c[2]}</i>${c[1]}${dot(c[3].some(x=>dots[x[0]]))}</button>`).join('')}</div>${C[3].length>1?`<div class="subs">${C[3].map(([k,n])=>`<button class="tab${sub===k?' on':''}" data-act="tab" data-k="${k}">${n}${dot(dots[k])}</button>`).join('')}</div>`:''}`;}
   const mb=$('#mbody'),sc=mb.scrollTop;mb.innerHTML=body;
@@ -5493,8 +5514,16 @@ function sweepLoot(){if(!G)return;let exG=0,exN=0;for(const d of G.drops){if(d.k
     if(S.inv.length<MAXINV)S.inv.push(it);else S.gold=goldSum(S.gold,itemValue(it));}
   G.items=[];calc();}
 function giveItems(L){for(const it of L){if((it.r|0)>=3||it.rd)sfxPlay('drop');if(S.inv.length<MAXINV)S.inv.push(it);else S.gold=goldSum(S.gold,itemValue(it));lootItem(it,'보상');}}
+/* [2026.12.31-3] 결과 창 자동 확인: 버튼에 남은 초를 보여주고 3초 뒤에 눌러요. 창을 만지면 멈춰서 천천히 볼 수 있어요 */
+const ACF_S=3;let ACF=null;
+function acStop(){const A=ACF;if(!A)return;ACF=null;clearInterval(A.iv);if(A.box)A.box.removeEventListener('pointerdown',A.fn,true);if(A.b.isConnected&&!A.b.disabled)A.b.textContent=A.t;}
+function autoOk(btn,box,hold){acStop();const b=$(btn),bx=$(box);if(!b)return;const A=ACF={b,box:bx,t:b.textContent,end:Date.now()+ACF_S*1000,fn:e=>{if(!(e.target.closest&&e.target.closest('button')))acStop();}};
+  const go=()=>{if(ACF!==A)return;if(!b.isConnected||b.offsetParent===null||hold&&hold()){acStop();return;}if(CSU.active||document.querySelector('#wingCele.on'))A.end=Date.now()+ACF_S*1000; /* 날개 획득·스토리 연출이 끝난 뒤부터 세요 */
+    const l=Math.ceil((A.end-Date.now())/1000);if(l<=0){acStop();b.click();return;}const t=`${A.t} (${l})`;if(b.textContent!==t)b.textContent=t;};
+  if(bx)bx.addEventListener('pointerdown',A.fn,true);A.iv=setInterval(go,200);go();}
+const arAuto=F=>autoOk('#arOk','#arRes',()=>AR.fight!==F||!!(F.net&&(F.net.ag||F.net.pag)));
 function resModal(title,sub,lines,items){if(menuOpen())$('#menu').classList.add('hidden');state='res';wlSync();resetJoy();
-  openModal(`<div class="iname">${title}</div><div class="sub">${sub}</div><div class="cur">${lines.map(l=>`<div style="margin:2px 0">${l}</div>`).join('')}${(items||[]).map(it=>`<div style="color:${RAR[it.r].c};margin-top:3px">${icoHTML(it,'sm-ic')} ${it.en?`+${it.en} `:''}${esc(it.name)} <small class="sub">${RAR[it.r].n}</small></div>`).join('')}</div><div class="btns"><button class="btn gold" data-act="mdone">확인</button></div>`);}
+  openModal(`<div class="iname">${title}</div><div class="sub">${sub}</div><div class="cur">${lines.map(l=>`<div style="margin:2px 0">${l}</div>`).join('')}${(items||[]).map(it=>`<div style="color:${RAR[it.r].c};margin-top:3px">${icoHTML(it,'sm-ic')} ${it.en?`+${it.en} `:''}${esc(it.name)} <small class="sub">${RAR[it.r].n}</small></div>`).join('')}</div><div class="btns"><button class="btn gold" data-act="mdone">확인</button></div>`);autoOk('#mcard [data-act=mdone]','#mcard');}
 function modeBlock(){if(!MODE)return false;toast(MODE==='rift'?'균열 안에서는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':MODE==='raid'?'레이드 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':'월드 보스 전투 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요','#ff9a9a');return true;}
 function modeDie(){state='res';wlSync();resetJoy();const m=MODE;setTimeout(()=>{if(m==='rift')riftEnd('dead');else if(m==='raid')raidEnd('dead');else wbEnd('dead');},0);}
 function modeQuit(){const m=MODE;if(!m)return;closeMenu();if(m==='rift')riftEnd('quit');else if(m==='raid')raidEnd('quit');else wbEnd('quit');}
@@ -5869,6 +5898,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.31-3',d:'2026.12.31',t:'🔔 판매 알림 · 📜 거래 내역 · ⏱️ 결과 창 자동 확인',s:'거래소 물건이 팔리면 바로 알려 주고, 거래 내역이 남아요. 결과 창은 3초 뒤에 자동으로 확인돼요. 다른 계정으로 로그인할 때 기록이 섞이던 문제를 고쳤어요.',L:[['🔔 판매 알림 · 📜 거래 내역',['거래소에 올린 물건이 팔리면 바로 알림이 뜨고 채팅 줄에도 남아요. 꺼 둔 사이 팔린 물건은 다시 들어왔을 때 알려 줘요.','☰ 기타 → 랭킹·거래소 → 📦 내 판매 아래에서 최근 사고판 내역 30건을 볼 수 있어요. 새로 팔린 물건이 있으면 빨간 점이 떠요.']],['⏱️ 결과 창 자동 확인',['레이드·월드 보스·균열·심연·대전·둘이서 보스 결과 창이 3초 뒤에 자동으로 닫혀요.','더 보고 싶으면 창의 빈 곳을 한 번 누르세요. 시간이 멈춰요. 친구와 한 번 더 하려고 기다릴 때도 닫히지 않아요.']],['🐞 다른 계정으로 로그인할 때',['한 기기에서 다른 계정으로 로그인할 때 기록이 섞이던 문제를 고쳤어요. 새 계정은 새 캐릭터로 시작해요.','예전 계정 기록은 이 기기에 따로 보관하고, 그 계정으로 다시 로그인하면 이어져요.']]]},
   {v:'2026.12.30-11',d:'2026.12.30',t:'🧪 물약 연금술 · 전투 비약 · 자동 환전',s:'쌓여만 가던 물약을 상급 물약·영약으로 합치고, 전투 비약으로 바꿔 10분 동안 더 강하게 싸워요. 물약이 99개를 넘으면 초과분은 골드로 자동 환전돼요.',L:[
     ['⚗️ 물약 연금술 — 상급 물약 · 영약',['일반 물약 10개를 모아 상급 물약 1개로, 상급 물약 5개를 모아 영약 1개로 합칠 수 있어요. (메뉴 → 상점 → 🧪 물약 연금술)','일반 물약은 50% 회복으로 좋아졌고, 상급 물약은 70% 회복 + 3초 동안 15% 재생, 영약은 100% 회복 + 2초 보호막이에요.']],
     ['⚔️ 전투 비약 — 10분 동안 강해져요',['일반 물약 20개로 전투 비약을 만들어 10분 동안 공격력·경험치·드랍률이 15% 올라요.','한 번 더 복용하면 시간이 이어져 최대 60분까지 늘어나고, 남은 시간은 화면 위에 표시돼요.']],
@@ -6040,7 +6070,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=65;
+const PATCH_V=67;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -6269,7 +6299,7 @@ function onAct0(e){
     case 'onlogout':onSignOut().then(onRefresh);return;
     case 'onname':onSetName();return;
     case 'onsave':onUpload(true).then(()=>{toast(ON.err||'클라우드에 저장했어요',ON.err?'#ff9a9a':'#7dffb0',false,{force:true});onRefresh();});return;
-    case 'onsub':{const same=k===ON.sub;ON.sub=k;if(k==='rank')loadRanks(ON.rk,same);else if(k==='market')loadMarket(same);else{loadMine(same);mkClaim(true);}}break; /* [PR #51] 같은 탭 새로고침 버튼은 캐시 무시 */
+    case 'onsub':{const same=k===ON.sub;ON.sub=k;if(!same)ON.mlHi=null;if(k==='rank')loadRanks(ON.rk,same);else if(k==='market')loadMarket(same);else{loadMine(same);mkClaim(true);}}break; /* [PR #51] 같은 탭 새로고침 버튼은 캐시 무시 */
     case 'onrk':{const same=k===ON.rk;ON.rk=k;loadRanks(k,same);}break;
     case 'onmk':{const same=k===ON.mk;ON.mk=k;loadMarket(same);}break;
     case 'mkbuy':mkBuy(b.dataset.id);return;
@@ -6366,7 +6396,7 @@ function onAct0(e){
     case 'qdiff':if(n<=S.dUnl&&n!==S.diff){if(S.lv<diffLv(n)){setDiff(n);return;}closeModal();setDiff(n);}return;
     case 'qfl':travel=clamp(travel+n,1,S.maxFloor);diffDlg(true);return;
     case 'qgo':closeModal();if(travel!==S.floor)goFloor(travel);return;
-    case 'reset':if(ask('reset'))return;try{localStorage.removeItem(KEY3);localStorage.removeItem(KEY);localStorage.removeItem(BAK_KEY);localStorage.removeItem(AST_KEY);}catch(err){}memStore=null;S=null;ACC=null;AST=null;location.reload();return;
+    case 'reset':if(ask('reset'))return;try{localStorage.removeItem(KEY3);localStorage.removeItem(KEY);localStorage.removeItem(BAK_KEY);localStorage.removeItem(AST_KEY);localStorage.removeItem(OWN_KEY);}catch(err){}memStore=null;S=null;ACC=null;AST=null;location.reload();return;
     case 'toslots':saveGame();onUpload(true);closeMenu();toTitle(1);return;
     case 'look':{if(k==='aura'){const a=String(b.dataset.i||'');if(a!==''&&!AURAS[a])break;if(!auraUnlocked(a,S.cos))break;S.look.aura=auraNorm(a);break;}const v=+b.dataset.i;if(k==='style'){const c=COST_BY_ST[v];if(!c||!costUnlocked(c,S.cos))break;}S.look[k]=v;if(k==='sex'&&!v&&S.look.hs>3)S.look.hs=0;if(k==='style'&&S.look.outfit>=outfitCount(v))S.look.outfit=0;break;}
     case 'wing':{const wid=String(k||''),wd=wingDef(wid);if(!wd||!wingOwned(wid))break;const _r=wingToggle(wid);if(!_r)break;
@@ -6471,26 +6501,29 @@ function titleScreen(hot){
   const tb=$('#tbtns');tb.classList.remove('wide');$('#title').classList.remove('cr');let h='',re=0;try{re=sessionStorage.getItem('sh_sess_re')||0;}catch(e){}
   if(cl&&loc&&cnt(loc))h+=saveTimesHTML(cloudMsFor(cl),saveTimeMs(loc),pickNewer(cl,loc,cloudMsFor(cl),saveTimeMs(loc))); /* [PR #45] 빈 쪽은 🟢 최신으로 표시하지 않아요 */ /* [PR #25] 클라우드·기기 저장 시각과 🟢 최신 표시 */
   if(cl&&loc&&cnt(loc)&&loc.savedAt!==cl.savedAt)h+=`<button class="btn gold" id="tLocal"><span class="tbl">📱 이 기기 기록으로</span><small>${acctSum(loc)}</small><small>이 기기에 자동 저장돼요 · 클라우드 기록은 덮어써요</small></button><button class="btn" id="tCloud"><span class="tbl">☁️ 클라우드 기록으로</span><small>${acctSum(cl)}</small></button>`;
+  else if(ON.user&&!ON.ro&&!ON.cread&&!ON.cerr)h+=`<button class="btn gold" disabled>☁️ 내 기록을 불러오는 중…</button>`;
+  else if(ON.user&&!ON.ro&&ON.cread&&!cl)h+=cnt(loc)?`<button class="btn gold" id="tStart"><span class="tbl">📱 이 기기 기록 가져오기</span><small>${acctSum(loc)}</small></button><button class="btn" id="tFresh">🌱 새 캐릭터로 시작하기</button>`:`<button class="btn gold" id="tStart">🌱 새 캐릭터로 시작하기</button>`;
   else if(ON.user&&cl)h+=`<button class="btn gold" id="tStart">☁️ ${cnt(cl)?'캐릭터 선택':'시작하기'}</button>`;
   else h+=`<button class="btn gold" id="tStart">📱 ${cnt(loc)?`이 기기 기록으로 계속하기`:'이 기기에서 시작하기'}${cnt(loc)?`<small>${acctSum(loc)}</small>`:''}</button>`;
   if((ON.st==='ready'||ON.st==='idle')&&!ON.user)h+=`<button class="btn" id="tLogin">☁️ 구글로 로그인</button><button class="btn" id="tEmail">✉️ 이메일로 로그인·가입</button><div class="sub" style="text-align:center;line-height:1.6">로그인 없이도 이 브라우저에 자동 저장돼요 · 다른 앱/브라우저로 열면 이어지지 않아요 (로그인하면 이어져요).<br>로그인하면 클라우드에 수시로 자동 저장되고, 다른 기기에서도 이어서 할 수 있어요.<br>로그인하면 <u id="tPriv" style="cursor:pointer">개인정보 처리방침</u>에 동의하게 돼요 · 만 14세 미만은 보호자 동의가 필요해요</div>`;
   else if(ON.user)h+=ON.ro?`<div class="sub" style="text-align:center">👀 ${esc(ON.name)}님 · 보기 전용으로 열렸어요 (방장에게 편집자 초대를 요청하세요)</div>`:`<div class="sub" style="text-align:center">✅ ${esc(ON.name)}님 ${ON.kind==='ad'?'연결됨':'로그인됨'} · 기록이 클라우드에 자동 저장돼요</div>`;
+  if(ON.user&&ON.oldN)h+=`<div class="sub" style="text-align:center;line-height:1.6;word-break:keep-all">📦 이 기기에 있던 <b>${esc(ON.oldN)}</b> 계정 기록은 따로 보관했어요 · 그 계정으로 로그인하면 이어져요</div>`;
   if(ON.kind==='ad')h+=`<div class="clrow"><claude-people></claude-people><claude-share></claude-share></div>`;
   else if(ON.st==='loading')h+=`<div class="sub" style="text-align:center">서버에 연결하는 중…</div>`;
   // [PR #22] Firebase 로드 실패해도 안내 + 다시 시도 버튼을 보여 주고, 「이 기기에서 시작하기」는 그대로 누를 수 있어요
   else if(ON.st==='error')h+=`<div class="sub" style="text-align:center;line-height:1.6;color:#ffb0b0;word-break:keep-all">☁️ 서버에 연결하지 못했어요.<br>인터넷 연결을 확인한 뒤 다시 시도해 주세요.<br>지금도 이 기기에 자동 저장되며 혼자 플레이할 수 있어요.</div><button class="btn" id="tRetry">🔄 다시 시도</button>`;
   if(lb&&acctSig(lb.acct)!==acctSig(cl||loc)&&acctSig(lb.acct)!==acctSig(loc))h+=`<button class="btn" id="tBak"><span class="tbl">↩️ 로그인 전 기기 기록 되살리기</span><small>${acctSum(lb.acct)}</small><small>${fmtSaveTime(saveTimeMs(lb.acct))} 저장 · 지금 기록을 덮어써요</small></button>`; /* [PR #45] */
   h+=`<div class="beta">🧪 베타 테스트 기간이에요 · 업데이트로 데이터가 초기화될 수 있어요</div>`;
-  if(!cnt(cl||loc)){let old=null;try{old=localStorage.getItem(KEY)||localStorage.getItem(KEY3);}catch(e){}if(old)h+=`<div class="sub" style="text-align:center;line-height:1.6">🐉 대규모 업데이트로 드래곤·직업 4종·캐릭터 슬롯이 생겼어요.<br>베타 기간이라 이전 기록은 새로 시작돼요.</div>`;}
+  if(!ON.user&&!cnt(cl||loc)){let old=null;try{old=localStorage.getItem(KEY)||localStorage.getItem(KEY3);}catch(e){}if(old)h+=`<div class="sub" style="text-align:center;line-height:1.6">🐉 대규모 업데이트로 드래곤·직업 4종·캐릭터 슬롯이 생겼어요.<br>베타 기간이라 이전 기록은 새로 시작돼요.</div>`;}
   tb.innerHTML=h;
-  const pickA=(a,up)=>{if(cl&&a===cl)bakLocalRaw();/* [PR #45] 클라우드 기록으로 덮어쓰기 전 로그인 전 기기 기록 백업 */ACC=a||newAcct();if(ON.user&&!ON.ro)ON.loaded=true;astashMerge(ACC.astash);ACC.astash=astashLoad();if(up)persistAcct(true);slotScreen();};
+  const pickA=(a,up)=>{if(cl&&a===cl)bakLocalRaw();/* [PR #45] 클라우드 기록으로 덮어쓰기 전 로그인 전 기기 기록 백업 */if(ON.user&&!ON.ro&&!ON.cread&&!ON.cerr){toast('내 기록을 불러오는 중이에요 · 잠시만 기다려 주세요','#ffd447',true,true);return;}ACC=a||newAcct();if(ON.user&&!ON.ro&&ON.cread)ON.loaded=true;ACC_OWN=ON.loaded?ON.user.uid:(ownGet()||{u:''}).u;astashMerge(ACC.astash);ACC.astash=astashLoad();if(up)persistAcct(true);slotScreen();};
   const pickW=(a,up,side)=>{const go=()=>pickA(a,up);if(saveWarn(side,cloudMsFor(cl),saveTimeMs(loc),go,cl,loc))return;go();}; /* [PR #25] 더 오래된 쪽을 고르면 한 번 더 확인 */
   if($('#tCloud'))$('#tCloud').onclick=()=>pickW(cl,0,'cloud');
   if($('#tLocal'))$('#tLocal').onclick=()=>pickW(loc,1,'local');
-  if($('#tStart'))$('#tStart').onclick=()=>pickA(cl||loc);if($('#tBak'))$('#tBak').onclick=()=>bakDlg(lb,cl||loc);
+  if($('#tStart'))$('#tStart').onclick=()=>pickA(cl||loc);if($('#tFresh'))$('#tFresh').onclick=()=>pickA(ownFresh());if($('#tBak'))$('#tBak').onclick=()=>bakDlg(lb,cl||loc);
   if(re&&ON.user&&cl&&!ON.ro){try{sessionStorage.removeItem('sh_sess_re');}catch(e){}const _lc=cnt(loc),_cMs=cloudMsFor(cl),_lMs=saveTimeMs(loc);if(!_lc||_cMs+SAVE_SAME_MS>=_lMs){setTimeout(()=>{if(ON.user&&ON.cloud&&state==='title'){pickA(ON.cloud);sessStart();sessRegister();}},80);return;}} /* [PR #25] 다른 기기 접속으로 종료된 뒤 [다시 연결]: 클라우드 최신 기록으로 바로 연결 */ /* [PR #48] 기기 기록이 클라우드보다 최신이면 자동으로 덮어쓰지 않고 타이틀 선택 화면 유지 */
   if($('#tLogin'))$('#tLogin').onclick=onSignIn;if($('#tEmail'))$('#tEmail').onclick=()=>emailDlg('in');if($('#tPriv'))$('#tPriv').onclick=privacyDlg;if($('#tRetry'))$('#tRetry').onclick=()=>{if(ON.st!=='loading')ensureFB();};}
-function goSlot(s){ON.loaded=!!ON.user&&!ON.ro;startGame(s);if(ON.user){sessStart();onUpload(true);mkClaim(true);}}
+function goSlot(s){ON.loaded=!!ON.user&&!ON.ro&&!!ON.cread;startGame(s);if(ON.user&&ON.loaded){sessStart();onUpload(true);mkClaim(true);}}
 function slotPower(s){const oS=S,oP=P;try{S=s;calc();return power();}catch(e){return 0;}finally{S=oS;P=oP;}}
 function slotScreen(){const tb=$('#tbtns');tb.classList.add('wide');$('#title').classList.add('cr');let armed=-1;
   const draw=()=>{let h=`<div class="cre sc"><div class="sc-head"><b>캐릭터 선택</b><span class="sub">캐릭터는 ${NSLOT}개까지 만들 수 있어요 · 카드를 누르면 바로 플레이해요</span></div><div class="slot-grid">`;
@@ -6577,7 +6610,7 @@ function ensureFB(){if(FBP)return FBP;if(!FB_CONFIG)return Promise.resolve(false
     try{if(!window.firebase)for(const f of['app','auth','firestore'])await loadJS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${f}-compat.js`);
       if(!firebase.apps.length)firebase.initializeApp(FB_CONFIG);ON.auth=firebase.auth();ON.db=firebase.firestore();ON.st='ready';
       try{await ON.auth.getRedirectResult();}catch(e){}
-      ON.auth.onAuthStateChanged(u=>{ON.user=u;if(u){try{localStorage.setItem(FB_HINT,'1');}catch(e){}onLogin(u);}else{chatClose();sessStop();ON.loaded=false;ON.cloud=null;ON.name='';ON.rkKey='';ON.rkAt=0;ON.failWait=0;ON.failAt=0;ON.ranks={};ON.rkTs={};ON.market=null;ON.mkAt=0;ON.mine=null;ON.mnAt=0;ON.qWb=0;ON.qRd=0;ON.qLd=0;onRefresh();}});
+      ON.auth.onAuthStateChanged(u=>{const pu=ON.user&&ON.user.uid;ON.user=u;ON.cread=false;ON.cerr=false;if(u&&pu&&pu!==u.uid){/* 다른 창에서 계정이 바뀐 경우 */try{rtClose();}catch(e){}if(ON.dTim){clearTimeout(ON.dTim);ON.dTim=0;}chatClose();sessStop();ON.loaded=false;ON.cloud=null;ON.name='';ON.ranks={};ON.market=null;ON.mine=null;}if(u){try{localStorage.setItem(FB_HINT,'1');}catch(e){}onLogin(u);}else{chatClose();sessStop();ON.loaded=false;ON.cloud=null;ON.name='';ON.rkKey='';ON.rkAt=0;ON.failWait=0;ON.failAt=0;ON.ranks={};ON.rkTs={};ON.market=null;ON.mkAt=0;ON.mine=null;ON.mnAt=0;ON.qWb=0;ON.qRd=0;ON.qLd=0;onRefresh();}});
       onRefresh();return true;}
     catch(e){ON.st='error';ON.err=e.message||String(e);FBP=null;onRefresh();return false;}})();
   return FBP;}
@@ -6656,14 +6689,16 @@ async function emSignUp(){const em=emVal('emIn').trim(),pw=emVal('pwIn'),pw2=emV
 async function emReset(){const em=emVal('emIn').trim();if(!em)return emErr('위 칸에 가입한 이메일을 먼저 입력해 주세요');
   try{await ON.auth.sendPasswordResetEmail(em);emErr('');toast('비밀번호를 바꾸는 메일을 보냈어요 · 안 보이면 스팸함도 확인해 주세요','#7dffb0',true);}catch(e){emErr(authMsg(e));}}
 async function onSignOut(){if(ON.kind!=='fb')return;try{rtClose();}catch(e){}try{localStorage.removeItem(FB_HINT);}catch(e){}ADM.ok=false;ADM.list=null;chatClose();CH.msgs=[];miniChat();await onUpload(true);sessStop();ON.rkKey='';ON.rkAt=0;ON.failWait=0;ON.failAt=0;ON.loaded=false;await ON.auth.signOut();toast('로그아웃했어요 · 이 기기에는 기록이 그대로 남아요','#c9a6ff');}
-async function onLogin(u){const db=ON.db;ON.rkKey='';ON.rkAt=0;ON.failWait=0;ON.failAt=0; /* [PR #49] 계정이 바뀌면 랭킹 비교 키·백오프 초기화 */
+async function onLogin(u){const db=ON.db;ON.cread=false;ON.cerr=false;
+  if(ON.kind==='fb'){const play=state!=='title';if(ownCheck(u.uid)){ON.loaded=false;if(play){try{rtClose();if(AR.on)closeArena();}catch(e){}closeModal();$('#menu').classList.add('hidden');toTitle();}}else ON.oldN='';}
+  if(state==='title')onRefresh();ON.rkKey='';ON.rkAt=0;ON.failWait=0;ON.failAt=0; /* [PR #49] 계정이 바뀌면 랭킹 비교 키·백오프 초기화 */
   try{const us=await tmo(db.collection('users').doc(u.uid).get());ON.name=us.exists?txt(us.data().name,12):'';
     const real=String(u.displayName||'').replace(/[<>]/g,'').slice(0,10);if(ON.name&&real&&ON.name===real)ON.name='';
     if(!ON.name){ON.name=defName(u.uid);
       if(!ON.ro)try{await db.collection('users').doc(u.uid).set({name:ON.name});}catch(e){if(isRO(e))ON.ro=true;else throw e;}}
     admCheck();
     if(ON.ro){ON.loaded=false;ON.cloud=null;onRefresh();return;}
-    const sv=await tmo(svRef(u.uid).get());ON.cloud=sv.exists?parseAcct(sv.data().data,'cloud'):null;ON.cloudAt=sv.exists?tsMs(sv.data().at):0;ON.upSv=0;ON.upAt=0;if(ON.cloud&&Array.isArray(ON.cloud.astash)&&ON.cloud.astash.length)astashMerge(ON.cloud.astash);
+    const sv=await tmo(svRef(u.uid).get());ON.cloud=sv.exists?parseAcct(sv.data().data,'cloud'):null;ON.cloudAt=sv.exists?tsMs(sv.data().at):0;ON.upSv=0;ON.upAt=0;if(!ON.user||ON.user.uid!==u.uid)return;ON.cread=true;if(ON.cloud&&Array.isArray(ON.cloud.astash)&&ON.cloud.astash.length)astashMerge(ON.cloud.astash);
     if(state==='title'){toast(`${ON.name}님 연결됐어요`,'#7dffb0');onRefresh();return;}
     if(!ON.cloud||!ACC||ON.cloud.savedAt===ACC.savedAt){ON.loaded=true;sessStart();await onUpload(true);mkClaim(true);toast(ON.cloud?'클라우드 기록과 연결했어요':'지금 기록을 클라우드에 저장했어요','#7dffb0');onRefresh();return;}
     const c=ON.cloud,cMs=cloudMsFor(c),lMs=saveTimeMs(ACC),cc=cntAcct(c),lc=cntAcct(ACC),nw=pickNewer(c,ACC,cMs,lMs);/* [PR #45] 빈 기록은 시각과 무관하게 추천하지 않아요 */openModal(`<div class="iname">어떤 기록으로 할까요?</div><div class="sub">이 계정에 저장된 기록과 지금 기록이 달라요. 고르지 않은 쪽은 사라져요.</div>
@@ -6671,7 +6706,7 @@ async function onLogin(u){const db=ON.db;ON.rkKey='';ON.rkAt=0;ON.failWait=0;ON.
       <div class="cur"><b>☁️ 클라우드 기록${nw==='cloud'?' <span class="stb new">🟢 최신</span>':''}</b><div class="sub">${acctSum(c)}${cc===0?' · 빈 기록이라 불러와도 캐릭터가 없어요':''}</div></div>
       <div class="cur"><b>📱 지금 기록${nw==='local'?' <span class="stb new">🟢 최신</span>':''}</b><div class="sub">${acctSum(ACC)}${lc===0?' · 빈 기록이라 덮어써도 캐릭터가 없어요':''}</div></div>
       <div class="btns"><button class="btn ${nw==='local'?'':'gold'}" data-act="oncloud">클라우드 기록 불러오기</button><button class="btn ${nw==='local'?'gold':''}" data-act="onlocal">지금 기록으로 덮어쓰기</button></div>`);}
-  catch(e){ON.err=errTxt('서버 연결 오류: ',e);toast(ON.err,'#ff9a9a');onRefresh();}}
+  catch(e){ON.cerr=true;ON.err=errTxt('서버 연결 오류: ',e);toast(ON.err,'#ff9a9a');onRefresh();}}
 function acctSum(a){const L=a.slots.filter(Boolean);return L.length?L.map(s=>`${(CLS[s.cls]||CLS.scy).ic} Lv.${s.lv}${s.rebirth?`·환생${s.rebirth}`:''}`).join(' · '):'캐릭터 없음';}
 function useCloud(){const c=ON.cloud;if(!c)return;closeModal();$('#menu').classList.add('hidden');ON.loaded=true;bakLocalRaw();/* [PR #45] 클라우드 기록으로 덮어쓰기 직전 기기 기록 1회 백업 */ACC=c;astashMerge(c.astash);ACC.astash=astashLoad();astashSave();const s=ACC.slots[ACC.cur]||ACC.slots.find(Boolean);if(s){ACC.cur=ACC.slots.indexOf(s);startGame(s);sessStart();onUpload(true);mkClaim(true);}else toTitle();}
 async function useLocal(){closeModal();ON.loaded=true;sessStart();await onUpload(true);mkClaim(true);toast('지금 기록을 클라우드에 저장했어요','#7dffb0');onRefresh();}
@@ -6761,7 +6796,7 @@ function saveWarn(side,cMs,lMs,go,cA,lA){const clA=cA!==undefined?cA:ON.cloud,lo
 /* 단일 세션: saves/{uid}.data JSON 안에 _sess:{id,at} 를 함께 적어 규칙 변경 없이 세션을 구분해요 */
 const SESS_POLL_MS=15000;
 let MY_SID='',MY_SAT=0,MY_LOCK=false,MY_UNSUB=null,MY_POLL=null;
-function sessUnwatch(){if(MY_UNSUB){try{MY_UNSUB();}catch(e){}MY_UNSUB=null;}if(MY_POLL){try{clearInterval(MY_POLL);}catch(e){}MY_POLL=null;}}
+function sessUnwatch(){mkUnwatch();if(MY_UNSUB){try{MY_UNSUB();}catch(e){}MY_UNSUB=null;}if(MY_POLL){try{clearInterval(MY_POLL);}catch(e){}MY_POLL=null;}}
 function sessStop(){sessUnwatch();MY_SID='';MY_SAT=0;MY_LOCK=false;}
 function sessObserve(o){if(MY_LOCK||!MY_SID||!o||typeof o!=='object')return false;const s=o._sess;if(!s||typeof s!=='object')return false;if(typeof s.id!=='string'||!s.id||s.id===MY_SID)return false;if(!(typeof s.at==='number'&&isFinite(s.at)&&s.at>MY_SAT))return false; /* sessionAt 역전(옛 세션의 늦은 쓰기)은 무시 */ sessLock();return true;}
 function sessSnap(snap){if(!snap||typeof snap.data!=='function')return;let d=null;try{d=snap.data();}catch(e){}if(!d)return;if(d.at){const t=tsMs(d.at);if(t)ON.cloudAt=t;}
@@ -6831,21 +6866,38 @@ async function mkBuy(id){if(!ON.user||ON.busy)return;if(!ON.loaded||ON.ro){toast
       return{upd:{status:'sold',buyer:uid,buyerName:ON.name,soldAt:Date.now()},ret:v};});
     let obj=null;try{obj=JSON.parse(d.data);}catch(e){}obj=d.kind==='pet'?cleanPet(obj):cleanItem(obj);
     S.gold=goldSum(S.gold,-d.price);if(obj){obj.id=S.nid++;if(d.kind==='pet'){S.pets.push(obj);S.dex[obj.sp]=1;}else S.inv.push(obj);}
-    calc();saveGame();await onUpload(true);toast(`구매 완료: ${d.title} · -${fmt(d.price)}G`,'#7dffb0',true);
+    mlAdd({k:'b',t:d.title,r:d.r,p:d.price,g:0,w:d.sellerName||'',s:0});calc();saveGame();await onUpload(true);toast(`구매 완료: ${d.title} · -${fmt(d.price)}G`,'#7dffb0',true);
   }catch(e){toast(e.message==='gone'?'이미 팔렸거나 내려간 물건이에요':e.message==='busy'?'다른 사람이 사는 중이에요 · 잠시 후 다시 눌러 주세요':'구매하지 못했어요 ('+(e.code||e.message)+')','#ff9a9a');}finally{ON.busy=false;}loadMarket(true);}
 async function mkCancel(id){if(!ON.user||ON.busy)return;const ref=ON.db.collection('market').doc(id),uid=ON.user.uid;ON.busy=true;
   try{const d=await atomic(ref,s=>{if(!s.exists)throw new Error('gone');const v=s.data();if(!v||v.seller!==uid)throw new Error('own');if(v.status!=='open')throw new Error('sold');return{del:true,ret:v};});
     let obj=null;try{obj=JSON.parse(d.data);}catch(e){}obj=d.kind==='pet'?cleanPet(obj):cleanItem(obj);
     if(obj){obj.id=S.nid++;if(d.kind==='pet')S.pets.push(obj);else S.inv.push(obj);}saveGame();await onUpload(true);toast(`판매를 취소했어요 · ${d.title}`,'#c9a6ff');
   }catch(e){toast(e.message==='sold'?'이미 팔렸어요 · 대금이 곧 들어와요':'취소하지 못했어요 ('+(e.code||e.message)+')','#ff9a9a');}finally{ON.busy=false;}loadMine(true);mkClaim(true);}
-async function mkClaim(quiet){if(!ON.user||!ON.loaded||ON.ro||ON.claiming)return;ON.claiming=true;const db=ON.db,uid=ON.user.uid;let got=0,n=0;
+async function mkClaim(quiet){if(ON.claiming){ON.clAgain=1;return;}if(!ON.user||!ON.loaded||ON.ro)return;ON.claiming=true;ON.clAgain=0;const db=ON.db,uid=ON.user.uid,sold=[];let got=0;
   try{const q=await tmo(db.collection('market').where('seller','==',uid).limit(50).get());
     for(const doc of q.docs){const v=doc.data();if(v.ss!==SEASON)continue;if(v.status==='claimed'){db.collection('market').doc(doc.id).delete().catch(()=>{});continue;}if(v.status!=='sold')continue;
       const ref=db.collection('market').doc(doc.id);
       try{const ok=await atomic(ref,s=>{const v=s.exists?s.data():null;if(!v||v.status!=='sold')return{ret:0};return{upd:{status:'claimed',claimedAt:Date.now()},ret:v.price};});
-        if(ok){const g=Math.floor(ok*(1-MK_FEE));S.gold=goldSum(S.gold,g);got+=g;n++;ref.delete().catch(()=>{});}}catch(e){}}
-    if(got){saveGame();await onUpload(true);toast(`거래소 판매 ${n}건 · +${fmt(got)}G (수수료 5% 제외)`,'#ffd447',true);}
-  }catch(e){if(!quiet)toast('판매 대금을 확인하지 못했어요','#ff9a9a');}finally{ON.claiming=false;}if(got||!quiet)loadMine(true);}
+        if(ok){const g=Math.floor(ok*(1-MK_FEE));S.gold=goldSum(S.gold,g);got+=g;const e={k:'s',t:v.title,r:v.r,p:v.price,g,w:v.buyerName||'',s:v.soldAt||0};sold.push(e);mlAdd(e);ref.delete().catch(()=>{});}}catch(e){}}
+    if(sold.length){saveGame();mlSold(sold);await onUpload(true);}
+  }catch(e){if(!quiet)toast('판매 대금을 확인하지 못했어요','#ff9a9a');}finally{ON.claiming=false;if(ON.clAgain){ON.clAgain=0;setTimeout(()=>mkClaim(true),800);}}if(got||!quiet)loadMine(true);}
+/* ---------- [2026.12.31-3] 📜 거래 내역 · 🔔 판매 알림 ----------
+   내역은 계정 기록(ACC.mlog, 최근 30건)에 함께 저장해서 규칙 변경 없이 다른 기기에서도 보여요. 판매 알림은 '내 물건 중 팔린 것'만 지켜봐요. */
+const ML_MAX=30,MKW={on:0,un:null,re:0};
+function mlClean(L){return(Array.isArray(L)?L:[]).filter(x=>x&&typeof x==='object'&&(x.k==='s'||x.k==='b')).slice(0,ML_MAX).map(x=>({k:x.k,t:txt(x.t,80),r:Math.round(num(x.r,-1,5,0)),p:Math.round(num(x.p,0,1e8,0)),g:Math.round(num(x.g,0,1e8,0)),w:txt(x.w,12),s:num(x.s,0,1e13,0),at:num(x.at,0,1e13,0)}));}
+function mlAdd(e){if(!ACC)return;e.at=Date.now();ACC.mlog=mlClean([e].concat(ACC.mlog||[]));}
+const mlNew=()=>ACC&&Array.isArray(ACC.mlog)?ACC.mlog.filter(x=>x.k==='s'&&x.at>(ACC.mseen||0)).length:0;
+function mlSold(L){const g=L.reduce((a,x)=>a+x.g,0),x=L[0];sfxPlay('drop');toast(L.length>1?`💰 물건 ${L.length}개가 팔렸어요! +${fmt(g)}G`:`💰 ${x.t} 팔렸어요! +${fmt(g)}G`,'#ffd447',true,{force:true});
+  for(const e of L.slice(0,5))chatSys('mk'+e.at+e.t+e.p,`💰 ${e.t} 판매 완료 · +${fmt(e.g)}G${e.w?` (${e.w}님)`:''}`,Date.now());if(state==='menu')bgRender();}
+function mkWatch(){if(MKW.on||ON.kind!=='fb'||!ON.db||!ON.user||!ON.loaded||ON.ro||MY_LOCK||Date.now()<MKW.re)return;
+  try{const w=ON.db.collection('market').where('seller','==',ON.user.uid).where('status','==','sold').limit(10);if(typeof w.onSnapshot!=='function')return;MKW.on=1;MKW.un=w.onSnapshot(s=>{if(s.docs.length)mkClaim(true);},()=>{mkUnwatch();MKW.re=Date.now()+QUOTA_WAIT;});}catch(e){MKW.on=0;MKW.re=Date.now()+QUOTA_WAIT;}}
+function mkUnwatch(){if(MKW.un)try{MKW.un();}catch(e){}MKW.un=null;MKW.on=0;}
+function mlCard(){const L=(ACC&&ACC.mlog)||[],n=mlNew(),d=t=>{const x=new Date(t),p=v=>(v<10?'0':'')+v;return`${p(x.getMonth()+1)}.${p(x.getDate())} ${p(x.getHours())}:${p(x.getMinutes())}`;};
+  if(n){if(ON.mlHi==null)ON.mlHi=ACC.mseen||0;ACC.mseen=Date.now();setTimeout(()=>{if(S)saveGame();},0);}
+  let h=`<div class="card" id="secMlog"><div class="row"><b>📜 거래 내역</b><span class="sub">최근 ${ML_MAX}건</span></div>`;
+  if(!L.length)return h+`<div class="sub" style="margin-top:6px">아직 거래한 기록이 없어요. 이제부터 사고판 물건이 여기에 남아요.</div></div>`;
+  for(const x of L){const sl=x.k==='s',nw=sl&&ON.mlHi!=null&&x.at>ON.mlHi;h+=`<div class="row" style="border-top:1px dashed #2e2539;gap:8px"><div style="min-width:0"><b style="color:${(RAR[x.r]||RAR[0]).c};word-break:keep-all">${esc(x.t)}</b>${nw?' <span class="mln">NEW</span>':''}<div class="sub">${sl?'판매':'구매'}${x.w?` · ${esc(x.w)}님${sl?'이 샀어요':'에게 샀어요'}`:''} · ${d(x.s||x.at)}</div></div><b style="flex:none;color:${sl?'#7dffb0':'#ff9a9a'}">${sl?'+':'-'}${fmt(sl?x.g:x.p)}G</b></div>`;}
+  return h+'</div>';}
 function privacyDlg(){const fb=ON.kind==='fb',ad=ON.kind==='ad';$('#modal').classList.toggle('top',state==='title');
   const where=fb?'Google Firebase(Google LLC) 서버':ad?'이 게임이 올라가 있는 Claude 아티팩트 저장소(Anthropic)':'';
   openModal(`<div class="iname">🔒 개인정보 처리방침</div><div class="sub" style="line-height:1.75;margin-top:6px">
@@ -6867,11 +6919,11 @@ async function onDelete(){if(!ON.user||!ON.db||ON.busy)return;const db=ON.db,uid
     const refs=[svRef(uid),db.collection('ranks').doc(uid),db.collection('users').doc(uid),db.collection('wbd').doc(uid),db.collection('rdd').doc(uid)];
     for(const r of refs)await tmo(r.delete());
     await new Promise(r=>setTimeout(r,1500));for(const r of refs.slice(0,2))try{await r.delete();}catch(e){}
-    AR.list=null;ON.ranks={};ON.market=null;ON.mine=null;ON.cloud=null;
+    AR.list=null;ON.ranks={};ON.market=null;ON.mine=null;ON.cloud=null;ACC_OWN='';try{localStorage.removeItem(OWN_KEY);}catch(e){} /* 계정을 지우면 이 기기 기록은 주인 없는 기록이 돼요 */
     if(ON.kind==='fb'){const cu=ON.auth.currentUser,gg=(cu.providerData||[]).some(p=>p&&p.providerId==='google.com');try{await cu.delete();}catch(e){if(e&&e.code==='auth/requires-recent-login'&&gg){try{await cu.reauthenticateWithPopup(new firebase.auth.GoogleAuthProvider());await cu.delete();}catch(e2){await ON.auth.signOut();}}else{await ON.auth.signOut();if(!gg)left=-1;}}}
     toast(left<0?'온라인 기록을 지웠어요 · 로그인 계정까지 지우려면 다시 로그인한 뒤 한 번 더 눌러 주세요':`온라인 기록을 지웠어요${left?` · 정산 중인 거래 ${left}건은 거래가 끝나면 사라져요`:''} · 이 기기의 게임 기록은 남아 있어요`,'#7dffb0',true);}
   catch(e){toast(errTxt('삭제하지 못했어요: ',e),'#ff9a9a');}finally{ON.busy=false;onRefresh();}}
-function onTick(raw){if(!ON.user||!ON.loaded||state==='title')return;if(!CH.on&&ON.db&&!(typeof document!=='undefined'&&document.hidden))chatOpen();try{wbNet(raw);raidNet(raw);}catch(e){}ON.tc=(ON.tc||0)+raw;if(ON.tc>=600){ON.tc=0;mkClaim(true);} /* [PR #51] mkClaim 3분→10분, onTick 120초 중복 업로드 제거 */}
+function onTick(raw){if(!ON.user||!ON.loaded||state==='title')return;if(!CH.on&&ON.db&&!(typeof document!=='undefined'&&document.hidden))chatOpen();try{wbNet(raw);raidNet(raw);}catch(e){}if(!MKW.on)mkWatch();ON.tc=(ON.tc||0)+raw;if(ON.tc>=600){ON.tc=0;mkClaim(true);} /* [PR #51] mkClaim 3분→10분, onTick 120초 중복 업로드 제거 */}
 function tabOnline(){
   if(ON.st==='off')return ON.kind==='ad'?`<div class="card"><b>온라인 연결 안 됨</b><div class="sub" style="margin-top:6px">${ON.why==='slow'?'서버 응답을 기다리는 중이에요. 잠시 후 다시 열어 보세요.':'Claude에 로그인한 상태로 이 게임 링크를 열면 랭킹·대전·거래소·클라우드 저장을 쓸 수 있어요.'} 지금은 이 기기에만 저장돼요.</div></div>`
     :`<div class="card"><b>온라인 기능 준비 중</b><div class="sub" style="margin-top:6px">랭킹·대전·거래소·클라우드 저장은 Firebase 설정값을 게임 파일에 넣으면 켜져요. 지금은 이 기기에만 저장돼요.</div></div>`;
@@ -6885,7 +6937,7 @@ function tabOnline(){
     <div class="btns">${ON.loaded?'<button class="btn" data-act="onsave">☁️ 지금 저장</button>':'<button class="btn gold" data-act="onrelink">온라인 다시 연결</button>'}${ON.kind==='fb'?'<button class="btn" data-act="onlogout">로그아웃</button>':''}</div>`}${ON.err?`<div class="sub r">${esc(ON.err)}</div>`:''}
     <details class="help" data-h="acct"${HOP.acct?' open':''}><summary>계정 관리</summary><div class="g2">${ON.ro?'':`<button class="btn red" data-act="ondel">${confirmKey==='ondel'?'한 번 더 누르면<br>바로 지워져요':'온라인 기록 삭제'}</button>`}<button class="btn" data-act="privacy">개인정보 처리방침</button></div></details></div>
     ${ON.kind==='ad'?`<div class="card"><b>👥 친구 초대</b><div class="sub" style="margin-top:4px">공유에서 친구 이메일을 ‘편집자’로 초대하면, 친구도 이 링크로 같은 랭킹·대전·거래소에서 같이 놀 수 있어요. 편집자는 게임 파일도 고칠 수 있으니 믿을 수 있는 친구만 초대하세요.</div><div class="clrow"><claude-people></claude-people><claude-share></claude-share></div></div>`:''}
-    <div style="margin:-2px 0 10px">${segB([['rank','🏆 랭킹'],['market','🛒 거래소'],['mine','📦 내 판매']],ON.sub,'onsub')}</div>`;
+    <div style="margin:-2px 0 10px">${segB([['rank','🏆 랭킹'],['market','🛒 거래소'],['mine',`📦 내 판매${mlNew()?` <b style="color:#ff8a8a">${mlNew()}</b>`:''}`]],ON.sub,'onsub')}</div>`;
   if(ON.sub==='rank'){const L=ON.ranks[ON.rk];
     h+=`<div class="card"><div class="row" style="padding-top:0"><b>🏆 랭킹</b><button class="btn sm" data-act="onrk" data-k="${ON.rk}">새로고침</button></div>${segB([['lv','레벨'],['floor','최고층'],['hw','주간 헬'],['power','전투력'],['arena','대전']],ON.rk,'onrk')}<div style="height:6px"></div>`;
     if(ON.rk==='hw')h+=`<div class="sub">이번 주(월요일 0시 초기화) 헬에서 가장 깊이 내려간 층 순위예요.</div>`;if(!L)h+=`<div class="sub">불러오는 중…</div>`;else if(!L.length)h+=`<div class="sub">아직 기록이 없어요.</div>`;
@@ -6899,10 +6951,10 @@ function tabOnline(){
       h+=`<div class="row" style="border-top:1px dashed #2e2539"><div><b style="color:${col}">${ico}${tt}</b><div class="sub">판매자 ${esc(x.sellerName)}</div></div><button class="btn sm gold" data-act="mkbuy" data-id="${esc(x.id)}" ${mine||goldRepair(S.gold)<x.price||ON.busy?'disabled':''}>${mine?'내 물건':`🪙 ${fmt(x.price)}`}</button></div>`;}
     h+=`</div>`;}
   else{const L=ON.mine;
-    h+=`<div class="card"><div class="row"><b>내 판매 목록</b><button class="btn sm" data-act="onsub" data-k="mine">새로고침</button></div><div class="sub">팔린 물건의 골드는 자동으로 들어와요 (수수료 5%).</div>`;
+    h+=`<div class="card"><div class="row"><b>내 판매 목록</b><button class="btn sm" data-act="onsub" data-k="mine">새로고침</button></div><div class="sub">팔리면 바로 알려 드리고 골드가 자동으로 들어와요 (수수료 5%).</div>`;
     if(!L)h+=`<div class="sub">불러오는 중…</div>`;else if(!L.length)h+=`<div class="sub" style="margin-top:6px">올린 물건이 없어요. 가방에서 “거래소에 올리기”를 눌러 보세요.</div>`;
     else for(const x of L){const ico=mkIcoHTML(x),tt=ico?esc(String(x.title||'').replace(/^\S+\s+/,'')):esc(x.title);h+=`<div class="row" style="border-top:1px dashed #2e2539"><div><b>${ico}${tt}</b><div class="sub">🪙 ${fmt(x.price)} · ${x.status==='open'?'판매 중':`<span class="g">${esc(x.buyerName||'')}님이 구매함</span>`}</div></div>${x.status==='open'?`<button class="btn sm" data-act="mkcancel" data-id="${esc(x.id)}" ${ON.busy?'disabled':''}>판매 취소</button>`:'<span class="g">대금 정산 중</span>'}</div>`;}
-    h+=`</div>`;}
+    h+=`</div>`+mlCard();}
   return h;}
 /* ---------- 대전 (비동기 PvP: 친구가 저장해 둔 캐릭터와 자동 전투) ---------- */
 const AR_TIX=10,AR_K=32,AR_T=40,AR_TTK=14,AR_FAN=2.8;
@@ -7078,7 +7130,7 @@ function arShowRes(){const F=AR.fight,r=F.rw,win=F.res.win,el=$('#arRes');$('#ar
     <div class="sub">${esc(F.op.name)}${F.op.bot?' (연습)':''} · ${F.res.ko?'':'시간 종료 · 남은 생명력 비교 · '}${F.res.dur.toFixed(1)}초</div>
     ${r?`<div style="margin:12px 0;line-height:1.9">대전 점수 <b style="color:${r.d>=0?'#7dffb0':'#ff8a8a'}">${r.d>=0?'+':''}${r.d}</b> → <b>${S.ar.ap}</b><br>${r.g?`🪙 +${fmt(r.g)} · `:''}🏅 명예 +${r.h}<br>${r.full?'':`<span class="sub">같은 상대는 하루 ${MD_OP_MAX}번까지만 점수가 바뀌어요</span><br>`}<span class="sub">남은 도전권 ${AR_TIX-S.ar.n}/${AR_TIX}</span></div>`:'<div class="sub" style="margin:12px 0">연습 대전은 점수와 보상이 없어요</div>'}
     <div class="btns" style="justify-content:center"><button class="btn gold" id="arOk">확인</button>${F.op.bot?'<button class="btn" id="arAgain">한 번 더</button>':''}</div>`;
-  el.classList.remove('hidden');$('#arOk').onclick=closeArena;const ag=$('#arAgain');if(ag)ag.onclick=()=>{const op=F.op;AR.on=false;arStart(op,false);};}
+  el.classList.remove('hidden');$('#arOk').onclick=closeArena;const ag=$('#arAgain');if(ag)ag.onclick=()=>{const op=F.op;AR.on=false;arStart(op,false);};arAuto(F);}
 function arApply(F,e){const X=e.s==='a'?F.A:F.B,Y=e.s==='a'?F.B:F.A,ts=e.s==='a'?1:0;
   if(e.k==='pet')X.pl=1;else if(!e.i){X.sw=.26;X.side=-X.side;X.lg=1;}
   const SKN={fan:'그림자 부채!',spin:'고속 연사!',reap:'그림자 잔상 강타!',ice:'서리 창!',thunder:'연쇄 번개!',fire:'화염구!'};if(SKN[e.k]&&!e.i){X.fl=.6;F.fx.push({s:1-ts,txt:SKN[e.k],c:e.k==='ice'?'#9fe8ff':e.k==='thunder'?'#ffe27a':e.k==='reap'?'#7dffb0':'#d8b8ff',t:0,dx:0,up:1,sk:1});F.rings.push({s:ts,t:0,c:e.k==='ice'?'150,220,255':e.k==='thunder'?'255,230,120':e.k==='reap'?'120,255,170':'190,150,255'});F.shk=Math.max(F.shk,.22);F.cheer+=.5;}
@@ -7827,6 +7879,7 @@ function mdShowRes(F){if(typeof $!=='function'||!$('#arRes'))return;if(F.tk!=nul
   el.classList.remove('hidden');
   $('#arOk').onclick=closeArena;
   const ag=$('#arAgain');if(ag)ag.onclick=()=>{if(F.net){F.net.ag=1;ag.disabled=true;ag.textContent='기다리는 중…';return;}const op=F.op;AR.on=false;arStart(op,false,true);};
+  arAuto(F);
 }
 /* ---------- [PR #50] 수동 결투장 UI · 조작 · 렌더링 ---------- */
 let MDBG=null;
@@ -8213,7 +8266,7 @@ function coShowRes(F){const el=$('#arRes'),ui=$('#mdUI'),r=F.result,w=r.win,c=co
     <div style="margin:10px 0 4px">${F.dm[0]+F.dm[1]>0?`⚔️ 나 <b>${me}%</b> · ${esc(F.B.name)} <b>${100-me}%</b>`:''}${F.rvN[0]?` · 내가 살린 횟수 <b>${F.rvN[0]}</b>`:''}</div>${w?'':`<div class="sub">보스 남은 체력 ${Math.max(1,Math.round(F.M.hp/F.M.mhp*100))}%</div>`}
     ${x&&!x.full?`<div style="margin:10px 0;line-height:1.9">${x.first?`<b style="color:#7dffe0">🎉 ${F.sg}단계 첫 토벌!</b><br>`:''}🪙 +${fmtPow(x.gold)} · 💎 +${x.soul} · 🏅 +${x.hon}${x.it.map(i=>`<br><span style="color:${RAR[i.r].c}">🎁 ${esc(i.name)}</span>`).join('')}<br><span class="sub">오늘 보상 ${c.n}/${CO_DAY}</span></div>`:`<div class="sub" style="margin:10px 0">${F.prac?'연습이라 보상은 없어요':x&&x.full?`오늘 보상 ${CO_DAY}번을 다 받았어요${x.first?` · ${F.sg}단계 첫 토벌은 기록됐어요`:''}`:'보상은 토벌에 성공하면 받아요'}</div>`}<div id="rtWait" class="sub" style="color:#9fe0ff;min-height:18px"></div>
     <div class="btns" style="justify-content:center"><button class="btn gold" id="arOk">확인</button>${F.prac||F.net&&!F.net.gone?`<button class="btn" id="arAgain">${w&&!F.prac&&F.sg<CO_MAX?'다음 단계':'한 번 더'}</button>`:''}</div>`;
-  el.classList.remove('hidden');$('#arOk').onclick=closeArena;const ag=$('#arAgain');if(ag)ag.onclick=()=>{if(F.net){F.net.ag=1;ag.disabled=true;ag.textContent='기다리는 중…';return;}AR.on=false;coPractice(F.sg);};}
+  el.classList.remove('hidden');$('#arOk').onclick=closeArena;const ag=$('#arAgain');if(ag)ag.onclick=()=>{if(F.net){F.net.ag=1;ag.disabled=true;ag.textContent='기다리는 중…';return;}AR.on=false;coPractice(F.sg);};arAuto(F);}
 function coPractice(sg){if(modeBlock())return;const me={name:ON.name||'나',ap:0,f:arClean(arSnap())},b=arBots()[1].f,f=Object.assign({},b,{cls:MD_RNG[me.f.cls]?'thu':'ice',hb:null});const F=coNew(me,{id:'co',name:'그림자 동료',ap:0,f},sg);F.prac=1;F.phase='intro';F.intro=MD_INTRO;AR.fight=F;openArena();try{sfxPlay('boss');}catch(e){}}
 /* ---- 그리기 ---- */
 function coDrawHaz(F,g,V,W2S,T){const M=F.M;g.save();g.beginPath();g.ellipse(V.cx,V.cy,MD_RX*V.s,MD_RY*V.s*V.ky,0,0,TAU);g.clip();
@@ -8352,7 +8405,7 @@ function toReward(T,me){const hs=T.p.filter(q=>q.b==null).length;if(TN.local||me
 function toShowRes(F){const el=$('#arRes'),ui=$('#mdUI'),r=F.result;if(ui)ui.classList.add('hidden');let h;
   if(F.vw)h=F.co?`<div style="font-size:26px;font-weight:900;color:${r.win?'#ffd447':'#ff8a8a'}">${r.win?'토벌 성공!':'토벌 실패'}</div>`:`<div style="font-size:26px;font-weight:900;color:#ffd447">${esc(r.win?F.me.name:F.B.name)} 승리!</div><div class="sub">${esc(r.reason)} · ${r.dur.toFixed(1)}초</div>`;
   else{const n=TN.T?TN.T.n:4,last=toNext(n,F.tk)<0;h=`<div style="font-size:30px;font-weight:900;color:${r.win?'#ffd447':'#ff8a8a'}">${r.win?(last?'🏆 우승!':'승리!'):'패배'}</div><div class="sub">${toLbl(n,F.tk)} · ${esc(F.op.name)} · ${esc(r.reason)}</div><div style="margin:12px 0;font-weight:800">${r.win?(last?'대회에서 우승했어요!':`${toLbl(n,toNext(n,F.tk))}에 올라가요`):last?'준우승이에요!':'다른 경기를 구경할 수 있어요'}</div>`;}
-  el.innerHTML=h+`<div class="btns" style="justify-content:center;margin-top:12px"><button class="btn gold" id="arOk">확인</button></div>`;el.classList.remove('hidden');$('#arOk').onclick=()=>{if(TN.on)toBack();else closeArena();};}
+  el.innerHTML=h+`<div class="btns" style="justify-content:center;margin-top:12px"><button class="btn gold" id="arOk">확인</button></div>`;el.classList.remove('hidden');$('#arOk').onclick=()=>{if(TN.on)toBack();else closeArena();};arAuto(F);}
 function toCard(){const on=!!(ON.user&&ON.db)&&ON.kind==='fb',T=TN.T;let h=`<div class="card" id="secTour" style="border-color:#c9a23e"><div class="row"><b>🏆 친구 토너먼트</b><span class="sub">${TN.on&&T&&T.st!=='w'&&T.st!=='x'?`${TN.local?'연습 · ':''}${T.n}강 대회`:'2~8명'}</span></div>`;
   const nm=(q,cl)=>`<span style="display:inline-block;white-space:nowrap;${cl||''}">${q.b!=null?'🤖':(CLS[q.c]||CLS.scy).ic} ${esc(q.n)}</span>`;
   if(!TN.on){h+=`<div class="sub" style="margin:4px 0 8px;line-height:1.55;word-break:keep-all">친구들과 이기면 올라가는 대회를 해요. 능력치는 똑같이 맞추고, 빈자리는 AI가 채워요. 쉬는 동안 다른 경기를 구경할 수 있어요.</div>`;
@@ -8620,6 +8673,7 @@ function abRenderResult(){const o=abFxEl('abModal');if(!o||!AB)return;const R=AB
   o.classList.remove('hidden');
   const ag=abFxEl('abAgain');if(ag)ag.addEventListener('click',ev=>{if(ev){ev.preventDefault();ev.stopPropagation();}try{sfxPlay('ui');}catch(e){}abStartRun();});
   const out=abFxEl('abOut');if(out)out.addEventListener('click',ev=>{if(ev){ev.preventDefault();ev.stopPropagation();}try{sfxPlay('ui');}catch(e){}abClose();});
+  autoOk('#abOut','#abModal');
 }
 function abInfo(){if(!AB)return null;return{wave:AB.wave,phase:AB.phase,over:AB.over,hp:AB.hp,maxHp:AB.maxHp,sh:AB.sh,cards:AB.cards.slice(),paid:AB.paid,kills:AB.kills,offer:AB.offer.slice(),mini:AB.ens.some(e=>e.mini),boss:AB.ens.some(e=>e.boss),ens:AB.ens.map(e=>({n:e.n,hp:e.hp,max:e.max})),reward:AB.reward?Object.assign({},AB.reward):null,tags:abTags(),fx:Object.assign({},AB.fx)};}
 function abBindX(){const x=document.getElementById('abClose');if(x&&!x._b){x._b=1;x.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();try{sfxPlay('ui');}catch(_){}abClose();});}}
@@ -8772,7 +8826,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.31-2';let UPD=null;
+const BUILD='2026.12.31-3';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
