@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.31-9' -->
+<!-- const BUILD='2026.12.31-10' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -5516,6 +5516,11 @@ const kstDay=()=>Math.floor((Date.now()+9*3600e3)/86400e3),kstWeek=()=>Math.floo
 const EN_MAX=15,EN_RATE=[1,1,.95,.9,.85,.8,.7,.62,.55,.48,.42,.36,.3,.25,.2],EN_BOOM={12:.001,13:.002,14:.003}; /* [2026.12.31-7 · 확률은 2026.12.31-9에서 낮춤] +12부터는 시도마다 이 확률로 장비가 터져서 사라져요 (성공 확률은 그대로, 실패 확률 안에서 나와요) */
 const enBoomTxt=n=>`${+(EN_BOOM[n]*100).toFixed(2)}%`;
 function enLose(it){for(const k of SLOT_KEYS)if(S.equip[k]===it)S.equip[k]=null;const i=S.inv.indexOf(it);if(i>=0)S.inv.splice(i,1);S.st.enBoom=(S.st.enBoom||0)+1;}
+/* [2026.12.31-10] ♻️ 터졌을 때 돌려받는 것: 지금까지 강화에 쓴 골드·영혼석의 절반 + 분해했을 때 나오는 골드·조각 (이번 시도에 쓴 것까지 셈해요) */
+const EN_BACK=.5;
+function enBackCalc(it,c){const x=salvCalc(it),e=it.ec&&typeof it.ec==='object'?it.ec:{},ug=c?Math.max((+e.g||0)+c.g,x.usedG):x.usedG,us=c?Math.max((+e.s||0)+c.s,x.usedS):x.usedS;return{g:x.baseG+Math.round(ug*EN_BACK),s:Math.floor(us*EN_BACK),frag:x.frag,rfr:x.rfr,el:x.el,elName:x.elName};}
+const enBackTxt=b=>[`🪙\u00a0${fmtG(b.g)}`,b.s?`💎\u00a0${fmt(b.s)}`:'',b.rfr?`🧩\u00a0${b.elName}\u00a0조각\u00a0${b.rfr}`:b.frag?`영혼석\u00a0조각\u00a0${b.frag}`:''].filter(Boolean).join(' · ');
+function enBack(it){const b=enBackCalc(it);S.gold=goldSum(S.gold,b.g);S.soul+=b.s;addFrag(b.frag,1);if(b.rfr>0){if(!S.rfr||typeof S.rfr!=='object')S.rfr={};S.rfr[b.el]=(S.rfr[b.el]|0)+b.rfr;}return b;}
 let ENW=0;
 const enCost=it=>{const n=it.en|0;return{g:Math.round((40+it.ilvl*25)*Math.pow(n+1,1.8)),s:n>=7?n-5:0};};
 let ENLOCK=0;
@@ -5524,25 +5529,25 @@ function enDlg(id,res){const it=enFind(id);if(!it){itGone();return;}ITO=id;const
   if(res)h+=`<div class="enres ${res.ok?'ok':'no'}">${res.auto?res.auto:res.ok?`✨ 강화 성공! +${n}`:res.down?`💥 강화 실패 · +${n}(으)로 내려갔어요`:'💨 강화 실패 · 단계는 그대로예요'}</div>`;
   if(n>=EN_MAX)h+=`<div class="cur"><b style="color:var(--gold)">최대 강화 +${EN_MAX}이에요</b></div><div class="btns"><button class="btn" data-act="item" data-id="${it.id}">뒤로</button></div>`;
   else{const c=enCost(it),p=EN_RATE[n],okG=goldRepair(S.gold)>=c.g,okS=S.soul>=c.s;
-    h+=`<div class="cur"><b>⚒️ +${n} → +${n+1}</b><div class="sub" style="line-height:1.75;margin-top:4px">성공 확률 <b style="color:var(--gold)">${Math.round(p*100)}%</b> · 실패하면 ${n>=10?'<b class="r">한 단계 내려가요</b>':'단계는 그대로예요'}${EN_BOOM[n]?`<br><b class="r">💥 ${enBoomTxt(n)} 확률로 장비가 터져서 사라져요</b>`:' (장비는 사라지지 않아요)'}<br>
+    h+=`<div class="cur"><b>⚒️ +${n} → +${n+1}</b><div class="sub" style="line-height:1.75;margin-top:4px">성공 확률 <b style="color:var(--gold)">${Math.round(p*100)}%</b> · 실패하면 ${n>=10?'<b class="r">한 단계 내려가요</b>':'단계는 그대로예요'}${EN_BOOM[n]?`<br><b class="r">💥 ${enBoomTxt(n)} 확률로 장비가 터져서 사라져요</b><br>♻️ 터지면 돌려받아요: ${enBackTxt(enBackCalc(it,c))}`:' (장비는 사라지지 않아요)'}<br>
       비용 <b class="${okG?'':'r'}">🪙 ${fmt(c.g)}</b>${c.s?` · <b class="${okS?'':'r'}">💎 ${c.s}</b>`:''}<br>가진 것 🪙 ${fmtG(S.gold)} · 💎 ${fmt(S.soul)}<br>${it.minD||it.def?`단계마다 ${it.minD?'무기 피해':'방어력'} +6% · `:''}추가 능력치 +2.5%</div></div>
       <div class="btns"><button class="btn ${EN_BOOM[n]&&ENW===id?'red':'gold'}" data-act="enhgo" data-id="${it.id}" ${okG&&okS?'':'disabled'}>${EN_BOOM[n]&&ENW===id&&!res?'한 번 더 누르면 강화해요':'강화하기'}</button><button class="btn" data-act="item" data-id="${it.id}">뒤로</button></div>`+enAutoBox(it,okG&&okS);}
-  h+=`<details class="sub" style="margin-top:8px"><summary>강화 확률표</summary><div style="line-height:1.7;margin-top:4px">${EN_RATE.map((r,i)=>`+${i}→+${i+1} <b>${Math.round(r*100)}%</b>`).join(' · ')}<br>+10 이상에서 실패하면 한 단계 내려가요. +7부터는 영혼석도 필요해요.<br><span class="r">💥 파괴 확률 (시도마다): ${Object.keys(EN_BOOM).map(n=>`+${n}→+${+n+1} <b>${enBoomTxt(n)}</b>`).join(' · ')}</span><br>파괴되면 장비가 사라져요. 성공 확률에는 영향이 없어요.</div></details>`;
+  h+=`<details class="sub" style="margin-top:8px"><summary>강화 확률표</summary><div style="line-height:1.7;margin-top:4px">${EN_RATE.map((r,i)=>`+${i}→+${i+1} <b>${Math.round(r*100)}%</b>`).join(' · ')}<br>+10 이상에서 실패하면 한 단계 내려가요. +7부터는 영혼석도 필요해요.<br><span class="r">💥 파괴 확률 (시도마다): ${Object.keys(EN_BOOM).map(n=>`+${n}→+${+n+1} <b>${enBoomTxt(n)}</b>`).join(' · ')}</span><br>파괴되면 장비는 사라지고, 강화에 쓴 골드와 영혼석의 ${EN_BACK*100}%와 분해 보상을 돌려받아요. 성공 확률에는 영향이 없어요.</div></details>`;
   openModal(h);}
 /* 한 번 강화: 재료를 쓰고 결과를 돌려줘요 (직접 강화와 자동 강화가 함께 써요) */
 function enTry(it,auto){const n=it.en|0,c=enCost(it);
   S.gold=goldSum(S.gold,-c.g);S.soul-=c.s;const eg=it.ec&&typeof it.ec==='object'?it.ec:{};it.ec={g:Math.max(0,Math.round(+eg.g||0))+c.g,s:Math.max(0,Math.round(+eg.s||0))+c.s}; // [PR16] 실제로 쓴 강화 투자(성공·실패·하락 모두)
-  S.st.enTry=(S.st.enTry||0)+1;const rl=Math.random(),ok=rl<EN_RATE[n];let down=false;if(!ok&&rl>=1-(EN_BOOM[n]||0)){enLose(it);sfxPlay('enh_fail');calc();try{refreshPet();}catch(e){}if(PL)PL.hp=Math.min(PL.hp,P.maxHp);cloudSoon();return{ok:false,down:false,boom:true,n};}
+  S.st.enTry=(S.st.enTry||0)+1;const rl=Math.random(),ok=rl<EN_RATE[n];let down=false;if(!ok&&rl>=1-(EN_BOOM[n]||0)){enLose(it);const back=enBack(it);sfxPlay('enh_fail');calc();try{refreshPet();}catch(e){}if(PL)PL.hp=Math.min(PL.hp,P.maxHp);cloudSoon();return{ok:false,down:false,boom:true,n,back};}
   if(ok){it.en=n+1;if(it.en>=10&&!auto){toast(`✨ +${it.en} ${it.name} 강화 성공!`,'#ffd447',true);cloudSoon();}}else if(n>=10){it.en=n-1;down=true;}
   sfxPlay(ok?'enh_ok':'enh_fail');
   if(!it.en)delete it.en;S.st.enMax=Math.max(S.st.enMax||0,it.en|0);calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);return{ok,down};}
 function enhGo(id){const it=enFind(id);if(ENA)return;if(!it){itGone();return;}const n=it.en|0;if(n>=EN_MAX)return;const c=enCost(it);if(goldRepair(S.gold)<c.g||S.soul<c.s){toast('재료가 모자라요','#ff9a9a');return;}
   const now=Date.now();if(ENLOCK&&now-ENLOCK<200)return;ENLOCK=now; // [PR16] 빠른 두 번 누르기로 재료가 두 번 빠지지 않게 잠깐 잠가요
-  if(EN_BOOM[n]&&ENW!==id){ENW=id;ENLOCK=0;enDlg(id);return;}const r=enTry(it);saveGame();if(r.boom)enBoomDlg(it,r.n);else enDlg(id,r);if(state==='menu'){renderMenu();hudPow();}} // [PR16] 모달 뒤 장비 칸 배지·전투력 즉시 갱신
+  if(EN_BOOM[n]&&ENW!==id){ENW=id;ENLOCK=0;enDlg(id);return;}const r=enTry(it);saveGame();if(r.boom)enBoomDlg(it,r.n,r.back);else enDlg(id,r);if(state==='menu'){renderMenu();hudPow();}} // [PR16] 모달 뒤 장비 칸 배지·전투력 즉시 갱신
 /* ---------- [2026.12.31-7] 🔁 자동 강화 ----------
    고른 목표까지 0.4초마다 한 번씩 강화해요. 중지를 누르거나 창이 닫히거나 재료가 모자라면 멈춰요. 확률과 비용은 직접 강화와 똑같아요 */
 let ENT=0,ENA=null;
-function enBoomDlg(it,n,use){openModal(`<div style="text-align:center"><div style="font-size:46px">💥</div><div class="iname" style="color:#ff8a8a">장비가 터졌어요</div><div class="cur"><b style="color:${RAR[it.r].c}">+${n} ${esc(it.name)}</b><div class="sub" style="margin-top:4px">+${n}에서 강화하다가 ${enBoomTxt(n)} 확률로 파괴됐어요${use?`<br>${use}`:''}</div></div></div><div class="btns"><button class="btn" data-act="closeModal">닫기</button></div>`);}
+function enBoomDlg(it,n,back,use){openModal(`<div style="text-align:center"><div style="font-size:46px">💥</div><div class="iname" style="color:#ff8a8a">장비가 터졌어요</div><div class="cur"><b style="color:${RAR[it.r].c}">+${n} ${esc(it.name)}</b><div class="sub" style="margin-top:4px">+${n}에서 강화하다가 ${enBoomTxt(n)} 확률로 파괴됐어요${use?`<br>${use}`:''}</div></div>${back?`<div class="cur" style="margin-top:8px"><b class="g">♻️ 재화를 돌려받았어요</b><div style="margin-top:4px;line-height:1.7;word-break:keep-all">${enBackTxt(back)}</div><div class="sub">강화에 쓴 골드와 영혼석의 ${EN_BACK*100}% + 분해 보상</div></div>`:''}</div><div class="btns"><button class="btn" data-act="closeModal">닫기</button></div>`);}
 /* 지금 단계에서 목표까지 가는 동안 터질 확률 */
 function enRisk(n0,to){let ok=1,prev=1;for(let n=0;n<to;n++){const p=EN_RATE[n],b=EN_BOOM[n]||0,q=1-p-b,s=n>=10?p/(1-q*prev):1;prev=s;if(n>=n0)ok*=s;}return 1-ok;}
 const enTo=it=>{const n=it.en|0;return clamp(ENT>n?ENT:n<7?7:n<10?10:n+1,n+1,EN_MAX);};
@@ -5550,7 +5555,7 @@ const enTo=it=>{const n=it.en|0;return clamp(ENT>n?ENT:n<7?7:n<10?10:n+1,n+1,EN_
 function enAvg(it,to){const A=[],r={t:0,g:0,s:0};for(let n=0;n<to;n++){const c=enCost(Object.assign({},it,{en:n})),p=EN_RATE[n],q=1-p,b=n>=10?A[n-1]:{t:0,g:0,s:0};A[n]={t:(1+q*b.t)/p,g:(c.g+q*b.g)/p,s:(c.s+q*b.s)/p};if(n>=(it.en|0)){r.t+=A[n].t;r.g+=A[n].g;r.s+=A[n].s;}}return r;}
 function enAutoBox(it,can){const n=it.en|0,to=enTo(it),a=enAvg(it,to),Q=[7,10,12,15].filter(x=>x>n),st=(d,l)=>`<button class="btn sm" style="flex:none;min-width:44px" data-act="enset" data-id="${it.id}" data-n="${to+d}" ${to+d>n&&to+d<=EN_MAX?'':'disabled'} aria-label="목표 ${d>0?'올리기':'내리기'}">${l}</button>`;
   return`<div class="cur" style="margin-top:8px"><div class="row" style="padding:0"><b>🔁 자동 강화</b><span style="display:flex;align-items:center;gap:8px">${st(-1,'−')}<span style="white-space:nowrap">목표 <b style="color:var(--gold);font-size:16px">+${to}</b></span>${st(1,'＋')}</span></div>${Q.length>1?`<div class="seg">${Q.map(x=>`<button class="btn${x===to?' on':''}" data-act="enset" data-id="${it.id}" data-n="${x}">+${x}</button>`).join('')}</div>`:''}
-    <div class="sub" style="margin-top:6px;line-height:1.65;word-break:keep-all">평균 ${a.t<10?a.t.toFixed(1):fmt(Math.round(a.t))}번 · 🪙\u00a0${fmtG(Math.round(a.g))}${a.s?` · 💎\u00a0${fmt(Math.round(a.s))}`:''} (운에 따라 달라요)${to>10?'<br>+10부터는 실패하면 한 단계 내려가고, 내려가도 목표까지 계속해요':''}${to>12?`<br><b class="r">💥 +12부터는 시도마다 ${enBoomTxt(12)}~${enBoomTxt(14)} 확률로 장비가 터져요 · 목표까지 가는 동안 약 ${Math.max(1,Math.round(enRisk(n,to)*100))}%</b>`:''}</div>
+    <div class="sub" style="margin-top:6px;line-height:1.65;word-break:keep-all">평균 ${a.t<10?a.t.toFixed(1):fmt(Math.round(a.t))}번 · 🪙\u00a0${fmtG(Math.round(a.g))}${a.s?` · 💎\u00a0${fmt(Math.round(a.s))}`:''} (운에 따라 달라요)${to>10?'<br>+10부터는 실패하면 한 단계 내려가고, 내려가도 목표까지 계속해요':''}${to>12?`<br><b class="r">💥 +12부터는 시도마다 ${enBoomTxt(12)}~${enBoomTxt(14)} 확률로 장비가 터져요 · 목표까지 가는 동안 약 ${Math.max(1,Math.round(enRisk(n,to)*100))}%</b><br>♻️ 터져도 강화에 쓴 재화의 ${EN_BACK*100}%는 돌려받아요`:''}</div>
     <button class="btn ${ENW==='a'+to?'red':'gold'}" style="width:100%;margin-top:8px" data-act="enauto" data-id="${it.id}" ${can?'':'disabled'}>${ENW==='a'+to?'한 번 더 누르면 시작해요 (터질 수 있어요)':`+${to}까지 자동 강화`}</button></div>`;}
 function enAutoGo(id){const it=enFind(id);if(ENA)return;if(!it){itGone();return;}if((it.en|0)>=EN_MAX)return;ITO=id;const c=enCost(it);if(goldRepair(S.gold)<c.g||S.soul<c.s){toast('재료가 모자라요','#ff9a9a');return;}
   if(enTo(it)>12&&ENW!=='a'+enTo(it)){ENW='a'+enTo(it);enDlg(id);return;}ENW=0;
@@ -5561,7 +5566,7 @@ function enDraw(it,r){const A=ENA,x=document.getElementById('enNow'),l=document.
   u.innerHTML=`${A.t}번 시도 · 성공 ${A.ok}번<br>쓴 것 🪙 ${fmtG(A.g)}${A.s?` · 💎 ${fmt(A.s)}`:''}<br>남은 것 🪙 ${fmtG(S.gold)} · 💎 ${fmt(S.soul)}`;}
 function enTick(){const A=ENA;if(!A)return;const it=enFind(A.id);if(!it||!document.getElementById('enAuto')||$('#modal').classList.contains('hidden')){enEnd('close');return;}
   if((it.en|0)>=A.to){enEnd('ok');return;}const c=enCost(it);if(goldRepair(S.gold)<c.g){enEnd('gold');return;}if(S.soul<c.s){enEnd('soul');return;}
-  const r=enTry(it,1);A.t++;A.g+=c.g;A.s+=c.s;if(r.boom){ENA=null;clearInterval(A.iv);saveGame();enBoomDlg(it,r.n,`${A.t}번 · 🪙 ${fmtG(A.g)}${A.s?` · 💎 ${fmt(A.s)}`:''} 사용`);if(state==='menu'){renderMenu();hudPow();}return;}if(r.ok)A.ok++;A.log.push(r.ok?'✨':r.down?'💥':'💨');if(A.t%5===0)saveGame();enDraw(it,r);if((it.en|0)>=A.to)setTimeout(()=>{if(ENA===A)enEnd('ok');},350);}
+  const r=enTry(it,1);A.t++;A.g+=c.g;A.s+=c.s;if(r.boom){ENA=null;clearInterval(A.iv);saveGame();enBoomDlg(it,r.n,r.back,`${A.t}번 · 🪙 ${fmtG(A.g)}${A.s?` · 💎 ${fmt(A.s)}`:''} 사용`);if(state==='menu'){renderMenu();hudPow();}return;}if(r.ok)A.ok++;A.log.push(r.ok?'✨':r.down?'💥':'💨');if(A.t%5===0)saveGame();enDraw(it,r);if((it.en|0)>=A.to)setTimeout(()=>{if(ENA===A)enEnd('ok');},350);}
 function enEnd(why){const A=ENA;if(!A)return;ENA=null;clearInterval(A.iv);const it=enFind(A.id),n=it?it.en|0:0;saveGame();if(n>=10&&n>A.from)cloudSoon();
   const use=`${A.t}번 · 🪙 ${fmtG(A.g)}${A.s?` · 💎 ${fmt(A.s)}`:''} 사용`,t=why==='ok'?`🎉 목표 +${A.to} 달성!`:why==='gold'?`🪙 골드가 모자라서 멈췄어요 · 지금 +${n}`:why==='soul'?`💎 영혼석이 모자라서 멈췄어요 · 지금 +${n}`:`⏹ 자동 강화를 멈췄어요 · 지금 +${n}`;
   if(why==='close'||!it)toast(`${t} (${use})`,'#c9a6ff',true,{force:true});else enDlg(A.id,{auto:`${t}<div class="sub" style="font-weight:400;font-size:12px">${use}</div>`,ok:n>A.from});if(state==='menu'){renderMenu();hudPow();}}
@@ -5978,6 +5983,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.31-10',d:'2026.12.31',t:'♻️ 장비가 터지면 재화 회수',s:'강화하다가 장비가 터지면 그동안 강화에 쓴 골드와 영혼석의 절반을 돌려받아요.',L:[['♻️ 파괴 보상',['+12 이상에서 장비가 터지면, 그 장비를 강화하는 데 쓴 골드와 영혼석의 50%를 바로 돌려받아요. 실패한 시도에 쓴 것도 함께 셈해요.','분해했을 때 나오는 골드와 조각도 같이 받아요. 레이드 장비는 그 속성의 조각을 받아요.','얼마를 돌려받는지는 강화 창에서 미리 볼 수 있어요.']]]},
   {v:'2026.12.31-9',d:'2026.12.31',t:'💥 장비 파괴 확률 하향',s:'+12부터 장비가 터질 확률을 크게 낮췄어요. (0.5~1% → 0.1~0.3%)',L:[['💥 파괴 확률',['+12 → 13은 0.5%에서 0.1%로, +13 → 14는 0.75%에서 0.2%로, +14 → 15는 1%에서 0.3%로 낮췄어요.','+12에서 +15까지 가는 동안 터질 확률은 약 32%에서 약 10%로 줄었어요. 강화 성공 확률과 비용은 그대로예요.']]]},
   {v:'2026.12.31-8',d:'2026.12.31',t:'🛠️ 장비 창 · 자동 확인 다듬기',s:'사냥 중에 보고 있던 장비가 사라지던 불편을 고쳤어요. 다녀오셨어요 창도 자동으로 닫혀요.',L:[['🛠️ 다듬은 것',['장비 창을 열어 둔 사이 자동 사냥이 더 좋은 장비로 바꿔 껴도, 보고 있던 장비는 팔리지 않고 가방으로 가요.','「다녀오셨어요」 창이 3초 뒤 자동으로 닫혀요. 창의 빈 곳을 누르면 멈춰요.']]]},
   {v:'2026.12.31-7',d:'2026.12.31',t:'⚒️ 자동 강화 · 💥 +12부터 파괴 확률 · 🔁 레이드 자동 다시 하기 · 💬 채팅 탭',s:'목표 수치까지 자동으로 강화할 수 있어요. +12부터는 강화할 때 낮은 확률(0.5~1%)로 장비가 터질 수 있으니 주의하세요. 레이드는 남은 보상 횟수만큼 이어서 하고, 채팅은 일반과 공지로 나눴어요.',L:[['⚒️ 자동 강화',['장비를 누르고 강화를 열면 목표를 고를 수 있어요. 「자동 강화」를 누르면 목표가 될 때까지 알아서 강화해요.','「중지」를 누르면 바로 멈춰요. 골드나 영혼석이 모자라도 멈추고, 몇 번 시도해서 얼마를 썼는지 보여 줘요.','확률과 비용은 직접 강화할 때와 같아요. +10부터는 실패하면 한 단계 내려가요.']],['💥 +12부터 파괴 확률',['+12 이상인 장비를 강화하면 시도할 때마다 아주 낮은 확률로 장비가 터져서 사라져요. +12 → 13은 0.5%, +13 → 14는 0.75%, +14 → 15는 1%예요.','강화 성공 확률은 그대로예요. 강화 창에 확률이 보이고, 시작하기 전에 한 번 더 물어봐요. +12에서 멈추면 안전해요.']],['💬 채팅',['채팅 창이 「일반」과 「공지」로 나뉘었어요. 월드 보스, 레이드 토벌, 기록 달성, 내 판매 알림은 공지에 모여요.','사냥 화면 아래의 작은 채팅에는 대화만 나오고, 채팅 버튼의 숫자도 대화만 세요.']],['🔁 레이드 자동 다시 하기',['레이드가 끝나면 5초를 센 뒤 같은 레이드에 다시 들어가요. 남은 보상 횟수를 다 쓰면 멈춰요.','그만하려면 「나가기」를 누르세요. 창의 빈 곳을 누르면 시간만 멈춰요.','쓰러졌을 때는 다시 들어갈 수 있을 때까지 기다렸다가 시작하고, 세 번 연달아 쓰러지면 멈춰요.','모험 → 도전 → 주간 속성 레이드에서 끌 수 있어요.']]]},
@@ -6156,7 +6162,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=73;
+const PATCH_V=74;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -8936,7 +8942,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.31-9';let UPD=null;
+const BUILD='2026.12.31-10';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
