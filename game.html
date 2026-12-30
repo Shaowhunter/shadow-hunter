@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.31-12' -->
+<!-- const BUILD='2026.12.31-13' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -4945,14 +4945,16 @@ let F3=F3MK();
 
 /* 3D 화면: 준비가 끝나면 저절로 바뀌어요. 설정에서 끄거나 기기가 못 쓰면 예전 화면 그대로예요 */
 let F3BAD=0,F3L=0,F3LT=0;
+let F3WHY='';
+function f3Why(){F3BAD=1;const e=String(F3.err||'알 수 없음');F3WHY=e.includes('webgl2 없음')?'브라우저가 3D 그래픽(WebGL2)을 지원하지 않거나 꺼져 있어요':e.slice(0,90);if(!e.includes('webgl2 없음'))try{frErr('f3init',new Error(e.slice(0,400)));}catch(_){}}
 const f3Want=()=>!F3BAD&&(!S||S.opt.f3!==false);
 /* 화면 장치가 잠깐 끊기면(다른 앱에 오래 다녀온 때) 새로 만들어요 */
 function f3Again(){const o=F3;o.on=false;try{o.kill();}catch(e){}if(++F3L>6){F3BAD=1;return;}F3=F3MK();F3LT=performance.now()+1200;}
 function f3On(){if(!f3Want()){if(F3.on)f3Off();return false;}if(F3.lost){f3Again();return false;}
-  if(F3.ok===null){if(performance.now()<F3LT)return false;F3.setQ(f3Q0());F3.zoomT=F3.zoom=S&&S.opt.f3z||1;if(!F3.init()){F3BAD=1;return false;}const c=F3.cv();c.setAttribute('aria-hidden','true');c.style.display='none';cv.parentNode.insertBefore(c,cv);f3Dk();return false;}
-  if(F3.ok==='w'){if(F3.ready()===false)F3BAD=1;return false;}if(F3.ok!==true||!F3.warm())return false;if(!F3.on){F3.on=true;F3.cv().style.display='block';f3Dk();if(S&&!S.k76){S.k76=1;setTimeout(()=>toast('🌌 풀 3D 화면이에요 · 두 손가락으로 벌리면 확대, 돌리면 카메라가 돌아가요','#9fe0ff',true),900);}}return true;}
+  if(F3.ok===null){if(performance.now()<F3LT)return false;F3.setQ(f3Q0());F3.zoomT=F3.zoom=S&&S.opt.f3z||1;if(!F3.init()){f3Why();return false;}const c=F3.cv();c.setAttribute('aria-hidden','true');c.style.display='none';cv.parentNode.insertBefore(c,cv);f3Dk();return false;}
+  if(F3.ok==='w'){if(F3.ready()===false)f3Why();return false;}if(F3.ok!==true||!F3.warm())return false;if(!F3.on){F3.on=true;F3.cv().style.display='block';f3Dk();if(S&&!S.k76){S.k76=1;setTimeout(()=>toast('🌌 풀 3D 화면이에요 · 두 손가락으로 벌리면 확대, 돌리면 카메라가 돌아가요','#9fe0ff',true),900);}}return true;}
 /* 그리다가 문제가 생기면 예전 화면으로 */
-function f3Err(e){F3BAD=1;F3.err=String(e&&e.stack||e);console.warn('f3',F3.err);try{frErr('f3',e);}catch(_){}f3Off();}
+function f3Err(e){F3BAD=1;F3.err=String(e&&e.stack||e);F3WHY=String(e&&e.message||e).slice(0,90);console.warn('f3',F3.err);try{frErr('f3',e);}catch(_){}f3Off();}
 function f3Safe(fn){if(!f3On())return null;try{return fn();}catch(e){f3Err(e);return null;}}
 function f3Off(){F3.on=false;const c=F3.cv();if(c)c.style.display='none';}
 function f3Dk(){try{if(!DK3.raw&&typeof loadD3==='function')loadD3();}catch(e){}}
@@ -6542,7 +6544,7 @@ function tabRebirth(){
     h+=`<div class="card row"><div><b>${u.n}</b> <span class="sub">Lv.${l}/10</span><div class="sub">${l===0?'다음: '+u.d(1):l<10?`${u.d(l)} → ${u.d(l+1)}`:u.d(l)}</div></div><button class="btn sm" data-act="rbup" data-k="${u.k}" ${l<10&&S.rbPts>=c?'':'disabled'}>${l<10?`${c}P`:'최대'}</button></div>`;}
   return h;}
 const potPrice=()=>6+GP()*3,soulPrice=()=>150+GP()*15;
-const tgF3=()=>{const on=S.opt.f3!==false&&!F3BAD,q=S.opt.f3q>=0?S.opt.f3q:-1;return `<div class="row opt" role="switch" aria-checked="${on}" data-act="f3" data-k="f3"><div><b>풀 3D 화면</b><div class="sub">${F3BAD?'이 기기에서는 3D 화면을 쓸 수 없어 예전 화면으로 보여요':'사냥터 · 캐릭터 · 몬스터를 모두 입체로 그려요 (배터리를 더 써요 · 끄면 예전 화면)'}</div></div><span class="swt${on?' on':''}"></span></div>${on?`<div class="opt" style="cursor:default"><b>3D 화질</b><div class="sub">자동은 기기 속도에 맞춰 저절로 조절해요</div>${segB([[-1,'자동'],[0,'가벼움'],[1,'보통'],[2,'높음'],[3,'최고']],q,'f3q')}</div>`:''}`;};
+const tgF3=()=>{const on=S.opt.f3!==false&&!F3BAD,q=S.opt.f3q>=0?S.opt.f3q:-1;return `<div class="row opt" role="switch" aria-checked="${on}" data-act="f3" data-k="f3"><div><b>풀 3D 화면</b><div class="sub">${F3BAD?`지금은 예전 화면으로 보여요 · 누르면 3D를 다시 켜 봐요${F3WHY?`<br>이유: ${esc(F3WHY)}`:''}`:'사냥터 · 캐릭터 · 몬스터를 모두 입체로 그려요 (배터리를 더 써요 · 끄면 예전 화면)'}</div></div><span class="swt${on?' on':''}"></span></div>${on?`<div class="opt" style="cursor:default"><b>3D 화질</b><div class="sub">자동은 기기 속도에 맞춰 저절로 조절해요</div>${segB([[-1,'자동'],[0,'가벼움'],[1,'보통'],[2,'높음'],[3,'최고']],q,'f3q')}</div>`:''}`;};
 const tgOpt=(k,n,d)=>`<div class="row opt" role="switch" aria-checked="${!!S.opt[k]}" data-act="opt" data-k="${k}"><div><b>${n}</b><div class="sub">${d}</div></div><span class="swt${S.opt[k]?' on':''}"></span></div>`;
 /* [PR #54] 안내문(토스트) 표시 ON/OFF — S.opt가 아닌 기기 저장(TOAST_KEY)이라 세이브·클라우드 구조 변경 없음 */
 const tgToast=()=>`<div class="row opt" id="toastOptRow" role="switch" aria-checked="${toastOn()}" data-act="toaston"><div><b>💬 안내문(토스트) 표시</b><div class="sub">전투·보상·출현 안내 문구를 화면 위쪽에 잠깐 보여요 · 꺼도 오류·저장 실패 안내와 버튼 확인은 보여요 (이 기기에 저장)</div></div><span class="swt${toastOn()?' on':''}"></span></div>`;
@@ -7086,6 +7088,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.31-13',d:'2026.12.31',t:'🛠️ 3D 화면 안내 보강',s:'3D 화면이 켜지지 않는 기기에서는 설정에서 이유를 볼 수 있고, 눌러서 다시 켜 볼 수 있어요.',L:[['🛠️ 3D 화면',['3D가 안 나오면 기타 → 설정·건의 → 「풀 3D 화면」에 이유가 표시돼요. 그 줄을 누르면 다시 시도해요.']]]},
   {v:'2026.12.31-12',d:'2026.12.31',t:'🌌 풀 3D 대규모 업데이트',s:'사냥터부터 캐릭터 · 몬스터 · 보스 · 드래곤 · 대전장까지 모두 진짜 3D로 바뀌었어요. 게임 규칙과 기록은 그대로예요.',L:[['🏰 사냥터',['바닥과 벽이 울퉁불퉁한 입체 돌로 바뀌고, 횃불 · 촛불 · 용암 · 기술 빛이 주변을 실제로 밝혀요. 그림자도 생겨요.','두 손가락을 벌리면 확대, 돌리면 카메라가 돌아가요. 두 손가락으로 톡 치면 원래대로 돌아와요. (컴퓨터는 휠과 오른쪽 버튼 끌기)']],['⚔️ 캐릭터와 몬스터',['네 직업의 캐릭터 · 무기 · 의상 · 날개와 몬스터 15종, 보스 4종을 모두 입체로 새로 만들었어요. 걷고 휘두르고 쓰러지는 동작도 새로 넣었어요.','드래곤도 같은 빛을 받으며 날아다녀요. 레이드 고룡은 훨씬 크게 보여요.']],['✨ 기술 · 전리품',['베기 · 폭발 · 번개 · 눈보라 · 공허 같은 모든 기술 효과와 레이드 위험 표시, 떨어진 장비의 빛기둥이 입체로 바뀌었어요.']],['🏛️ 대전',['관중이 가득한 3D 콜로세움에서 싸워요. 자동 재생 · 직접 결투 · 실시간 1:1 · 토너먼트 · 둘이서 보스 모두 바뀌었어요.','캐릭터 탭과 드래곤 탭 미리보기도 3D로 보여요.']],['⚙️ 설정',['기타 → 설정에서 3D 화면을 끄거나 화질을 고를 수 있어요. 「자동」이면 기기 속도에 맞춰 저절로 조절해요.','3D를 쓸 수 없는 기기에서는 예전 화면이 그대로 나와요. 처음 한 번은 모양을 만드느라 잠깐 예전 화면이 보일 수 있어요.','배터리를 전보다 많이 써요. 오래 켜 둘 때는 절전 모드나 「가벼움」 화질을 권해요.']]]},
   {v:'2026.12.31-11',d:'2026.12.31',t:'🏃 다른 콘텐츠 중에도 사냥터 계속 · ⚒️ 자동 강화 두 배 빠르게',s:'레이드나 대전을 하는 동안에도 자동 사냥이 이어져서 층수가 계속 올라가요. 자동 강화도 두 배 빨라졌어요.',L:[['🏃 멈추지 않는 사냥터',['자동 사냥을 켜 둔 채 레이드 · 월드 보스 · 균열 · 대전 · 둘이서 보스 · 심연에 들어가면, 하던 사냥터가 뒤에서 계속 돌아가요. 층수도 오르고 경험치 · 골드 · 장비도 그대로 얻어요.','레이드 · 월드 보스 · 균열에서는 화면 위에 지금 사냥터 층수가 보이고, 끝나면 몇 층까지 갔는지 알려 줘요.','나오면 새로 시작하지 않고 하던 사냥터에서 이어져요. 버거운 층에서 쓰러지면 평소처럼 부활하고, 되풀이되면 두 층 아래로 물러나요.']],['⚒️ 자동 강화',['강화 한 번에 0.4초 걸리던 것을 0.2초로 줄였어요. 확률과 비용은 그대로예요.']]]},
   {v:'2026.12.31-10',d:'2026.12.31',t:'♻️ 장비가 터지면 재화 회수',s:'강화하다가 장비가 터지면 그동안 강화에 쓴 골드와 영혼석의 절반을 돌려받아요.',L:[['♻️ 파괴 보상',['+12 이상에서 장비가 터지면, 그 장비를 강화하는 데 쓴 골드와 영혼석의 50%를 바로 돌려받아요. 실패한 시도에 쓴 것도 함께 셈해요.','분해했을 때 나오는 골드와 조각도 같이 받아요. 레이드 장비는 그 속성의 조각을 받아요.','얼마를 돌려받는지는 강화 창에서 미리 볼 수 있어요.']]]},
@@ -7267,7 +7270,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=76;
+const PATCH_V=77;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -7595,7 +7598,7 @@ function onAct0(e){
     case 'potcraft':{potCraft(k,n);break;} /* [PR #64] 🧪 물약 연금술 합성 (n<0 = 최대) */
     case 'elixir':{useBattleElixir();break;} /* [PR #64] ⚔️ 전투 비약 복용 */
     case 'buy':{if(k!=='pot'&&k!=='soul')return;const pr=k==='pot'?potPrice():soulPrice(),tot=pr*n;if(goldRepair(S.gold)>=tot){S.gold=goldSum(S.gold,-tot);if(k==='pot')S.potions+=n;else if(k==='soul')S.soul+=n;else S.orbs+=n;sfxPlay('buy');}break;}
-    case 'f3':S.opt.f3=S.opt.f3===false;if(S.opt.f3){F3BAD=0;S.opt.f3a=2;if(F3.ok===false)f3Again();}else f3Off();break;
+    case 'f3':S.opt.f3=F3BAD?true:S.opt.f3===false;if(S.opt.f3){F3BAD=0;F3WHY='';F3L=0;S.opt.f3a=2;if(F3.ok===false)f3Again();}else f3Off();break;
     case 'f3q':S.opt.f3q=+k;if(+k<0){delete S.opt.f3q;F3U=0;S.opt.f3a=2;}F3.setQ(f3Q0());break;
     case 'rs':S.opt.rs=[1,1.5,2].includes(+k)?+k:2;S.opt.rsLock=1;resize();break;
     case 'rskin':S.opt.rskin=S.opt.rskin===0?1:0;toast(S.opt.rskin===0?'레이드 세트 외형을 꺼서 고른 의상 그대로 보여요':'레이드 세트 외형을 다시 켰어요','#c9a6ff');break;
@@ -10071,7 +10074,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.31-12';let UPD=null;
+const BUILD='2026.12.31-13';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
