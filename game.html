@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.30-1' -->
+<!-- const BUILD='2026.12.30-2' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -154,15 +154,15 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
 #bossFx .bfx-vig{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 48%,rgba(120,10,8,.55) 100%);animation:bfxVig 1.5s ease-out forwards}
 #bossFx .bfx-vig.win{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 48%,rgba(255,190,60,.5) 100%)}
 @keyframes bfxVig{0%{opacity:0}18%{opacity:1}62%{opacity:.75}100%{opacity:0}}
-#bossFx .bfx-ban{position:absolute;left:50%;top:30%;transform:translate(-50%,-50%);display:flex;align-items:center;gap:8px;max-width:92vw;white-space:nowrap;padding:10px 20px;border-radius:12px;background:linear-gradient(90deg,rgba(20,4,6,0),rgba(34,8,10,.94) 12%,rgba(34,8,10,.94) 88%,rgba(20,4,6,0));border-top:1px solid rgba(255,90,60,.65);border-bottom:1px solid rgba(255,90,60,.65);color:#ffd0c0;font-family:var(--disp,serif);font-weight:900;text-shadow:0 2px 10px #000;animation:bfxBan 1.5s ease-out forwards}
-#bossFx .bfx-ban .bfx-ic{font-size:18px}
-#bossFx .bfx-ban .bfx-k{color:#ff6a4a;letter-spacing:2px;font-size:13px}
+#bossFx .bfx-ban{position:absolute;left:50%;top:calc(var(--hb,156px) + 6px);transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);white-space:nowrap;padding:6px 18px;border-radius:11px;background:linear-gradient(90deg,rgba(20,4,6,0),rgba(34,8,10,.94) 7%,rgba(34,8,10,.94) 93%,rgba(20,4,6,0));border-top:1px solid rgba(255,90,60,.65);border-bottom:1px solid rgba(255,90,60,.65);color:#ffd0c0;font-family:var(--disp,serif);font-weight:900;text-shadow:0 2px 10px #000;animation:bfxBan 1.5s ease-out forwards}
+#bossFx .bfx-ban .bfx-ic{font-size:15px}
+#bossFx .bfx-ban .bfx-k{color:#ff6a4a;letter-spacing:2px;font-size:12px}
 #bossFx .bfx-ban .bfx-dot{opacity:.6}
-#bossFx .bfx-ban .bfx-n{font-size:19px;color:#ffe6da;overflow:hidden;text-overflow:ellipsis}
-#bossFx .bfx-ban.win{background:linear-gradient(90deg,rgba(20,14,2,0),rgba(38,26,6,.95) 12%,rgba(38,26,6,.95) 88%,rgba(20,14,2,0));border-color:rgba(255,212,71,.7);color:#ffe9a8}
+#bossFx .bfx-ban .bfx-n{font-size:16px;color:#ffe6da;overflow:hidden;text-overflow:ellipsis}
+#bossFx .bfx-ban.win{background:linear-gradient(90deg,rgba(20,14,2,0),rgba(38,26,6,.95) 7%,rgba(38,26,6,.95) 93%,rgba(20,14,2,0));border-color:rgba(255,212,71,.7);color:#ffe9a8}
 #bossFx .bfx-ban.win .bfx-k{color:#ffd447}
 #bossFx .bfx-ban .bfx-sub{font-size:12px;color:#ffd447;margin-left:2px}
-@keyframes bfxBan{0%{opacity:0;transform:translate(-50%,-50%) scale(1.12)}14%{opacity:1;transform:translate(-50%,-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translate(-50%,-50%) scale(.98)}}
+@keyframes bfxBan{0%{opacity:0;transform:translateX(-50%) translateY(-6px) scale(1.06)}14%{opacity:1;transform:translateX(-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(.98)}}
 /* PR #28: 신규 유저 첫 10분 가이드 1줄 칩 */
 #onbChip{position:fixed;top:calc(var(--hb,170px) + 10px);left:calc(env(safe-area-inset-left) + 8px);z-index:8;display:flex;align-items:center;max-width:calc(100vw - 74px);pointer-events:auto;background:rgba(14,9,22,.9);border:1px solid rgba(255,212,71,.55);border-radius:18px;box-shadow:0 2px 10px rgba(0,0,0,.5);font-size:12px;font-weight:700;color:#ffe9b0;text-shadow:0 1px 2px #000}
 #onbChip.hidden{display:none!important}
@@ -172,6 +172,8 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
 #onbChip .onb-t i{font-style:normal;color:#c9a6ff;font-weight:800;margin-left:3px}
 #onbChip .onb-x{display:inline-flex;align-items:center;justify-content:center;padding:0 10px;min-width:40px;min-height:40px;color:#b9a9d0;font-size:13px}
 body:has(#menu:not(.hidden)) #onbChip,body:has(#modal:not(.hidden)) #onbChip,body.ps #onbChip{display:none!important}
+/* [PR #54] 세로 화면: 보스 배너를 토스트와 같은 안전 영역(오른쪽 HUD 버튼 열 제외) 안에 두고, 배너가 뜨는 동안 토스트는 그 아래로 내려요 (첫걸음 칩 규칙보다 앞에 두어 칩이 보이면 칩 규칙 58px이 우선) */
+@media (orientation:portrait){#bossFx .bfx-ban{left:calc(50% - 27px);max-width:calc(100vw - 78px)}body:has(#bossFx.show) #toasts{top:calc(var(--hb,156px) + 50px)}}
 body:has(#onbChip:not(.hidden)) #toasts{top:calc(var(--hb,156px) + 58px)}
 /* PR #29: 칩 표시 중에는 장비 획득 로그를 숨겨 칩·HUD와 겹침 0px (토스트와 같은 패턴 · 칩을 닫으면 그대로 복귀) */
 body:has(#onbChip:not(.hidden)) #lootLog{display:none}
@@ -222,9 +224,10 @@ body:has(#onbChip:not(.hidden)) #lootLog{display:none}
 @keyframes cpulse{from{box-shadow:0 0 6px rgba(125,255,176,.4)}to{box-shadow:0 0 24px rgba(125,255,176,.95)}}
 #capBtn{right:calc(env(safe-area-inset-right) + 156px);bottom:calc(env(safe-area-inset-bottom) + 78px);border-color:var(--good);color:#c8ffe0;box-shadow:0 0 14px rgba(125,255,176,.35)}
 #stairBtn{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom) + 200px);border-color:#c48cff;color:#ecdcff;font-size:15px;padding:11px 18px;box-shadow:0 0 18px rgba(170,110,255,.5)}
-#toasts{position:fixed;top:calc(var(--hb,156px) + 6px);left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none;z-index:95;padding:0 12px}
-.toast{background:rgba(12,8,18,.95);border:1px solid var(--line);border-radius:10px;padding:7px 14px;font-size:13px;font-weight:700;text-align:center;animation:tin .25s ease-out;max-width:92vw}
-.toast.big{font-size:15px;padding:10px 18px;border-width:2px}
+/* [PR #54] 안내문 토스트: 컴팩트·반투명 · 최대 2개 · HUD(퀘스트·버프) 바로 아래 · 캐릭터 중앙/조작 버튼 비겹침 */
+#toasts{position:fixed;top:calc(var(--hb,156px) + 5px);left:0;right:0;display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:none;z-index:95;padding:0 12px}
+.toast{background:rgba(10,6,16,.72);border:1px solid rgba(170,140,255,.5);border-radius:14px;padding:4px 11px;font-size:12px;line-height:1.35;font-weight:700;text-align:center;animation:tin .2s ease-out;max-width:min(100%,440px);box-shadow:0 2px 8px rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.75);word-break:keep-all;overflow-wrap:anywhere}
+.toast.big{font-size:12.5px;padding:5px 12px;border-width:1px}
 @keyframes tin{from{transform:translateY(-8px);opacity:0}to{transform:none;opacity:1}}
 @media (orientation:portrait){#toasts{left:calc(env(safe-area-inset-left) + 8px);right:calc(env(safe-area-inset-right) + 62px);padding:0}body:has(#hud.hidden) #toasts,body:has(#title:not(.hidden)) #toasts{left:0;right:0;top:calc(env(safe-area-inset-top) + 12px);padding:0 12px}.toast{max-width:100%}body:has(.toast) #lootLog{visibility:hidden}}/** PR #13: 레이드 장비 전용 아이콘 · 레이드 풀세트 전용 외형 **/
 .riic{display:inline-block;vertical-align:middle;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none;border-radius:5px}
@@ -516,11 +519,11 @@ function errDiagText(){const A=errLoad(),n=errCount(A),cl=(typeof ON!=='undefine
   let h=`[쉐도우 헌터 진단 정보]\n빌드: ${errBuild()}\n접속: ${cl}\n클라우드 저장: ${ct?errTime(ct):'기록 없음'}\n기기 저장: ${lt?errTime(lt):'기록 없음'}\n최근 오류: ${n?`${n}건 (종류 ${A.length})`:'없음 (최근 오류 0건)'}`;
   if(A.length){h+='\n'+A.slice(0,8).map(x=>`- ${errTime(x.t)} [${x.sc||'?'}] ${x.m}${x.s?` (${x.s}${x.l?':'+x.l+(x.c?':'+x.c:''):''})`:''}${x.n>1?` ×${x.n}`:''}`).join('\n');if(A.length>8)h+=`\n… 외 ${A.length-8}종`;}
   return h;}
-function errCopy(){const t=errDiagText(),ok=()=>toast('진단 정보를 복사했어요 · 건의할 때 그대로 붙여 넣어 주세요','#7dffb0',true);
+function errCopy(){const t=errDiagText(),ok=()=>toast('진단 정보를 복사했어요 · 건의할 때 그대로 붙여 넣어 주세요','#7dffb0',true,{force:true});
   const fail=()=>{try{const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();const r=document.execCommand('copy');document.body.removeChild(ta);if(r){ok();return;}}catch(e){}
     openModal(`<div class="iname">📋 진단 정보</div><div class="sub" style="margin:4px 0 8px">길게 눌러 전체 선택한 뒤 복사해 주세요.</div><textarea class="inp" id="diagText" readonly style="width:100%;height:180px">${esc(t)}</textarea><div class="btns"><button class="btn gold" data-act="closeModal">닫기</button></div>`);const el=document.getElementById('diagText');if(el){el.focus();el.select();}};
   (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).then(ok,fail);}
-function errClear(){try{localStorage.removeItem(ERR_KEY);}catch(e){}toast('오류 기록을 비웠어요','#7dffb0');}
+function errClear(){try{localStorage.removeItem(ERR_KEY);}catch(e){}toast('오류 기록을 비웠어요','#7dffb0',false,{force:true});}
 function diagCard(){const A=errLoad(),n=errCount(A);const st=n?`최근 오류 ${n}건`:'이상 없음 (최근 오류 0건)';
   let h=`<div class="card" id="secDiag"><details class="diag"${confirmKey==='diagclear'?' open':''}><summary><span>🛠️ 오류·진단 기록</span><b class="dgst${n?' bad':''}">${st}</b></summary><div class="diagb"><div class="sub" style="line-height:1.7">현재 빌드 <b style="color:#fff">${esc(errBuild())}</b> · 최근 오류 <b style="color:${n?'#ff9a9a':'#7dffb0'}">${n?`${n}건 (종류 ${A.length})`:'0건'}</b><br>${(()=>{const ct=(typeof cloudSaveMs==='function')?cloudSaveMs():0,lt=(typeof ACC!=='undefined'&&ACC&&typeof saveTimeMs==='function')?saveTimeMs(ACC):0,nw=(typeof saveNewer==='function')?saveNewer(ct,lt):'none';if(ct)return `☁️ 클라우드 저장 ${fmtSaveTime(ct)}${nw==='cloud'?' 🟢':''} · 📱 기기 저장 ${lt?fmtSaveTime(lt):'기록 없음'}${nw==='local'?' 🟢':''}${nw==='same'?' · 동일':''}`;return `📱 기기 저장 ${lt?fmtSaveTime(lt):'기록 없음'}`;})()}</div>`;
   if(A.length)h+=`<div class="dglist">`+A.map(x=>`<div class="dgrow"><div class="dgt"><span>${errTime(x.t)}</span><span>${x.b&&x.b!=='?'?esc(x.b)+' · ':''}${esc(x.sc||'?')}${x.n>1?` · ×${x.n}`:''}</span></div><div class="dgm">${esc(x.m)}</div>${x.s?`<div class="dgs">${esc(x.s)}${x.l?':'+x.l+(x.c?':'+x.c:''):''}</div>`:''}</div>`).join('')+`</div>`;
@@ -1906,7 +1909,7 @@ function usePotion(){
   S.potions--;PL.potCd=1;const h=P.maxHp*.4;PL.hp=Math.min(P.maxHp,PL.hp+h);
   addText(PL.x,PL.y,'+'+fmt(h),'#7dff8a',14,true,78);petHeal(.4,true);
   for(let i=0;i<10;i++)G.parts.push({x:PL.x+rand(-12,12),y:PL.y+rand(-4,10),vx:0,vy:rand(-60,-30),life:.6,max:.6,c:'#ff6a6a',s:4});}
-function toggleAuto(){S.auto=!S.auto;G.autoTgt=null;wlSync();toast(S.auto?'자동 사냥 켜짐':'자동 사냥 꺼짐','#c9a6ff');}
+function toggleAuto(){S.auto=!S.auto;G.autoTgt=null;wlSync();toast(S.auto?'자동 사냥 켜짐':'자동 사냥 꺼짐','#c9a6ff',false,{force:true});}
 
 /* ---------- 이펙트 ---------- */
 function pickText(s,c,size){G.pickN=(G.pickN||0)+1;addText(PL.x,PL.y,s,c,size,false,82+(G.pickN%3)*14);}
@@ -4511,10 +4514,20 @@ function updateHUD(){
   const alert=S.statPts>0||S.skillPts>0||rbOK()||questReady();
   let dot=hud.menuBtn.querySelector('.dot');if(alert&&!dot){dot=document.createElement('span');dot.className='dot';hud.menuBtn.appendChild(dot);}else if(!alert&&dot)dot.remove();
   drawMini();}
-function toast(msg,color,big){if(SIMQ)return;const el=document.createElement('div');el.className='toast'+(big?' big':'');el.textContent=msg;
+/* ---------- [PR #54] 안내문 토스트: ON/OFF 설정(localStorage · 기본 ON) · 같은 문구 중복 제거 · 최대 2개 · 컴팩트/반투명 ---------- */
+const TOAST_KEY='sh_toast_on';
+let TOAST_ON=null,TOAST_ACT=0;
+function toastOn(){if(TOAST_ON===null){let v=true;try{const r=localStorage.getItem(TOAST_KEY);if(r!==null)v=!(r==='0'||r==='false'||r==='off');}catch(e){}TOAST_ON=v;}return TOAST_ON;}
+function toastSetOn(on){TOAST_ON=!!on;try{localStorage.setItem(TOAST_KEY,TOAST_ON?'1':'0');}catch(e){}return TOAST_ON;}
+function toastErrCol(c){const s=String(c||'').toLowerCase();return s==='#ff9a9a'||s==='#ff8a80'||s==='#ff6b6b'||s==='#ff5a5a';}
+function toastOne(el,big){if(el._t1)clearTimeout(el._t1);if(el._t2)clearTimeout(el._t2);el.style.transition='';el.style.opacity='1';el._t1=setTimeout(()=>{el.style.transition='opacity .22s';el.style.opacity='0';el._t2=setTimeout(()=>el.remove(),240);},big?2400:1600);}
+function toast(msg,color,big,opt){if(SIMQ)return;const force=!!(TOAST_ACT||toastErrCol(color)||opt===true||(opt&&(opt.force||opt.err)));
+  if(!toastOn()&&!force)return;const box=$('#toasts');if(!box)return;const txt=String(msg);
+  const ex=Array.from(box.children).find(e=>e.textContent===txt);
+  if(ex){if(color){ex.style.borderColor=color;ex.style.color=color;}if(big&&!ex.classList.contains('big'))ex.classList.add('big');toastOne(ex,!!big||ex.classList.contains('big'));return;}
+  const el=document.createElement('div');el.className='toast'+(big?' big':'');el.textContent=txt;
   if(color){el.style.borderColor=color;el.style.color=color;}
-  const box=$('#toasts');box.appendChild(el);while(box.children.length>(innerHeight<680?2:4))box.firstChild.remove();
-  setTimeout(()=>{el.style.transition='opacity .22s';el.style.opacity='0';setTimeout(()=>el.remove(),240);},big?2600:1700);}
+  box.appendChild(el);while(box.children.length>2)box.firstChild.remove();toastOne(el,!!big);}
 
 /* ---------- 메뉴 ---------- */
 const HOP={};document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.h;if(k)HOP[k]=e.target.open;},true);
@@ -4817,6 +4830,8 @@ function tabRebirth(){
   return h;}
 const potPrice=()=>6+GP()*3,soulPrice=()=>150+GP()*15;
 const tgOpt=(k,n,d)=>`<div class="row opt" role="switch" aria-checked="${!!S.opt[k]}" data-act="opt" data-k="${k}"><div><b>${n}</b><div class="sub">${d}</div></div><span class="swt${S.opt[k]?' on':''}"></span></div>`;
+/* [PR #54] 안내문(토스트) 표시 ON/OFF — S.opt가 아닌 기기 저장(TOAST_KEY)이라 세이브·클라우드 구조 변경 없음 */
+const tgToast=()=>`<div class="row opt" id="toastOptRow" role="switch" aria-checked="${toastOn()}" data-act="toaston"><div><b>💬 안내문(토스트) 표시</b><div class="sub">전투·보상·출현 안내 문구를 화면 위쪽에 잠깐 보여요 · 꺼도 오류·저장 실패 안내와 버튼 확인은 보여요 (이 기기에 저장)</div></div><span class="swt${toastOn()?' on':''}"></span></div>`;
 function tabShop(){
   return `<div class="card"><div class="row"><b>보유</b><span>🪙 ${fmtG(S.gold)} · 🧪 ${S.potions} · 💎 ${S.soul} (조각 ${S.frag||0}/10)</span></div>
   <div class="row"><div><b>🧪 생명 물약</b><div class="sub">생명력 40% 회복 · ${potPrice()}G</div></div><div style="display:flex;gap:6px;flex:none"><button class="btn sm" data-act="buy" data-k="pot" data-n="1" ${goldRepair(S.gold)>=potPrice()?'':'disabled'}>×1</button><button class="btn sm" data-act="buy" data-k="pot" data-n="10" ${goldRepair(S.gold)>=potPrice()*10?'':'disabled'}>×10</button></div></div>
@@ -4836,7 +4851,7 @@ function tabDiff(){return `<div class="card"><div class="row" style="padding-top
     <table class="ptab"><tr><th>난이도</th><th>세트</th><th>유니크</th><th>전설</th></tr>${DIFF.map((d,i)=>`<tr><td>${d.n}</td><td>${(DR_BASE.s*100*DROP_HI[i]).toFixed(2)}%</td><td>${(DR_BASE.u*100*DROP_HI[i]).toFixed(2)}%</td><td>${(DR_BASE.lg*100*DROP_HI[i]).toFixed(2)}%</td></tr>`).join('')}</table>
     장비가 떨어질 때의 등급 확률이에요 (정예·보스와 아이템 발견 효과로 더 올라가요).`)}</div>`;}
 function tabSet(){
-  return `${sfxCard()}<div class="card"><b>게임</b>${tgOpt('autoNext','자동 사냥 중 다음 층 이동','층을 다 정리하면 포털로 이동')}${tgOpt('mini','화면에 채팅 표시','게임 화면 왼쪽 아래에 최근 채팅 3줄을 보여요')}${tgOpt('hq','고화질 그래픽','바닥·벽 질감과 부드러운 조명 (느리면 끄세요)')}${tgOpt('fx','타격 연출','치명타·보스 타격 때 짧은 멈칫과 미세한 화면 줌 (고화질 그래픽을 끄면 함께 꺼져요)')}${tgOpt('c3d','3D 드래곤','드래곤을 입체로 움직여요 (끄면 그림으로 표시)')}<div class="opt" style="cursor:default"><b>화면 해상도</b><div class="sub">낮출수록 배터리를 덜 쓰고 빨라져요</div>${segB([[1,'낮음'],[1.5,'보통'],[2,'높음']],S.opt.rs||2,'rs')}</div></div>
+  return `${sfxCard()}<div class="card"><b>게임</b>${tgToast()}${tgOpt('autoNext','자동 사냥 중 다음 층 이동','층을 다 정리하면 포털로 이동')}${tgOpt('mini','화면에 채팅 표시','게임 화면 왼쪽 아래에 최근 채팅 3줄을 보여요')}${tgOpt('hq','고화질 그래픽','바닥·벽 질감과 부드러운 조명 (느리면 끄세요)')}${tgOpt('fx','타격 연출','치명타·보스 타격 때 짧은 멈칫과 미세한 화면 줌 (고화질 그래픽을 끄면 함께 꺼져요)')}${tgOpt('c3d','3D 드래곤','드래곤을 입체로 움직여요 (끄면 그림으로 표시)')}<div class="opt" style="cursor:default"><b>화면 해상도</b><div class="sub">낮출수록 배터리를 덜 쓰고 빨라져요</div>${segB([[1,'낮음'],[1.5,'보통'],[2,'높음']],S.opt.rs||2,'rs')}</div></div>
   <div class="card"><b>주울 때 자동 처리</b><div class="sub">지금보다 좋은 ▲ 장비와 레이드·강화·재련 장비는 항상 보관해요. 고대 장비는 ✨ 고대 줄에서 따로 정해요 (기본 보관).</div>${raHTML()}</div>
   <div class="card"><b>👤 캐릭터</b><div class="sub" style="margin:4px 0">캐릭터는 ${NSLOT}개까지 만들 수 있어요.</div><button class="btn wide" data-act="toslots">캐릭터 선택 화면으로</button></div>
   <div class="card"><b>📦 기록 옮기기</b><div class="sub" style="margin-top:4px">다른 사이트나 기기로 지금 캐릭터를 옮길 때 써요. 여기서 내보낸 코드를 복사해서, 옮길 곳의 같은 메뉴에서 ‘가져오기’에 붙여 넣으면 돼요.</div><div class="g2"><button class="btn" data-act="svexp">📤 내보내기</button><button class="btn" data-act="svimp">📥 가져오기</button></div></div>
@@ -5259,6 +5274,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.30-2',d:'2026.12.30',t:'💬 안내문 켜기/끄기 · 화면 가림 개선',s:'전투 중 화면 가운데를 가리던 안내문을 화면 위쪽에 작고 반투명하게 바꿨어요. 설정에서 안내문을 끌 수 있고, 같은 안내가 두 번 쌓이지 않아요. 보스 경고도 체력바를 덮지 않아요.',L:[
+    ['💬 안내문(토스트) 켜기/끄기',['메뉴 → ☰ 기타 → 설정·건의 → 게임에서 「안내문(토스트) 표시」를 끄면 전투·보상·출현 안내가 보이지 않아요.','꺼도 오류·저장 실패 안내와 버튼을 눌렀을 때의 확인 안내는 그대로 보여요. 설정은 이 기기에 저장돼요.']],
+    ['📉 화면 가림 개선',['안내문이 화면 위쪽에 작고 반투명하게, 한 번에 2개까지만 떠요. 같은 문구가 다시 오면 새로 쌓지 않고 보이는 시간만 늘려요.','보스 경고 배너는 보스 체력바·다음 초월·일일 퀘스트 줄을 덮지 않는 위치로 옮겼어요.']]]},
   {v:'2026.12.30-1',d:'2026.12.30',t:'🎁 주간 보상 상자 · 🌐 실시간 대전 안정화',s:'지난주에 못 받은 주간 대전 보상의 장비 상자도 챙겨 드리고, 실시간 대전에서 친구 화면이 늦게 떠도 시작 전에 바로 패배하지 않아요.',L:[
     ['🎁 주간 대전 보상',['주가 바뀌어 지난주에 안 받은 단계 보상을 자동으로 챙겨 드릴 때, 다이아 단계의 장비 상자도 빠짐없이 함께 들어와요.']],
     ['🌐 실시간 대전',['친구가 경기 화면을 불러오는 동안에는 15초까지 기다린 뒤 연결을 확인해요. 실제로 싸우기 시작한 뒤에는 전처럼 6.5초 동안 반응이 없으면 연결이 끊긴 것으로 처리해요.','실시간 서버 설정이 아직 안 됐을 때 무엇을 확인해야 하는지 안내 문구를 더 분명하게 바꿨어요.']]]},
@@ -5392,7 +5410,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=56;
+const PATCH_V=57;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5550,13 +5568,15 @@ function doRebirth(){
   const g=rbGain();S.rebirth++;S.rbPts+=g;S.lv=1;S.xp=0;S.stats={str:5,dex:10,vit:8,ene:5,luk:5};S.statFree=0;S.statPts=S.rebirth*10;
   S.skills=Object.assign(ALL_SK(),{[clsD().first]:1});S.skillPts=S.rebirth*2;syncFree();syncDg();S.best=S.dg.map((g,d)=>Math.max(g.m,(S.best||[])[d]|0));S.diff=0;for(const g of S.dg){g.f=1;g.m=1;}S.floor=1;S.maxFloor=1;
   if(S.opt.autoStat)autoAlloc();if(S.opt.autoSkill)autoSkill();calc();genFloor();saveGame();toast(`${S.rebirth}차 환생! ${titleOf()} · 환생 포인트 +${g}`,rbColor(),true);}
-function onAct(e){
+function onAct(e){TOAST_ACT++;try{return onAct0(e);}finally{TOAST_ACT--;}} /* [PR #54] 버튼을 직접 눌러 생긴 확인 안내문은 토스트 OFF여도 표시 */
+function onAct0(e){
   const b=e.target.closest('[data-act]');if(!b||b.disabled)return;
   const a=b.dataset.act,k=b.dataset.k,id=+b.dataset.id,n=b.dataset.n!==undefined&&b.dataset.n!==''?+b.dataset.n:1;
   sfxPlay('ui');
   if(TN.on&&TO_BLK.has(a)){toast('토너먼트 중에는 할 수 없어요 · 대전 탭에서 나갈 수 있어요','#ffd27a');return;}
   const ask=key=>{if(confirmKey!==key){confirmKey=key;renderMenu();return true;}confirmKey=null;return false;};
   switch(a){
+    case 'toaston':{const on=toastSetOn(!toastOn());if(state==='menu')renderMenu();toast(on?'💬 안내문을 켰어요':'💬 안내문을 껐어요 · 오류·버튼 확인 안내만 보여요','#c9a6ff',false,{force:true});break;}
     case 'cat':case 'tab':{const c=a==='cat'&&CATS.find(x=>x[0]===k);tab=c?CATL[k]||c[3][0][0]:k;MENUJUMP=a==='tab'&&TAB_ALIAS[k]?'sec'+(k==='patch'?'Patch':'Sugg'):'';}if(state!=='menu'){ /* [PR #52] 사냥 중 모달의 탭 바로가기(드래곤 보러 가기 등): 모달을 닫고 해당 메뉴 탭을 연다 */closeModal();$('#mbody').scrollTop=0;if(state==='play')openMenu(tab,MENUJUMP);return;}confirmKey=null;$('#mbody').scrollTop=0;if(tabAlias(tab)==='arena'&&ON.user){AR.err='';arLoad();}if(tabAlias(tab)==='online'&&ON.user){if(ON.sub==='rank')loadRanks(ON.rk);else if(ON.sub==='market')loadMarket();else{loadMine();mkClaim(true);}}else if(tabAlias(tab)==='online'&&ON.st==='idle')ensureFB();break;
     case 'sfxtest':sfxTest();return;
     case 'abyss':abOpen();return;
@@ -5574,7 +5594,7 @@ function onAct(e){
     case 'raput':S.opt.ra[n]=+k;if(bagOn()){saveGame();if(state==='menu')renderMenu();bagDlg();return;}break;
     case 'raanc':S.opt.raAnc=+k;if(bagOn()){saveGame();if(state==='menu')renderMenu();bagDlg();return;}break;
     case 'fbcat':fbCat=k;{const t=document.getElementById('fbText'),v=t?t.value:'';renderMenu();const t2=document.getElementById('fbText');if(t2)t2.value=v;}return;
-    case 'fbsend':{const t=document.getElementById('fbText');if(!t)return;fbSend(fbCat,t.value).then(ok=>{if(!ok)return;let a=[];try{a=JSON.parse(localStorage.getItem('sh_fb')||'[]');}catch(e){}a.push({c:(FB_CAT.find(x=>x[0]===fbCat)||[])[1],t:t.value.slice(0,500),at:Date.now()});try{localStorage.setItem('sh_fb',JSON.stringify(a.slice(-20)));}catch(e){}toast('의견을 보냈어요. 고마워요!','#7dffb0',true);if(state==='menu'&&tabAlias(tab)==='set')renderMenu();});return;}
+    case 'fbsend':{const t=document.getElementById('fbText');if(!t)return;fbSend(fbCat,t.value).then(ok=>{if(!ok)return;let a=[];try{a=JSON.parse(localStorage.getItem('sh_fb')||'[]');}catch(e){}a.push({c:(FB_CAT.find(x=>x[0]===fbCat)||[])[1],t:t.value.slice(0,500),at:Date.now()});try{localStorage.setItem('sh_fb',JSON.stringify(a.slice(-20)));}catch(e){}toast('의견을 보냈어요. 고마워요!','#7dffb0',true,{force:true});if(state==='menu'&&tabAlias(tab)==='set')renderMenu();});return;}
     case 'sfx':{sfxToggle(k);if(state==='menu')renderMenu();break;}
     case 'diagcopy':errCopy();return;
     case 'diagclear':{if(ask('diagclear'))return;errClear();break;}
@@ -5585,13 +5605,13 @@ function onAct(e){
     case 'admref':admLoad();break;
     case 'admdone':admMark(b.dataset.id,k==='1');return;
     case 'admdel':{const fid=b.dataset.id;if(ask('admdel:'+fid))return;admDel(fid);return;}
-    case 'chatrep':{const m=CH.msgs.find(x=>x.id===k);if(!m)return;fbSend('report',`[채팅 신고] ${txt(m.name,12)}: ${txt(m.text,100)}`,{target:m.uid,msg:m.id}).then(ok=>{if(ok){closeModal();toast('신고했어요','#c9a6ff');}});return;}
+    case 'chatrep':{const m=CH.msgs.find(x=>x.id===k);if(!m)return;fbSend('report',`[채팅 신고] ${txt(m.name,12)}: ${txt(m.text,100)}`,{target:m.uid,msg:m.id}).then(ok=>{if(ok){closeModal();toast('신고했어요','#c9a6ff',false,{force:true});}});return;}
     case 'chatdel':{const m=CH.msgs.find(x=>x.id===k);if(!m||!ON.user||m.uid!==ON.user.uid)return;ON.db.collection('chat').doc(k).delete().then(()=>{CH.msgs=CH.msgs.filter(x=>x.id!==k);closeModal();chatRender();}).catch(e=>toast(errTxt('삭제하지 못했어요',e),'#ff9a9a'));return;}
     case 'ondel':if(ask('ondel'))return;onDelete();return;
     case 'onrelink':if(ON.user)onLogin(ON.user);return;
     case 'svexp':svExport();return;
     case 'svimp':svImport();return;
-    case 'svcopy':{const el=document.getElementById('svCode');if(!el)return;el.select();(navigator.clipboard?navigator.clipboard.writeText(el.value):Promise.reject()).then(()=>toast('코드를 복사했어요','#7dffb0'),()=>{try{document.execCommand('copy');toast('코드를 복사했어요','#7dffb0');}catch(e){toast('길게 눌러서 직접 복사해 주세요','#ff9a9a');}});return;}
+    case 'svcopy':{const el=document.getElementById('svCode');if(!el)return;el.select();(navigator.clipboard?navigator.clipboard.writeText(el.value):Promise.reject()).then(()=>toast('코드를 복사했어요','#7dffb0',false,{force:true}),()=>{try{document.execCommand('copy');toast('코드를 복사했어요','#7dffb0',false,{force:true});}catch(e){toast('길게 눌러서 직접 복사해 주세요','#ff9a9a');}});return;}
     case 'svread':svRead();return;
     case 'svgo':svGo();return;
     case 'arload':AR.err='';arLoad(true);break;
@@ -5612,7 +5632,7 @@ function onAct(e){
     case 'attopen':closeModal();setTimeout(attDlg,120);return;
     case 'onlogout':onSignOut().then(onRefresh);return;
     case 'onname':onSetName();return;
-    case 'onsave':onUpload(true).then(()=>{toast(ON.err||'클라우드에 저장했어요',ON.err?'#ff9a9a':'#7dffb0');onRefresh();});return;
+    case 'onsave':onUpload(true).then(()=>{toast(ON.err||'클라우드에 저장했어요',ON.err?'#ff9a9a':'#7dffb0',false,{force:true});onRefresh();});return;
     case 'onsub':{const same=k===ON.sub;ON.sub=k;if(k==='rank')loadRanks(ON.rk,same);else if(k==='market')loadMarket(same);else{loadMine(same);mkClaim(true);}}break; /* [PR #51] 같은 탭 새로고침 버튼은 캐시 무시 */
     case 'onrk':{const same=k===ON.rk;ON.rk=k;loadRanks(k,same);}break;
     case 'onmk':{const same=k===ON.mk;ON.mk=k;loadMarket(same);}break;
@@ -7522,7 +7542,7 @@ function coStep(F,dt){const M=F.M;if(F.done)return;
   if(F.time>=CO_T)coFinish(F,false,'시간이 다 됐어요');}
 function coStrikeQuiet(F,h,mult){for(const E of coAl(F))if(!(E.inv>0)&&Math.hypot(E.x-h.cx,E.y-h.cy)<=h.r+4){const d=Math.round(F.M.dps*mult);E.hp=Math.max(0,E.hp-d);E.anim.hurt=.12;mdFx(F,{x:E.x,y:E.y-6,txt:fmt(d),c:'#9dff8a',t:0});if(E.hp<=0)coKo(F,E);if(F.done)return;}}
 /* 친구가 나가면 남은 사람이 보스 체력을 덜어 내고 이어서 싸워요 */
-function coAlone(F){const M=F.M;if(F.B.out)return;F.B.out=1;F.B.ko=0;F.B.tele=null;F.B.in.mx=F.B.in.my=0;F.B.x=0;F.B.y=-MD_RY+20;M.hp=Math.max(1,Math.round(M.hp*.55));if(F.net)F.net.pend=[];toast('친구와 연결이 끊겼어요 · 보스가 약해졌으니 혼자 이어서 싸워요','#ffd27a',true);if(F.A.ko)coFinish(F,false,'모두 쓰러졌어요');}
+function coAlone(F){const M=F.M;if(F.B.out)return;F.B.out=1;F.B.ko=0;F.B.tele=null;F.B.in.mx=F.B.in.my=0;F.B.x=0;F.B.y=-MD_RY+20;M.hp=Math.max(1,Math.round(M.hp*.55));if(F.net)F.net.pend=[];toast('친구와 연결이 끊겼어요 · 보스가 약해졌으니 혼자 이어서 싸워요','#ffd27a',true,{force:true});if(F.A.ko)coFinish(F,false,'모두 쓰러졌어요');}
 /* ---- AI 동료 (연습용) ---- */
 function coAlly(F,E,dt){const M=F.M,O=E===F.A?F.B:F.A,ai=E.ca||(E.ca={th:0,s:1,rt:.7,ms:.1});E.in.guard=false;E.in.mx=E.in.my=0;if(E.ko||E.out||E.stun>0||E.down>0||E.dashT>0)return;const go=(x,y,k)=>{const dx=x-E.x,dy=y-E.y,l=Math.hypot(dx,dy);if(l>(k||4)){E.in.mx=dx/l;E.in.my=dy/l;}return l;};
   let bad=null,tl=9;for(const h of F.haz){const left=h.live>0?0:h.wind-h.t;if(ai.ms&&!(h.live>0)&&((h.id*7919+E.side*31)%97)/97<ai.ms)continue;if(left<tl&&left<(ai.rt||.85)&&mdInZone({shape:h.shape,ox:h.ox,oy:h.oy,dx:h.dx,dy:h.dy,range:h.range+6,arc:h.arc+8,len:h.len,w:h.w+6,cx:h.cx,cy:h.cy,r:h.r+6,r0:h.r0-8},E.x,E.y)){bad=h;tl=left;}}
@@ -8087,7 +8107,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.30-1';let UPD=null;
+const BUILD='2026.12.30-2';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
