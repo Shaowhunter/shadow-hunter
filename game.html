@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.30-10' -->
+<!-- const BUILD='2026.12.30-11' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1321,7 +1321,7 @@ function fixDiffLv(){let d=S.diff;while(d>0&&S.lv<diffLv(d))d--;if(d===S.diff)re
 function setDiff(d){if(d===S.diff||d>S.dUnl||modeBlock())return;if(S.lv<diffLv(d)){toast(`🔒 ${DIFF[d].n}은(는) Lv.${diffLv(d)}부터 들어갈 수 있어요`,'#ff9a9a');return;}RETR=null;syncDg();S.diff=d;const g=S.dg[d]||{f:1,m:1};S.floor=g.f;S.maxFloor=g.m;travel=S.floor;genFloor();saveGame();toast(`${DIFF[d].ic} ${DIFF[d].n} · 지하 ${S.floor}층 · ${G.th.n}`,DIFF[d].c,true);}
 let memStore=null;
 function newSave(){return{v:1,sv:SV,nid:2,lv:1,xp:0,statPts:0,skillPts:0,stats:{str:5,dex:10,vit:8,ene:5,luk:5},statVer:2,statFree:0,
-  skills:Object.assign(ALL_SK(),{reap:1}),skEq:{scy:{fan:'harvest'},dua:{fan:'spin'},ice:{fan:'blizzard'},thu:{fan:'storm'}},cls:'scy',ss:SEASON,gold:30,potions:5,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:0,hs:3,sex:0,aura:'',wing:''},cos:{},wings:[],soul:0,frag:0,rfr:{water:0,fire:0,earth:0,wind:0},q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
+  skills:Object.assign(ALL_SK(),{reap:1}),skEq:{scy:{fan:'harvest'},dua:{fan:'spin'},ice:{fan:'blizzard'},thu:{fan:'storm'}},cls:'scy',ss:SEASON,gold:30,potions:5,potHi:0,potEl:0,elixirAt:0,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:0,hs:3,sex:0,aura:'',wing:''},cos:{},wings:[],soul:0,frag:0,rfr:{water:0,fire:0,earth:0,wind:0},q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
   equip:{weapon:{id:1,slot:'weapon',name:'낡은 카타르',r:0,ilvl:1,minD:5,maxD:10,st:{},icon:'🗡️'},helm:null,armor:null,gloves:null,boots:null,ring:null,amulet:null},
   inv:[],stash:[],pets:[],activePet:0,sup:[],dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},
   opt:{ra:[1,2,0,0,0,0],raAnc:0,mini:true,autoNext:true,autoStat:true,preset:'scy',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true,fx:true},auto:false,kills:0,tut:0};}
@@ -1333,7 +1333,7 @@ function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if
   if(!s.equip||typeof s.equip!=='object')s.equip=newSave().equip;if(!Array.isArray(s.pets))s.pets=[];
   s.opt=Object.assign(newSave().opt,o.opt||{});if(!Array.isArray(s.opt.ra)||s.opt.ra.length<6)s.opt.ra=[1,2,0,0,0,0];{const a=+s.opt.raAnc;s.opt.raAnc=(a===1||a===2)?a:0;} // [PR20] 고대 자동 처리 0 보관(기본) · 1 판매 · 2 분해
   s.look=Object.assign({hair:0,outfit:0,eye:0,face:0,style:0,hs:0,sex:0,aura:'',wing:''},o.look||{});if(!s.look.sex&&s.look.hs>3)s.look.hs=0;/* [PR #23] S.cos 해금 키 정규화: truthy → 1, falsy·빈 값은 버림 (구세이브의 cos.kyo=1 그대로 보존, 신규 frost/dusk/abyss·aura_* 키도 0/1로 정리) */{const src=o.cos&&typeof o.cos==='object'&&!Array.isArray(o.cos)?o.cos:{},nc={};for(const k in src){if(Object.prototype.hasOwnProperty.call(src,k)&&src[k])nc[k]=1;}s.cos=nc;}s.look.style=costNorm(s.look.style);s.look.aura=typeof auraNorm==='function'?auraNorm(s.look.aura):(typeof s.look.aura==='string'?s.look.aura:'');if(typeof costOf==='function'&&typeof costUnlocked==='function'){const _cs=costOf(s.look.style);if(_cs.lock&&!costUnlocked(_cs,s.cos))s.look.style=0;}else if(s.look.style===4&&!s.cos.kyo)s.look.style=0;if(typeof auraUnlocked==='function'&&s.look.aura&&!auraUnlocked(s.look.aura,s.cos))s.look.aura='';/* [PR #60] 🪽 날개 세이브 호환: S.wings(보유 ID 배열) · S.look.wing(착용 ID) — 없거나 잘못된 값은 빈 배열/빈 문자열로 정리해요 */{const _WD=(typeof WING_DEF!=='undefined')?WING_DEF:null,_ws=Array.isArray(o.wings)?o.wings:[],_nw=[];for(const _id of _ws){if(typeof _id==='string'&&_WD&&Object.prototype.hasOwnProperty.call(_WD,_id)&&_nw.indexOf(_id)<0)_nw.push(_id);}s.wings=_nw;const _lw=typeof s.look.wing==='string'?s.look.wing:'';s.look.wing=(_lw&&_nw.indexOf(_lw)>=0)?_lw:'';}
-  s.cls=CLS[o.cls]?o.cls:'scy';s.rbUp=Object.assign(newSave().rbUp,o.rbUp||{});s.gold=goldRepair(s.gold);/* [PR #44] 음수·NaN·무한대 골드 자동 복구 (|0로 뒤집힌 음수는 원래 값으로) */s.soul=goldClamp(o.soul||0);s.frag=goldClamp(o.frag||0);s.st=Object.assign({},o.st||{});s.dgot=Object.assign({},o.dgot||{});
+  s.cls=CLS[o.cls]?o.cls:'scy';s.rbUp=Object.assign(newSave().rbUp,o.rbUp||{});s.gold=goldRepair(s.gold);/* [PR #44] 음수·NaN·무한대 골드 자동 복구 (|0로 뒤집힌 음수는 원래 값으로) */s.soul=goldClamp(o.soul||0);s.frag=goldClamp(o.frag||0);/* [PR #64] 🧪 물약 연금술: 상급 물약·영약·전투 비약 만료 시각 — 없거나 손상된 값은 0으로, 기존 보유 물약은 그대로 보존 */s.potHi=goldClamp(Math.round(+o.potHi||0));s.potEl=goldClamp(Math.round(+o.potEl||0));s.elixirAt=(Number.isFinite(+o.elixirAt)&&+o.elixirAt>1e12)?Math.floor(+o.elixirAt):0;s.st=Object.assign({},o.st||{});s.dgot=Object.assign({},o.dgot||{});
   {const rf=o.rfr&&typeof o.rfr==='object'?o.rfr:{};const nr={};for(const e of['water','fire','earth','wind']){const v=+rf[e];nr[e]=isFinite(v)?Math.min(1e6,Math.max(0,Math.round(v))):0;}s.rfr=nr;}
   // [PR18] 레이드 주간 추가 입장 구매 기록(ex): 속성_난이도 키별 0~RAID_EXTRA_MAX 정수로 정리해요 (99→2, -5·'abc'→0)
   {const or=o.raid&&typeof o.raid==='object'?o.raid:null;if(or){const emx=typeof RAID_EXTRA_MAX==='number'&&RAID_EXTRA_MAX>0?RAID_EXTRA_MAX:2,nr=Object.assign({},or),ex={};const src=or.ex&&typeof or.ex==='object'?or.ex:{};for(const k in src){if(!/^(water|fire|earth|wind)_[012]$/.test(k))continue;const v=+src[k];ex[k]=isFinite(v)?Math.min(emx,Math.max(0,Math.round(v))):0;}nr.ex=ex;s.raid=nr;}}
@@ -1504,6 +1504,7 @@ function calc(){
   {const U=supSum(),m=k=>1+(U[k]||0)/100;P.minD=Math.round(P.minD*m('atk'));P.maxD=Math.round(P.maxD*m('atk'));P.maxHp=Math.round(P.maxHp*m('hp'));P.def=Math.round(P.def*m('def'));P.ms=Math.min(MS_CAP,P.ms*m('ms'));P.dodge=Math.min(40,P.dodge+(U.dodge||0));
    P.crit=Math.min(75,P.crit+(U.cr||0));P.critDmg+=U.cd||0;P.xpM+=(U.xp||0)/100;P.goldM+=(U.xp||0)/100;P.supDr=Math.min(25,U.dr||0);P.supBoss=U.boss||0;}
   if(_wdf){P.minD=Math.round(P.minD*(1+_wdf.atk/100));P.maxD=Math.round(P.maxD*(1+_wdf.atk/100));P.maxHp=Math.round(P.maxHp*(1+_wdf.hp/100));P.ms=Math.min(MS_CAP,P.ms*(1+(+_wdf.ms||0)/100));P.critDmg+=(+_wdf.cd||0);P.wing={id:_wdf.id,n:_wdf.n,tier:_wdf.tier,atk:_wdf.atk,hp:_wdf.hp,ms:_wdf.ms||0,cd:_wdf.cd||0,all:_wdf.all||0};}else P.wing=null;
+  /* [PR #64] ⚔️ 전투 비약: 10분 동안 공격력·경험치·드랍률 +15% (S.elixirAt 만료 시각 기준) */if(typeof elixirOn==='function'&&elixirOn()){const _ek=1+ELIXIR_PCT/100;P.minD=Math.round(P.minD*_ek);P.maxD=Math.round(P.maxD*_ek);P.xpM*=_ek;P.mf+=ELIXIR_PCT;}
   P.dps=((P.minD+P.maxD)/2)*(1+P.crit/100*(P.critDmg/100-1))*P.aspd;
   P.res={};for(const e of ['water','fire','earth','wind'])P.res[e]=Math.min(60,g('res_'+e));P.atkEl=['water','fire','earth','wind'].find(e=>g('el_'+e)>0)||null;
 }
@@ -1700,7 +1701,7 @@ function genFloor(){
   mmb.clearRect(0,0,mmBase.width,mmBase.height);
   for(let v=0;v<8;v++){texFloor(G.th,v);if(v<3){texWall(G.th,'L',v);texWall(G.th,'R',v);}if(v<2)texTop(G.th,v);}
   computeFlow();reveal();spawnPet();
-  PL.hp=P.maxHp;PL.mp=P.maxMp;PL.stealth=0;PL.leanS=0;PL.dustT=0;PL.mvk=0;PL.moving=false;
+  PL.hp=P.maxHp;PL.mp=P.maxMp;PL.stealth=0;PL.hot=0;PL.guard=0;PL.leanS=0;PL.dustT=0;PL.mvk=0;PL.moving=false;
   if(!md&&G.bi!==prevBi){SHAB.lastBi=G.bi;shActBanner(G.act);}SHAB.lastBi=G.bi;
   input.jx=input.jy=0;
 }
@@ -1847,6 +1848,7 @@ function gainXp(raw){
     if(p.lv>=MAXLV)p.xp=0;}}
 function damagePlayer(d,src){
   if(PL.inv>0||!live())return;
+  if(PL.guard>0){addText(PL.x+rand(-8,8),PL.y,'보호막','#9fe0ff',11,false,74);return;} /* [PR #64] 🌟 영약 2초 보호막 */
   if(Math.random()*100<P.dodge){addText(PL.x,PL.y,'회피','#bbbbbb',12,false,76);return;}
   if(src&&src.el&&P.res&&P.res[src.el])d*=1-P.res[src.el]/100;
   const df=P.def*bm().def,dr=df/(df+40+src.lv*8);d*=(1-dr)*(1-(P.supDr||0)/100)*(1-(P.dr||0)/100);if(PL.shield>0){const a=Math.min(PL.shield,d);PL.shield-=a;d-=a;if(d<=0){addText(PL.x+rand(-8,8),PL.y,'보호막','#9fe0ff',11,false,74);return;}}PL.hp-=d;PL.hurt=.2;if(src.boss)G.shake=Math.max(G.shake,.22);
@@ -2030,12 +2032,52 @@ const CAST={reap:castReap,harvest:castHarvest,grasp:castGrasp,reaper:castReaper,
 function castSlot(slot){if(!S||!PL||!live())return;const sk=slotSk(slot);if(sk&&sk.slot===slot&&CAST[sk.k]){const b=PL.cds[sk.slot]||0;CAST[sk.k]();if((PL.cds[sk.slot]||0)!==b)sfxPlay('skill',{cls:S.cls});if((PL.cds[sk.slot]||0)!==b){try{shSkillDecal(sk.k);}catch(e){}}}}
 const cast1=()=>castSlot('strike'),cast2=()=>castSlot('fan'),cast3=()=>castSlot('smoke'),cast4=()=>castSlot('buff'),cast5=()=>castSlot('ult');
 const petNeedsPot=()=>!!(PET&&(PET.dead>0||PET.hp<PET.maxHp*.6));
+/* ---------- [PR #64] 🧪 물약 연금술 · ⚔️ 전투 비약 · 자동 환전 · 🧩 영혼석 조각 교환 ----------
+   · 일반 물약 50% 즉시 회복 · 상급 물약 70% + 3초 동안 15% 재생 · 영약 100% + 2초 보호막
+   · 위기(HP<30%)엔 영약 → 상급 → 일반, 평소(HP<50%) 자동 음용은 일반 → 상급 → 영약 순
+   · 상급 물약(일반 10→1) · 영약(상급 5→1) · 전투 비약(일반 20→10분 +15%, 최대 60분) · 영혼석 조각(일반 50→1)
+   · 사냥에서 얻는 물약이 99개를 넘으면 초과분 1개당 Math.max(10, potPrice()*0.5) 골드로 자동 환전 (기존 보유량 보존) */
+const POT_HEAL=[.5,.7,1],POT_HOT=.15,POT_HOT_T=3,POT_GUARD_T=2;
+const POT_HI_N=10,POT_EL_N=5,POT_EX_N=20,POT_FRAG_N=50,POT_CAP=99;
+const ELIXIR_MS=10*60*1000,ELIXIR_MAX=60*60*1000,ELIXIR_PCT=15;
+const potExGold=()=>Math.max(10,Math.round(potPrice()*.5));
+const potCount=k=>k===1?goldClamp(S.potHi):k===2?goldClamp(S.potEl):goldClamp(S.potions);
+const potDrinkable=()=>potCount(0)+potCount(1)+potCount(2);
+const elixirLeft=()=>Math.max(0,(S&&S.elixirAt?+S.elixirAt:0)-Date.now());
+const elixirOn=()=>!!(S&&S.elixirAt&&Date.now()<+S.elixirAt);
+const fmtElixir=ms=>{const s=Math.max(0,Math.ceil(ms/1000));return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;};
+let ELX_ON=0;
+function gainPotion(n){n=Math.max(0,Math.round(+n||0));if(!n)return{add:0,ex:0,gold:0};
+  const old=potCount(0);if(old>=POT_CAP){const g=n*potExGold();S.gold=goldSum(S.gold,g);return{add:0,ex:n,gold:g};}
+  const add=Math.min(n,POT_CAP-old),ex=n-add;S.potions=old+add;let g=0;if(ex>0){g=ex*potExGold();S.gold=goldSum(S.gold,g);}return{add,ex,gold:g};}
 function usePotion(){
-  if(S.potions<=0){addText(PL.x,PL.y,'물약 없음','#bbb',12,false,78);return;}
+  const crisis=PL.hp<P.maxHp*.3,ord=crisis?[2,1,0]:[0,1,2];let idx=-1;for(const i of ord){if(potCount(i)>0){idx=i;break;}}
+  if(idx<0){addText(PL.x,PL.y,'물약 없음','#bbb',12,false,78);return;}
   if(PL.potCd>0||(PL.hp>=P.maxHp&&!petNeedsPot()))return;
-  S.potions--;PL.potCd=1;const h=P.maxHp*.4;PL.hp=Math.min(P.maxHp,PL.hp+h);
-  addText(PL.x,PL.y,'+'+fmt(h),'#7dff8a',14,true,78);petHeal(.4,true);
-  for(let i=0;i<10;i++)G.parts.push({x:PL.x+rand(-12,12),y:PL.y+rand(-4,10),vx:0,vy:rand(-60,-30),life:.6,max:.6,c:'#ff6a6a',s:4});}
+  if(idx===0)S.potions--;else if(idx===1)S.potHi--;else S.potEl--;
+  PL.potCd=1;const f=POT_HEAL[idx],h=P.maxHp*f;PL.hp=Math.min(P.maxHp,PL.hp+h);
+  addText(PL.x,PL.y,'+'+fmt(h),idx===2?'#ffd447':idx===1?'#ffb86a':'#7dff8a',14,true,78);
+  if(idx===1){PL.hot=Math.max(PL.hot||0,POT_HOT_T);addText(PL.x,PL.y-12,'상급 물약 · 3초 재생','#ffb86a',11,false,64);}
+  if(idx===2){PL.guard=Math.max(PL.guard||0,POT_GUARD_T);addText(PL.x,PL.y-12,'영약 · 2초 보호막','#ffd447',12,true,64);}
+  petHeal(f,true);
+  for(let i=0;i<10;i++)G.parts.push({x:PL.x+rand(-12,12),y:PL.y+rand(-4,10),vx:0,vy:rand(-60,-30),life:.6,max:.6,c:idx===2?'#ffd447':idx===1?'#ffb86a':'#ff6a6a',s:4});}
+function useBattleElixir(){
+  if(potCount(0)<POT_EX_N){toast(`일반 물약이 부족해요 (${POT_EX_N}개 필요)`,'#ff9a9a');return false;}
+  const now=Date.now(),cur=Math.max(now,+(S.elixirAt||0));S.potions-=POT_EX_N;S.elixirAt=Math.min(now+ELIXIR_MAX,cur+ELIXIR_MS);ELX_ON=1;
+  calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);
+  toast(`⚔️ 전투 비약 복용! 공격력·경험치·드랍률 +${ELIXIR_PCT}% · 남은 시간 ${fmtElixir(elixirLeft())}`,'#ffd447',true,{force:true});
+  return true;}
+function elixirTick(){
+  if(!S)return;const on=elixirOn()?1:0;if(ELX_ON!==on){ELX_ON=on;calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);if(!on)toast('전투 비약 효과가 끝났어요','#c9a6ff');}}
+function potCraftMax(kind){return kind==='hi'?Math.floor(potCount(0)/POT_HI_N):kind==='el'?Math.floor(potCount(1)/POT_EL_N):kind==='frag'?Math.floor(potCount(0)/POT_FRAG_N):0;}
+function potCraft(kind,n){
+  const max=potCraftMax(kind);if(!(max>=1)){toast('재료가 부족해요','#ff9a9a');return 0;}
+  n=(n<0||!isFinite(n))?max:Math.max(1,Math.min(max,Math.round(n)));if(!(n>=1)){toast('재료가 부족해요','#ff9a9a');return 0;}
+  if(kind==='hi'){S.potions-=POT_HI_N*n;S.potHi=potCount(1)+n;toast(`🧪 일반 물약 ${POT_HI_N*n}개 → ✨ 상급 물약 ${n}개`,'#ffb86a',true,{force:true});}
+  else if(kind==='el'){S.potHi=potCount(1)-POT_EL_N*n;S.potEl=potCount(2)+n;toast(`✨ 상급 물약 ${POT_EL_N*n}개 → 🌟 영약 ${n}개`,'#ffd447',true,{force:true});}
+  else if(kind==='frag'){S.potions-=POT_FRAG_N*n;const s0=goldClamp(S.soul);addFrag(n,true);const sg=goldClamp(S.soul)-s0;toast(`🧩 일반 물약 ${POT_FRAG_N*n}개 → 영혼석 조각 ${n}개${sg?` · 💎 영혼석 +${sg}`:''}`,'#7fe8ff',true,{force:true});}
+  else return 0;
+  saveGame();return n;}
 function toggleAuto(){S.auto=!S.auto;G.autoTgt=null;wlSync();toast(S.auto?'자동 사냥 켜짐':'자동 사냥 꺼짐','#c9a6ff',false,{force:true});}
 
 /* ---------- 이펙트 ---------- */
@@ -2050,7 +2092,7 @@ function sparks(x,y,n,c){for(let i=0;i<n;i++){const a=rand(0,6.28),s=rand(60,170
 function burst(x,y,n,c){for(let i=0;i<n;i++){const a=rand(0,6.28),s=rand(40,220);G.parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:rand(.4,.8),max:.8,c,s:rand(3,6)});}if(G.parts.length>320)G.parts.splice(0,G.parts.length-320);}
 
 /* ---------- 업데이트 ---------- */
-function update(dt){xpTick(dt);GT+=dt;effTick(dt);if(G){unstick(PL);if(PET)unstick(PET);for(const m of G.mons)if(!m.fly&&!m.dead)unstick(m);}if(MODE&&modeTick(dt))return;if(RETR&&(RETR.t-=dt)<=0){RETR=null;if(S.auto)toast('⚔️ 다시 위층에 도전해요','#ffd27a');}
+function update(dt){xpTick(dt);GT+=dt;effTick(dt);elixirTick(); /* [PR #64] 전투 비약 만료 시 능력치 원복 */if(G){unstick(PL);if(PET)unstick(PET);for(const m of G.mons)if(!m.fly&&!m.dead)unstick(m);}if(MODE&&modeTick(dt))return;if(RETR&&(RETR.t-=dt)<=0){RETR=null;if(S.auto)toast('⚔️ 다시 위층에 도전해요','#ffd27a');}
   G.time+=dt;
   {const ftx=Math.floor(PL.x/TILE),fty=Math.floor(PL.y/TILE);if((G.flowT-=dt)<=0||ftx!==G.ftx||fty!==G.fty){G.flowT=.25;G.ftx=ftx;G.fty=fty;computeFlow();}}
   if((G.revealT-=dt)<=0)reveal();
@@ -2086,7 +2128,7 @@ function updatePlayer(dt){
   if(PL.salvo&&(PL.salvo.t-=dt)<=0)salvoStep();
   if(PL.exec&&(PL.exec.t-=dt)<=0)execStep();
   if(PL.frenzy>0&&Math.random()<dt*14)G.parts.push({x:PL.x+rand(-12,12),y:PL.y+rand(-6,8),vx:rand(-10,10),vy:rand(-50,-20),life:.6,max:.6,c:Math.random()<.5?'#ff7a5a':'#ffd36a',s:rand(2,4)});
-  PL.inv-=dt;PL.stealth-=dt;PL.potCd-=dt;PL.swing-=dt;PL.hurt-=dt;PL.atkT-=dt;
+  PL.inv-=dt;PL.stealth-=dt;PL.potCd-=dt;PL.swing-=dt;PL.hurt-=dt;PL.atkT-=dt;if(PL.hot>0){PL.hp=Math.min(P.maxHp,PL.hp+P.maxHp*POT_HOT/POT_HOT_T*dt);PL.hot-=dt;}PL.guard-=dt; /* [PR #64] 상급 재생 · 영약 보호막 */
   let jx=input.jx+input.kx,jy=input.jy+input.ky,mag=Math.hypot(jx,jy);
   if(mag>1){jx/=mag;jy/=mag;mag=1;}
   let dir=null,sm=0;
@@ -2118,7 +2160,7 @@ function updatePlayer(dt){
   const MGR=magR(),MGS=Math.max(320,P.ms*1.8);for(const d of G.drops){const dd=dist(d,PL);if(dd<MGR){const n=norm(PL.x-d.x,PL.y-d.y),st=Math.min(dd,MGS*dt);d.x+=n.x*st;d.y+=n.y*st;}
     if(dd<Math.max(18,P.ms*.05)){d.dead=true;
       if(d.k==='gold'){S.gold=goldSum(S.gold,d.v);pickText(`+${d.v}G`,'#ffd447',11);}
-      else if(d.k==='pot'){S.potions++;pickText('물약 +1','#ff8a8a',12);}
+      else if(d.k==='pot'){const gp=gainPotion(1);if(gp.ex>0)pickText(`물약 가득 → +${fmt(gp.gold)}G`,'#ffd447',12);else pickText('물약 +1','#ff8a8a',12);} /* [PR #64] 99개 초과분 자동 골드 환전 */
       else if(d.k==='soul'){S.soul+=d.v;pickText(`영혼석 +${d.v}`,'#7fe8ff',12);lootLog(`<span style="color:#7fe8ff">💎 영혼석 +${d.v}</span>`);}
 }}
   if(G.drops.some(d=>d.dead))G.drops=G.drops.filter(d=>!d.dead);
@@ -2176,7 +2218,7 @@ function autoStep0(dt){if(MODE==='raid'){const dv=hazDodge();if(dv)return dv;}co
     {const mr=magR()-12;for(const d of G.drops)if(dist(d,PL)>=mr)consider(d);}
     if(cI&&!iGone&&bi&&bi!==cI&&!banned(cI)){const v=fv(cI);if(v>=0&&v<=biv+2){bi=cI;biv=v;}}
     G.autoItem=bi&&(!best||biv<bv+(cI&&!iGone?2:0))?bi:null;}
-  if(PL.hp<P.maxHp*.35)usePotion();else if(PET&&S.potions>=3&&(PET.dead>1.5||(PET.dead<=0&&PET.hp<PET.maxHp*.3&&!(PET.rest>0))))usePotion();
+  if(PL.hp<P.maxHp*.5)usePotion();else if(PET&&S.potions>=3&&(PET.dead>1.5||(PET.dead<=0&&PET.hp<PET.maxHp*.3&&!(PET.rest>0))))usePotion(); /* [PR #64] 자동 음용 기준 35% → 50% · 위기(30% 미만)엔 영약 우선 */
   if(nearestVis(PL,isRng()?clsD().rng+60:230)){const V=m=>!m.dead&&!(m.stun>0)&&los(PL,m);
     const near=G.mons.filter(m=>V(m)&&dist(m,PL)<140+m.r).length,boss=G.mons.some(m=>m.boss&&V(m)&&dist(m,PL)<260),bk=slotSk('buff').k;
     const tg=tgtNear(isRng()?clsD().rng+80:300),clu=tg?G.mons.filter(m=>!m.dead&&!(m.stun>0)&&dist(m,tg)<115&&los(tg,m)).length:0;
@@ -4739,7 +4781,7 @@ function updateHUD(){
   if(!S||!PL||!G)return;
   if(((hud.pf=(hud.pf||0)+1)%12)===1)hudPow();if(hud.pf%6===2)hudExtra();
   {const pt=pgTier();nameFit(`Lv.${S.lv}${S.pg&&S.pg.lv?` ✦${S.pg.lv}`:''} ${ttCur()?ttCur().n:pt?PG_TIER[pt-1].n:titleOf()}${S.rebirth?' ★'+Math.min(S.rebirth,5):''}`);hud.name.style.color=ttCur()?ttCur().c:pgCol(pt)||rbColor();}
-  {const bi={shade:'🌑',roar:'📯',aegis:'🔮',hawk:'🦅',reaper:'☠️',overload:'🔋'},a=[];for(const k in PL.bf)if(bi[k])a.push(`${bi[k]} ${Math.ceil(PL.bf[k])}초`);if(PL.frenzy>0)a.push(`⚔️ ${Math.ceil(PL.frenzy)}초`);if(PL.stealth>0)a.push(`🌫️ ${Math.ceil(PL.stealth)}초`);if(PL.dl&&PL.dl.n>0)a.push(`🌑 군세 ${PL.dl.n}중첩`);if(PL.shield>0)a.push(`🛡️ ${fmt(PL.shield)}`);
+  {const bi={shade:'🌑',roar:'📯',aegis:'🔮',hawk:'🦅',reaper:'☠️',overload:'🔋'},a=[];if(elixirLeft()>0)a.push(`⚔️ 비약 ${fmtElixir(elixirLeft())}`);if(PL.hot>0)a.push(`🌿 재생 ${Math.ceil(PL.hot)}초`);if(PL.guard>0)a.push(`🛡️ 보호막 ${Math.ceil(PL.guard)}초`);for(const k in PL.bf)if(bi[k])a.push(`${bi[k]} ${Math.ceil(PL.bf[k])}초`);if(PL.frenzy>0)a.push(`⚔️ ${Math.ceil(PL.frenzy)}초`);if(PL.stealth>0)a.push(`🌫️ ${Math.ceil(PL.stealth)}초`);if(PL.dl&&PL.dl.n>0)a.push(`🌑 군세 ${PL.dl.n}중첩`);if(PL.shield>0)a.push(`🛡️ ${fmt(PL.shield)}`);
    const bs=a.map(x=>`<span>${x}</span>`).join('');if(hud.bs!==bs){hud.bs=bs;$('#buffs').innerHTML=bs;}}
   hud.hpI.style.width=(PL.hp/P.maxHp*100)+'%';hud.hpB.textContent=`${fmt(PL.hp)} / ${fmt(P.maxHp)}`;
   hud.mpI.style.width=(PL.mp/P.maxMp*100)+'%';hud.mpB.textContent=`${fmt(PL.mp)} / ${fmt(P.maxMp)}`;
@@ -4749,7 +4791,7 @@ function updateHUD(){
   hud.floor.textContent=`${flTxt()} · ${G.th.n}`;{const gt=`🪙 ${fmtG(S.gold)} · 💎 ${fmt(S.soul)}`;if(hud.gt!==gt){hud.gt=gt;hud.gold.textContent=gt;}}
   {const c=$('#chatCnt'),n=CH.unread||0;c.classList.toggle('hidden',!n);if(n)c.textContent=n>99?'99+':n;}
   if(hud.dk!==S.diff){hud.dk=S.diff;$('#diffIc').textContent=DIFF[S.diff].ic;$('#diffLb').textContent=['노말','나이트','헬'][S.diff];}
-  hud.pot.textContent=S.potions;hud.potCd.style.setProperty('--p',(Math.max(0,PL.potCd)*100)+'%');
+  hud.pot.textContent=potDrinkable();hud.potCd.style.setProperty('--p',(Math.max(0,PL.potCd)*100)+'%'); /* [PR #64] 물약 버튼 숫자 = 마실 수 있는 물약(영약·상급·일반) 합계 */
   {const fk=slotSk('fan').k;if(hud.cls!==S.cls||hud.fk!==fk){hud.cls=S.cls;hud.fk=fk;for(const k in skBtn){const sk=slotSk(k),b=skBtn[k];b.querySelector('.skico').innerHTML=skIcoHTML(sk.k,sk.ic,'hud');b.querySelector('small').textContent=SK_SHORT[sk.k];b.setAttribute('aria-label',sk.n);}}}
   for(const k in skBtn){const b=skBtn[k],sk=slotSk(k),l=S.skills[sk.k]||0;
     b.classList.toggle('locked',l<1);b.querySelector('.lk').textContent=S.lv<sk.req?`🔒 Lv.${sk.req}`:'🔒 미습득';
@@ -5375,12 +5417,21 @@ const potPrice=()=>6+GP()*3,soulPrice=()=>150+GP()*15;
 const tgOpt=(k,n,d)=>`<div class="row opt" role="switch" aria-checked="${!!S.opt[k]}" data-act="opt" data-k="${k}"><div><b>${n}</b><div class="sub">${d}</div></div><span class="swt${S.opt[k]?' on':''}"></span></div>`;
 /* [PR #54] 안내문(토스트) 표시 ON/OFF — S.opt가 아닌 기기 저장(TOAST_KEY)이라 세이브·클라우드 구조 변경 없음 */
 const tgToast=()=>`<div class="row opt" id="toastOptRow" role="switch" aria-checked="${toastOn()}" data-act="toaston"><div><b>💬 안내문(토스트) 표시</b><div class="sub">전투·보상·출현 안내 문구를 화면 위쪽에 잠깐 보여요 · 꺼도 오류·저장 실패 안내와 버튼 확인은 보여요 (이 기기에 저장)</div></div><span class="swt${toastOn()?' on':''}"></span></div>`;
+function potBtnHTML(act,k,n,label,dis){return `<button class="btn sm" data-act="${act}" data-k="${k}" data-n="${n}" ${dis?'disabled':''}>${label}</button>`;}
 function tabShop(){
-  return `<div class="card"><div class="row"><b>보유</b><span>🪙 ${fmtG(S.gold)} · 🧪 ${S.potions} · 💎 ${S.soul} (조각 ${S.frag||0}/10)</span></div>
-  <div class="row"><div><b>🧪 생명 물약</b><div class="sub">생명력 40% 회복 · ${potPrice()}G</div></div><div style="display:flex;gap:6px;flex:none"><button class="btn sm" data-act="buy" data-k="pot" data-n="1" ${goldRepair(S.gold)>=potPrice()?'':'disabled'}>×1</button><button class="btn sm" data-act="buy" data-k="pot" data-n="10" ${goldRepair(S.gold)>=potPrice()*10?'':'disabled'}>×10</button></div></div>
+  const pp=potCount(0),ph=potCount(1),pe=potCount(2),el=elixirLeft(),exG=potExGold();
+  const alg=`<div class="card" id="secPotionAlch"><div class="row" style="padding-top:0"><b>🧪 물약 연금술</b><span class="sub">남는 물약을 더 좋은 물약·비약으로</span></div>
+  <div class="row"><div><b>🧪 일반 → ✨ 상급 물약</b><div class="sub">일반 ${POT_HI_N}개 → 상급 1개 · 즉시 70% 회복 + 3초 동안 15% 재생</div></div><div style="display:flex;gap:6px;flex:none">${potBtnHTML('potcraft','hi',1,'×1',pp<POT_HI_N)}${potBtnHTML('potcraft','hi',10,'×10',pp<POT_HI_N*10)}${potBtnHTML('potcraft','hi',-1,'최대',pp<POT_HI_N)}</div></div>
+  <div class="row"><div><b>✨ 상급 → 🌟 영약</b><div class="sub">상급 ${POT_EL_N}개 → 영약 1개 · 즉시 100% 회복 + 2초 보호막</div></div><div style="display:flex;gap:6px;flex:none">${potBtnHTML('potcraft','el',1,'×1',ph<POT_EL_N)}${potBtnHTML('potcraft','el',-1,'최대',ph<POT_EL_N)}</div></div>
+  <div class="row"><div><b>⚔️ 전투 비약 ${el>0?`<span class="g">· 남은 시간 ${fmtElixir(el)}</span>`:''}</b><div class="sub">일반 ${POT_EX_N}개 → 10분 동안 공격력·경험치·드랍률 +${ELIXIR_PCT}% (최대 60분)</div></div><div style="display:flex;gap:6px;flex:none">${potBtnHTML('elixir','',1,el>0?'연장':'복용',pp<POT_EX_N)}</div></div>
+  <div class="row"><div><b>🧩 영혼석 조각 교환</b><div class="sub">일반 ${POT_FRAG_N}개 → 영혼석 조각 1개 (10개 = 💎 영혼석 1개)</div></div><div style="display:flex;gap:6px;flex:none">${potBtnHTML('potcraft','frag',1,'×1',pp<POT_FRAG_N)}${potBtnHTML('potcraft','frag',-1,'최대',pp<POT_FRAG_N)}</div></div>
+  <div class="sub" style="margin-top:4px;line-height:1.7">지금 🧪 ${pp} · ✨ ${ph} · 🌟 ${pe} · 🧩 조각 ${S.frag||0}/10<br>위기(생명력 30% 미만)엔 🌟 영약 → ✨ 상급 → 🧪 일반 순, 평소 자동 음용은 🧪 일반 → ✨ 상급 순으로 써요.<br>사냥에서 얻는 물약이 99개를 넘으면 초과분 1개가 ${fmt(exG)}G로 자동 환전돼요.</div></div>`;
+  return `<div class="card"><div class="row"><b style="white-space:nowrap;flex:none">보유</b><span>🪙 ${fmtG(S.gold)} · 🧪 ${S.potions} · ✨ ${S.potHi||0} · 🌟 ${S.potEl||0} · 💎 ${S.soul} (조각 ${S.frag||0}/10)</span></div>
+  <div class="row"><div><b>🧪 생명 물약</b><div class="sub">생명력 50% 회복 · ${potPrice()}G</div></div><div style="display:flex;gap:6px;flex:none"><button class="btn sm" data-act="buy" data-k="pot" data-n="1" ${goldRepair(S.gold)>=potPrice()?'':'disabled'}>×1</button><button class="btn sm" data-act="buy" data-k="pot" data-n="10" ${goldRepair(S.gold)>=potPrice()*10?'':'disabled'}>×10</button></div></div>
   <div class="row"><div><b>💎 영혼석</b><div class="sub">${fmt(soulPrice())}G · 드래곤·직업에 써요</div></div><div style="display:flex;gap:6px;flex:none"><button class="btn sm" data-act="buy" data-k="soul" data-n="1" ${goldRepair(S.gold)>=soulPrice()?'':'disabled'}>×1</button><button class="btn sm" data-act="buy" data-k="soul" data-n="3" ${goldRepair(S.gold)>=soulPrice()*3?'':'disabled'}>×3</button></div></div>
   <div class="row"><div><b>🥚 드래곤 헤츨링</b><div class="sub">노멀 💎${DR_COST.normal} · 속성 드래곤 💎${DR_COST.el}</div></div><button class="btn sm" data-act="dshop">보러 가기</button></div>
   <button class="btn wide" data-act="bagopen">🎒 가방 정리 (판매·분해)</button></div>
+  ${alg}
   <div class="card"><div class="sub">💎 영혼석은 보스·정예 처치, 퀘스트, 업적, 장비 분해(조각 10개 = 💎1)로도 얻을 수 있어요.</div></div>`;}
 const diffBtns=act=>`<div class="qd">${DIFF.map((d,i)=>{const rec=`기록 ${(S.dg[i]||{m:1}).m}층`;return i>S.dUnl?`<button class="btn" disabled><span>🔒 ${d.n}</span><small>${DIFF[i-1].n} 30층 보스 처치${d.lv?` · Lv.${d.lv}+`:''}</small></button>`:S.lv<d.lv?`<button class="btn" disabled><span>🔒 ${d.n}</span><small>Lv.${d.lv}부터 입장 · ${rec}</small></button>`:`<button class="btn ${S.diff===i?'on':''}" data-act="${act}" data-n="${i}"><span>${d.ic} ${d.n}${S.diff===i?' · 지금':''}</span><small>${i?`체력 ×${d.hp} · 경험치 ×${d.xp}`:'기본'} · ${rec}</small></button>`;}).join('')}</div>`;
 function diffDlg(keep){if(!keep)travel=S.floor;const D=dfD();
@@ -5435,7 +5486,7 @@ function enhGo(id){const it=enFind(id);if(!it)return;const n=it.en|0;if(n>=EN_MA
   sfxPlay(ok?'enh_ok':'enh_fail');
   if(!it.en)delete it.en;S.st.enMax=Math.max(S.st.enMax||0,it.en|0);calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);saveGame();enDlg(id,{ok,down});if(state==='menu'){renderMenu();hudPow();}} // [PR16] 모달 뒤 장비 칸 배지·전투력 즉시 갱신
 /* ---------- 모드 공통 (균열·월드 보스) ---------- */
-function sweepLoot(){if(!G)return;for(const d of G.drops){if(d.k==='gold')S.gold=goldSum(S.gold,d.v);else if(d.k==='pot')S.potions++;else if(d.k==='soul')S.soul+=d.v;}G.drops=[];
+function sweepLoot(){if(!G)return;let exG=0,exN=0;for(const d of G.drops){if(d.k==='gold')S.gold=goldSum(S.gold,d.v);else if(d.k==='pot'){const gp=gainPotion(1);exG+=gp.gold;exN+=gp.ex;}else if(d.k==='soul')S.soul+=d.v;}G.drops=[];if(exN>0)toast(`물약 가득 → +${fmt(exG)}G`,'#ffd447'); /* [PR #64] sweepLoot 획득도 99개 초과분 자동 환전 */
   for(const gi of G.items){const it=gi.item;
     if(S.opt.autoEquip&&S.lv>=reqLv(it)&&isUp(it)){const old=S.equip[it.slot];S.equip[it.slot]=it;calc();if(old){if(S.inv.length<MAXINV||old.en||old.rf||old.rd)S.inv.push(old);else S.gold=goldSum(S.gold,itemValue(old));}continue;}
     if(salvOK(it)){salvage(it,1);continue;}if(sellOK(it)){S.gold=goldSum(S.gold,itemValue(it));continue;}
@@ -5818,6 +5869,11 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.30-11',d:'2026.12.30',t:'🧪 물약 연금술 · 전투 비약 · 자동 환전',s:'쌓여만 가던 물약을 상급 물약·영약으로 합치고, 전투 비약으로 바꿔 10분 동안 더 강하게 싸워요. 물약이 99개를 넘으면 초과분은 골드로 자동 환전돼요.',L:[
+    ['⚗️ 물약 연금술 — 상급 물약 · 영약',['일반 물약 10개를 모아 상급 물약 1개로, 상급 물약 5개를 모아 영약 1개로 합칠 수 있어요. (메뉴 → 상점 → 🧪 물약 연금술)','일반 물약은 50% 회복으로 좋아졌고, 상급 물약은 70% 회복 + 3초 동안 15% 재생, 영약은 100% 회복 + 2초 보호막이에요.']],
+    ['⚔️ 전투 비약 — 10분 동안 강해져요',['일반 물약 20개로 전투 비약을 만들어 10분 동안 공격력·경험치·드랍률이 15% 올라요.','한 번 더 복용하면 시간이 이어져 최대 60분까지 늘어나고, 남은 시간은 화면 위에 표시돼요.']],
+    ['🧩 자동 환전 · 영혼석 조각 교환',['사냥에서 얻는 물약이 99개를 넘어가면 초과분 1개가 골드로 자동 환전돼요. (가지고 있던 물약은 그대로예요)','일반 물약 50개를 영혼석 조각 1개로 바꿀 수 있어요 (조각 10개 = 영혼석 1개).']],
+    ['🧠 똑똑한 물약 사용',['생명력이 30% 아래로 떨어지면 영약 → 상급 → 일반 순으로 급하게 회복하고, 평소 자동 음용은 50% 아래에서 일반 → 상급 순으로 아껴 써요.']]]},
   {v:'2026.12.30-10',d:'2026.12.30',t:'🏰 던전 통로 확장 · 성채 벽 높이 확대',s:'던전의 모든 길이 한층 넓어져 커진 주인공과 날개가 걸려도 답답하지 않아요. 성채 벽은 더 높고 웅장해졌고, 걸음걸이는 묵직하고 안정되게 다듬었어요.',L:[
     ['🛤️ 모든 통로를 시원하게 확장',['방·광장을 잇는 길이 5칸 폭으로 넓어지고, 미로·동굴·회랑의 좁은 길목도 4~5칸 이상으로 트였어요.','계단·미니맵·연결 길은 그대로라 막히는 곳 없이 사냥할 수 있어요.']],
     ['🏰 성채 벽 높이 확대',['벽이 약 1.45배 높아져 웅장한 성채 안을 걷는 느낌이 들어요.','횃불과 벽돌 무늬도 높아진 벽에 맞게 자리를 잡았고, 벽 뒤로 지나가면 벽이 비쳐 보여 캐릭터를 놓치지 않아요.']],
@@ -5984,7 +6040,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=64;
+const PATCH_V=65;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -6295,6 +6351,8 @@ function onAct0(e){
     case 'petfree':{if(ask('petfree:'+id))return;const i=S.pets.findIndex(x=>x.id===id);if(i<0||S.activePet===id||S.pets[i].lk)break;const p=S.pets[i],g=DR_FREE[p.sp==='normal'?'normal':'el'];S.pets.splice(i,1);S.sup=S.sup.filter(x=>x!==id);S.soul+=g;toast(`${p.name}을(를) 보내줬어요 · 💎 +${g}`,'#c9a6ff');break;}
     case 'rebirth':if(!rbOK()||modeBlock())break;if(ask('rebirth'))return;doRebirth();closeMenu();return;
     case 'rbup':{const l=S.rbUp[k],c=rbCost(l);if(l<10&&S.rbPts>=c){S.rbPts-=c;S.rbUp[k]++;}break;}
+    case 'potcraft':{potCraft(k,n);break;} /* [PR #64] 🧪 물약 연금술 합성 (n<0 = 최대) */
+    case 'elixir':{useBattleElixir();break;} /* [PR #64] ⚔️ 전투 비약 복용 */
     case 'buy':{if(k!=='pot'&&k!=='soul')return;const pr=k==='pot'?potPrice():soulPrice(),tot=pr*n;if(goldRepair(S.gold)>=tot){S.gold=goldSum(S.gold,-tot);if(k==='pot')S.potions+=n;else if(k==='soul')S.soul+=n;else S.orbs+=n;sfxPlay('buy');}break;}
     case 'rs':S.opt.rs=[1,1.5,2].includes(+k)?+k:2;S.opt.rsLock=1;resize();break;
     case 'rskin':S.opt.rskin=S.opt.rskin===0?1:0;toast(S.opt.rskin===0?'레이드 세트 외형을 꺼서 고른 의상 그대로 보여요':'레이드 세트 외형을 다시 켰어요','#c9a6ff');break;
@@ -6388,7 +6446,7 @@ function hudPlace(){const L=innerWidth>innerHeight&&innerHeight<=500,m=$('#miniC
 function resize(){hudPlace();DPR=Math.min(S&&S.opt&&S.opt.rs||2,window.devicePixelRatio||1);W=window.innerWidth;H=window.innerHeight;cv.width=Math.round(W*DPR);cv.height=Math.round(H*DPR);cv.style.width=W+'px';cv.style.height=H+'px';
   mmc.width=Math.round(98*DPR);mmc.height=Math.round(98*DPR);if(input.joyId===null)joyIdle();}
 addEventListener('resize',resize);resize();
-function newPL(){return{x:0,y:0,r:14,hp:1,mp:1,face:{x:0,y:1},atkT:0,cds:{strike:0,fan:0,smoke:0,buff:0,ult:0},bf:{},shield:0,frenzy:0,spin:null,rspin:null,whirl:null,salvo:null,exec:null,dl:null,veCd:0,inv:0,stealth:0,potCd:0,swing:0,swingD:.16,side:1,hurt:0,walk:0,ltx:0,lty:0,leanS:0,dustT:0};}
+function newPL(){return{x:0,y:0,r:14,hp:1,mp:1,face:{x:0,y:1},atkT:0,cds:{strike:0,fan:0,smoke:0,buff:0,ult:0},bf:{},shield:0,hot:0,guard:0,frenzy:0,spin:null,rspin:null,whirl:null,salvo:null,exec:null,dl:null,veCd:0,inv:0,stealth:0,potCd:0,swing:0,swingD:.16,side:1,hurt:0,walk:0,ltx:0,lty:0,leanS:0,dustT:0};}
 function startGame(save){MODE='';RFT=null;WB=null;RD=null;effReset();fxReset();LOOT=[];LOOTv='';psOff();
   OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();astashLoad();if(ACC&&Array.isArray(ACC.astash)&&ACC.astash.length)astashMerge(ACC.astash);fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;ilSync();if(!S.xs1){S.xs1=1;if(S.lv<MAXLV)S.xp=Math.round((+S.xp||0)*xpSlow(S.lv));for(const p of S.pets||[])if(p&&p.lv<MAXLV)p.xp=Math.round((+p.xp||0)*(1+(xpSlow(p.lv)-1)*.5));}if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();syncFree();calc();PL=newPL();genFloor();state='play';wlSync();try{bgmKick();}catch(e){}try{onbTick();}catch(e){}try{wtCutEnterPlay();}catch(e){}try{wingInitLoad();}catch(e){}
   if(S.opt.autoEquip){const got=autoEquipAll();if(got.length)setTimeout(()=>toast(`가방의 더 좋은 장비 ${got.length}개를 자동으로 착용했어요`,'#c9a6ff'),600);}
@@ -6481,7 +6539,7 @@ function frame(now){let keep=1;try{const raw=(now-last)/1000,dt=Math.min(.05,raw
         else if(S.opt.c3d&&(R3.ok||SK3.ok||SK4.ok||DK3.ok)&&!S.opt.c3dLock){S.opt.c3d=false;loadDrg();toast('기기 성능에 맞춰 드래곤을 그림으로 바꿨어요 · 설정 탭에서 바꿀 수 있어요','#c9a6ff');}saveGame();}qT=0;qN=0;}}}
   else if(state!=='play'){qSkip=Math.max(qSkip,1.5);qT=0;qN=0;}
   if(state==='play'){kbVec();if(performance.now()>=FXE.stopUntil)try{update(dt);}catch(e){frErr('update',e);}}
-  else if(state==='menu'&&S&&G&&!AR.on){input.kx=input.ky=0;SIMQ=1;try{if(!S.auto&&PL.hp<P.maxHp*.35)usePotion();update(dt);}catch(e){frErr('update',e);}finally{SIMQ=0;}if(state!=='menu'&&state!=='dead'&&state!=='res'&&menuOpen())$('#menu').classList.add('hidden');}
+  else if(state==='menu'&&S&&G&&!AR.on){input.kx=input.ky=0;SIMQ=1;try{if(!S.auto&&PL.hp<P.maxHp*.5)usePotion();update(dt);}catch(e){frErr('update',e);}finally{SIMQ=0;}if(state!=='menu'&&state!=='dead'&&state!=='res'&&menuOpen())$('#menu').classList.add('hidden');}
   try{fxTick(raw);}catch(e){frErr('fxTick',e);}onTick(raw);try{wbClock(raw);}catch(e){}
   const cov=AR.on||state==='menu'||state==='title'||state==='dead'||state==='abyss';if(!cov||(rT-=raw)<=0){rT=.5;try{render();}catch(e){frErr('render',e);}}
   try{if(AR.on)arFrame(raw);else if(state==='menu'&&tab==='char')drawPreview();else if(state==='menu'&&tab==='pet')drawDPrev();}catch(e){frErr('ui',e);}
@@ -8690,8 +8748,11 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
     ctx.strokeStyle='rgba(20,10,24,.85)';ctx.lineWidth=2.2;ctx.beginPath();for(let i=0;i<4;i++){const an=(s*(i+3)*.53)%TAU;ctx.moveTo(Math.cos(an)*3,Math.sin(an)*3);ctx.lineTo(Math.cos(an+.2)*d.r*.55,Math.sin(an+.2)*d.r*.55);ctx.lineTo(Math.cos(an+.32)*d.r,Math.sin(an+.32)*d.r);}ctx.stroke();
     ctx.strokeStyle='rgba(255,205,120,.6)';ctx.lineWidth=.9;ctx.stroke();}
   ctx.restore();}
-function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway,damp:BOB_DAMP},wallH:WH,charScale:CHAR_SCALE,wingScale:WING_SCALE,leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,monVs:G&&G.mons?G.mons.reduce((o,m)=>{const k=String(m.vs||1);o[k]=(o[k]||0)+1;return o;},{}):{},bossVs:G&&G.boss?G.boss.vs:0,bossR:G&&G.boss?G.boss.r:0,mapLen:G&&G.map?G.map.length:0,exploredLen:G&&G.explored?G.explored.length:0,bx:G&&G.boss?G.boss.x:0,by:G&&G.boss?G.boss.y:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
+function shStateInfo(){try{return {potions:S?potCount(0):0,potHi:S?potCount(1):0,potEl:S?potCount(2):0,elixirLeft:S?elixirLeft():0,state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway,damp:BOB_DAMP},wallH:WH,charScale:CHAR_SCALE,wingScale:WING_SCALE,leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,monVs:G&&G.mons?G.mons.reduce((o,m)=>{const k=String(m.vs||1);o[k]=(o[k]||0)+1;return o;},{}):{},bossVs:G&&G.boss?G.boss.vs:0,bossR:G&&G.boss?G.boss.r:0,mapLen:G&&G.map?G.map.length:0,exploredLen:G&&G.explored?G.explored.length:0,bx:G&&G.boss?G.boss.x:0,by:G&&G.boss?G.boss.y:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 function shTestWarp(x,y){try{PL.x=x;PL.y=y;unstick(PL);computeFlow();reveal();return 1;}catch(e){return 0;}} /* [PR #62] 검증용 워프 헬퍼(스크린샷·QC 전용) */
+function shPotInfo(){try{return {potions:potCount(0),potHi:potCount(1),potEl:potCount(2),elixirLeft:elixirLeft(),elixirOn:elixirOn(),frag:S.frag|0,soul:S.soul|0,gold:goldRepair(S.gold),hp:PL?PL.hp:0,maxHp:P.maxHp||0,potCd:PL?PL.potCd:0,hot:PL?PL.hot||0:0,guard:PL?PL.guard||0:0,minD:P.minD,maxD:P.maxD,xpM:P.xpM,mf:P.mf,potExGold:potExGold()};}catch(e){return{err:String(e)};}} /* [PR #64] 검증용 물약 상태 읽기 */
+function shTestPotSet(o){try{o=o||{};if(o.potions!=null)S.potions=o.potions;if(o.potHi!=null)S.potHi=o.potHi;if(o.potEl!=null)S.potEl=o.potEl;if(o.elixirAt!=null)S.elixirAt=o.elixirAt;if(o.frag!=null)S.frag=o.frag;if(o.hp!=null&&PL){PL.hp=o.hp;PL.potCd=0;PL.hot=0;PL.guard=0;}if(o.calc!==false)calc();return shPotInfo();}catch(e){return{err:String(e)};}} /* [PR #64] 검증용 물약 상태 설정 */
+function shPotDrop(kind,n){try{n=Math.max(1,n|0);if(kind==='sweep'){G.drops=[];for(let i=0;i<n;i++)G.drops.push({x:PL.x,y:PL.y,k:'pot',v:1});sweepLoot();}else{for(let i=0;i<n;i++)G.drops.push({x:PL.x,y:PL.y,k:'pot',v:1});}return G.drops.length;}catch(e){return -1;}} /* [PR #64] 검증용 물약 드랍/자동 환전 */
 /* ---------- [PR #32 끝] ---------- */
 function shTestToWall(off){try{ /* [PR #63] 🏰 검증용: 가까운 벽 타일 아래(벽 정면)로 이동 */
   const tx=Math.floor(PL.x/TILE),ty=Math.floor(PL.y/TILE),o=off||0;
@@ -8711,7 +8772,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.30-10';let UPD=null;
+const BUILD='2026.12.30-11';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
