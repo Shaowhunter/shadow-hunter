@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.30-6' -->
+<!-- const BUILD='2026.12.30-7' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -521,6 +521,38 @@ button .riic.sm-ic{vertical-align:-5px}
 .wtc-go{display:block;width:100%;max-width:360px;margin:18px auto 0;min-height:52px;font-size:15.5px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.55)}
 @keyframes wtcIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.wtc-img{animation:none}}
+/* ---------- [PR #60] 🪽 초희귀 신화 날개 4종 · 날개 획득 각성 컷신 · 외전 ---------- */
+.wing-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:5px}
+.wing-card{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 6px 8px;border-radius:12px;border:1px solid #3a2d4a;background:radial-gradient(circle at 50% 16%,#1d1428,#120c1c 72%);text-align:center;overflow:hidden}
+.wing-card.own{border-color:#6e5a2a;background:radial-gradient(circle at 50% 16%,#261b30,#140e1e 72%)}
+.wing-card.on{border-color:#ffd447;box-shadow:0 0 0 1px #ffd44788,0 0 14px #ffd44744}
+.wing-pic{position:relative;width:100%;aspect-ratio:16/9;border-radius:8px;background:#07050b;overflow:hidden}
+.wing-pic img{display:block;width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.wing-card:not(.own) .wing-pic img{filter:brightness(.5) grayscale(1) contrast(1.2);opacity:.5}
+.wing-tier{display:inline-block;font-size:9.5px;font-weight:800;letter-spacing:.8px;border-radius:10px;padding:1px 7px;margin-top:4px;border:1px solid currentColor;color:var(--wc,#c9a6ff)}
+.wing-card:not(.own) .wing-tier{color:#6f6388}
+.wing-nm{font-size:12px;font-weight:800;line-height:1.3;color:#f2ecff;word-break:keep-all}
+.wing-card:not(.own) .wing-nm{color:#8d82a5}
+.wing-st{font-size:10px;line-height:1.4;color:#b9a9d0}
+.wing-src{font-size:9.5px;line-height:1.4;color:#8f84a6;margin-top:4px;word-break:keep-all}
+.wing-card .btn.sm{width:100%;margin-top:5px;min-height:34px;padding:5px 8px}
+.wing-note{font-size:11px;line-height:1.55;color:#8f84a6;margin-top:7px;word-break:keep-all}
+#wingCele{position:fixed;left:50%;top:24%;transform:translate(-50%,-10px) scale(.86);z-index:130;width:min(92vw,420px);opacity:0;visibility:hidden;pointer-events:none;transition:opacity .28s ease,transform .34s cubic-bezier(.2,1.45,.4,1)}
+#wingCele.on{opacity:1;visibility:visible;transform:translate(-50%,0) scale(1);pointer-events:auto}
+.wc-in{position:relative;display:flex;flex-direction:column;align-items:center;gap:3px;padding:13px 14px 12px;border-radius:16px;border:1px solid var(--wc,#ffd447);background:radial-gradient(circle at 50% 0%,#2c1e40,#100a1a 78%);box-shadow:0 8px 40px #000,0 0 26px #ffd44755;text-align:center;overflow:hidden}
+.wc-in::before{content:'';position:absolute;inset:-45%;background:conic-gradient(from 0deg,transparent 0 22%,rgba(255,255,255,.16) 27%,transparent 32% 47%,rgba(255,255,255,.11) 52%,transparent 57% 100%);animation:wcSpin 5s linear infinite;pointer-events:none}
+@keyframes wcSpin{to{transform:rotate(360deg)}}
+.wc-k{position:relative;font-size:11px;font-weight:800;letter-spacing:1.8px;color:#ffe9a8}
+.wc-img{position:relative;width:100%;aspect-ratio:16/9;object-fit:contain;mix-blend-mode:screen;pointer-events:none;user-select:none;-webkit-user-drag:none}
+.wc-n{position:relative;font-family:var(--disp);font-size:20px;letter-spacing:.5px;color:var(--wc,#ffd447);text-shadow:0 2px 12px #000;line-height:1.2}
+.wc-t{position:relative;font-size:11.5px;font-weight:800;color:#f2ecff}
+.wc-s{position:relative;font-size:10.5px;color:#b9a9d0}
+.wtc-badge{display:inline-flex;align-items:center;gap:8px;margin:0 auto 8px;padding:5px 11px 5px 6px;border-radius:14px;border:1px solid var(--wc,#ffd447);background:rgba(14,8,22,.86);box-shadow:0 0 18px #000;max-width:100%;text-align:left}
+.wtc-badge img{width:70px;height:40px;object-fit:contain;mix-blend-mode:screen;flex:none;pointer-events:none;-webkit-user-drag:none}
+.wtc-badge b{display:block;font-size:13.5px;color:var(--wc,#ffd447);line-height:1.3}
+.wtc-badge small{display:block;font-size:10.5px;color:#cbb8e6;line-height:1.4}
+.wt-side .wt-act-cut .wt-cap{padding:46px 18px 16px}
+@media (prefers-reduced-motion:reduce){.wc-in::before{animation:none}}
 </style>
 <div id="menu" class="hidden">
   <div class="mhead"><div id="tabs"></div><button id="mclose" aria-label="닫기">✕</button></div>
@@ -1273,7 +1305,7 @@ function fixDiffLv(){let d=S.diff;while(d>0&&S.lv<diffLv(d))d--;if(d===S.diff)re
 function setDiff(d){if(d===S.diff||d>S.dUnl||modeBlock())return;if(S.lv<diffLv(d)){toast(`🔒 ${DIFF[d].n}은(는) Lv.${diffLv(d)}부터 들어갈 수 있어요`,'#ff9a9a');return;}RETR=null;syncDg();S.diff=d;const g=S.dg[d]||{f:1,m:1};S.floor=g.f;S.maxFloor=g.m;travel=S.floor;genFloor();saveGame();toast(`${DIFF[d].ic} ${DIFF[d].n} · 지하 ${S.floor}층 · ${G.th.n}`,DIFF[d].c,true);}
 let memStore=null;
 function newSave(){return{v:1,sv:SV,nid:2,lv:1,xp:0,statPts:0,skillPts:0,stats:{str:5,dex:10,vit:8,ene:5,luk:5},statVer:2,statFree:0,
-  skills:Object.assign(ALL_SK(),{reap:1}),skEq:{scy:{fan:'harvest'},dua:{fan:'spin'},ice:{fan:'blizzard'},thu:{fan:'storm'}},cls:'scy',ss:SEASON,gold:30,potions:5,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:0,hs:3,sex:0,aura:''},cos:{},soul:0,frag:0,rfr:{water:0,fire:0,earth:0,wind:0},q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
+  skills:Object.assign(ALL_SK(),{reap:1}),skEq:{scy:{fan:'harvest'},dua:{fan:'spin'},ice:{fan:'blizzard'},thu:{fan:'storm'}},cls:'scy',ss:SEASON,gold:30,potions:5,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:0,hs:3,sex:0,aura:'',wing:''},cos:{},wings:[],soul:0,frag:0,rfr:{water:0,fire:0,earth:0,wind:0},q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
   equip:{weapon:{id:1,slot:'weapon',name:'낡은 카타르',r:0,ilvl:1,minD:5,maxD:10,st:{},icon:'🗡️'},helm:null,armor:null,gloves:null,boots:null,ring:null,amulet:null},
   inv:[],stash:[],pets:[],activePet:0,sup:[],dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},
   opt:{ra:[1,2,0,0,0,0],raAnc:0,mini:true,autoNext:true,autoStat:true,preset:'scy',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true,fx:true},auto:false,kills:0,tut:0};}
@@ -1284,7 +1316,7 @@ function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if
   if(!Array.isArray(s.inv))s.inv=[];{const SK=typeof SLOT_KEYS!=='undefined'?SLOT_KEYS:['weapon','helm','armor','gloves','boots','ring','amulet'],ms=typeof MAXSTASH==='number'?MAXSTASH:60;if(!Array.isArray(s.stash))s.stash=[];else s.stash=s.stash.filter(it=>it&&typeof it==='object'&&!Array.isArray(it)&&SK.includes(it.slot)).slice(0,ms);}
   if(!s.equip||typeof s.equip!=='object')s.equip=newSave().equip;if(!Array.isArray(s.pets))s.pets=[];
   s.opt=Object.assign(newSave().opt,o.opt||{});if(!Array.isArray(s.opt.ra)||s.opt.ra.length<6)s.opt.ra=[1,2,0,0,0,0];{const a=+s.opt.raAnc;s.opt.raAnc=(a===1||a===2)?a:0;} // [PR20] 고대 자동 처리 0 보관(기본) · 1 판매 · 2 분해
-  s.look=Object.assign({hair:0,outfit:0,eye:0,face:0,style:0,hs:0,sex:0,aura:''},o.look||{});if(!s.look.sex&&s.look.hs>3)s.look.hs=0;/* [PR #23] S.cos 해금 키 정규화: truthy → 1, falsy·빈 값은 버림 (구세이브의 cos.kyo=1 그대로 보존, 신규 frost/dusk/abyss·aura_* 키도 0/1로 정리) */{const src=o.cos&&typeof o.cos==='object'&&!Array.isArray(o.cos)?o.cos:{},nc={};for(const k in src){if(Object.prototype.hasOwnProperty.call(src,k)&&src[k])nc[k]=1;}s.cos=nc;}s.look.style=costNorm(s.look.style);s.look.aura=typeof auraNorm==='function'?auraNorm(s.look.aura):(typeof s.look.aura==='string'?s.look.aura:'');if(typeof costOf==='function'&&typeof costUnlocked==='function'){const _cs=costOf(s.look.style);if(_cs.lock&&!costUnlocked(_cs,s.cos))s.look.style=0;}else if(s.look.style===4&&!s.cos.kyo)s.look.style=0;if(typeof auraUnlocked==='function'&&s.look.aura&&!auraUnlocked(s.look.aura,s.cos))s.look.aura='';
+  s.look=Object.assign({hair:0,outfit:0,eye:0,face:0,style:0,hs:0,sex:0,aura:'',wing:''},o.look||{});if(!s.look.sex&&s.look.hs>3)s.look.hs=0;/* [PR #23] S.cos 해금 키 정규화: truthy → 1, falsy·빈 값은 버림 (구세이브의 cos.kyo=1 그대로 보존, 신규 frost/dusk/abyss·aura_* 키도 0/1로 정리) */{const src=o.cos&&typeof o.cos==='object'&&!Array.isArray(o.cos)?o.cos:{},nc={};for(const k in src){if(Object.prototype.hasOwnProperty.call(src,k)&&src[k])nc[k]=1;}s.cos=nc;}s.look.style=costNorm(s.look.style);s.look.aura=typeof auraNorm==='function'?auraNorm(s.look.aura):(typeof s.look.aura==='string'?s.look.aura:'');if(typeof costOf==='function'&&typeof costUnlocked==='function'){const _cs=costOf(s.look.style);if(_cs.lock&&!costUnlocked(_cs,s.cos))s.look.style=0;}else if(s.look.style===4&&!s.cos.kyo)s.look.style=0;if(typeof auraUnlocked==='function'&&s.look.aura&&!auraUnlocked(s.look.aura,s.cos))s.look.aura='';/* [PR #60] 🪽 날개 세이브 호환: S.wings(보유 ID 배열) · S.look.wing(착용 ID) — 없거나 잘못된 값은 빈 배열/빈 문자열로 정리해요 */{const _WD=(typeof WING_DEF!=='undefined')?WING_DEF:null,_ws=Array.isArray(o.wings)?o.wings:[],_nw=[];for(const _id of _ws){if(typeof _id==='string'&&_WD&&Object.prototype.hasOwnProperty.call(_WD,_id)&&_nw.indexOf(_id)<0)_nw.push(_id);}s.wings=_nw;const _lw=typeof s.look.wing==='string'?s.look.wing:'';s.look.wing=(_lw&&_nw.indexOf(_lw)>=0)?_lw:'';}
   s.cls=CLS[o.cls]?o.cls:'scy';s.rbUp=Object.assign(newSave().rbUp,o.rbUp||{});s.gold=goldRepair(s.gold);/* [PR #44] 음수·NaN·무한대 골드 자동 복구 (|0로 뒤집힌 음수는 원래 값으로) */s.soul=goldClamp(o.soul||0);s.frag=goldClamp(o.frag||0);s.st=Object.assign({},o.st||{});s.dgot=Object.assign({},o.dgot||{});
   {const rf=o.rfr&&typeof o.rfr==='object'?o.rfr:{};const nr={};for(const e of['water','fire','earth','wind']){const v=+rf[e];nr[e]=isFinite(v)?Math.min(1e6,Math.max(0,Math.round(v))):0;}s.rfr=nr;}
   // [PR18] 레이드 주간 추가 입장 구매 기록(ex): 속성_난이도 키별 0~RAID_EXTRA_MAX 정수로 정리해요 (99→2, -5·'abc'→0)
@@ -1428,7 +1460,7 @@ function calc(){
     if(it.set)sc[it.set]=(sc[it.set]||0)+1;}
   for(const id in sc){const L=setL(id);SETS[id].bonus.forEach(([n,f])=>{if(sc[id]>=n){const st=f(L);for(const k in st)add(k,st[k]);}});}
   const g=k=>a[k]||0,sk=S.skills,rb=S.rbUp,pa=k=>(S.pg&&S.pg.a&&S.pg.a[k])|0;
-  const str=S.stats.str+g('str'),dex=S.stats.dex+g('dex'),vit=S.stats.vit+g('vit'),ene=S.stats.ene+g('ene'),luk=(S.stats.luk||0)+g('luk');
+  /* [PR #60] 🪽 장착 날개: 올스탯 +%는 기본 능력치에 먼저 곱하고, 공격·생명력·이동 속도 %·치명타 피해 +는 아래에서 더해요 */const _wdf=(typeof wingEquipDef==='function')?wingEquipDef():null,_wam=(_wdf&&_wdf.all)?1+_wdf.all/100:1;const str=(S.stats.str+g('str'))*_wam,dex=(S.stats.dex+g('dex'))*_wam,vit=(S.stats.vit+g('vit'))*_wam,ene=(S.stats.ene+g('ene'))*_wam,luk=((S.stats.luk||0)+g('luk'))*_wam;
   const flat=3+S.lv*.8+g('atk');
   const ds=S.cls==='dua',C=clsD(),cl=S.cls,sv=k=>sk[k]||0;
   // PR #9 직업별 고유 주 스탯: 주 스탯 1pt가 가장 큰 화력 상승(힘1.1%·민첩0.6%·지능1.4%·행운0.58%), 나머지 공격 스탯은 0.2% — PR #10: 민첩→치명피해·행운 효율 보강
@@ -1455,6 +1487,7 @@ function calc(){
     poison:sv('poison')*.12};
   {const U=supSum(),m=k=>1+(U[k]||0)/100;P.minD=Math.round(P.minD*m('atk'));P.maxD=Math.round(P.maxD*m('atk'));P.maxHp=Math.round(P.maxHp*m('hp'));P.def=Math.round(P.def*m('def'));P.ms=Math.min(MS_CAP,P.ms*m('ms'));P.dodge=Math.min(40,P.dodge+(U.dodge||0));
    P.crit=Math.min(75,P.crit+(U.cr||0));P.critDmg+=U.cd||0;P.xpM+=(U.xp||0)/100;P.goldM+=(U.xp||0)/100;P.supDr=Math.min(25,U.dr||0);P.supBoss=U.boss||0;}
+  if(_wdf){P.minD=Math.round(P.minD*(1+_wdf.atk/100));P.maxD=Math.round(P.maxD*(1+_wdf.atk/100));P.maxHp=Math.round(P.maxHp*(1+_wdf.hp/100));P.ms=Math.min(MS_CAP,P.ms*(1+(+_wdf.ms||0)/100));P.critDmg+=(+_wdf.cd||0);P.wing={id:_wdf.id,n:_wdf.n,tier:_wdf.tier,atk:_wdf.atk,hp:_wdf.hp,ms:_wdf.ms||0,cd:_wdf.cd||0,all:_wdf.all||0};}else P.wing=null;
   P.dps=((P.minD+P.maxD)/2)*(1+P.crit/100*(P.critDmg/100-1))*P.aspd;
   P.res={};for(const e of ['water','fire','earth','wind'])P.res[e]=Math.min(60,g('res_'+e));P.atkEl=['water','fire','earth','wind'].find(e=>g('el_'+e)>0)||null;
 }
@@ -1767,7 +1800,8 @@ function dropLoot(m){
   if(Math.random()<(m.boss?1:m.elite?.9:Math.min(.9,.38*(m.lx||1))))G.drops.push({...dropPos(m,14),k:'gold',v:Math.max(1,Math.round(BAL.goldK*(2+m.lv*1.6)*rand(.6,1.4)*(m.boss?8:m.elite?3:1)*P.goldM*D.gold*(m.gx||1)))});
   if(Math.random()<(m.boss?1:m.elite?.2:.04))G.drops.push({...dropPos(m,14),k:'pot',v:1});
   if(Math.random()<(m.boss?.5:m.elite?.05:.004))G.drops.push({...dropPos(m,14),k:'soul',v:m.boss?ri(1,3):1});
-  if(m.boss||(m.elite&&Math.random()<.06))G.drops.push({...dropPos(m,14),k:'soul',v:m.boss?2:1});}
+  if(m.boss||(m.elite&&Math.random()<.06))G.drops.push({...dropPos(m,14),k:'soul',v:m.boss?2:1});
+  if(m.rg&&typeof wingDropTry==='function')wingDropTry('rift'); /* [PR #60] 🪽 날개: 균열 수호자 한정 0.02% — 일반 몬스터·스테이지 보스는 이 경로를 타지 않아요 */}
 let XPR={a:0,t:0},OFFX=null;
 let EQT=0,EQK='';function eqTick(dt){if((EQT-=dt)>0)return;EQT=6;if(!S||!S.opt.autoEquip||state!=='play')return;const k=S.lv+'|'+((S.pg&&S.pg.lv)|0);if(EQK===k)return;EQK=k;const g=autoEquipAll();if(g.length)toast(g.length===1?`자동 장착: ${g[0].name}`:`이제 낄 수 있는 더 좋은 장비 ${g.length}개를 착용했어요`,'#c9a6ff');}
 function xpTick(dt){eqTick(dt);if(!live())return;XPR.t+=dt;if(XPR.t>=20){const r=XPR.a/XPR.t;S.xpr=S.xpr?S.xpr*.75+r*.25:r;XPR={a:0,t:0};}}
@@ -3026,6 +3060,78 @@ function buyCost(c){if(typeof c==='string')c=STYLES.find(x=>x.id===c);if(!c||!c.
 // [PR #23] 오라 색조 해금 — 골드만 사용, 이미 보유·부족이면 false (멱등). 해금하면 바로 선택해요.
 function buyAura(id){const a=AURAS[id];if(!a||!a.lock||a.hon||a.att||typeof S==='undefined'||!S||auraUnlocked(id,S.cos))return false;
   const cost=goldClamp(a.cost);if(goldRepair(S.gold)<cost)return false;S.gold=goldSum(S.gold,-cost);S.cos[a.lock]=1;S.look.aura=id;return true;}
+/* ---------- [PR #60] 🪽 초희귀 신화 날개 4종 — 신화 이상 전용 드랍 · 능력치가 오르는 특별 외형 ---------- */
+const WING_IDS=['moonlight','crimson','abyss','astral'];
+const WING_DEF={
+  moonlight:{id:'moonlight',n:'월광 천사의 날개',tier:'신화',w:35,atk:5,hp:5,ms:6,cd:0,all:0,c:'#dbe9ff',ic:'🕊️',alt:'달빛처럼 하얀 깃털 날개'},
+  crimson:{id:'crimson',n:'홍련의 불꽃 날개',tier:'신화',w:35,atk:6,hp:6,ms:8,cd:0,all:0,c:'#ff8a5a',ic:'🔥',alt:'붉은 불꽃이 타오르는 날개'},
+  abyss:{id:'abyss',n:'심연의 흑룡 날개',tier:'고대 신화',w:15,atk:8,hp:8,ms:8,cd:10,all:0,c:'#c08cff',ic:'🐉',alt:'보라 번개가 흐르는 흑룡의 날개'},
+  astral:{id:'astral',n:'성좌의 황금 날개',tier:'고대 신화',w:15,atk:8,hp:8,ms:10,cd:0,all:5,c:'#ffd447',ic:'✨',alt:'황금빛으로 빛나는 성좌의 날개'}
+};
+/* 균열 수호자 0.02%(1/5,000) · 월드 보스 0.05%(1/2,000) · 주간 레이드 0.05%(1/2,000) — 일반 몬스터·스테이지 보스는 0% (드랍 경로 없음) */
+const WING_RATE={rift:0.0002,wb:0.0005,raid:0.0005};
+const WING_DUP_DIA={rift:30,wb:50,raid:50};
+const WING_SRC_TXT='획득처: 균열 수호자 0.02% · 월드/레이드 0.05%';
+const wingDef=id=>(id&&Object.prototype.hasOwnProperty.call(WING_DEF,id))?WING_DEF[id]:null;
+const wingOwned=id=>{if(!wingDef(id))return false;return !!(typeof S!=='undefined'&&S&&Array.isArray(S.wings)&&S.wings.indexOf(id)>=0);};
+const wingEquipDef=()=>{if(typeof S==='undefined'||!S||!S.look)return null;const w=wingDef(S.look.wing);return (w&&Array.isArray(S.wings)&&S.wings.indexOf(w.id)>=0)?w:null;};
+const WING_IM={};
+function wingLoad(id){if(!wingDef(id)||typeof Image==='undefined')return null;if(WING_IM[id])return WING_IM[id];
+  try{const im=new Image();im.decoding='async';im.onload=()=>{if(im.naturalWidth)WING_IM[id]=im;};im.onerror=()=>{try{delete WING_IM[id];}catch(e){}};im.src='assets/wings/'+id+'.webp';WING_IM[id]=im;return im;}catch(e){return null;}}
+function wingImg(id){const im=WING_IM[id];return (im&&im.complete&&im.naturalWidth)?im:null;}
+function wingLoadAll(){for(const id of WING_IDS)wingLoad(id);}
+function wingInitLoad(){try{if(typeof S==='undefined'||!S)return;if(Array.isArray(S.wings))for(const id of S.wings)wingLoad(id);const w=wingEquipDef();if(w)wingLoad(w.id);}catch(e){}}
+function wingStatTxt(w){const a=[`공격력 +${w.atk}%`,`생명력 +${w.hp}%`];if(w.ms)a.push(`이동 속도 +${w.ms}%`);if(w.cd)a.push(`치명타 피해 +${w.cd}%`);if(w.all)a.push(`모든 능력치 +${w.all}%`);return a.join(' · ');}
+function wingStatShort(w){const a=[`공 ${w.atk}%`,`체 ${w.hp}%`];if(w.ms)a.push(`이속 ${w.ms}%`);if(w.cd)a.push(`치피 ${w.cd}%`);if(w.all)a.push(`올스탯 ${w.all}%`);return a.join(' · ');}
+function wingCardHTML(id){
+  const w=WING_DEF[id],own=wingOwned(id),eq=own&&S.look.wing===id;
+  return `<div class="wing-card${own?' own':''}${eq?' on':''}" data-wing="${id}" style="--wc:${w.c}"><div class="wing-pic"><img src="assets/wings/${id}.webp" alt="${esc(w.alt)}" width="512" height="288" loading="lazy" decoding="async" draggable="false"></div><span class="wing-tier">${w.tier}</span><div class="wing-nm">${w.ic} ${w.n}</div><div class="wing-st">${wingStatShort(w)}</div>${own?`<button class="btn sm${eq?' gold on':''}" data-act="wing" data-k="${id}">${eq?'해제':'장착'}</button>`:`<div class="wing-src">${WING_SRC_TXT}</div>`}</div>`;}
+function wingSectionHTML(){wingLoadAll(); /* 날개 메뉴를 열 때만 4종 이미지를 불러와요 (첫 로딩 0바이트) */
+  const n=WING_IDS.filter(id=>wingOwned(id)).length;
+  return `<div class="lk-sec wing-sec" id="secWing"><div class="lk-h"><i>4</i> 🪽 날개<span class="wpn-fix">보유 ${n}/4</span></div><div class="wing-grid">${WING_IDS.map(wingCardHTML).join('')}</div><div class="wing-note">🪽 날개는 능력치가 오르는 특별 장비예요 · 일반 몬스터와 스테이지 보스에게서는 나오지 않아요<br>획득처: 🌀 균열 수호자 0.02% · 🐲 월드 보스 / ⚔️ 주간 레이드 0.05%</div></div>`;}
+function wingPick(){const own=(typeof S!=='undefined'&&S&&Array.isArray(S.wings))?S.wings:[];const pool=WING_IDS.filter(id=>own.indexOf(id)<0);if(!pool.length)return null;
+  let r=Math.random()*pool.reduce((a,id)=>a+WING_DEF[id].w,0);for(const id of pool){r-=WING_DEF[id].w;if(r<0)return id;}return pool[pool.length-1];}
+function wingDropTry(src){const rate=WING_RATE[src]||0;if(!(rate>0)||typeof S==='undefined'||!S)return null;if(Math.random()>=rate)return null;
+  const id=wingPick();if(!id){const dia=WING_DUP_DIA[src]||30;S.soul=goldClamp((S.soul|0)+dia);try{saveGame();}catch(e){}toast(`🪽 날개 4종을 모두 모았어요! 대신 💎 ${dia}을(를) 드려요`,'#ffd447',true,{force:true});return 'dup';}
+  return wingGrant(id,src)?id:null;}
+function wingGrant(id,src){const w=wingDef(id);if(!w||typeof S==='undefined'||!S)return false;
+  if(!Array.isArray(S.wings))S.wings=[];
+  if(S.wings.indexOf(id)<0)S.wings.push(id);
+  if(!S.look||typeof S.look!=='object')S.look={};
+  S.look.wing=id;wingLoad(id);
+  try{calc();if(typeof PL!=='undefined'&&PL&&typeof P!=='undefined'&&P)PL.hp=Math.min(P.maxHp,PL.hp);}catch(e){}
+  try{saveGame();}catch(e){}
+  try{wingCelebrate(id,src||'');}catch(e){}
+  return true;}
+function wingToggle(id){const w=wingDef(id);if(!w||!wingOwned(id))return null;
+  const b0=powerTxt();const off=S.look.wing===id;S.look.wing=off?'':id;if(!off)wingLoad(id);
+  try{calc();}catch(e){}
+  return{off,b0,after:powerTxt()};}
+function wingCelebrate(id,src){const w=wingDef(id);if(!w)return false;
+  if(typeof wtWingCutShow==='function'&&wtWingCutShow(id,src))return true;
+  try{wingBannerShow(id,src);}catch(e){}
+  return true;}
+function wingCeleEl(){let el=document.getElementById('wingCele');if(!el){el=document.createElement('div');el.id='wingCele';el.setAttribute('aria-hidden','true');el.setAttribute('role','status');el.addEventListener('click',()=>{el.classList.remove('on');el.setAttribute('aria-hidden','true');});document.body.appendChild(el);}return el;}
+function wingBannerShow(id,src){const w=wingDef(id);if(!w||typeof document==='undefined')return;
+  const el=wingCeleEl();el.style.setProperty('--wc',w.c);
+  el.innerHTML=`<div class="wc-in"><div class="wc-k">🪽 초희귀 ${w.tier} 날개 획득!</div><img class="wc-img" src="assets/wings/${id}.webp" alt="${esc(w.alt)}" width="512" height="288" draggable="false"><div class="wc-n">${w.ic} ${w.n}</div><div class="wc-t">${wingStatTxt(w)} · 바로 착용했어요</div><div class="wc-s">${src==='rift'?'🌀 균열 수호자':src==='wb'?'🐲 월드 보스':src==='raid'?'⚔️ 주간 레이드':'신화의 균열'}에서 찾아왔어요</div></div>`;
+  el.classList.add('on');el.setAttribute('aria-hidden','false');
+  clearTimeout(wingBannerShow._t);wingBannerShow._t=setTimeout(()=>{try{el.classList.remove('on');el.setAttribute('aria-hidden','true');}catch(e){}},7000);
+  toast(`🪽 초희귀 ${w.tier} 날개 「${w.n}」 획득!!`,w.c,true,{force:true});
+  try{sfxPlay('levelup');}catch(e){}
+  try{if(typeof PL!=='undefined'&&PL&&typeof burst==='function')burst(PL.x,PL.y,90,w.c);}catch(e){}
+}
+/* 인게임 렌더링: 캐릭터 등 뒤(스프라이트 바로 아래 레이어)에 screen 합성으로 날개를 그리고 부드럽게 날갯짓해요 */
+function wingDraw(g,x,y,h,t){
+  const w=wingEquipDef();if(!w)return;
+  const im=wingImg(w.id);if(!im){wingLoad(w.id);return;}
+  const a=(typeof PL!=='undefined'&&PL&&PL.stealth>0)?.3:1;
+  const fl=0.98+0.06*Math.sin(t*3.2),bob=Math.sin(t*2.1)*0.8; /* scaleX 0.92~1.04 · 미세 상하 부유 */
+  const ww=h*2.15*fl,wh=ww*im.naturalHeight/im.naturalWidth,cy=y-h*0.64+bob;
+  g.save();g.globalCompositeOperation='screen';g.globalAlpha*=a*0.96;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  g.drawImage(im,x-ww/2,cy-wh*0.47,ww,wh);
+  g.restore();
+}
 // 코스튬 PNG 키 등록 (COST 레지스트리에서 자동 생성)
 for(const c of STYLES){if(c.id==='basic')continue;for(const g of['f','m']){const k=costImgKey(c.id,g==='m');CIMG_SRC[k]=`assets/chars/${k}.png`;}}
 for(const k of Object.values(RAID_SKIN))CIMG_SRC[k]=`assets/chars/${k}.png`;
@@ -4168,6 +4274,7 @@ function drawPlayer(x,y,ghost){
   if(!ghost&&!FIGHTER&&!S.opt.noAura){const pt=pgTier();if(pt)pgAura(g,x,y,pt,t);}
   if(!ghost){const mkk2=clamp(PL.mvk??(mv?1:0),0,1),land2=.5+.5*Math.cos(ph*2);shadow(x,y,13*(1+SH_MOVE.shadowWiden*mkk2*land2),clamp(bob/1.6,0,1));}
   if(PL.inv>0)ring(x,y,24,12,'rgba(225,195,255,.85)',2);
+  if(!ghost)wingDraw(g,x,y,62,t); /* [PR #60] 🪽 날개: 캐릭터 스프라이트 바로 아래(등 뒤) 레이어 */
   const rdA=raidLookOn();
   if(rdA||charImgOn()){const sx=(lk.sex|0),cp=rdA?raidSprite():costSprite(clsK(),sx,lk.style);drawCharImg(g,x,y,ghost,{raid:rdA,cls:clsK(),sex:sx,style:lk.style,key:cp.key,im:cp.im,t,mk,ph,su,flip,rng:MDX?!!MDX.rng:!rdA&&costOf(lk.style).id==='basic'?rng:false,env,hurt:PL.hurt,side:PL.side,lean:PL.leanS||0});g.restore();return;}
   if(is3S(lk.style)&&ART.chr){if(sk3On())drawSkin3(g,x,y,ghost,{su,env,rng,mk,ph});else drawSkin(g,x,y,ghost,{su,env,rng,mk,ph,bob});if(!ghost)for(let i=0;i<4;i++){const p2=(t*.45+i*.25)%1,a=t*1.1+i*1.7,sx=x+Math.cos(a)*20,sy=y-6-p2*66;g.globalAlpha=(PL.stealth>0?.3:1)*(1-p2)*.9;g.fillStyle=i%2?'#ff5c86':'#ffd0dc';g.save();g.translate(sx,sy);g.rotate(t*2+i);g.beginPath();g.ellipse(0,0,2.1,1.1,0,0,TAU);g.fill();g.restore();}
@@ -4451,7 +4558,7 @@ function drawPreview(){
   const g=pc.getContext('2d'),of=PL.face,os=PL.stealth,om=PL.moving,omk=PL.mvk,ot=G.time,osw=PL.swing,oh=PL.hurt;
   G.time=performance.now()/1000;PL.rfOff=1;PL.stealth=0;PL.moving=false;PL.mvk=0;PL.swing=0;PL.hurt=0;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,pc.width,pc.height);
   try{const rdP=raidLookOn();if(rdP||charImgOn()){const n0=performance.now()/1000,el=(R3.joyT||0)>n0?1.6-(R3.joyT-n0):9;let su=-1;if(el<.36)su=el/.36;else if(el<.72)su=(el-.36)/.36;else if(el<1.08)su=(el-.72)/.36;
-      g.setTransform(DPR,0,0,DPR,0,0);const sc=(h*.72)/64;g.save();g.translate(w/2,h-12);g.scale(sc,sc);drawCharImg(g,0,0,0,{raid:rdP,cls:clsK(),sex:(S.look.sex|0),style:S.look.style,t:n0,mk:0,ph:0,su,flip:1,rng:!rdP&&costOf(S.look.style).id==='basic'?clsD().rng>0:false,env:su<0?SW_ENV[0]:kfI(SW_ENV,su),hurt:0,side:1});g.restore();}
+      g.setTransform(DPR,0,0,DPR,0,0);const sc=(h*.72)/64;g.save();g.translate(w/2,h-12);g.scale(sc,sc);wingDraw(g,0,0,64,n0);drawCharImg(g,0,0,0,{raid:rdP,cls:clsK(),sex:(S.look.sex|0),style:S.look.style,t:n0,mk:0,ph:0,su,flip:1,rng:!rdP&&costOf(S.look.style).id==='basic'?clsD().rng>0:false,env:su<0?SW_ENV[0]:kfI(SW_ENV,su),hurt:0,side:1});g.restore();}
     else if(is3S(S.look.style)&&ART.chr){const n0=performance.now()/1000,z=!!R3.zoom,dt=clamp(n0-(R3.skT||n0),0,.1);R3.skT=n0;R3.skA=(R3.skA??Math.PI*.62)-dt*((R3.joyT||0)>n0&&!sk3On()?5.5:.45);g.setTransform(DPR,0,0,DPR,0,0);if(sk3On()){const jy=(R3.joyT||0)>n0;if(jy)R3.skA=turnTo(R3.skA,Math.PI*.42,Math.min(1,dt*9));skinShow(g,w,h,z,jy?R3.skA:z?Math.PI*.5+Math.sin(n0*.5)*.5:R3.skA,n0,Math.min(3,DPR*1.25));}else{const u=z?h/300:h*.95/850;skinPaint(g,w/2,z?h*.4+(972-268)*u:h-10,u,z?Math.PI*.5-.52+Math.sin(n0*.5)*.2:R3.skA,{t:n0,ph:0,gl:.3});}}
     else if(use3D()){const z=!!R3.zoom,key=w+'x'+h+(z?'b':'f');if(R3.pk!==key){R3.pk=key;R3.cams.pv=z?mkCam(w,h,60.2,.42,.05,42):mkCam(w,h,41,.42,.1,88);}
       PL.face={x:Math.sin(.18),y:Math.cos(.18)};R3.cam='pv';R3.hi=1;render3D();g.drawImage(R3.c,0,0,pc.width,pc.height);}
@@ -4642,7 +4749,16 @@ const WT_CH=[
   {n:2,t:'제2화 잿빛 성벽',short:'제2화',act:'2막',fl:'지하 6~10층',open:1,d:'왕국을 지키던 성벽엔 이제 잿빛 연기와 불티만 남았다.'},
   {n:3,t:'제3화 서리 영혼 성채',short:'제3화',act:'3막',fl:'지하 11~15층',open:1,d:'깨진 거울 속 그림자들이 얼음에 갇힌 채 침입자를 부른다.'},
   {n:4,t:'제4화 흑요석 궁전',short:'제4화',act:'4막',fl:'지하 16~20층',open:1,d:'군주가 왕좌를 빼앗은 밤, 하늘과 바닥이 보랏빛으로 물들었다.'},
-  {n:5,t:'제5화 심연의 틈',short:'제5화',act:'5막',fl:'지하 21층~',open:1,d:'세상의 끝, 사냥꾼 자신의 그림자가 마지막 심판을 기다린다.'}
+  {n:5,t:'제5화 심연의 틈',short:'제5화',act:'5막',fl:'지하 21층~',open:1,d:'세상의 끝, 사냥꾼 자신의 그림자가 마지막 심판을 기다린다.'},
+  {n:6,t:'외전 · 날개의 각성',short:'외전',act:'외전',fl:'신화 날개 각성',open:1,d:'어둠을 찢는 신화의 빛. 하늘을 벼리는 네 직업의 각성 장면을 담았다.'}
+];
+/* [PR #60] 외전 · 날개의 각성 — 각성 컷신 2컷(wing_1 → 직업 전용 wing_{cls})을 뷰어에서 언제든 다시 봐요 */
+const WT_WING_CUTS=[
+  {src:'assets/webtoon/wing_1.webp',alt:'갈라진 땅 위에서 붉은 날개를 펼치며 일어서는 홍련',w:780,h:1040,nar:'"어둠을 찢는 신화의 빛이, 등 뒤에서 터져 나왔다."'},
+  {src:'assets/webtoon/wing_2.webp',alt:'달빛 아래 붉은 날개를 펼치고 하늘을 나는 암흑기사',w:780,h:1040,cls:'scy',clsN:'암흑기사'},
+  {src:'assets/webtoon/wing_dua.webp',alt:'푸른 날개를 펼치고 활을 든 그림자궁수',w:780,h:1040,cls:'dua',clsN:'그림자궁수'},
+  {src:'assets/webtoon/wing_ice.webp',alt:'황금 날개와 마도서를 든 심연술사',w:780,h:1040,cls:'ice',clsN:'심연술사'},
+  {src:'assets/webtoon/wing_thu.webp',alt:'흑룡의 날개와 낫을 든 사슬사신',w:780,h:1040,cls:'thu',clsN:'사슬사신'}
 ];
 function wtEntryCard(){
   const seen=wtSeen();
@@ -4651,7 +4767,7 @@ function wtEntryCard(){
 function wtTocHTML(){
   let cur='';
   try{if(typeof shActFor==='function'&&typeof S==='object'&&S){const a=shActFor(S.floor||1);if(a)cur=`<div class="wt-now">📍 지금 내 위치 · 지하 ${S.floor|0}층 · ${a.no} ${a.n}</div>`;}}catch(e){}
-  let h=`<div class="wt-toc" id="wtToc"><div class="wt-toc-h"><b>📚 전체 목차</b><span class="sub">프롤로그 · 1막 ~ 5막</span></div>${cur}`;
+  let h=`<div class="wt-toc" id="wtToc"><div class="wt-toc-h"><b>📚 전체 목차</b><span class="sub">프롤로그 · 1막 ~ 5막 · 외전</span></div>${cur}`;
   for(const c of WT_CH)h+=`<div class="wt-ch${c.open?' cur':''}"><div class="wt-ch-top"><b>${c.t}</b><span class="wt-badge">${c.open?'공개':'준비 중 · 곧 연재'}</span></div><div class="wt-meta">${c.act} · ${c.fl}</div><div class="wt-desc">${c.d}</div><button class="btn sm wt-ch-go" data-act="wtgoact" data-k="${c.n}">📖 ${c.short} 보기</button></div>`;
   return h+`</div>`;
 }
@@ -4668,6 +4784,7 @@ function wtViewerHTML(){
   });
   h+=`</div><div class="wt-cta"><button class="btn gold wide" data-act="wtgo" id="wtGoBtn">⚔️ 제1화 사냥하러 가기</button></div>`;
   h+=wtActsHTML();
+  h+=wtWingHTML();
   h+=wtTocHTML();
   h+=`<div class="wt-foot">🖤 『쉐도우 헌터 : 달이 부서진 밤』 · 홍련의 이야기는 1막부터 5막까지 이어집니다.</div></div>`;
   return h;
@@ -4751,6 +4868,12 @@ function wtActsHTML(){
   for(const a of CS_ACTS)h+=`<section class="wt-act" id="wtSec${a.n}" data-act-n="${a.n}"><div class="wt-act-hd"><span class="wt-act-k">${a.k}</span><b class="wt-act-t">${a.ept}</b></div><div class="wt-cut wt-act-cut" data-cut="act${a.n}"><img data-src="${a.src}" alt="${a.alt}" width="${a.w}" height="${a.h}" loading="lazy" decoding="async"><div class="wt-cap"><div class="wt-nar">${a.nar}</div></div></div></section>`;
   return h;
 }
+function wtWingHTML(){
+  let h=`<section class="wt-act wt-side" id="wtSec6"><div class="wt-act-hd"><span class="wt-act-k">🪽 외전 · SIDE STORY</span><b class="wt-act-t">외전 · 날개의 각성</b></div>`;
+  for(const c of WT_WING_CUTS)h+=`<div class="wt-cut wt-act-cut" data-cut="${c.cls||'wing'}"><img data-src="${c.src}" alt="${c.alt}" width="${c.w}" height="${c.h}" loading="lazy" decoding="async">`+(c.nar?`<div class="wt-cap"><div class="wt-nar">${c.nar}</div></div>`:`<div class="wt-cap wt-c4"><div class="wt-k">${c.clsN} 전용</div><div class="wt-ept">외전 · 날개의 각성</div></div>`)+`</div>`;
+  h+=`<div class="wt-cta"><button class="btn gold wide" data-act="wtgo">⚔️ 날개 달고 사냥하러 가기</button></div></section>`;
+  return h;
+}
 function wtJump(n){
   const mc=$('#mcard');if(!mc)return;
   const t=document.getElementById('wtSec'+(n|0));if(!t)return;
@@ -4820,14 +4943,55 @@ function wtCutShow(id){
   try{setMore(false);}catch(e){}
   return true;
 }
+/* [PR #60] 🪽 신화 날개 획득 각성 컷신 — wing_1 → 현재 직업 전용 컷 · 설정(sh_cs_on)과 무관하게 초희귀 이벤트로 항상 표시 */
+const WING_NAR1='"어둠을 찢는 신화의 빛이, 등 뒤에서 터져 나왔다."',WING_NAR2='"이제 땅이 아닌, 균열의 하늘 위를 베어라."',WT_WING1='assets/webtoon/wing_1.webp';
+const WING_CLS_CUT={
+  scy:{src:'assets/webtoon/wing_2.webp',n:'암흑기사',alt:'달빛 아래 붉은 날개를 펼치고 하늘을 나는 암흑기사'},
+  dua:{src:'assets/webtoon/wing_dua.webp',n:'그림자궁수',alt:'푸른 날개를 펼치고 활을 든 그림자궁수'},
+  ice:{src:'assets/webtoon/wing_ice.webp',n:'심연술사',alt:'황금 날개와 마도서를 든 심연술사'},
+  thu:{src:'assets/webtoon/wing_thu.webp',n:'사슬사신',alt:'흑룡의 날개와 낫을 든 사슬사신'}
+};
+function wtWingClsCut(){return WING_CLS_CUT[(typeof S!=='undefined'&&S&&S.cls)||'scy']||WING_CLS_CUT.scy;}
+function wtWingCutShow(wid,src){
+  const el=$('#wtCutOverlay'),w=(typeof wingDef==='function')?wingDef(wid):null;if(!el||!w)return false;
+  CSU.active='wing';CSU.wing={id:wid,src:src||''};CSU.wstep=1;
+  CSU.lastAt=Date.now();try{localStorage.setItem('sh_cs_last',String(CSU.lastAt));}catch(e){}
+  wtWingCutStep(1);
+  el.classList.add('on');el.setAttribute('aria-hidden','false');
+  try{for(const k in keys)keys[k]=false;}catch(e){}
+  try{input.kx=input.ky=0;input.jx=input.jy=0;}catch(e){}
+  try{resetJoy();}catch(e){}
+  try{setMore(false);}catch(e){}
+  return true;}
+function wtWingCutStep(step){
+  const el=$('#wtCutOverlay'),w=(CSU.wing&&typeof wingDef==='function')?wingDef(CSU.wing.id):null;if(!el||!w)return;
+  const cc=wtWingClsCut();CSU.wstep=step;
+  const top=`<div class="wtc-top"><button class="wtc-skip" type="button" data-act="wtcutskip" id="wtCutSkip" aria-label="건너뛰기">건너뛰기 ×</button></div>`;
+  const go=`<button class="btn gold wtc-go" type="button" data-act="wtcutgo" id="wtCutGo">계속하기 ▶</button>`;
+  if(step===1){
+    el.innerHTML=`<div class="wtc-stage" role="dialog" aria-modal="true" aria-label="신화 날개 각성">`+
+      `<img class="wtc-img" src="${WT_WING1}" alt="갈라진 땅 위에서 붉은 날개를 펼치며 일어서는 홍련" width="780" height="1040" decoding="async">`+
+      `<div class="wtc-shade" aria-hidden="true"></div>`+top+
+      `<div class="wtc-body"><div class="wtc-txt"><div class="wtc-k">🪽 외전 · 날개의 각성</div><div class="wtc-nar">${WING_NAR1}</div></div>`+go+`</div></div>`;
+  }else{
+    el.innerHTML=`<div class="wtc-stage" role="dialog" aria-modal="true" aria-label="신화 날개 각성">`+
+      `<img class="wtc-img" src="${cc.src}" alt="${esc(cc.alt)}" width="780" height="1040" decoding="async">`+
+      `<div class="wtc-shade" aria-hidden="true"></div>`+top+
+      `<div class="wtc-body"><div class="wtc-txt"><div class="wtc-badge" style="--wc:${w.c}"><img src="assets/wings/${w.id}.webp" alt="" width="512" height="288" draggable="false"><span><b>${w.ic} ${w.n}</b><small>${w.tier} · ${wingStatTxt(w)}</small></span></div><div class="wtc-k">🪽 외전 · 날개의 각성 · ${cc.n}</div><div class="wtc-nar">${WING_NAR2}</div></div>`+go+`</div></div>`;
+  }
+  try{for(const k in keys)keys[k]=false;}catch(e){}
+  try{resetJoy();}catch(e){}
+}
 function wtCutClose(){
   if(!CSU.active)return false;
-  CSU.active='';
+  const _wg=CSU.wing||null;
+  CSU.active='';CSU.wstep=0;CSU.wing=null;
   const el=$('#wtCutOverlay');if(el){el.classList.remove('on');el.setAttribute('aria-hidden','true');el.innerHTML='';}
   CSU.lastAt=Date.now();try{localStorage.setItem('sh_cs_last',String(CSU.lastAt));}catch(e){}
   try{for(const k in keys)keys[k]=false;}catch(e){}
   try{input.kx=input.ky=0;input.jx=input.jy=0;}catch(e){}
   try{resetJoy();}catch(e){}
+  if(_wg){try{wingBannerShow(_wg.id,_wg.src);}catch(e){}}
   return true;
 }
 const tgWtCut=()=>`<div class="row opt" id="wtCutOptRow" role="switch" aria-checked="${wtCutOn()}" data-act="cuton"><div><b>📖 플레이 중 스토리 컷신</b><div class="sub">처음 시작 · 첫 레벨업 · 지하 2층 · 보스 첫 조우 · 6·11·16·21층 진입 때 스토리 한 컷을 잠깐 보여줘요 · 이미 본 컷은 다시 나오지 않아요 (이 기기에 저장)</div></div><span class="swt${wtCutOn()?' on':''}"></span></div>`;
@@ -4856,7 +5020,7 @@ function tabChar(){
   const curCost=costOf(S.look.style),curAura=S.look.aura||'';
   const auraRow=AURA_IDS.map(id=>{const a=id?AURAS[id]:null,cur=curAura===id,un=auraUnlocked(id,S.cos),lk=!!(a&&!un);const col=id?a.c[0]:((curCost.meta&&curCost.meta[0])||(CIMG_META[S.cls]||CIMG_META.scy).c[0]);const act=lk?`data-act="aurabuy" data-k="${id}"`:`data-act="look" data-k="aura" data-i="${id}"`;const nm=id?a.n.split(' ')[0]:'자동';const sub=id?(lk?(a.att?`출석 ${a.att}일`:a.hon?`🏅 ${a.hon}`:`🔒 ${fmt(a.cost)}G`):(a.lock?'보유':'무료')):'기본';return `<button class="aura-sw${cur?' on':''}${lk?' lock':''}" ${act} style="--ac:${col}" aria-label="${id?a.n+' 오라 색조':'오라 자동'}${lk?' 잠금':''}" aria-pressed="${cur}"><span class="aura-ring"><span class="aura-dot" style="background:radial-gradient(circle at 35% 30%,${id?a.c[1]:'#fff'},${col} 62%,#120c1a 100%)"></span></span><span class="aura-nm">${nm}</span><span class="aura-sub">${sub}</span>${cur?'<span class="aura-ck">✓</span>':''}</button>`;}).join('');
   const raidEls=['fire','water','earth','wind'].map(e=>{const cnt=raidSetCntEl(e),on=rsOn&&cnt>=4&&!!(cimgOK(raidSkinKey(e))||cimgOK('raid_set'));return `<span class="rel-pill${on?' on':''}" style="--ec:${RAID_ELC[e]}" aria-label="${ELM[e].n} 레이드 ${Math.min(4,cnt)}/4${on?' 착용 중':''}">${RAID_ELB[e]} ${ELM[e].n} ${Math.min(4,cnt)}/4</span>`;}).join('');
-  const lookH=`<div class="card look-card"><div class="row" style="padding:0 0 2px"><b>외형</b><span class="sub">${rsApply?`${RAID_ELB[rsEl]||'🐉'} ${rsEl?ELM[rsEl].n+' ':''}레이드 세트`:`${curCost.ic} ${curCost.n}`} · ${CLS[S.cls].n}</span></div><div class="pvw"><canvas id="lookPrev" data-act="lookjoy" aria-label="외형 미리보기"></canvas><span class="pvh">터치하면 베기<br>바꾸면 바로 적용돼요</span></div><div class="look-note">🎨 순수 외형 · 능력치 변동 없음</div><div class="look-wpn">🗡️ 의상을 바꿔도 무기는 <b>${CLS[S.cls].wn}</b> 그대로예요</div><div class="sub" style="margin-top:2px">성별</div><div class="seg sex-seg">${[[0,'👧 여자'],[1,'👦 남자']].map(([i,n])=>`<button class="btn ${(S.look.sex||0)===i?'on':''}" data-act="look" data-k="sex" data-i="${i}">${n}</button>`).join('')}</div><div class="lk-sec"><div class="lk-h"><i>1</i> 전신 코스튬<span class="wpn-fix" aria-label="직업 고유 무기 고정">🗡️ ${CLS[S.cls].wn} 고정</span></div><div class="cost-grid">${COST_ST.map(st=>{const c=COST_BY_ST[st],lk=!costUnlocked(c,S.cos);return costCard(c,S.cls,(S.look.sex||0),S.look.style===st&&!lk,lk);}).join('')}</div></div><div class="lk-sec"><div class="lk-h"><i>2</i> 오라 색조</div><div class="aura-row" role="group" aria-label="오라 색조 선택">${auraRow}</div></div><div class="lk-sec"><div class="lk-h"><i>3</i> 레이드 4세트 외형</div>${rskinRow}<div class="rel-pills">${raidEls}</div><div class="sub" style="margin-top:5px">${rsApply?`지금 <b style="color:${RAID_ELC[rsEl]}">${RAID_ELB[rsEl]} ${ELM[rsEl].n}</b> 4세트 갑주로 보여요.`:(rsCnt>=4&&!rsOn?'외형 자동 적용이 꺼져 있어 고른 의상으로 보여요.':'같은 속성 레이드 장비 4부위를 모두 착용하면 전용 갑주로 바뀌어요.')}</div></div><div class="sub" style="line-height:1.6;margin-top:8px">${curCost.desc}</div><div class="sub" style="line-height:1.6;margin-top:2px;word-break:keep-all">코스튬·오라·레이드 갑주는 모두 순수 외형이에요 · 능력치 변동 없음</div></div>`;
+  const lookH=`<div class="card look-card"><div class="row" style="padding:0 0 2px"><b>외형</b><span class="sub">${rsApply?`${RAID_ELB[rsEl]||'🐉'} ${rsEl?ELM[rsEl].n+' ':''}레이드 세트`:`${curCost.ic} ${curCost.n}`} · ${CLS[S.cls].n}</span></div><div class="pvw"><canvas id="lookPrev" data-act="lookjoy" aria-label="외형 미리보기"></canvas><span class="pvh">터치하면 베기<br>바꾸면 바로 적용돼요</span></div><div class="look-note">🎨 순수 외형 · 능력치 변동 없음</div><div class="look-wpn">🗡️ 의상을 바꿔도 무기는 <b>${CLS[S.cls].wn}</b> 그대로예요</div><div class="sub" style="margin-top:2px">성별</div><div class="seg sex-seg">${[[0,'👧 여자'],[1,'👦 남자']].map(([i,n])=>`<button class="btn ${(S.look.sex||0)===i?'on':''}" data-act="look" data-k="sex" data-i="${i}">${n}</button>`).join('')}</div><div class="lk-sec"><div class="lk-h"><i>1</i> 전신 코스튬<span class="wpn-fix" aria-label="직업 고유 무기 고정">🗡️ ${CLS[S.cls].wn} 고정</span></div><div class="cost-grid">${COST_ST.map(st=>{const c=COST_BY_ST[st],lk=!costUnlocked(c,S.cos);return costCard(c,S.cls,(S.look.sex||0),S.look.style===st&&!lk,lk);}).join('')}</div></div><div class="lk-sec"><div class="lk-h"><i>2</i> 오라 색조</div><div class="aura-row" role="group" aria-label="오라 색조 선택">${auraRow}</div></div><div class="lk-sec"><div class="lk-h"><i>3</i> 레이드 4세트 외형</div>${rskinRow}<div class="rel-pills">${raidEls}</div><div class="sub" style="margin-top:5px">${rsApply?`지금 <b style="color:${RAID_ELC[rsEl]}">${RAID_ELB[rsEl]} ${ELM[rsEl].n}</b> 4세트 갑주로 보여요.`:(rsCnt>=4&&!rsOn?'외형 자동 적용이 꺼져 있어 고른 의상으로 보여요.':'같은 속성 레이드 장비 4부위를 모두 착용하면 전용 갑주로 바뀌어요.')}</div></div><div class="sub" style="line-height:1.6;margin-top:8px">${curCost.desc}</div><div class="sub" style="line-height:1.6;margin-top:2px;word-break:keep-all">코스튬·오라·레이드 갑주는 모두 순수 외형이에요 · 능력치 변동 없음<br>🪽 날개는 능력치가 올라가는 특별한 장비예요</div>${wingSectionHTML()}</div>`;
   const freeCard=S.statFree?`<div class="card" style="border-color:var(--gold);background:#2a2114"><b style="color:var(--gold)">🔄 주 스탯이 새로워졌어요</b><div class="sub" style="margin-top:5px;line-height:1.6">직업별 고유 주 스탯이 생겼어요. 지금까지 찍은 능력치는 그대로 남아 있어요 — <b style="color:var(--gold)">${CLS[S.cls].statN}</b> 중심으로 무료로 다시 분배해 드릴게요.</div><div class="btns"><button class="btn gold" data-act="statfree">★ ${CLS[S.cls].statN} 중심으로 무료 초기화</button></div></div>`:'';
   h=h.replace('<div class="card"><div class="row"><b>능력치</b>',()=>freeCard+clsH+lookH+'<div class="card"><div class="row"><b>능력치</b>');
   const D=[['공격 피해',`${fmt(P.minD)} - ${fmt(P.maxD)}`],['초당 피해',numTxt(P.dps)],['치명타 확률',P.crit.toFixed(1)+'%'],['치명타 피해',fmt(Math.round(P.critDmg))+'%'],['공격 속도',P.aspd.toFixed(2)+'/초'],['생명력',fmt(P.maxHp)],['마나',fmt(P.maxMp)],['방어력',fmt(P.def)],['피해 감소',(100*(1-(1-P.def/(P.def+40+S.floor*16))*(1-(P.dr||0)/100))).toFixed(1)+'%'],['회피',P.dodge.toFixed(1)+'%'],['이동 속도',Math.round(P.ms/1.5)+'%'],['생명력 흡수',P.ll+'%'],['경험치',`+${Math.round((P.xpM-1)*100)}%`],['아이템 발견',`+${Math.round(P.mf)}%`],['골드 획득',`+${Math.round((P.goldM-1)*100)}%`],['드래곤 공격력',`+${Math.round((P.petM-1)*100)}%`]];
@@ -5294,7 +5458,7 @@ function wbClaim(){const W=S.wb;if(!W||W.cl||!(W.u>=WB_MIN))return null;if(!W.k&
   let rank=99;if(WBI.bid===W.bid&&ON.user){const i=WBI.docs.findIndex(x=>x.id===ON.user.uid);if(i>=0)rank=i+1;}
   const ef=Math.max(3,Math.round(GP()*.8)),k=W.k?1:.4,gold=Math.round(150*(2+ef*3.2)*P.goldM*k),soul=W.k?8+(rank===1?7:rank===2?4:rank===3?2:0):3;
   const n=W.k?2+(rank===1?1:0):1,items=[];for(let i=0;i<n;i++)items.push(genItem(ef*2+6,Math.max(2,rollRar(W.k?8:3))));
-  S.gold=goldSum(S.gold,gold);S.soul+=soul;giveItems(items);W.cl=1;if(W.k)S.st.wb=(S.st.wb||0)+1;saveGame();return{gold,soul,items,rank};}
+  S.gold=goldSum(S.gold,gold);S.soul+=soul;giveItems(items);W.cl=1;if(W.k)S.st.wb=(S.st.wb||0)+1;saveGame();if(W.k&&typeof wingDropTry==='function')wingDropTry('wb'); /* [PR #60] 🪽 날개: 월드 보스 처치 보상 0.05% */return{gold,soul,items,rank};}
 async function wbPush(force){const W=S&&S.wb;if(!W||!ON.user||!ON.db||ON.ro||!ON.loaded)return;const u=Math.round(W.u*1000)/1000;
   if(!force&&WB&&u===WB.pu)return;if(WB)WB.pu=u;
   try{await tmo(ON.db.collection('wbd').doc(ON.user.uid).set({bid:W.bid,u,name:ON.name,cls:S.cls,lv:S.lv,at:Date.now()}));}catch(e){WBI.err=/permission/.test(e.code||'')?'월드 보스 서버 설정이 아직 안 됐어요 · 운영자에게 알려 주세요 (보안 규칙 업데이트)':errTxt('월드 보스 기록을 올리지 못했어요 ',e);}}
@@ -5477,6 +5641,7 @@ function raidReward(key,test){const R=raidS();if(!test&&R.got[key])return null;c
   const items=[],mvp=!test&&rank===1;let frag=T.frag[0];
   if(Math.random()<T.drop*(mvp?1.5:1))items.push(genRaidItem(e,t,pick(RAID_SLOTS)));else frag+=T.frag[1];if(mvp)frag++;
   S.rfr[e]=(S.rfr[e]|0)+frag;const gold=Math.round(120*(2+T.ef*3.2)*P.goldM*(1+t*.5)),soul=T.soul+(mvp?5:0);S.gold=goldSum(S.gold,gold);S.soul+=soul;giveItems(items);S.st.raid=(S.st.raid||0)+1;saveGame();
+  if(!test&&typeof wingDropTry==='function')wingDropTry('raid'); /* [PR #60] 🪽 날개: 주간 레이드 토벌 보상 0.05% (운영자 테스트 입장 제외) */
   return{items,lines:[`${test?'🧪 테스트 보상':'이번 주 '+ELM[e].n+' '+T.n+' 레이드 보상'}${test?' (서버 기록 제외)':` ${R.rw[rk]}/${cap}`}${rank<99?` · 기여 ${rank}위${mvp?' 🏅 MVP':''}`:''}`,`🧩 ${ELM[e].n} 조각 +${frag} (보유 ${S.rfr[e]})`,`🪙 +${fmt(gold)} · 💎 +${soul}`,items.length?'<b class="g">✨ 속성 세트 장비 획득!</b>':'<span class="sub">장비가 안 나와서 조각을 더 받았어요</span>']};}
 function raidClaims(){const R=raidS();return R.pend.filter(key=>{if(R.got[key])return false;const[e,ts,ks]=key.split('_'),t=+ts,k=+ks,p=raidPool(t);
   return RDI.w===R.w&&raidDown1(RDI.tot[key]||0,p)&&(R.c[key]||0)>=p*RAID_MIN&&(R.rw[e+'_'+ts]|0)<raidCap(e,t)&&!(MODE==='raid'&&RD&&RD.key===key);});}
@@ -5547,6 +5712,11 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.30-7',d:'2026.12.30',t:'🪽 초희귀 신화 날개 4종 추가',s:'어둠을 찢는 신화의 날개 네 쌍이 찾아왔어요. 균열 수호자 · 월드 보스 · 주간 레이드에서만 희박하게 떨어지는 특별한 날개를 등에 달고 싸워 보세요.',L:[
+    ['🪽 신화 날개 4종',['월광 천사의 날개 (신화) — 공격력·생명력 +5%, 이동 속도 +6%','홍련의 불꽃 날개 (신화) — 공격력·생명력 +6%, 이동 속도 +8%','심연의 흑룡 날개 (고대 신화) — 공격력·생명력 +8%, 이동 속도 +8%, 치명타 피해 +10%','성좌의 황금 날개 (고대 신화) — 공격력·생명력 +8%, 이동 속도 +10%, 모든 능력치 +5%']],
+    ['🎲 나오는 곳',['일반 몬스터와 스테이지 보스에게서는 나오지 않아요.','🌀 균열 수호자 — 0.02% (5,000번에 1번)','🐲 월드 보스 · ⚔️ 주간 레이드 — 0.05% (2,000번에 1번)']],
+    ['🧬 겹치지 않게 지급',['이미 가진 날개가 뽑히면 아직 없는 날개로 다시 뽑아요. 네 종을 모두 모으면 대신 💎 영혼석으로 바꿔 드려요.','새 날개를 얻는 순간 하늘로 날아오르는 각성 장면이 펼쳐지고, 바로 장착돼요.']],
+    ['📖 외전 · 날개의 각성',['「📖 스토리 웹툰」 맨 뒤에 외전 탭이 열렸어요. 날개에 깃든 네 직업의 각성 장면을 언제든 다시 볼 수 있어요.','메뉴 → 캐릭터 → 외형의 「🪽 날개」에서 가진 날개를 고르고 장착하거나 해제할 수 있어요.']]]},
   {v:'2026.12.30-6',d:'2026.12.30',t:'🎨 2~5막 홍련 웹툰 일러스트 리뉴얼',s:'스토리 웹툰 제2화부터 제5화까지, 홍련의 네 장면을 새 그림으로 다시 그렸어요. 「📖 스토리 웹툰」과 플레이 중 컷신에서 바로 새 그림으로 보여요.',L:[
     ['🎨 새로 그린 네 장면',['제2화 잿빛 성벽 — 불타는 성벽 위에서 거대한 수문장과 마주 선 홍련','제3화 서리 영혼 성채 — 얼어붙은 얼음 기둥 사이, 깨진 거울 앞에 선 홍련','제4화 흑요석 궁전 — 옥좌 앞 계단, 초월의 불꽃이 타오르는 홍련','제5화 심연의 틈 — 붉은 날개를 펼치고 고대 흑룡에게 맞서는 홍련']],
     ['📖 보는 곳',['「📖 스토리 웹툰」에서 제2화~제5화를 열면 새 그림이 보여요. 지하 6·11·16·21층에 처음 들어갈 때 뜨는 컷신도 새 그림으로 바뀌었어요.','제1화 월광 묘지와 프롤로그 네 컷은 그대로예요.']]]},
@@ -5694,7 +5864,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=60;
+const PATCH_V=61;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5864,7 +6034,7 @@ function onAct0(e){
     case 'wtclose':wtClose();return;
     case 'wtgo':wtClose();if(state==='menu')closeMenu();return;
     case 'wtjump':case 'wtgoact':wtJump(+k||0);return;
-    case 'wtcutgo':case 'wtcutskip':wtCutClose();return;
+    case 'wtcutgo':case 'wtcutskip':{if(a==='wtcutgo'&&CSU.active==='wing'&&CSU.wstep===1){wtWingCutStep(2);return;}wtCutClose();return;}
     case 'cuton':{const on=wtCutSetOn(!wtCutOn());if(state==='menu')renderMenu();toast(on?'📖 플레이 중 스토리 컷신을 켰어요':'📖 플레이 중 스토리 컷신을 껐어요 · 📖 스토리 웹툰에서 언제든 다시 볼 수 있어요','#c9a6ff',false,{force:true});break;}
     case 'toaston':{const on=toastSetOn(!toastOn());if(state==='menu')renderMenu();toast(on?'💬 안내문을 켰어요':'💬 안내문을 껐어요 · 오류·버튼 확인 안내만 보여요','#c9a6ff',false,{force:true});break;}
     case 'cat':case 'tab':{const c=a==='cat'&&CATS.find(x=>x[0]===k);tab=c?CATL[k]||c[3][0][0]:k;MENUJUMP=a==='tab'&&TAB_ALIAS[k]?'sec'+(k==='patch'?'Patch':'Sugg'):'';}if(state!=='menu'){ /* [PR #52] 사냥 중 모달의 탭 바로가기(드래곤 보러 가기 등): 모달을 닫고 해당 메뉴 탭을 연다 */closeModal();$('#mbody').scrollTop=0;if(state==='play')openMenu(tab,MENUJUMP);return;}confirmKey=null;$('#mbody').scrollTop=0;if(tabAlias(tab)==='arena'&&ON.user){AR.err='';arLoad();}if(tabAlias(tab)==='online'&&ON.user){if(ON.sub==='rank')loadRanks(ON.rk);else if(ON.sub==='market')loadMarket();else{loadMine();mkClaim(true);}}else if(tabAlias(tab)==='online'&&ON.st==='idle')ensureFB();break;
@@ -6021,6 +6191,10 @@ function onAct0(e){
     case 'reset':if(ask('reset'))return;try{localStorage.removeItem(KEY3);localStorage.removeItem(KEY);localStorage.removeItem(BAK_KEY);localStorage.removeItem(AST_KEY);}catch(err){}memStore=null;S=null;ACC=null;AST=null;location.reload();return;
     case 'toslots':saveGame();onUpload(true);closeMenu();toTitle(1);return;
     case 'look':{if(k==='aura'){const a=String(b.dataset.i||'');if(a!==''&&!AURAS[a])break;if(!auraUnlocked(a,S.cos))break;S.look.aura=auraNorm(a);break;}const v=+b.dataset.i;if(k==='style'){const c=COST_BY_ST[v];if(!c||!costUnlocked(c,S.cos))break;}S.look[k]=v;if(k==='sex'&&!v&&S.look.hs>3)S.look.hs=0;if(k==='style'&&S.look.outfit>=outfitCount(v))S.look.outfit=0;break;}
+    case 'wing':{const wid=String(k||''),wd=wingDef(wid);if(!wd||!wingOwned(wid))break;const _r=wingToggle(wid);if(!_r)break;
+      if(_r.off)toast(`🪽 ${wd.n} 해제 · 전투력 ${_r.b0} → ${_r.after}`,'#c9a6ff',true,{force:true});
+      else toast(`🪽 ${wd.n} 장착! 전투력 ${_r.b0} → ${_r.after} · ${wingStatTxt(wd)}`,'#ffd447',true,{force:true});
+      break;}
     case 'look5':S.look.style=6;closeModal();toast('🌌 「성좌 기사」 외형으로 바꿨어요 · [캐릭터] 탭에서 되돌릴 수 있어요','#c9b0ff',true);saveGame();return;
     // [PR #22] 코스튬 해금 일반화 + [PR #23] 영혼석(💎) 가격 코스튬까지 지원 (buyCost 순수 해금 처리)
     case 'cosbuy':{const c=STYLES.find(x=>x.id===k);if(!c||!c.lock||costUnlocked(c,S.cos))break;if(!costCanPay(c)){toast(c.cur==='gem'?`영혼석이 부족해요 (💎 ${fmt(c.cost)} 필요)`:`골드가 부족해요 (${fmt(c.cost)}G 필요)`,'#ff8a80');break;}
@@ -6096,7 +6270,7 @@ function resize(){hudPlace();DPR=Math.min(S&&S.opt&&S.opt.rs||2,window.devicePix
 addEventListener('resize',resize);resize();
 function newPL(){return{x:0,y:0,r:14,hp:1,mp:1,face:{x:0,y:1},atkT:0,cds:{strike:0,fan:0,smoke:0,buff:0,ult:0},bf:{},shield:0,frenzy:0,spin:null,rspin:null,whirl:null,salvo:null,exec:null,dl:null,veCd:0,inv:0,stealth:0,potCd:0,swing:0,swingD:.16,side:1,hurt:0,walk:0,ltx:0,lty:0,leanS:0,dustT:0};}
 function startGame(save){MODE='';RFT=null;WB=null;RD=null;effReset();fxReset();LOOT=[];LOOTv='';psOff();
-  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();astashLoad();if(ACC&&Array.isArray(ACC.astash)&&ACC.astash.length)astashMerge(ACC.astash);fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;ilSync();if(!S.xs1){S.xs1=1;if(S.lv<MAXLV)S.xp=Math.round((+S.xp||0)*xpSlow(S.lv));for(const p of S.pets||[])if(p&&p.lv<MAXLV)p.xp=Math.round((+p.xp||0)*(1+(xpSlow(p.lv)-1)*.5));}if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();syncFree();calc();PL=newPL();genFloor();state='play';wlSync();try{bgmKick();}catch(e){}try{onbTick();}catch(e){}try{wtCutEnterPlay();}catch(e){}
+  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();astashLoad();if(ACC&&Array.isArray(ACC.astash)&&ACC.astash.length)astashMerge(ACC.astash);fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;ilSync();if(!S.xs1){S.xs1=1;if(S.lv<MAXLV)S.xp=Math.round((+S.xp||0)*xpSlow(S.lv));for(const p of S.pets||[])if(p&&p.lv<MAXLV)p.xp=Math.round((+p.xp||0)*(1+(xpSlow(p.lv)-1)*.5));}if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();syncFree();calc();PL=newPL();genFloor();state='play';wlSync();try{bgmKick();}catch(e){}try{onbTick();}catch(e){}try{wtCutEnterPlay();}catch(e){}try{wingInitLoad();}catch(e){}
   if(S.opt.autoEquip){const got=autoEquipAll();if(got.length)setTimeout(()=>toast(`가방의 더 좋은 장비 ${got.length}개를 자동으로 착용했어요`,'#c9a6ff'),600);}
   $('#title').classList.add('hidden');setMore(false);for(const id of['#hud','#mm','#hudSide','#ctrls','#joy'])$(id).classList.remove('hidden');hud.ck=null;hud.pv=null;hud.ml=null;hud.cls=null;hud.fk=null;hud.rd=null;updateMoreDot();updateRaidDot();
   toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);
@@ -8399,7 +8573,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.30-6';let UPD=null;
+const BUILD='2026.12.30-7';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
