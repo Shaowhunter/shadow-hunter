@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.30-4' -->
+<!-- const BUILD='2026.12.30-5' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -493,12 +493,41 @@ button .riic.sm-ic{vertical-align:-5px}
 .wt-meta{font-size:11.5px;color:#a99cba;margin-top:2px}
 .wt-desc{font-size:12px;color:#b9a9d0;line-height:1.55;margin-top:5px}
 .wt-foot{padding:14px 16px 0;text-align:center;font-size:11px;color:#7d7194;line-height:1.6}
+/* ---------- [PR #58] 📖 스토리 웹툰 1~5막 · 🎬 플레이 중 스토리 컷신 ---------- */
+.wt-epbar{position:sticky;top:calc(env(safe-area-inset-top) + 62px);z-index:5;display:flex;gap:6px;overflow-x:auto;padding:7px 10px;background:rgba(9,6,16,.94);border-bottom:1px solid #2a1e40;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.wt-epbar::-webkit-scrollbar{display:none}
+.wt-eptab{flex:none;min-height:34px;padding:4px 12px;border-radius:18px;border:1px solid #3a2c54;background:#141020;color:#b5a6cc;font-size:12.5px;font-weight:800;white-space:nowrap}
+.wt-eptab.on{background:#5b3a9c;border-color:#b995ff;color:#fff}
+.wt-act{display:flex;flex-direction:column;background:#0b0714}
+.wt-act-hd{display:flex;flex-direction:column;gap:3px;padding:24px 16px 10px;text-align:center}
+.wt-act-k{font-size:11px;font-weight:800;letter-spacing:2px;color:#ffb3c2}
+.wt-act-t{font-family:var(--disp);font-size:22px;letter-spacing:.6px;color:#ffe9a8;text-shadow:0 2px 12px rgba(255,90,60,.55)}
+.wt-act-cut .wt-cap{padding:70px 18px 22px}
+.wt-act-cut .wt-nar{font-size:15.5px}
+.wt-ch-go{margin-top:8px;width:100%}
+#wtCutOverlay{position:fixed;inset:0;z-index:120;display:flex;align-items:stretch;justify-content:center;background:rgba(4,2,8,.8);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);opacity:0;visibility:hidden;transition:opacity .28s ease;pointer-events:none}
+#wtCutOverlay.on{opacity:1;visibility:visible;pointer-events:auto}
+.wtc-stage{position:relative;width:100%;max-width:560px;height:100%;display:flex;flex-direction:column;overflow:hidden}
+.wtc-img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 44%;filter:drop-shadow(0 8px 30px rgba(0,0,0,.75));user-select:none;-webkit-user-drag:none;pointer-events:none;animation:wtcIn .5s ease-out}
+.wtc-shade{position:absolute;inset:0;background:linear-gradient(rgba(5,3,10,.5) 0%,rgba(5,3,10,0) 20%,rgba(5,3,10,0) 50%,rgba(5,3,10,.82) 80%,#05030a 100%);pointer-events:none}
+.wtc-top{position:relative;z-index:2;display:flex;justify-content:flex-end;padding:calc(env(safe-area-inset-top) + 10px) 12px 0}
+.wtc-skip{display:flex;align-items:center;gap:4px;min-height:42px;padding:0 15px;border-radius:22px;border:1px solid rgba(200,170,255,.5);background:rgba(12,8,20,.78);color:#efe6ff;font-size:13px;font-weight:800;box-shadow:0 2px 10px rgba(0,0,0,.5)}
+.wtc-body{position:relative;z-index:2;margin-top:auto;padding:18px 22px calc(env(safe-area-inset-bottom) + 22px);text-align:center}
+.wtc-txt{max-width:430px;margin:0 auto}
+.wtc-k{display:inline-block;font-size:11px;font-weight:800;letter-spacing:2.2px;color:#ffb3c2;border:1px solid rgba(255,120,150,.45);background:rgba(30,8,18,.62);border-radius:20px;padding:2px 11px;margin-bottom:7px}
+.wtc-ept{font-family:var(--disp);font-size:29px;letter-spacing:1px;color:#ffe9a8;text-shadow:0 2px 16px rgba(255,90,60,.75),0 2px 3px #000;line-height:1.25}
+.wtc-nar{font-size:18px;line-height:1.55;font-weight:800;letter-spacing:.1px;color:#f8f2ff;text-shadow:0 2px 14px #000,0 0 3px #000;word-break:keep-all}
+.wtc-ept+.wtc-nar{margin-top:8px;font-size:16px}
+.wtc-go{display:block;width:100%;max-width:360px;margin:18px auto 0;min-height:52px;font-size:15.5px;border-radius:12px;box-shadow:0 4px 16px rgba(0,0,0,.55)}
+@keyframes wtcIn{from{opacity:0;transform:scale(1.03)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.wtc-img{animation:none}}
 </style>
 <div id="menu" class="hidden">
   <div class="mhead"><div id="tabs"></div><button id="mclose" aria-label="닫기">✕</button></div>
   <div id="mbody"></div>
 </div>
 <div id="modal" class="hidden"><div class="mcard" id="mcard"></div></div>
+<div id="wtCutOverlay" aria-hidden="true"></div>
 
 <div id="title" class="overlay">
   <div class="title">그림자 사냥꾼</div>
@@ -1655,9 +1684,9 @@ function nextFloor(){if(MODE)return;const D=dfD();grantFloorDragon(S.floor);
   if(D.cap&&S.floor>=D.cap){genFloor();saveGame();const nx=DIFF[S.diff+1];toast(S.dUnl>S.diff?`${D.n} 마지막 층이에요 · 메뉴 → 모험 → 난이도에서 ${nx.n}(으)로 갈 수 있어요`:`${D.n} 마지막 층이에요 · 보스를 잡으면 ${nx.n}이(가) 열려요`,D.c,true);return;}
   S.floor++;S.maxFloor=Math.max(S.maxFloor,S.floor);syncDg();
   if(S.diff===2){hwUp();if(S.floor===rbHell()&&S.lv>=rbLv()&&S.rebirth<RB_MAX&&S.maxFloor===S.floor)setTimeout(()=>toast(`🔥 이번 생 헬 ${rbHell()}층 달성! 메뉴 → 캐릭터 → 환생에서 환생할 수 있어요`,'#ff9ff0',true),600);deepCheck();}
-  genFloor();qEvent('floor');saveGame();
+  genFloor();qEvent('floor');saveGame();try{wtCutFloorChanged();}catch(e){}
   toast(`${flTxt()} · ${G.th.n}${S.floor%5===0?' · 보스 출현!':''}`,D.c,true);}
-function goFloor(n){if(modeBlock())return;RETR=null;S.floor=n;syncDg();genFloor();saveGame();toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);}
+function goFloor(n){if(modeBlock())return;RETR=null;S.floor=n;syncDg();genFloor();saveGame();try{wtCutFloorChanged();}catch(e){}toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);}
 
 /* ---------- 펫 ---------- */
 function spawnPet(){const p=S.pets.find(x=>x.id===S.activePet);if(!p){PET=null;S.activePet=0;return;}
@@ -1743,13 +1772,13 @@ let XPR={a:0,t:0},OFFX=null;
 let EQT=0,EQK='';function eqTick(dt){if((EQT-=dt)>0)return;EQT=6;if(!S||!S.opt.autoEquip||state!=='play')return;const k=S.lv+'|'+((S.pg&&S.pg.lv)|0);if(EQK===k)return;EQK=k;const g=autoEquipAll();if(g.length)toast(g.length===1?`자동 장착: ${g[0].name}`:`이제 낄 수 있는 더 좋은 장비 ${g.length}개를 착용했어요`,'#c9a6ff');}
 function xpTick(dt){eqTick(dt);if(!live())return;XPR.t+=dt;if(XPR.t>=20){const r=XPR.a/XPR.t;S.xpr=S.xpr?S.xpr*.75+r*.25:r;XPR={a:0,t:0};}}
 function offlineXp(sv){const el=(Date.now()-(sv.savedAt||Date.now()))/1000;if(el<120||!(sv.xpr>0)||(sv.lv>=MAXLV&&(sv.rebirth|0)<RB_MAX))return 0;const sec=Math.min(el,12*3600);return{xp:Math.round(sv.xpr*sec/10),sec};}
-function addXpRaw(x){S.xp+=x;let n=0;while(S.lv<MAXLV&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;n++;S.statPts+=5;S.skillPts+=1;}if(S.lv>=MAXLV){if(pgOn()&&S.xp>0)pgAdd(S.xp,true);S.xp=0;}if(n){if(S.opt.autoStat)autoAlloc();if(S.opt.autoSkill)autoSkill();syncFree();}calc();return n;}
+function addXpRaw(x){S.xp+=x;let n=0;while(S.lv<MAXLV&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;n++;S.statPts+=5;S.skillPts+=1;try{wtCutArm('2');}catch(e){}}if(S.lv>=MAXLV){if(pgOn()&&S.xp>0)pgAdd(S.xp,true);S.xp=0;}if(n){if(S.opt.autoStat)autoAlloc();if(S.opt.autoSkill)autoSkill();syncFree();}calc();return n;}
 const XG_FREE=30,XG_K=0.025;
 function xpGapM(pen){if(MODE||S.lv>=MAXLV)return pen;const gap=EF()-S.lv;return gap<=XG_FREE?pen:Math.min(pen,Math.max(0.25,1.3-(gap-XG_FREE)*XG_K));}
 function gainXp(raw){
   const pen=clamp(1-(S.lv-EF()*2-5)*.08,.2,1.3),pp=xpGapM(pen);
   const xm=pgOn()?PG_XPM:XPRB[Math.min(RB_MAX,S.rebirth)];{const v=raw*P.xpM*pp*xm;if(S.lv<MAXLV){S.xp+=v;EFFX+=v;}else if(pgOn()){pgAdd(v);EFFX+=v;}}XPR.a+=raw*P.xpM*pp*xm;
-  while(S.lv<MAXLV&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.statPts+=5;S.skillPts+=1;if(S.opt.autoStat)autoAlloc();if(S.opt.autoSkill)autoSkill();syncFree();calc();refreshPet();PL.hp=P.maxHp;PL.mp=P.maxMp;
+  while(S.lv<MAXLV&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.statPts+=5;S.skillPts+=1;try{wtCutArm('2');}catch(e){}if(S.opt.autoStat)autoAlloc();if(S.opt.autoSkill)autoSkill();syncFree();calc();refreshPet();PL.hp=P.maxHp;PL.mp=P.maxMp;
     sfxPlay('levelup');R3.joyT=performance.now()/1000+1.8;toast(`레벨 업! Lv.${S.lv}${S.opt.autoStat&&S.opt.autoSkill?' · 능력치·스킬 자동 분배':` · ${S.opt.autoStat?'능력치 자동':'능력치 +5'} · ${S.opt.autoSkill?'스킬 자동':'스킬 +1'}`}`,'#ffd447');burst(PL.x,PL.y,24,'#ffd447');
     const un=curSK().find(s=>s.req===S.lv);if(un)toast(`새 스킬 해금: ${un.n}${S.opt.autoSkill?' (자동 습득)':''}`,'#c9a6ff');
     if(S.lv===rbLv()&&S.rebirth<RB_MAX)toast(rbOK()?'환생할 수 있어요! 메뉴 → 캐릭터 → 환생':`환생 레벨 달성! 이번 생에서 헬 ${rbHell()}층까지 내려가면 환생할 수 있어요`,'#ff9ff0',true);
@@ -4609,11 +4638,11 @@ const WT_NARR=[
 ];
 /* 1~5막 챕터 목차 — 게임의 5막 진행 구간(1~5 / 6~10 / 11~15 / 16~20 / 21층~)과 짝을 이뤄요 */
 const WT_CH=[
-  {t:'제1화 월광 묘지',act:'1막',fl:'지하 1~5층',open:1,d:'붉은 달이 갈라진 밤, 홍련이 쌍검을 들고 월광 묘지에 선다.'},
-  {t:'제2화 잿빛 성벽',act:'2막',fl:'지하 6~10층',d:'왕국을 지키던 성벽엔 이제 잿빛 연기와 불티만 남았다.'},
-  {t:'제3화 서리 영혼 성채',act:'3막',fl:'지하 11~15층',d:'깨진 거울 속 그림자들이 얼음에 갇힌 채 침입자를 부른다.'},
-  {t:'제4화 흑요석 궁전',act:'4막',fl:'지하 16~20층',d:'군주가 왕좌를 빼앗은 밤, 하늘과 바닥이 보랏빛으로 물들었다.'},
-  {t:'제5화 심연의 틈',act:'5막',fl:'지하 21층~',d:'세상의 끝, 사냥꾼 자신의 그림자가 마지막 심판을 기다린다.'}
+  {n:1,t:'제1화 월광 묘지',short:'제1화',act:'1막',fl:'지하 1~5층',open:1,d:'붉은 달이 갈라진 밤, 홍련이 쌍검을 들고 월광 묘지에 선다.'},
+  {n:2,t:'제2화 잿빛 성벽',short:'제2화',act:'2막',fl:'지하 6~10층',open:1,d:'왕국을 지키던 성벽엔 이제 잿빛 연기와 불티만 남았다.'},
+  {n:3,t:'제3화 서리 영혼 성채',short:'제3화',act:'3막',fl:'지하 11~15층',open:1,d:'깨진 거울 속 그림자들이 얼음에 갇힌 채 침입자를 부른다.'},
+  {n:4,t:'제4화 흑요석 궁전',short:'제4화',act:'4막',fl:'지하 16~20층',open:1,d:'군주가 왕좌를 빼앗은 밤, 하늘과 바닥이 보랏빛으로 물들었다.'},
+  {n:5,t:'제5화 심연의 틈',short:'제5화',act:'5막',fl:'지하 21층~',open:1,d:'세상의 끝, 사냥꾼 자신의 그림자가 마지막 심판을 기다린다.'}
 ];
 function wtEntryCard(){
   const seen=wtSeen();
@@ -4622,12 +4651,15 @@ function wtEntryCard(){
 function wtTocHTML(){
   let cur='';
   try{if(typeof shActFor==='function'&&typeof S==='object'&&S){const a=shActFor(S.floor||1);if(a)cur=`<div class="wt-now">📍 지금 내 위치 · 지하 ${S.floor|0}층 · ${a.no} ${a.n}</div>`;}}catch(e){}
-  let h=`<div class="wt-toc" id="wtToc"><div class="wt-toc-h"><b>📚 연재 예고</b><span class="sub">1막 ~ 5막</span></div>${cur}`;
-  for(const c of WT_CH)h+=`<div class="wt-ch${c.open?' cur':''}"><div class="wt-ch-top"><b>${c.t}</b><span class="wt-badge">${c.open?'공개':'준비 중 · 곧 연재'}</span></div><div class="wt-meta">${c.act} · ${c.fl}</div><div class="wt-desc">${c.d}</div></div>`;
+  let h=`<div class="wt-toc" id="wtToc"><div class="wt-toc-h"><b>📚 전체 목차</b><span class="sub">프롤로그 · 1막 ~ 5막</span></div>${cur}`;
+  for(const c of WT_CH)h+=`<div class="wt-ch${c.open?' cur':''}"><div class="wt-ch-top"><b>${c.t}</b><span class="wt-badge">${c.open?'공개':'준비 중 · 곧 연재'}</span></div><div class="wt-meta">${c.act} · ${c.fl}</div><div class="wt-desc">${c.d}</div><button class="btn sm wt-ch-go" data-act="wtgoact" data-k="${c.n}">📖 ${c.short} 보기</button></div>`;
   return h+`</div>`;
 }
 function wtViewerHTML(){
-  let h=`<div class="wt-hd"><b>${WT_TITLE}</b><button class="wt-x" data-act="wtclose" aria-label="닫기">×</button></div><div class="wt-body"><div class="wt-ep">`;
+  let h=`<div class="wt-hd"><b>${WT_TITLE}</b><button class="wt-x" data-act="wtclose" aria-label="닫기">×</button></div>`;
+  h+=`<div class="wt-epbar" role="tablist" aria-label="화 선택"><button class="wt-eptab on" data-act="wtjump" data-k="0">프롤로그</button>`;
+  for(const c of WT_CH)h+=`<button class="wt-eptab" data-act="wtjump" data-k="${c.n}">${c.short}</button>`;
+  h+=`</div><div class="wt-body"><div class="wt-ep" id="wtSec0">`;
   WT_CUTS.forEach((c,i)=>{
     h+=`<div class="wt-cut" data-cut="${i+1}"><img data-src="${c.src}" alt="${c.alt}" width="${c.w}" height="${c.h}" loading="lazy" decoding="async">`;
     if(i<3)h+=`<div class="wt-cap"><div class="wt-nar">${WT_NARR[i]}</div></div>`;
@@ -4635,6 +4667,7 @@ function wtViewerHTML(){
     h+=`</div>`;
   });
   h+=`</div><div class="wt-cta"><button class="btn gold wide" data-act="wtgo" id="wtGoBtn">⚔️ 제1화 사냥하러 가기</button></div>`;
+  h+=wtActsHTML();
   h+=wtTocHTML();
   h+=`<div class="wt-foot">🖤 『쉐도우 헌터 : 달이 부서진 밤』 · 홍련의 이야기는 1막부터 5막까지 이어집니다.</div></div>`;
   return h;
@@ -4648,12 +4681,14 @@ function wtOpen(){
   const mc=$('#mcard');if(mc)mc.scrollTop=0;
   /* 뷰어를 여는 이 순간에만 이미지를 요청해요 (첫 로딩 0바이트) */
   if(mc)for(const im of mc.querySelectorAll('img[data-src]')){im.src=im.getAttribute('data-src');im.removeAttribute('data-src');}
+  try{wtBindScroll();}catch(e){}
   wtMarkSeen();
   if(state==='menu')renderMenu();
 }
 function wtClose(){
   if(!WTV_OPEN)return false;
   WTV_OPEN=false;
+  try{wtUnbindScroll();}catch(e){}
   closeModal();
   if(state==='menu')renderMenu();
   return true;
@@ -4669,6 +4704,134 @@ function renderMenu(){
     $('#tabs').innerHTML=`<div class="cats">${CATS.map(c=>`<button class="cat${c===C?' on':''}" data-act="cat" data-k="${c[0]}"><i>${c[2]}</i>${c[1]}${dot(c[3].some(x=>dots[x[0]]))}</button>`).join('')}</div>${C[3].length>1?`<div class="subs">${C[3].map(([k,n])=>`<button class="tab${sub===k?' on':''}" data-act="tab" data-k="${k}">${n}${dot(dots[k])}</button>`).join('')}</div>`:''}`;}
   const mb=$('#mbody'),sc=mb.scrollTop;mb.innerHTML=body;
   if(jump){const tgt=mb.querySelector('#'+jump);if(tgt){const mr=mb.getBoundingClientRect(),tr=tgt.getBoundingClientRect();mb.scrollTop+=tr.top-mr.top-6;}else mb.scrollTop=0;}else mb.scrollTop=sc;}
+/* ---------- [PR #58] 🎬 플레이 중 스토리 컷신 · 📖 스토리 웹툰 1~5막 ---------- */
+/* 프롤로그 4컷(진입 · 첫 레벨업 · 지하 2층 · 보스 첫 조우) + 2~5막 진입(6·11·16·21층)에 화면 가득 한 컷을 보여줘요.
+   이미지(assets/webtoon/*.webp)는 뜨는 순간에만 1장 요청 · 컷신은 한 번에 1개(간격 30초) ·
+   수동 결투장/실시간 1:1/레이드/토너먼트/절전 중에는 띄우지 않음 · 이미 웹툰 전편을 본 유저에게는 자동으로 띄우지 않음.
+   저장은 localStorage(sh_cs_on · sh_cs_last · sh_cs_seen_1~4 · sh_cs_seen_act2~5)만 — 세이브(S)·클라우드·규칙 변경 없음. */
+const CS_KEY='sh_cs_on',CS_GAP=30000,CS_ORDER=['1','2','3','4','act2','act3','act4','act5'];
+const CS_ACTS=[
+  {n:1,src:'assets/webtoon/act1.webp',alt:'월광 묘지에서 쌍검으로 망자들을 베는 홍련',w:780,h:1040,k:'1막 · 지하 1~5층',ept:'제1화 · 월광 묘지',nar:'"달빛 아래 되살아난 망자들. 홍련의 쌍검이 첫 번째 균열을 베었다."'},
+  {n:2,src:'assets/webtoon/act2.webp',alt:'불타는 잿빛 성벽에서 수문장과 마주한 홍련',w:780,h:1040,k:'2막 · 지하 6~10층',ept:'제2화 · 잿빛 성벽',nar:'"재가 비처럼 내리는 성벽 위, 무너진 왕국의 수문장이 앞을 막아선다."'},
+  {n:3,src:'assets/webtoon/act3.webp',alt:'서리 영혼 성채의 얼음 기둥 사이에 선 홍련',w:780,h:1040,k:'3막 · 지하 11~15층',ept:'제3화 · 서리 영혼 성채',nar:'"얼음 속에 갇힌 영혼들이 속삭인다. 죽어야만 더 강해지는 저주, 환생의 진실."'},
+  {n:4,src:'assets/webtoon/act4.webp',alt:'흑요석 궁전 옥좌 앞 계단에 선 홍련',w:780,h:1040,k:'4막 · 지하 16~20층',ept:'제4화 · 흑요석 궁전',nar:'"사슬을 끊고 옥좌에 다다른 순간, 한계를 부수는 초월의 불꽃이 타오른다."'},
+  {n:5,src:'assets/webtoon/act5.webp',alt:'심연의 틈에서 고대 흑룡에게 맞서는 홍련',w:780,h:1040,k:'5막 · 지하 21층~',ept:'제5화 · 심연의 틈',nar:'"균열의 끝, 고대 흑룡이 깨어났다. 이 밤을 끝낼 마지막 일격이 시작된다."'}
+];
+const CS_CUTS={
+  '1':{src:'assets/webtoon/ep0_1.webp',alt:'붉은 달이 갈라지며 보라빛 균열이 열리는 월광 묘지',w:756,h:1344,nar:'"빛이 사라진 날, 죽음마저 우리를 버렸다."'},
+  '2':{src:'assets/webtoon/ep0_2.webp',alt:'어둠 속에서 각성하는 홍련',w:780,h:1040,nar:'"일어나라, 홍련. 쓰러질수록 너는 더 깊어지리니."'},
+  '3':{src:'assets/webtoon/ep0_3.webp',alt:'월광 묘지에 선 쌍검의 홍련',w:780,h:1040,nar:'"이름도, 내일도 필요 없다. 균열을 닫을 수만 있다면."'},
+  '4':{src:'assets/webtoon/ep0_4.webp',alt:'심연의 균열에서 강림하는 고대 흑룡',w:780,h:1040,k:'고대 흑룡 강림',ept:'제1화 · 월광 묘지'},
+  'act2':CS_ACTS[1],'act3':CS_ACTS[2],'act4':CS_ACTS[3],'act5':CS_ACTS[4]
+};
+let CS_ON=null;
+function wtCutOn(){if(CS_ON===null){let v=true;try{const r=localStorage.getItem(CS_KEY);if(r!==null)v=!(r==='0'||r==='false'||r==='off');}catch(e){}CS_ON=v;}return CS_ON;}
+const CSU={active:'',pend:{},playAt:0,vet2:false,vet3:false,lastAt:0};
+try{CSU.lastAt=+(localStorage.getItem('sh_cs_last')||0)||0;}catch(e){}
+function wtCutSetOn(on){CS_ON=!!on;try{localStorage.setItem(CS_KEY,CS_ON?'1':'0');}catch(e){}if(!CS_ON)CSU.pend={};return CS_ON;}
+function wtCutSeen(id){try{return localStorage.getItem('sh_cs_seen_'+id)==='1';}catch(e){return false;}}
+function wtCutMarkSeen(id){try{localStorage.setItem('sh_cs_seen_'+id,'1');}catch(e){}}
+function wtCutActive(){return !!CSU.active;}
+function wtCutArm(id){if(!id||wtCutSeen(id))return;if(!wtCutOn()||wtSeen())return;CSU.pend[id]=1;}
+function wtCutEnterPlay(){CSU.playAt=performance.now();CSU.pend={};CSU.vet2=!!(S&&S.lv>=2&&!wtCutSeen('2'));CSU.vet3=!!(S&&S.floor>=2&&!wtCutSeen('3'));}
+function wtCutFloorChanged(){
+  if(!S)return;
+  if(CSU.vet2){wtCutArm('2');CSU.vet2=false;}
+  if(CSU.vet3){wtCutArm('3');CSU.vet3=false;}
+  const f=S.floor|0;
+  if(f>=2)wtCutArm('3');
+  if(f>=6)wtCutArm('act2');
+  if(f>=11)wtCutArm('act3');
+  if(f>=16)wtCutArm('act4');
+  if(f>=21)wtCutArm('act5');
+}
+/* 1~5막 챕터 카드(이미지 1장 + 제목 + 내레이션) — 뷰어에서 data-src → src 로만 불러와요 */
+function wtActsHTML(){
+  let h='';
+  for(const a of CS_ACTS)h+=`<section class="wt-act" id="wtSec${a.n}" data-act-n="${a.n}"><div class="wt-act-hd"><span class="wt-act-k">${a.k}</span><b class="wt-act-t">${a.ept}</b></div><div class="wt-cut wt-act-cut" data-cut="act${a.n}"><img data-src="${a.src}" alt="${a.alt}" width="${a.w}" height="${a.h}" loading="lazy" decoding="async"><div class="wt-cap"><div class="wt-nar">${a.nar}</div></div></div></section>`;
+  return h;
+}
+function wtJump(n){
+  const mc=$('#mcard');if(!mc)return;
+  const t=document.getElementById('wtSec'+(n|0));if(!t)return;
+  const hd=document.querySelector('.wt-hd'),eb=document.querySelector('.wt-epbar');
+  const off=(hd?hd.getBoundingClientRect().height:0)+(eb?eb.getBoundingClientRect().height:0)+6;
+  mc.scrollTop=Math.max(0,mc.scrollTop+t.getBoundingClientRect().top-mc.getBoundingClientRect().top-off);
+  wtSpy(mc);
+}
+function wtSpy(mc){
+  mc=mc||$('#mcard');if(!mc)return;
+  const eb=document.querySelector('.wt-epbar');if(!eb)return;
+  const hd=document.querySelector('.wt-hd');
+  const top=mc.getBoundingClientRect().top+(hd?hd.getBoundingClientRect().height:0)+(eb.getBoundingClientRect().height||0)+14;
+  let cur='0';
+  for(const sec of mc.querySelectorAll('[id^="wtSec"]')){if(sec.getBoundingClientRect().top<=top)cur=String(sec.id).replace('wtSec','');}
+  for(const b of eb.querySelectorAll('.wt-eptab'))b.classList.toggle('on',b.getAttribute('data-k')===cur);
+}
+function wtBindScroll(){const mc=$('#mcard');if(!mc)return;mc.onscroll=()=>{try{wtSpy(mc);}catch(e){}};wtSpy(mc);}
+function wtUnbindScroll(){const mc=$('#mcard');if(mc)mc.onscroll=null;}
+/* 플레이 중 자동 컷신 — 지금 띄워도 안전한지(결투·대전·토너먼트·레이드·절전·메뉴·모달 아님) */
+function wtCutSafe(id){
+  try{
+    if(state!=='play'||PSAVE)return false;
+    if(AR&&AR.on)return false;
+    if(TN&&TN.on)return false;
+    if(MODE&&!(id==='4'&&MODE==='rift'))return false;
+    if(menuOpen())return false;
+    if(WTV_OPEN)return false;
+    const mo=$('#modal');if(mo&&!mo.classList.contains('hidden'))return false;
+    const dd=$('#dead');if(dd&&!dd.classList.contains('hidden'))return false;
+    const ps=$('#psave');if(ps&&!ps.classList.contains('hidden'))return false;
+    if(typeof document!=='undefined'&&document.visibilityState==='hidden')return false;
+    return true;
+  }catch(e){return false;}
+}
+function wtCutTick(){
+  if(CSU.active)return;
+  if(state!=='play')return;
+  /* 컷 4 — 보스(스테이지 보스 또는 균열 수호자) 첫 조우 */
+  try{const b=G&&G.boss;if(b&&!b.dead&&b.aggro&&(MODE===''||MODE==='rift'))wtCutArm('4');}catch(e){}
+  if(!wtCutOn()||wtSeen())return;
+  /* 컷 1 — 실제 플레이 화면 진입 후 1초 뒤 */
+  if(!wtCutSeen('1')&&CSU.playAt&&performance.now()-CSU.playAt>=1000)CSU.pend['1']=1;
+  let id='';
+  for(const k of CS_ORDER){if(CSU.pend[k]&&!wtCutSeen(k)){id=k;break;}}
+  if(!id)return;
+  if(Date.now()-CSU.lastAt<CS_GAP)return;
+  if(!wtCutSafe(id))return;
+  wtCutShow(id);
+}
+function wtCutShow(id){
+  const el=$('#wtCutOverlay'),c=CS_CUTS[id];if(!el||!c)return false;
+  CSU.active=id;delete CSU.pend[id];
+  CSU.lastAt=Date.now();try{localStorage.setItem('sh_cs_last',String(CSU.lastAt));}catch(e){}
+  wtCutMarkSeen(id);
+  const txt=c.ept?`<div class="wtc-k">${c.k}</div><div class="wtc-ept">${c.ept}</div>${c.nar?`<div class="wtc-nar">${c.nar}</div>`:''}`:`<div class="wtc-nar">${c.nar}</div>`;
+  el.innerHTML=`<div class="wtc-stage" role="dialog" aria-modal="true" aria-label="스토리 컷신">`+
+    `<img class="wtc-img" src="${c.src}" alt="${c.alt}" width="${c.w}" height="${c.h}" decoding="async">`+
+    `<div class="wtc-shade" aria-hidden="true"></div>`+
+    `<div class="wtc-top"><button class="wtc-skip" type="button" data-act="wtcutskip" id="wtCutSkip" aria-label="건너뛰기">건너뛰기 ×</button></div>`+
+    `<div class="wtc-body"><div class="wtc-txt">${txt}</div><button class="btn gold wtc-go" type="button" data-act="wtcutgo" id="wtCutGo">계속하기 ▶</button></div>`+
+    `</div>`;
+  el.classList.add('on');el.setAttribute('aria-hidden','false');
+  try{for(const k in keys)keys[k]=false;}catch(e){}
+  try{input.kx=input.ky=0;input.jx=input.jy=0;}catch(e){}
+  try{resetJoy();}catch(e){}
+  try{setMore(false);}catch(e){}
+  return true;
+}
+function wtCutClose(){
+  if(!CSU.active)return false;
+  CSU.active='';
+  const el=$('#wtCutOverlay');if(el){el.classList.remove('on');el.setAttribute('aria-hidden','true');el.innerHTML='';}
+  CSU.lastAt=Date.now();try{localStorage.setItem('sh_cs_last',String(CSU.lastAt));}catch(e){}
+  try{for(const k in keys)keys[k]=false;}catch(e){}
+  try{input.kx=input.ky=0;input.jx=input.jy=0;}catch(e){}
+  try{resetJoy();}catch(e){}
+  return true;
+}
+const tgWtCut=()=>`<div class="row opt" id="wtCutOptRow" role="switch" aria-checked="${wtCutOn()}" data-act="cuton"><div><b>📖 플레이 중 스토리 컷신</b><div class="sub">처음 시작 · 첫 레벨업 · 지하 2층 · 보스 첫 조우 · 6·11·16·21층 진입 때 스토리 한 컷을 잠깐 보여줘요 · 이미 본 컷은 다시 나오지 않아요 (이 기기에 저장)</div></div><span class="swt${wtCutOn()?' on':''}"></span></div>`;
+try{const _csEl=$('#wtCutOverlay');if(_csEl&&!_csEl._b){_csEl._b=1;_csEl.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(b)onAct(e);else if(e.target===_csEl)wtCutClose();});}}catch(e){}
 function statRows(){
   const cl=S.cls,pk=clsD().stat,T={str:['힘','STR'],dex:['민첩','DEX'],ene:['지능','INT'],luk:['행운','LUK'],vit:['활력','VIT']};
   const G={str:'공격력 +0.2%',dex:'치명타 확률 +0.13% · 공격 속도 +0.15% · 회피 +0.06% · 방어력 +0.2',ene:'공격력 +0.2% · 마나 +3 · 마나 회복 +0.08',luk:'공격력 +0.2% · 치명타 확률 +0.03% · 치명타 피해 +0.05%',vit:'생명력 +6'};
@@ -4961,7 +5124,7 @@ function tabDiff(){return `<div class="card"><div class="row" style="padding-top
     <table class="ptab"><tr><th>난이도</th><th>세트</th><th>유니크</th><th>전설</th></tr>${DIFF.map((d,i)=>`<tr><td>${d.n}</td><td>${(DR_BASE.s*100*DROP_HI[i]).toFixed(2)}%</td><td>${(DR_BASE.u*100*DROP_HI[i]).toFixed(2)}%</td><td>${(DR_BASE.lg*100*DROP_HI[i]).toFixed(2)}%</td></tr>`).join('')}</table>
     장비가 떨어질 때의 등급 확률이에요 (정예·보스와 아이템 발견 효과로 더 올라가요).`)}</div>`;}
 function tabSet(){
-  return `${sfxCard()}<div class="card"><b>게임</b>${tgToast()}${tgOpt('autoNext','자동 사냥 중 다음 층 이동','층을 다 정리하면 포털로 이동')}${tgOpt('mini','화면에 채팅 표시','게임 화면 왼쪽 아래에 최근 채팅 3줄을 보여요')}${tgOpt('hq','고화질 그래픽','바닥·벽 질감과 부드러운 조명 (느리면 끄세요)')}${tgOpt('fx','타격 연출','치명타·보스 타격 때 짧은 멈칫과 미세한 화면 줌 (고화질 그래픽을 끄면 함께 꺼져요)')}${tgOpt('c3d','3D 드래곤','드래곤을 입체로 움직여요 (끄면 그림으로 표시)')}<div class="opt" style="cursor:default"><b>화면 해상도</b><div class="sub">낮출수록 배터리를 덜 쓰고 빨라져요</div>${segB([[1,'낮음'],[1.5,'보통'],[2,'높음']],S.opt.rs||2,'rs')}</div></div>
+  return `${sfxCard()}<div class="card"><b>게임</b>${tgToast()}${tgWtCut()}${tgOpt('autoNext','자동 사냥 중 다음 층 이동','층을 다 정리하면 포털로 이동')}${tgOpt('mini','화면에 채팅 표시','게임 화면 왼쪽 아래에 최근 채팅 3줄을 보여요')}${tgOpt('hq','고화질 그래픽','바닥·벽 질감과 부드러운 조명 (느리면 끄세요)')}${tgOpt('fx','타격 연출','치명타·보스 타격 때 짧은 멈칫과 미세한 화면 줌 (고화질 그래픽을 끄면 함께 꺼져요)')}${tgOpt('c3d','3D 드래곤','드래곤을 입체로 움직여요 (끄면 그림으로 표시)')}<div class="opt" style="cursor:default"><b>화면 해상도</b><div class="sub">낮출수록 배터리를 덜 쓰고 빨라져요</div>${segB([[1,'낮음'],[1.5,'보통'],[2,'높음']],S.opt.rs||2,'rs')}</div></div>
   <div class="card"><b>주울 때 자동 처리</b><div class="sub">지금보다 좋은 ▲ 장비와 레이드·강화·재련 장비는 항상 보관해요. 고대 장비는 ✨ 고대 줄에서 따로 정해요 (기본 보관).</div>${raHTML()}</div>
   <div class="card"><b>👤 캐릭터</b><div class="sub" style="margin:4px 0">캐릭터는 ${NSLOT}개까지 만들 수 있어요.</div><button class="btn wide" data-act="toslots">캐릭터 선택 화면으로</button></div>
   <div class="card"><b>📦 기록 옮기기</b><div class="sub" style="margin-top:4px">다른 사이트나 기기로 지금 캐릭터를 옮길 때 써요. 여기서 내보낸 코드를 복사해서, 옮길 곳의 같은 메뉴에서 ‘가져오기’에 붙여 넣으면 돼요.</div><div class="g2"><button class="btn" data-act="svexp">📤 내보내기</button><button class="btn" data-act="svimp">📥 가져오기</button></div></div>
@@ -5384,6 +5547,11 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.30-5',d:'2026.12.30',t:'🎬 플레이 중 스토리 컷신 · 1~5막 웹툰 전편',s:'사냥을 하다가 처음 겪는 순간마다 홍련의 이야기가 만화 한 컷으로 나타나요. 스토리 웹툰도 1막부터 5막까지 전부 열려 전편을 이어서 읽을 수 있어요.',L:[
+    ['🎬 사냥 중에 만나는 컷신',['처음 시작할 때 · 첫 레벨업 때 · 지하 2층에 처음 내려갈 때 · 보스를 처음 만났을 때, 그리고 지하 6·11·16·21층에 처음 들어갈 때 스토리 한 컷이 화면 가득 나타나요.','컷신이 뜨는 동안에는 사냥이 잠시 멈추고, 「계속하기 ▶」 또는 오른쪽 위 「건너뛰기 ×」를 누르면 바로 이어서 사냥해요. 각 컷은 한 번씩만 나와요.']],
+    ['📖 스토리 웹툰 1~5막 전편 공개',['「📖 스토리 웹툰」에서 프롤로그 4컷에 이어 제1화 월광 묘지부터 제5화 심연의 틈까지 다섯 화를 모두 볼 수 있어요. 웹툰 위쪽의 화 이름을 누르면 그 화로 바로 넘어가요.','지난번에 「준비 중」으로 남겨 두었던 제2화부터 제5화까지 모두 열렸어요.']],
+    ['⚙️ 설정에서 켜고 끄기',['메뉴 → ☰ 기타 → 설정·건의 → 게임의 「📖 플레이 중 스토리 컷신」에서 자동으로 뜨는 컷신을 끌 수 있어요. 처음 상태는 켜짐이에요.','이미 「📖 스토리 웹툰」으로 전편을 본 분에게는 자동 컷신이 다시 뜨지 않아요. 컷신을 꺼 두어도 웹툰은 언제든 다시 볼 수 있어요.']],
+    ['🛡️ 결투·레이드 중에는 나오지 않아요',['결투장 · 실시간 대전 · 토너먼트 · 레이드 · 절전 모드에서는 컷신이 뜨지 않아요. 컷신은 한 번에 하나만, 서로 30초 이상 간격을 두고 보여줘요.']]]},
   {v:'2026.12.30-4',d:'2026.12.30',t:'📖 스토리 웹툰(프롤로그 · 홍련) 오픈',s:'홍련의 시작을 그린 스토리 웹툰 「쉐도우 헌터 : 달이 부서진 밤」의 프롤로그가 열렸어요. 메뉴 → ☰ 기타 → 공지·패치나 ⚔️ 모험 → 도전에서 「📖 스토리 웹툰」을 눌러 보세요.',L:[
     ['📖 스토리 웹툰 오픈',['붉은 달이 갈라진 월광 묘지, 쌍검을 든 홍련, 심연의 균열에서 강림하는 고대 흑룡까지 — 프롤로그 4컷을 세로로 이어 붙인 만화로 만나요.','메뉴 → ☰ 기타 → 공지·패치 또는 ⚔️ 모험 → 도전 맨 위의 「📖 스토리 웹툰」 버튼으로 열 수 있어요.','다 읽고 나면 「⚔️ 제1화 사냥하러 가기」를 눌러 바로 사냥으로 돌아갈 수 있어요.']],
     ['📚 연재 예고',['1막 월광 묘지부터 5막 심연의 틈까지 다섯 화가 차례로 연재될 예정이에요. 아직 준비 중인 화는 웹툰 맨 아래 목차에서 언제 볼 수 있는지와 한 줄 예고를 확인할 수 있어요.','본 편은 게임을 처음 열 때는 불러오지 않고, 웹툰을 열 때만 불러와요. 읽은 표시는 이 기기에만 저장돼요.']]]},
@@ -5523,7 +5691,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=58;
+const PATCH_V=59;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -5692,6 +5860,9 @@ function onAct0(e){
     case 'webtoon':wtOpen();return;
     case 'wtclose':wtClose();return;
     case 'wtgo':wtClose();if(state==='menu')closeMenu();return;
+    case 'wtjump':case 'wtgoact':wtJump(+k||0);return;
+    case 'wtcutgo':case 'wtcutskip':wtCutClose();return;
+    case 'cuton':{const on=wtCutSetOn(!wtCutOn());if(state==='menu')renderMenu();toast(on?'📖 플레이 중 스토리 컷신을 켰어요':'📖 플레이 중 스토리 컷신을 껐어요 · 📖 스토리 웹툰에서 언제든 다시 볼 수 있어요','#c9a6ff',false,{force:true});break;}
     case 'toaston':{const on=toastSetOn(!toastOn());if(state==='menu')renderMenu();toast(on?'💬 안내문을 켰어요':'💬 안내문을 껐어요 · 오류·버튼 확인 안내만 보여요','#c9a6ff',false,{force:true});break;}
     case 'cat':case 'tab':{const c=a==='cat'&&CATS.find(x=>x[0]===k);tab=c?CATL[k]||c[3][0][0]:k;MENUJUMP=a==='tab'&&TAB_ALIAS[k]?'sec'+(k==='patch'?'Patch':'Sugg'):'';}if(state!=='menu'){ /* [PR #52] 사냥 중 모달의 탭 바로가기(드래곤 보러 가기 등): 모달을 닫고 해당 메뉴 탭을 연다 */closeModal();$('#mbody').scrollTop=0;if(state==='play')openMenu(tab,MENUJUMP);return;}confirmKey=null;$('#mbody').scrollTop=0;if(tabAlias(tab)==='arena'&&ON.user){AR.err='';arLoad();}if(tabAlias(tab)==='online'&&ON.user){if(ON.sub==='rank')loadRanks(ON.rk);else if(ON.sub==='market')loadMarket();else{loadMine();mkClaim(true);}}else if(tabAlias(tab)==='online'&&ON.st==='idle')ensureFB();break;
     case 'sfxtest':sfxTest();return;
@@ -5906,7 +6077,7 @@ document.addEventListener('pointerdown',e=>{if(state==='play'&&$('#hudSide').cla
 document.addEventListener('touchmove',e=>{if(!e.target.closest('#mbody,.mcard,.overlay,#psave,#tabs,.hsc'))e.preventDefault();},{passive:false});
 document.addEventListener('gesturestart',e=>e.preventDefault());
 const keys={};
-addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='escape'&&WTV_OPEN){e.preventDefault();wtClose();return;}if(state==='abyss'){if(k==='escape'){e.preventDefault();abClose();}return;}if(AR.on){if(AR.fight&&AR.fight.manual&&!e.repeat&&mdKey(e,true))e.preventDefault();return;}
+addEventListener('keydown',e=>{if(e.target&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))return;const k=e.key.toLowerCase();if(k==='escape'&&WTV_OPEN){e.preventDefault();wtClose();return;}if(k==='escape'&&wtCutActive()){e.preventDefault();wtCutClose();return;}if(wtCutActive())return;if(state==='abyss'){if(k==='escape'){e.preventDefault();abClose();}return;}if(AR.on){if(AR.fight&&AR.fight.manual&&!e.repeat&&mdKey(e,true))e.preventDefault();return;}
   if(k==='i'||k==='tab'||k==='escape'){e.preventDefault();if(state==='menu')closeMenu();else if(state==='play'){if(k==='escape'&&$('#hudSide').classList.contains('open'))setMore(false);else openMenu();}return;}
   if(state!=='play')return;keys[k]=true;
   if(k==='1'||k===' '){e.preventDefault();cast1();}else if(k==='2')cast2();else if(k==='3')cast3();else if(k==='4')cast4();else if(k==='5')cast5();else if(k==='q')usePotion();else if(k==='p')openMenu('pet');else if(k==='r')toggleAuto();
@@ -5922,7 +6093,7 @@ function resize(){hudPlace();DPR=Math.min(S&&S.opt&&S.opt.rs||2,window.devicePix
 addEventListener('resize',resize);resize();
 function newPL(){return{x:0,y:0,r:14,hp:1,mp:1,face:{x:0,y:1},atkT:0,cds:{strike:0,fan:0,smoke:0,buff:0,ult:0},bf:{},shield:0,frenzy:0,spin:null,rspin:null,whirl:null,salvo:null,exec:null,dl:null,veCd:0,inv:0,stealth:0,potCd:0,swing:0,swingD:.16,side:1,hurt:0,walk:0,ltx:0,lty:0,leanS:0,dustT:0};}
 function startGame(save){MODE='';RFT=null;WB=null;RD=null;effReset();fxReset();LOOT=[];LOOTv='';psOff();
-  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();astashLoad();if(ACC&&Array.isArray(ACC.astash)&&ACC.astash.length)astashMerge(ACC.astash);fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;ilSync();if(!S.xs1){S.xs1=1;if(S.lv<MAXLV)S.xp=Math.round((+S.xp||0)*xpSlow(S.lv));for(const p of S.pets||[])if(p&&p.lv<MAXLV)p.xp=Math.round((+p.xp||0)*(1+(xpSlow(p.lv)-1)*.5));}if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();syncFree();calc();PL=newPL();genFloor();state='play';wlSync();try{bgmKick();}catch(e){}try{onbTick();}catch(e){}
+  OFFX=save?offlineXp(save):0;XPR={a:0,t:0};S=save||newSave();astashLoad();if(ACC&&Array.isArray(ACC.astash)&&ACC.astash.length)astashMerge(ACC.astash);fixDiffLv();RFP=null;resize();fillRep();if(!S.mg1)S.mg1=1;ilSync();if(!S.xs1){S.xs1=1;if(S.lv<MAXLV)S.xp=Math.round((+S.xp||0)*xpSlow(S.lv));for(const p of S.pets||[])if(p&&p.lv<MAXLV)p.xp=Math.round((+p.xp||0)*(1+(xpSlow(p.lv)-1)*.5));}if(!PRESETS[S.opt.preset]||PRESETS[S.opt.preset].c!==S.cls)S.opt.preset=CLS[S.cls].pre;if(OFFX&&OFFX.xp>0){const lv0=S.lv,n=addXpRaw(OFFX.xp);OFFX.lv0=lv0;OFFX.n=n;}$('#tbtns').classList.remove('wide');$('#title').classList.remove('cr');if(S.opt.autoStat&&S.statPts>0)autoAlloc();if(S.opt.autoSkill&&S.skillPts>0)autoSkill();syncFree();calc();PL=newPL();genFloor();state='play';wlSync();try{bgmKick();}catch(e){}try{onbTick();}catch(e){}try{wtCutEnterPlay();}catch(e){}
   if(S.opt.autoEquip){const got=autoEquipAll();if(got.length)setTimeout(()=>toast(`가방의 더 좋은 장비 ${got.length}개를 자동으로 착용했어요`,'#c9a6ff'),600);}
   $('#title').classList.add('hidden');setMore(false);for(const id of['#hud','#mm','#hudSide','#ctrls','#joy'])$(id).classList.remove('hidden');hud.ck=null;hud.pv=null;hud.ml=null;hud.cls=null;hud.fk=null;hud.rd=null;updateMoreDot();updateRaidDot();
   toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);
@@ -6005,6 +6176,8 @@ function frErr(tag,e){const n=performance.now(),m=tag+': '+((e&&(e.message||e.na
 function frame(now){let keep=1;try{const raw=(now-last)/1000,dt=Math.min(.05,raw);last=now;CSB=DTB=0;
   if(MY_LOCK)return; /* [PR #25] 다른 기기 접속으로 종료되면 사냥·타이머 정지 */
   if(PSAVE&&(state==='play'||state==='dead'||state==='res')){keep=0;psFrame(raw);onTick(raw);try{wbClock(raw);}catch(e){}setTimeout(()=>requestAnimationFrame(frame),45);return;}
+  if(!CSU.active)try{wtCutTick();}catch(e){frErr('cut',e);}
+  if(CSU.active){keep=0;setTimeout(()=>requestAnimationFrame(frame),45);return;}
   const dprR=window.devicePixelRatio||1,rsOk=!S||!S.opt.rsLock&&(S.opt.rs||2)>1&&dprR>1.05;
   if(state==='play'&&S&&((S.opt.hq!==false&&!S.opt.hqLock)||(S.opt.c3d&&(R3.ok||SK3.ok||SK4.ok||DK3.ok)&&!S.opt.c3dLock)||rsOk)){if(qSkip>0)qSkip-=raw;else{qT+=raw;qN++;if(qT>=5){if(qN/qT<36){if(S.opt.hq!==false&&!S.opt.hqLock){S.opt.hq=false;toast('기기 성능에 맞춰 그래픽을 가볍게 바꿨어요 · 설정 탭에서 바꿀 수 있어요','#c9a6ff');}
         else if(rsOk){S.opt.rs=(S.opt.rs||2)>1.5&&dprR>1.5?1.5:1;resize();qSkip=1.5;toast('기기 성능에 맞춰 화면 해상도를 낮췄어요 · 설정 탭에서 바꿀 수 있어요','#c9a6ff');}
@@ -8223,7 +8396,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.30-4';let UPD=null;
+const BUILD='2026.12.30-5';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
