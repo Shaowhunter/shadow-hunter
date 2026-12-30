@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.31-1' -->
+<!-- const BUILD='2026.12.31-2' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -5869,8 +5869,6 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
-  {v:'2026.12.31-1',d:'2026.12.31',t:'🪽 주간 레이드 날개 드랍 확인 개선',s:'주간 레이드에서 날개가 드랍되지 않던 테스트용 입장도 다른 모험과 같은 확률 그대로 날개가 드랍되도록 바로잡았어요.',L:[
-    ['🪽 주간 레이드 날개 드랍',['테스트용 입장으로 주간 레이드를 진행할 때도 균열 수호자·월드 보스와 같은 확률(0.05%) 그대로 날개가 드랍돼요.','날개 확률과 4종을 모두 모았을 때의 중복 영혼석 보상은 그대로예요.']]]},
   {v:'2026.12.30-11',d:'2026.12.30',t:'🧪 물약 연금술 · 전투 비약 · 자동 환전',s:'쌓여만 가던 물약을 상급 물약·영약으로 합치고, 전투 비약으로 바꿔 10분 동안 더 강하게 싸워요. 물약이 99개를 넘으면 초과분은 골드로 자동 환전돼요.',L:[
     ['⚗️ 물약 연금술 — 상급 물약 · 영약',['일반 물약 10개를 모아 상급 물약 1개로, 상급 물약 5개를 모아 영약 1개로 합칠 수 있어요. (메뉴 → 상점 → 🧪 물약 연금술)','일반 물약은 50% 회복으로 좋아졌고, 상급 물약은 70% 회복 + 3초 동안 15% 재생, 영약은 100% 회복 + 2초 보호막이에요.']],
     ['⚔️ 전투 비약 — 10분 동안 강해져요',['일반 물약 20개로 전투 비약을 만들어 10분 동안 공격력·경험치·드랍률이 15% 올라요.','한 번 더 복용하면 시간이 이어져 최대 60분까지 늘어나고, 남은 시간은 화면 위에 표시돼요.']],
@@ -6042,7 +6040,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=66;
+const PATCH_V=65;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -8774,7 +8772,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.31-1';let UPD=null;
+const BUILD='2026.12.31-2';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
