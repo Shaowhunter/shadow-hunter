@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.31-7' -->
+<!-- const BUILD='2026.12.31-8' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -2189,7 +2189,7 @@ function updatePlayer(dt){
     const it=gi.item;
     if(S.opt.autoEquip&&S.lv>=reqLv(it)){const base=gearScore();if(scoreWith(it.slot,it)>base*1.005){const old=S.equip[it.slot];S.equip[it.slot]=it;G.items.splice(i,1);calc();refreshPet();PL.hp=Math.min(PL.hp,P.maxHp);
       toast(`자동 장착: ${it.name}`,RAR[it.r].c,it.r>=3);lootItem(it,'장착');if(it.r>=1)qEvent('item');burst(PL.x,PL.y,10,RAR[it.r].c);
-      if(old){const okOld=!old.en&&!old.rf&&!old.rd;if(okOld&&raOf(old)===2)salvage(old);else if(okOld&&(raOf(old)===1||S.inv.length>=MAXINV)){const v=itemValue(old);S.gold=goldSum(S.gold,v);pickText(`이전 장비 판매 +${v}G`,'#ffd447',11);}else S.inv.push(old);}
+      if(old){const okOld=!old.en&&!old.rf&&!old.rd&&!itHeld(old);if(okOld&&raOf(old)===2)salvage(old);else if(okOld&&(raOf(old)===1||S.inv.length>=MAXINV)){const v=itemValue(old);S.gold=goldSum(S.gold,v);pickText(`이전 장비 판매 +${v}G`,'#ffd447',11);}else S.inv.push(old);}
       continue;}}
     if(salvOK(it)){salvage(it);G.items.splice(i,1);qEvent('item');continue;}
     if(sellOK(it)){const v=itemValue(it);S.gold=goldSum(S.gold,v);pickText(`+${v}G 자동판매`,'#ffd447',11);G.items.splice(i,1);if(it.r>=1)qEvent('item');continue;}
@@ -2235,6 +2235,9 @@ function rdDrop(X,m){let gold=0;const fr={};for(const it of X){const i=S.inv.ind
 const rdFrTxt=fr=>Object.keys(fr).map(e=>`🧩 ${ELM[e].n} 조각 +${fr[e]} · `).join('');
 /* 레이드 보상·조각 교환으로 새 장비가 들어왔을 때, 같은 속성·부위끼리만 비교해서 정리해요 */
 function rdAuto(L){const m=S.opt.raRd|0,N=m?L.filter(it=>it&&it.rd):[];if(!N.length)return'';const X=rdExtra(new Set(N.map(rdKey)));if(!X.length)return'';const t='자동 정리: '+rdDrop(X,m);setTimeout(()=>toast('♻️ '+t,'#9fd8ff',true),350);return t;}
+/* [2026.12.31-8] 창을 열어 보고 있는 장비: 사냥 중 자동 장착으로 바뀌어도 사라지지 않고 가방으로 가요 */
+let ITO=0;const itHeld=it=>!!(ITO&&it&&it.id===ITO&&!$('#modal').classList.contains('hidden'));
+function itGone(){toast('이 장비는 방금 바뀌어서 없어요 · 목록에서 다시 골라 주세요','#ffd27a',false,{force:true});closeModal();if(state==='menu')renderMenu();}
 const magR=()=>Math.max(80,(P&&P.ms||150)*.34);
 function autoStep(dt){const w=autoStep0(dt);G.stT=(G.stT||0)+dt;
   if(G.stT>=.4){const mv=Math.hypot(PL.x-(G.stX??PL.x),PL.y-(G.stY??PL.y));G.stuck=G.wantMv&&mv<7?(G.stuck||0)+1:0;G.stX=PL.x;G.stY=PL.y;G.stT=0;
@@ -5286,7 +5289,7 @@ function itemRef(id,src){
   return null;
 }
 function showItem(id,kc,src){if(!kc)ITC='';
-  const ref=itemRef(id,src);if(!ref)return;const it=ref.it,eq=ref.src==='equip',A=astashLoad();
+  const ref=itemRef(id,src);if(!ref){itGone();return;}ITO=id;const it=ref.it,eq=ref.src==='equip',A=astashLoad();
   let h=itemHTML(it)+rfPreviewHTML(it);
   if(ref.src==='stash'){
     h+=`<div class="cmp">개인 창고에 보관 중인 장비예요 · 자동 판매·분해에서 지켜져요.</div>
@@ -5517,7 +5520,7 @@ let ENW=0;
 const enCost=it=>{const n=it.en|0;return{g:Math.round((40+it.ilvl*25)*Math.pow(n+1,1.8)),s:n>=7?n-5:0};};
 let ENLOCK=0;
 function enFind(id){const eq=SLOT_KEYS.find(s=>S.equip[s]&&S.equip[s].id===id);return eq?S.equip[eq]:S.inv.find(x=>x.id===id);}
-function enDlg(id,res){const it=enFind(id);if(!it)return;const n=it.en|0;let h=itemHTML(it);
+function enDlg(id,res){const it=enFind(id);if(!it){itGone();return;}ITO=id;const n=it.en|0;let h=itemHTML(it);
   if(res)h+=`<div class="enres ${res.ok?'ok':'no'}">${res.auto?res.auto:res.ok?`✨ 강화 성공! +${n}`:res.down?`💥 강화 실패 · +${n}(으)로 내려갔어요`:'💨 강화 실패 · 단계는 그대로예요'}</div>`;
   if(n>=EN_MAX)h+=`<div class="cur"><b style="color:var(--gold)">최대 강화 +${EN_MAX}이에요</b></div><div class="btns"><button class="btn" data-act="item" data-id="${it.id}">뒤로</button></div>`;
   else{const c=enCost(it),p=EN_RATE[n],okG=goldRepair(S.gold)>=c.g,okS=S.soul>=c.s;
@@ -5533,7 +5536,7 @@ function enTry(it,auto){const n=it.en|0,c=enCost(it);
   if(ok){it.en=n+1;if(it.en>=10&&!auto){toast(`✨ +${it.en} ${it.name} 강화 성공!`,'#ffd447',true);cloudSoon();}}else if(n>=10){it.en=n-1;down=true;}
   sfxPlay(ok?'enh_ok':'enh_fail');
   if(!it.en)delete it.en;S.st.enMax=Math.max(S.st.enMax||0,it.en|0);calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);return{ok,down};}
-function enhGo(id){const it=enFind(id);if(!it||ENA)return;const n=it.en|0;if(n>=EN_MAX)return;const c=enCost(it);if(goldRepair(S.gold)<c.g||S.soul<c.s){toast('재료가 모자라요','#ff9a9a');return;}
+function enhGo(id){const it=enFind(id);if(ENA)return;if(!it){itGone();return;}const n=it.en|0;if(n>=EN_MAX)return;const c=enCost(it);if(goldRepair(S.gold)<c.g||S.soul<c.s){toast('재료가 모자라요','#ff9a9a');return;}
   const now=Date.now();if(ENLOCK&&now-ENLOCK<200)return;ENLOCK=now; // [PR16] 빠른 두 번 누르기로 재료가 두 번 빠지지 않게 잠깐 잠가요
   if(EN_BOOM[n]&&ENW!==id){ENW=id;ENLOCK=0;enDlg(id);return;}const r=enTry(it);saveGame();if(r.boom)enBoomDlg(it,r.n);else enDlg(id,r);if(state==='menu'){renderMenu();hudPow();}} // [PR16] 모달 뒤 장비 칸 배지·전투력 즉시 갱신
 /* ---------- [2026.12.31-7] 🔁 자동 강화 ----------
@@ -5549,7 +5552,7 @@ function enAutoBox(it,can){const n=it.en|0,to=enTo(it),a=enAvg(it,to),Q=[7,10,12
   return`<div class="cur" style="margin-top:8px"><div class="row" style="padding:0"><b>🔁 자동 강화</b><span style="display:flex;align-items:center;gap:8px">${st(-1,'−')}<span style="white-space:nowrap">목표 <b style="color:var(--gold);font-size:16px">+${to}</b></span>${st(1,'＋')}</span></div>${Q.length>1?`<div class="seg">${Q.map(x=>`<button class="btn${x===to?' on':''}" data-act="enset" data-id="${it.id}" data-n="${x}">+${x}</button>`).join('')}</div>`:''}
     <div class="sub" style="margin-top:6px;line-height:1.65;word-break:keep-all">평균 ${a.t<10?a.t.toFixed(1):fmt(Math.round(a.t))}번 · 🪙\u00a0${fmtG(Math.round(a.g))}${a.s?` · 💎\u00a0${fmt(Math.round(a.s))}`:''} (운에 따라 달라요)${to>10?'<br>+10부터는 실패하면 한 단계 내려가고, 내려가도 목표까지 계속해요':''}${to>12?`<br><b class="r">💥 +12부터는 시도마다 0.5~1% 확률로 장비가 터져요 · 목표까지 가는 동안 약 ${Math.max(1,Math.round(enRisk(n,to)*100))}%</b>`:''}</div>
     <button class="btn ${ENW==='a'+to?'red':'gold'}" style="width:100%;margin-top:8px" data-act="enauto" data-id="${it.id}" ${can?'':'disabled'}>${ENW==='a'+to?'한 번 더 누르면 시작해요 (터질 수 있어요)':`+${to}까지 자동 강화`}</button></div>`;}
-function enAutoGo(id){const it=enFind(id);if(!it||ENA||(it.en|0)>=EN_MAX)return;const c=enCost(it);if(goldRepair(S.gold)<c.g||S.soul<c.s){toast('재료가 모자라요','#ff9a9a');return;}
+function enAutoGo(id){const it=enFind(id);if(ENA)return;if(!it){itGone();return;}if((it.en|0)>=EN_MAX)return;ITO=id;const c=enCost(it);if(goldRepair(S.gold)<c.g||S.soul<c.s){toast('재료가 모자라요','#ff9a9a');return;}
   if(enTo(it)>12&&ENW!=='a'+enTo(it)){ENW='a'+enTo(it);enDlg(id);return;}ENW=0;
   const A=ENA={id,to:enTo(it),from:it.en|0,t:0,ok:0,g:0,s:0,log:[],iv:0};
   openModal(`<div id="enAuto" style="text-align:center"><div class="iname" style="color:${RAR[it.r].c}">${icoHTML(it,'iname-ic')} ${esc(it.name)}</div><div class="sub">🔁 자동 강화 중 · 목표 +${A.to}</div><div id="enNow" class="enres" style="font-size:22px"></div><div id="enLog" style="min-height:24px;letter-spacing:2px;overflow:hidden;white-space:nowrap"></div><div class="cur sub" id="enUse" style="line-height:1.75"></div></div><div class="btns"><button class="btn red" data-act="enstop">⏹ 중지</button></div>`);
@@ -5975,6 +5978,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.31-8',d:'2026.12.31',t:'🛠️ 장비 창 · 자동 확인 다듬기',s:'사냥 중에 보고 있던 장비가 사라지던 불편을 고쳤어요. 다녀오셨어요 창도 자동으로 닫혀요.',L:[['🛠️ 다듬은 것',['장비 창을 열어 둔 사이 자동 사냥이 더 좋은 장비로 바꿔 껴도, 보고 있던 장비는 팔리지 않고 가방으로 가요.','「다녀오셨어요」 창이 3초 뒤 자동으로 닫혀요. 창의 빈 곳을 누르면 멈춰요.']]]},
   {v:'2026.12.31-7',d:'2026.12.31',t:'⚒️ 자동 강화 · 💥 +12부터 파괴 확률 · 🔁 레이드 자동 다시 하기 · 💬 채팅 탭',s:'목표 수치까지 자동으로 강화할 수 있어요. +12부터는 강화할 때 낮은 확률(0.5~1%)로 장비가 터질 수 있으니 주의하세요. 레이드는 남은 보상 횟수만큼 이어서 하고, 채팅은 일반과 공지로 나눴어요.',L:[['⚒️ 자동 강화',['장비를 누르고 강화를 열면 목표를 고를 수 있어요. 「자동 강화」를 누르면 목표가 될 때까지 알아서 강화해요.','「중지」를 누르면 바로 멈춰요. 골드나 영혼석이 모자라도 멈추고, 몇 번 시도해서 얼마를 썼는지 보여 줘요.','확률과 비용은 직접 강화할 때와 같아요. +10부터는 실패하면 한 단계 내려가요.']],['💥 +12부터 파괴 확률',['+12 이상인 장비를 강화하면 시도할 때마다 아주 낮은 확률로 장비가 터져서 사라져요. +12 → 13은 0.5%, +13 → 14는 0.75%, +14 → 15는 1%예요.','강화 성공 확률은 그대로예요. 강화 창에 확률이 보이고, 시작하기 전에 한 번 더 물어봐요. +12에서 멈추면 안전해요.']],['💬 채팅',['채팅 창이 「일반」과 「공지」로 나뉘었어요. 월드 보스, 레이드 토벌, 기록 달성, 내 판매 알림은 공지에 모여요.','사냥 화면 아래의 작은 채팅에는 대화만 나오고, 채팅 버튼의 숫자도 대화만 세요.']],['🔁 레이드 자동 다시 하기',['레이드가 끝나면 5초를 센 뒤 같은 레이드에 다시 들어가요. 남은 보상 횟수를 다 쓰면 멈춰요.','그만하려면 「나가기」를 누르세요. 창의 빈 곳을 누르면 시간만 멈춰요.','쓰러졌을 때는 다시 들어갈 수 있을 때까지 기다렸다가 시작하고, 세 번 연달아 쓰러지면 멈춰요.','모험 → 도전 → 주간 속성 레이드에서 끌 수 있어요.']]]},
   {v:'2026.12.31-6',d:'2026.12.31',t:'🆕 자동 업데이트',s:'새 버전이 나오면 저장하고 알아서 바뀌어요. 바뀐 뒤에는 하던 사냥을 이어서 해요.',L:[['🆕 자동 업데이트',['새 버전이 나오면 화면 위에 알림이 뜨고 잠시 뒤 자동으로 바뀌어요. 바로 바꾸려면 「지금」, 미루려면 「나중에」를 누르세요. 나중에를 누르면 10분 뒤에 다시 알려요.','바꾸기 전에 저장하고, 바닥에 떨어진 것도 챙겨요. 바뀐 뒤에는 하던 캐릭터로 돌아가고 자동 사냥도 이어져요.','레이드 · 월드 보스 · 균열 · 심연 · 대전 중이거나 메뉴를 보고 있을 때는 끝날 때까지 기다려요.','이 버전부터 되기 때문에, 다음 업데이트부터 자동으로 바뀌어요.']]]},
   {v:'2026.12.31-5',d:'2026.12.31',t:'🗂️ 장비 속성별 정렬 · ☁️ 서버 안정화',s:'정렬을 누르면 레이드 장비가 속성별로 모여요. 저장이 막히지 않게 서버를 훨씬 덜 쓰도록 정리했어요.',L:[['🗂️ 장비 정렬',['정렬을 누르면 레이드 장비가 불 · 물 · 대지 · 바람 순으로 모이고, 그 안에서 무기 · 투구 · 갑옷 · 목걸이 순으로 놓여요. 나머지 장비는 예전처럼 등급 순이에요.','개인 창고와 계정 창고에서도 정렬할 수 있어요.']],['☁️ 저장',['클라우드 자동 저장은 3분마다, 자동 사냥으로 오래 켜 두면 5분마다 해요. 게임을 닫거나 다른 앱으로 갈 때는 바로 저장하고, 레이드 보상처럼 값진 것을 얻으면 1분 안에 저장해요.','이 기기에는 예전처럼 그때그때 저장돼요. 다른 기기로 옮길 때는 「지금 저장」을 누르고 옮기면 가장 확실해요.','랭킹의 레벨 · 층 · 전투력은 10분마다 바뀌어요. 대전과 균열 기록은 바로 반영돼요.']]]},
@@ -6151,7 +6155,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=71;
+const PATCH_V=72;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -6576,7 +6580,7 @@ function startGame(save){MODE='';RFT=null;WB=null;RD=null;effReset();fxReset();L
   if(S.opt.autoEquip){const got=autoEquipAll();if(got.length)setTimeout(()=>toast(`가방의 더 좋은 장비 ${got.length}개를 자동으로 착용했어요`,'#c9a6ff'),600);}
   $('#title').classList.add('hidden');setMore(false);for(const id of['#hud','#mm','#hudSide','#ctrls','#joy'])$(id).classList.remove('hidden');hud.ck=null;hud.pv=null;hud.ml=null;hud.cls=null;hud.fk=null;hud.rd=null;updateMoreDot();updateRaidDot();
   toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);
-  if(OFFX&&OFFX.xp>0){const o=OFFX,h=Math.floor(o.sec/3600),mi=Math.floor(o.sec%3600/60);setTimeout(()=>openModal(`<div style="text-align:center"><div style="font-size:44px">🌙</div><div class="iname">다녀오셨어요!</div><div class="sub">${h?h+'시간 ':''}${mi}분 동안 캐릭터가 쉬엄쉬엄 사냥했어요 (평소 속도의 1/10 · 최대 12시간 · 드래곤 제외)</div><div style="margin:8px 0">경험치 <b style="color:var(--gold)">+${fmt(o.xp)}</b>${o.n?` · 레벨 업 Lv.${o.lv0} → Lv.${S.lv}`:''}</div><button class="btn gold" data-act="${attOK()?'attopen':'closeModal'}">확인</button></div>`),500);}
+  if(OFFX&&OFFX.xp>0){const o=OFFX,h=Math.floor(o.sec/3600),mi=Math.floor(o.sec%3600/60);setTimeout(()=>openModal(`<div style="text-align:center"><div style="font-size:44px">🌙</div><div class="iname">다녀오셨어요!</div><div class="sub">${h?h+'시간 ':''}${mi}분 동안 캐릭터가 쉬엄쉬엄 사냥했어요 (평소 속도의 1/10 · 최대 12시간 · 드래곤 제외)</div><div style="margin:8px 0">경험치 <b style="color:var(--gold)">+${fmt(o.xp)}</b>${o.n?` · 레벨 업 Lv.${o.lv0} → Lv.${S.lv}`:''}</div><button class="btn gold" data-act="${attOK()?'attopen':'closeModal'}">확인</button></div>`),500);if(!attOK())setTimeout(()=>{if(state==='play')autoOk('#mcard [data-act=closeModal]','#mcard');},560);}
   else if(!UPDR&&attOK()&&(S.kills>0||S.lv>1))setTimeout(()=>{if(state==='play'&&$('#modal').classList.contains('hidden'))attDlg();},1100);
   if(!S.tut){S.tut=1;setTimeout(()=>toast('화면을 끌어서 이동 · 공격, 능력치·스킬 분배, 장비 착용은 자동이에요'),1200);setTimeout(()=>toast('🐉 노멀 드래곤이 함께 싸워요 · 층을 클리어하면 속성 드래곤을 얻어요','#7dffb0'),4200);setTimeout(()=>toast('📅 메뉴 → 모험 → 퀘스트에서 일일 퀘스트 보상을 받으세요','#ffd447'),7200);}
   setTimeout(()=>{if(S)ensureDragonArt();},700);
@@ -8931,7 +8935,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.31-7';let UPD=null;
+const BUILD='2026.12.31-8';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
