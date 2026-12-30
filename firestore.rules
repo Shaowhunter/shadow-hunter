@@ -85,12 +85,12 @@ service cloud.firestore {
         && okInt(d().aw, 0, 1000000)
         && okInt(d().al, 0, 1000000)
         // 대전 스냅샷: 맵 크기 제한 + 안쪽 직업/외형 스타일(0..7) 검사
-        && d().ar is map && d().ar.size() <= 20
+        && d().ar is map && d().ar.size() <= 24
         && (!('cls' in d().ar) || isCls(d().ar.cls))
         && (!('look' in d().ar) || (d().ar.look is map
               && (!('style' in d().ar.look) || okInt(d().ar.look.style, 0, 7))))
         && d().rec is list && d().rec.size() <= 12
-        && d().rift is map && d().rift.size() <= 6
+        && d().rift is map && d().rift.size() <= 8
         && d().at is timestamp
         && (!('pg' in d()) || okInt(d().pg, 0, 100000))
         && (!('hw' in d()) || okInt(d().hw, 0, 1000000000000));
