@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.31-15' -->
+<!-- const BUILD='2026.12.31-16' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -3184,10 +3184,25 @@ const WING_SRC_TXT='획득처: 균열 수호자 0.02% · 월드/레이드 0.05%'
 const wingDef=id=>(id&&Object.prototype.hasOwnProperty.call(WING_DEF,id))?WING_DEF[id]:null;
 const wingOwned=id=>{if(!wingDef(id))return false;return !!(typeof S!=='undefined'&&S&&Array.isArray(S.wings)&&S.wings.indexOf(id)>=0);};
 const wingEquipDef=()=>{if(typeof S==='undefined'||!S||!S.look)return null;const w=wingDef(S.look.wing);return (w&&Array.isArray(S.wings)&&S.wings.indexOf(w.id)>=0)?w:null;};
-const WING_IM={};
+const WING_IM={},WING_AC={};
+/* [PR #68] 날개 원본 webp는 검은 배경 불투명 그림이라, 투명 2D 오버레이(하이브리드 3D) 위에서 screen 합성하면 검은 사각형이 찍혔어요.
+   불러온 날개를 한 번만 오프스크린 캔버스로 읽어 최대 밝기 기준 알파로 바꿔 캐시하고(어두운 노이즈 컷오프 + 알파로 언프리멀티플라이),
+   모든 화면에서 일반(source-over) 합성으로 그려요. 같은 출처(GitHub Pages)라 캔버스 읽기가 막히지 않아요. */
+const WING_A0=8,WING_A1=255-WING_A0;
+function wingAlpha(im){try{
+  const w=im.naturalWidth||im.width,h=im.naturalHeight||im.height;if(!w||!h)return null;
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;const q=cv.getContext('2d',{willReadFrequently:true});q.drawImage(im,0,0);
+  const gi=q.getImageData(0,0,w,h),d=gi.data;
+  for(let i=0;i<d.length;i+=4){const r=d[i],g=d[i+1],b=d[i+2],m=r>g?(r>b?r:b):(g>b?g:b);
+    if(m<=WING_A0){d[i]=0;d[i+1]=0;d[i+2]=0;d[i+3]=0;continue;}
+    const k=255/(m-WING_A0),a=Math.round((m-WING_A0)/WING_A1*255);
+    d[i]=Math.min(255,Math.round(r*k));d[i+1]=Math.min(255,Math.round(g*k));d[i+2]=Math.min(255,Math.round(b*k));d[i+3]=a;
+  }
+  q.putImageData(gi,0,0);return cv;
+}catch(e){return null;}}
 function wingLoad(id){if(!wingDef(id)||typeof Image==='undefined')return null;if(WING_IM[id])return WING_IM[id];
-  try{const im=new Image();im.decoding='async';im.onload=()=>{if(im.naturalWidth)WING_IM[id]=im;};im.onerror=()=>{try{delete WING_IM[id];}catch(e){}};im.src='assets/wings/'+id+'.webp';WING_IM[id]=im;return im;}catch(e){return null;}}
-function wingImg(id){const im=WING_IM[id];return (im&&im.complete&&im.naturalWidth)?im:null;}
+  try{const im=new Image();im.decoding='async';im.onload=()=>{if(im.naturalWidth){WING_IM[id]=im;WING_AC[id]=wingAlpha(im);}};im.onerror=()=>{try{delete WING_IM[id];delete WING_AC[id];}catch(e){}};im.src='assets/wings/'+id+'.webp';WING_IM[id]=im;return im;}catch(e){return null;}}
+function wingImg(id){const im=WING_IM[id];if(!(im&&im.complete&&im.naturalWidth))return null;let c=WING_AC[id];if(c===undefined){c=wingAlpha(im);WING_AC[id]=c;}return c||im;}
 function wingLoadAll(){for(const id of WING_IDS)wingLoad(id);}
 function wingInitLoad(){try{if(typeof S==='undefined'||!S)return;if(Array.isArray(S.wings))for(const id of S.wings)wingLoad(id);const w=wingEquipDef();if(w)wingLoad(w.id);}catch(e){}}
 function wingStatTxt(w){const a=[`공격력 +${w.atk}%`,`생명력 +${w.hp}%`];if(w.ms)a.push(`이동 속도 +${w.ms}%`);if(w.cd)a.push(`치명타 피해 +${w.cd}%`);if(w.all)a.push(`모든 능력치 +${w.all}%`);return a.join(' · ');}
@@ -3234,10 +3249,13 @@ function wingBannerShow(id,src){const w=wingDef(id);if(!w||typeof document==='un
 function wingDraw(g,x,y,h,t){
   const w=wingEquipDef();if(!w)return;
   const im=wingImg(w.id);if(!im){wingLoad(w.id);return;}
+  const ac=im.tagName!=='IMG'; /* [PR #68] 알파 변환 캔버스면 일반 합성, 변환 실패로 원본 이미지면 예전 screen 합성 */
+  if(!ac&&typeof F3!=='undefined'&&F3.on&&F3.hyb)return; /* 투명 3D 오버레이에는 불투명 검은 배경 그림을 절대 그리지 않아요 */
   const a=(typeof PL!=='undefined'&&PL&&PL.stealth>0)?.3:1;
   const fl=0.985+0.045*Math.sin(t*2.4),bob=Math.sin(t*1.5)*0.28; /* [PR #63] 🪽 날갯짓 주기 완화(±4.5%) · 상하 부유 0.8→0.28px로 차분하게 */
-  const ww=h*2.15*fl,wh=ww*im.naturalHeight/im.naturalWidth,cy=y-h*0.64+bob;
-  g.save();g.globalCompositeOperation='screen';g.globalAlpha*=a*0.96;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+  const iw=im.naturalWidth||im.width,ih=im.naturalHeight||im.height;
+  const ww=h*2.15*fl,wh=ww*ih/iw,cy=y-h*0.64+bob;
+  g.save();if(!ac)g.globalCompositeOperation='screen';g.globalAlpha*=a*0.96;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
   g.drawImage(im,x-ww/2,cy-wh*0.47,ww,wh);
   g.restore();
 }
@@ -6904,6 +6922,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.31-16',d:'2026.12.31',t:'🪽 3D 던전 날개 배경 오류 수정',s:'3D 던전에서 날개를 착용하면 날개 뒤에 보이던 검은 네모를 고쳤어요.',L:[['🪽 날개',['3D 화면에서 날개 뒤에 검은 사각형이 보이던 문제를 고쳤어요.','반투명한 깃털과 빛이 던전 바닥과 배경 위에 자연스럽게 겹쳐 보여요.']]]},
   {v:'2026.12.31-15',d:'2026.12.31',t:'✦ 초월 성장 · 3D 시야 개선',s:'초월 레벨이 높아져도 전투력이 계속 오르고, 3D 화면은 더 넓게 보여요. 캐릭터가 왼쪽을 못 보던 문제도 고쳤어요.',L:[['✦ 초월',['초월 약 460부터 찍을 칸이 다 차서 레벨만 오르고 전투력이 그대로이던 문제를 고쳤어요. 새 칸 「무한 단련」이 1포인트마다 피해 · 생명력을 0.1%씩 올려요. 그동안 쌓인 포인트도 자동 분배가 켜져 있으면 접속할 때 바로 들어가요.','자동 분배를 꺼 둔 채 포인트가 쌓여 있으면 접속할 때 알려 드리고, 다시 켜면 쌓인 포인트를 바로 써요.','자리를 비운 동안 오른 초월 레벨과 전투력을 「다녀오셨어요」 창에서 볼 수 있어요.']],['🌌 3D 화면',['기본 시야를 더 넓혔어요. 기타 → 설정·건의 → 시야 거리에서 가까이 · 기본 · 넓게 · 아주 넓게를 고를 수 있어요.','이동하다가 다른 손가락이 닿아 화면이 확대된 채로 남던 문제를 고치고, 확대 · 회전 잠그기를 넣었어요. 저장돼 있던 확대는 한 번 원래대로 돌려놨어요.','캐릭터가 왼쪽으로 걸어도 오른쪽만 보던 문제와 드래곤이 뒷걸음치던 문제를 고쳤어요.']]]},
   {v:'2026.12.31-14',d:'2026.12.31',t:'🎨 3D 던전 분위기 개선 · 원작 캐릭터 · 몬스터 그래픽 복원',s:'3D 던전은 더 차분하고 묵직하게 다듬고, 캐릭터 · 몬스터 · 보스는 원래의 입체 그래픽으로 되돌렸어요.',L:[['🎨 던전 배경',['바닥 돌이 차갑게 번쩍이던 것을 매트한 석재 질감으로 다듬고, 먼 곳과 벽 바깥은 보랏빛 어둠 안개로 부드럽게 이었어요.','횃불 빛이 더 넓고 따뜻하게 번지고, 어색하게 크던 회색 바위 조각은 줄이고 작게 했어요.']],['⚔️ 캐릭터 · 몬스터',['홍련을 비롯한 모든 의상과 직업 무기, 날개, 오라, 몬스터 · 보스 · 드래곤을 원래의 입체 그림으로 되돌렸어요.','3D 던전 위에 자연스럽게 서고, 발밑 그림자와 조명도 함께 맞춰져요. 대전장과 캐릭터 미리보기도 원래 그림으로 보여요.']]]},
   {v:'2026.12.31-13',d:'2026.12.31',t:'🛠️ 3D 화면 안내 보강',s:'3D 화면이 켜지지 않는 기기에서는 설정에서 이유를 볼 수 있고, 눌러서 다시 켜 볼 수 있어요.',L:[['🛠️ 3D 화면',['3D가 안 나오면 기타 → 설정·건의 → 「풀 3D 화면」에 이유가 표시돼요. 그 줄을 누르면 다시 시도해요.']]]},
@@ -7088,7 +7107,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=79;
+const PATCH_V=80;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -9896,7 +9915,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.31-15';let UPD=null;
+const BUILD='2026.12.31-16';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
