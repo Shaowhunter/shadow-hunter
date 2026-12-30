@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.30-2' -->
+<!-- const BUILD='2026.12.30-3' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -154,12 +154,12 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
 #bossFx .bfx-vig{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 48%,rgba(120,10,8,.55) 100%);animation:bfxVig 1.5s ease-out forwards}
 #bossFx .bfx-vig.win{background:radial-gradient(ellipse at 50% 45%,rgba(0,0,0,0) 48%,rgba(255,190,60,.5) 100%)}
 @keyframes bfxVig{0%{opacity:0}18%{opacity:1}62%{opacity:.75}100%{opacity:0}}
-#bossFx .bfx-ban{position:absolute;left:50%;top:calc(var(--hb,156px) + 6px);transform:translateX(-50%);display:flex;align-items:center;gap:6px;max-width:calc(100vw - 24px);white-space:nowrap;padding:6px 18px;border-radius:11px;background:linear-gradient(90deg,rgba(20,4,6,0),rgba(34,8,10,.94) 7%,rgba(34,8,10,.94) 93%,rgba(20,4,6,0));border-top:1px solid rgba(255,90,60,.65);border-bottom:1px solid rgba(255,90,60,.65);color:#ffd0c0;font-family:var(--disp,serif);font-weight:900;text-shadow:0 2px 10px #000;animation:bfxBan 1.5s ease-out forwards}
+#bossFx .bfx-ban{position:absolute;left:50%;top:calc(var(--hb,156px) + 6px);transform:translateX(-50%);display:flex;align-items:center;gap:6px;width:max-content;max-width:calc(100vw - 24px);white-space:nowrap;padding:6px 18px;border-radius:11px;background:linear-gradient(90deg,rgba(20,4,6,0),rgba(34,8,10,.94) 4%,rgba(34,8,10,.94) 96%,rgba(20,4,6,0));border-top:1px solid rgba(255,90,60,.65);border-bottom:1px solid rgba(255,90,60,.65);color:#ffd0c0;font-family:var(--disp,serif);font-weight:900;text-shadow:0 2px 10px #000;animation:bfxBan 1.5s ease-out forwards}
 #bossFx .bfx-ban .bfx-ic{font-size:15px}
 #bossFx .bfx-ban .bfx-k{color:#ff6a4a;letter-spacing:2px;font-size:12px}
 #bossFx .bfx-ban .bfx-dot{opacity:.6}
 #bossFx .bfx-ban .bfx-n{font-size:16px;color:#ffe6da;overflow:hidden;text-overflow:ellipsis}
-#bossFx .bfx-ban.win{background:linear-gradient(90deg,rgba(20,14,2,0),rgba(38,26,6,.95) 7%,rgba(38,26,6,.95) 93%,rgba(20,14,2,0));border-color:rgba(255,212,71,.7);color:#ffe9a8}
+#bossFx .bfx-ban.win{background:linear-gradient(90deg,rgba(20,14,2,0),rgba(38,26,6,.95) 4%,rgba(38,26,6,.95) 96%,rgba(20,14,2,0));border-color:rgba(255,212,71,.7);color:#ffe9a8}
 #bossFx .bfx-ban.win .bfx-k{color:#ffd447}
 #bossFx .bfx-ban .bfx-sub{font-size:12px;color:#ffd447;margin-left:2px}
 @keyframes bfxBan{0%{opacity:0;transform:translateX(-50%) translateY(-6px) scale(1.06)}14%{opacity:1;transform:translateX(-50%) scale(1)}78%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(.98)}}
@@ -8107,7 +8107,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.30-2';let UPD=null;
+const BUILD='2026.12.30-3';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
