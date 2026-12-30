@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.29-17' -->
+<!-- const BUILD='2026.12.30-1' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -4919,6 +4919,7 @@ let riftSel=0;
 function riftS(){const R=S.rift||(S.rift={w:kstWeek(),b:0,top:0,day:kstDay(),n:0});const w=kstWeek();
   if(R.w!==w){if(R.b>0)R.pw={w:R.w,b:R.b,cl:0};R.w=w;R.b=0;}const d=kstDay();if(R.day!==d){R.day=d;R.n=0;}return R;}
 const riftRk=()=>{const R=riftS(),k=arWk();return{w:R.w|0,b:R.b|0,pw:R.pw?R.pw.w|0:0,pb:R.pw?R.pw.b|0:0,a:wkEnc(k),pa:wkEnc(S.ar.pwk)};};
+/* [PR #53] riftRk()는 6키(w,b,pw,pb,a,pa) — 필드를 추가하면 firestore.rules ranks.rift.size() 상한(8)도 함께 올려야 함! */
 function riftCmp(l){const e=riftEF(l);return e<=30?`노말 ${e}층`:e<=60?`나이트메어 ${e-30}층`:`헬 ${e-60}층`;}
 function riftStart(){if(MODE)return;const R=riftS();if(S.lv<RIFT_LV){toast(`균열은 Lv.${RIFT_LV}부터 들어갈 수 있어요`,'#ff9a9a');return;}
   const lv=clamp(riftSel||1,1,(R.top|0)+1),free=R.n<RIFT_FREE;if(!free&&S.soul<RIFT_COST){toast(`영혼석이 모자라요 (💎 ${RIFT_COST})`,'#ff9a9a');return;}
@@ -5258,6 +5259,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.30-1',d:'2026.12.30',t:'🎁 주간 보상 상자 · 🌐 실시간 대전 안정화',s:'지난주에 못 받은 주간 대전 보상의 장비 상자도 챙겨 드리고, 실시간 대전에서 친구 화면이 늦게 떠도 시작 전에 바로 패배하지 않아요.',L:[
+    ['🎁 주간 대전 보상',['주가 바뀌어 지난주에 안 받은 단계 보상을 자동으로 챙겨 드릴 때, 다이아 단계의 장비 상자도 빠짐없이 함께 들어와요.']],
+    ['🌐 실시간 대전',['친구가 경기 화면을 불러오는 동안에는 15초까지 기다린 뒤 연결을 확인해요. 실제로 싸우기 시작한 뒤에는 전처럼 6.5초 동안 반응이 없으면 연결이 끊긴 것으로 처리해요.','실시간 서버 설정이 아직 안 됐을 때 무엇을 확인해야 하는지 안내 문구를 더 분명하게 바꿨어요.']]]},
   {v:'2026.12.29-17',d:'2026.12.29',t:'🏆 친구 토너먼트 · 👀 관전',s:'친구들과 토너먼트를 열고, 쉬는 동안 다른 경기를 구경할 수 있어요. 모험 → 대전에 있어요.',L:[['🏆 친구 토너먼트',['모험 → 대전에서 대회를 열면 친구들이 들어와요. 2명부터 8명까지 할 수 있고, 빈자리는 AI가 채워요.','내 차례가 되면 경기가 알아서 시작돼요. 능력치는 모두 똑같이 맞춰요.','명예는 우승 40, 준우승 20, 참가 10이고 하루 2번까지 받아요. 우승하면 「대회 우승자」 칭호를 받아요.','대회를 연 사람은 끝날 때까지 게임을 켜 두세요. 나가면 대회가 끝나요.','친구가 없을 때는 AI 7명과 연습 대회를 할 수 있어요 (보상 없음).']],['👀 관전',['토너먼트 중에는 대진표의 보기 버튼으로 다른 경기를 구경할 수 있어요.','실시간 1:1과 둘이서 보스도 방 목록 아래 지금 하는 경기에서 볼 수 있어요.']]]},
   {v:'2026.12.29-16',d:'2026.12.29',t:'🤝 둘이서 보스',s:'친구와 한 화면에서 보스를 잡는 "둘이서 보스"가 생겼어요. 모험 → 도전에 있어요.',L:[['🤝 둘이서 보스',['모험 → 도전에서 방을 만들면 친구가 같은 화면에서 들어와요. 직접 조종하고, 조작은 대전과 같아요.','능력치를 똑같이 맞춰서 레벨 차이가 나도 같이 할 수 있어요.','보스는 뼈의 군주·늪의 여왕·심연의 악마·고대 흑룡 넷이 차례로 나오고, 30단계까지 갈수록 강해져요.']],['⚔️ 싸우는 법',['바닥의 빨간 표시를 피하세요. 맞기 직전에 방어하면 보스가 잠깐 멈춰요.','문양 두 개가 나오면 한 명씩 나눠 서요. 성공하면 보스가 무너져서 피해가 1.5배로 들어가고, 실패하면 둘 다 크게 다쳐요.','쓰러져도 친구가 옆에 서 있으면 다시 일어나요. 둘 다 쓰러지면 실패예요.']],['🎁 보상',['토벌에 성공하면 하루 3번까지 골드·영혼석·명예를 받아요. 처음 깬 단계는 영혼석 10개와 장비를 더 받아요.','친구가 없을 때는 AI 동료와 연습할 수 있어요 (보상 없음).']]]},
   {v:'2026.12.29-15',d:'2026.12.29',t:'✦ 초월과 장비 봉인',s:'Lv.99가 되자마자 전투력이 수백 배 뛰던 것을 완만하게 바꿨어요. 아주 높은 장비는 초월 레벨이 오를수록 힘이 풀려요.',L:[['✦ 장비 봉인',['아이템 레벨 420(헬 150층)을 넘는 장비는 언제든 낄 수 있지만, 초월 레벨만큼만 힘이 나와요. 초월 1마다 아이템 레벨 2씩 더 풀려요.','장비를 누르면 지금 힘이 몇 % 나오는지, 초월 몇에서 모두 풀리는지 보여요. 환생 화면의 초월 칸에서도 볼 수 있어요.','이미 끼고 있던 장비 수준까지는 그대로라서 지금 전투력은 떨어지지 않아요.']],['🎒 자동 장착',['레벨이나 초월이 오르면 가방에 있던 더 좋은 장비를 알아서 껴요.']]]},
@@ -5388,7 +5392,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=55;
+const PATCH_V=56;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -6279,6 +6283,7 @@ function arGearInfo(){let sum=0,il=0,cnt=0,rt=-1;for(const s of SLOT_KEYS){const
   if(el){let t=0,m=0;for(const s of ['weapon','helm','armor','amulet']){const it=S.equip&&S.equip[s];if(it&&it.rd&&raidElOf(it)===el){t+=clamp(it.rd.t|0,0,2);m++;}}rt=m?Math.round(t/m):0;}
   const avg=cnt?sum/cnt:0;
   return[rt>=0?3+rt:(avg>=4?2:avg>=1?1:0),gi];}
+/* [PR #53] arSnap()은 현재 20키(v,lv,rb,cls,rs,re,look,hp,mn,mx,cr,cd,as,df,dg,ll,pw,pet,gr,gi) — firestore.rules ranks.ar.size() 상한(24) 안에 있어요. 필드를 추가하면 firestore.rules 상한도 함께 올려야 함! */
 function arSnap(){calc();const p=S.pets.find(x=>x.id===S.activePet);let pt=null;
   if(p){const st=petStatsOf(p);pt={sp:p.sp,n:txt(p.name,12),rb:p.rb,lv:p.lv,atk:Math.round(st.atk-petInh(p)*.65),def:st.def,hp:st.hp,agi:st.agi};}
   const g=arGearInfo(); /* [PR #26] gr(장비 등급 코드)·gi(평균 아이템 레벨) */
@@ -6523,8 +6528,8 @@ const hasK=(o,k)=>typeof k==='string'&&Object.prototype.hasOwnProperty.call(o,k)
 function ilFit(il){let lo=1,hi=Math.max(1,Math.round(il));while(lo<hi){const m=(lo+hi+1)>>1;if(reqLv({ilvl:m})<=S.lv)lo=m;else hi=m-1;}return lo;}
 function giftBox(minR){let r=minR;const q=Math.random();if(minR<5){if(q<.04)r=5;else if(q<.28)r=Math.max(minR,4);}return genItem(ilFit(GP()*2),r);}
 /* ---- 주간 대전 ---- */
-function arWk(){const a=arFix(),w=kstWeek();if(!a.wk||typeof a.wk!=='object'||a.wk.w!==w){const o=a.wk;if(o&&o.p>0){let h=0,s=0;WK_T.forEach((t,i)=>{if(o.p>=t.p&&!((o.g|0)>>i&1)){h+=t.hon;s+=t.soul;}});if(h){a.hon+=h;S.soul+=s;setTimeout(()=>toast(`🗓️ 지난주에 안 받은 대전 보상을 넣어 드렸어요 · 명예 +${h} · 💎 +${s}`,'#7dffb0',true),1800);}a.pwk={w:o.w|0,p:o.p|0,cl:0};}
-    a.wk={w,p:0,g:0};if(S.look&&S.look.tt==='champ'&&!ttOwn('champ'))S.look.tt='';}return a.wk;}
+function arWk(){const a=arFix(),w=kstWeek();if(!a.wk||typeof a.wk!=='object'||a.wk.w!==w){const o=a.wk;let h=0,s=0,bx=0;if(o&&o.p>0){WK_T.forEach((t,i)=>{if(o.p>=t.p&&!((o.g|0)>>i&1)){h+=t.hon;s+=t.soul;if(t.box)bx++;}});a.pwk={w:o.w|0,p:o.p|0,cl:0};}
+    a.wk={w,p:0,g:0}; /* [PR #53] 주간 전환을 먼저 기록해 상자 지급 중 오류가 나도 같은 보상이 두 번 들어가지 않게 해요 */if(h||bx){a.hon+=h;S.soul+=s;setTimeout(()=>toast(`🗓️ 지난주에 안 받은 대전 보상을 넣어 드렸어요 · 명예 +${h} · 💎 +${s}${bx?` · 🎁 장비 상자 +${bx}`:''}`,'#7dffb0',true),1800);for(let i=0;i<bx;i++)giveItems([giftBox(3)]);}if(S.look&&S.look.tt==='champ'&&!ttOwn('champ'))S.look.tt='';}return a.wk;}
 function arWkAdd(n){if(n>0){const k=arWk(),p0=k.p;k.p=Math.min(9999,k.p+n);const t=WK_T.find(x=>p0<x.p&&k.p>=x.p);if(t)setTimeout(()=>toast(`${t.ic} 이번 주 대전 ${t.n} 달성! 대전 화면에서 보상을 받으세요`,'#ffd447',true),1200);}}
 const wkEnc=o=>o&&o.w>0?(o.w|0)*1e4+Math.min(9999,o.p|0):0;
 const wkDec=(x,w)=>{x=x||{};for(const v of[+x.a||0,+x.pa||0])if(Math.floor(v/1e4)===w)return v%1e4;return 0;};
@@ -7358,10 +7363,10 @@ function mdUiSync(){const F=AR.fight;if(!F||!F.manual||typeof document==='undefi
 const RT_URLS=['https://shadowhunter-c6529-default-rtdb.asia-southeast1.firebasedatabase.app','https://shadowhunter-c6529-default-rtdb.firebaseio.com'];
 const RT={st:'off',db:null,err:'',rooms:null,role:'',mode:'f',hid:'',offs:[],N:null,said:0};
 const rtQ=p=>{if(p&&p.catch)p.catch(()=>{});}; /* 기다리지 않는 전송은 실패해도 조용히 */
-const RT_HZ=66,RT_DAY=5,RT_LOST=6500;
+const RT_HZ=66,RT_DAY=5,RT_LOST=6500,RT_LOST_I=15000; /* [PR #53] RT_LOST_I: 인트로·로딩 대기 유예(15초). 실제 전투(fight)가 시작된 뒤에는 RT_LOST(6.5초) */
 const rtOn=()=>RT.st==='on'&&RT.db;
 function rtDraw(){if(!AR.on)bgRender(tab==='chal'?'chal':'arena');}
-const rtErrTxt=()=>RT.err==='nodb'?'실시간 서버가 아직 준비되지 않았거나 인터넷이 막혀 있어요.':RT.err==='rule'?'실시간 서버의 규칙이 아직 적용되지 않았어요. 방장에게 알려 주세요.':'연결하지 못했어요. 인터넷을 확인해 주세요.';
+const rtErrTxt=()=>RT.err==='nodb'?'실시간 서버가 아직 준비되지 않았거나 인터넷이 막혀 있어요.':RT.err==='rule'?'실시간 서버 규칙이 아직 적용되지 않았어요. Firebase 콘솔에서 database.rules.json을 게시해 주세요.':'연결하지 못했어요. 인터넷을 확인해 주세요.';
 async function rtOpen(){if(RT.st==='on'||RT.st==='load'||!ON.user||ON.kind!=='fb')return;RT.st='load';RT.err='';rtDraw();
   try{if(!firebase.database)await tmo(loadJS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-database-compat.js`),12000);
     let ok=null;for(const u of RT_URLS){let db;try{db=firebase.app().database(u);db.goOnline();}catch(e){continue;}
@@ -7456,7 +7461,7 @@ function rtFrame(F,raw){const N=F.net,dt=Math.min(.05,raw),now=performance.now()
     if(N.ag&&N.pag&&F.done){if(F.co&&F.result.win)RT.sg=Math.min(CO_MAX,F.sg+1);rtBegin('h',N.p,N.round+1);return;}}
   else{if(!N.gone)rtGuestStep(F,dt);if(!F.done)mdFxTick(F,dt);if(F.done&&N.role==='g'&&now-N.last>250)rtSendI(F,N,now);}
   if(F.phase==='end'){F.endT=(F.endT||0)+dt;mdFxTick(F,dt);if(F.endT>(F.result&&F.result.ko?1.35:.85)&&!F.shown){F.shown=1;mdShowRes(F);}}
-  if(!N.over&&now-N.rx>RT_LOST&&(N.ok||N.role!=='h'||F.intro<=MD_INTRO)&&!N.ai){N.lost=1;if(!F.done&&N.role!=='v')toast('상대와 연결이 끊겼어요','#ff9a9a');rtPeerGone();}
+  if(!N.over&&now-N.rx>(F.phase==='intro'?RT_LOST_I:RT_LOST)&&(N.ok||N.role!=='h'||F.intro<=MD_INTRO)&&!N.ai){ /* [PR #53] 인트로·로딩 대기 중에는 15초 유예, 실제 전투 시작 후에는 6.5초 */N.lost=1;if(!F.done&&N.role!=='v')toast('상대와 연결이 끊겼어요','#ff9a9a');rtPeerGone();}
   if(F.shown&&N.role&&$('#rtWait')){const el=$('#rtWait'),t=N.gone?(F.co?'친구가 나갔어요':'상대가 나갔어요'):N.ag&&!N.pag?(F.co?'친구가 누르면 바로 시작해요…':'상대가 누르면 바로 시작해요…'):N.pag&&!N.ag?(F.co?'친구가 이어서 하고 싶어 해요!':'상대가 한 번 더 하고 싶어 해요!'):'';if(el.textContent!==t)el.textContent=t;}
   try{mdCam(F,raw);}catch(e){}try{mdDraw(F);}catch(e){if(typeof frErr==='function')frErr('mdDraw',e);}mdUiSync();}
 /* ===== [2026.12.29-16] 🤝 둘이서 보스 =====
@@ -8082,7 +8087,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.29-17';let UPD=null;
+const BUILD='2026.12.30-1';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
