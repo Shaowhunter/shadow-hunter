@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.31-6' -->
+<!-- const BUILD='2026.12.31-7' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1325,7 +1325,7 @@ function newSave(){return{v:1,sv:SV,nid:2,lv:1,xp:0,statPts:0,skillPts:0,stats:{
   skills:Object.assign(ALL_SK(),{reap:1}),skEq:{scy:{fan:'harvest'},dua:{fan:'spin'},ice:{fan:'blizzard'},thu:{fan:'storm'}},cls:'scy',ss:SEASON,gold:30,potions:5,potHi:0,potEl:0,elixirAt:0,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:0,hs:3,sex:0,aura:'',wing:''},cos:{},wings:[],soul:0,frag:0,rfr:{water:0,fire:0,earth:0,wind:0},q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
   equip:{weapon:{id:1,slot:'weapon',name:'낡은 카타르',r:0,ilvl:1,minD:5,maxD:10,st:{},icon:'🗡️'},helm:null,armor:null,gloves:null,boots:null,ring:null,amulet:null},
   inv:[],stash:[],pets:[],activePet:0,sup:[],dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},
-  opt:{ra:[1,2,0,0,0,0],raAnc:0,raRd:0,mini:true,autoNext:true,autoStat:true,preset:'scy',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true,fx:true},auto:false,kills:0,tut:0};}
+  opt:{ra:[1,2,0,0,0,0],raAnc:0,raRd:0,rdAgain:true,mini:true,autoNext:true,autoStat:true,preset:'scy',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true,fx:true},auto:false,kills:0,tut:0};}
 function saveGame(){if(!S)return;S.gold=goldRepair(S.gold);S.savedAt=Date.now();if(!ACC)ACC=newAcct();ACC.slots[ACC.cur]=S;persistAcct();ACC.savedAt=S.savedAt;cloudMarkDirty();}
 function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)return null;const d=newSave(),s=Object.assign(d,o);
   // [SV2] 세이브 스키마 v2: 예전 시즌(ss) 값이 달라도 기록을 지우지 않고 지금 시즌으로 안전하게 옮겨요 (캐릭터·레벨·의상·장비·드래곤 보존)
@@ -4990,7 +4990,7 @@ let MPTR=0,MPEND=0;
 function bgRender(t){if(state!=='menu'||(t&&tabAlias(tab)!==tabAlias(t)))return;if(MPTR)MPEND=1;else renderMenu();}
 function renderMenu(){
   const sub=tabAlias(tab),jump=MENUJUMP||(tab==='patch'?'secPatch':tab==='sugg'?'secSugg':'');MENUJUMP='';if(TAB_ALIAS[tab])tab=sub;if(sub==='skill')try{onbMarkSeen('skill');}catch(e){}
-  const f={char:tabChar,equip:tabEquip,skill:tabSkill,pet:tabPet,quest:tabQuest,rebirth:tabRebirth,shop:tabShop,diff:tabDiff,arena:tabArena,online:tabOnline,chat:tabChat,notice:()=>`<div id="secNotice">${tabNotice()}</div><div id="secPatch">${tabPatch()}</div>`,chal:tabChal,set:()=>`<div id="secSet">${tabSet()}</div><div id="secSugg">${tabSugg()}</div>`}[sub]||tabChar;if(sub==='chat'){chatOpen();CH.unread=0;}
+  const f={char:tabChar,equip:tabEquip,skill:tabSkill,pet:tabPet,quest:tabQuest,rebirth:tabRebirth,shop:tabShop,diff:tabDiff,arena:tabArena,online:tabOnline,chat:tabChat,notice:()=>`<div id="secNotice">${tabNotice()}</div><div id="secPatch">${tabPatch()}</div>`,chal:tabChal,set:()=>`<div id="secSet">${tabSet()}</div><div id="secSugg">${tabSugg()}</div>`}[sub]||tabChar;if(sub==='chat'){chatOpen();if(CH.tab==='sys')CH.nu=0;else CH.unread=0;}
   const body=f();
   const dots={sugg:ADM.ok&&admOpen()>0,set:ADM.ok&&admOpen()>0,chal:wbHot()||wbClaimOK()||riftPrevOK()||(S.raid&&raidClaims().length>0),patch:(S.pv|0)<PATCH_V,notice:(S.nv|0)<NOTICE_V||(S.pv|0)<PATCH_V,pet:S.pets.some(p=>p.lv>=MAXLV&&p.rb<3),char:S.statPts>0,skill:S.skillPts>0,rebirth:rbOK(),quest:questReady(),online:mlNew()>0,arena:!!(ON.loaded&&!ON.ro&&arFix().n===0)||wkClaimOK()};
   {const C=catOf(tab),dot=on=>on?'<span class="dot"></span>':'';CATL[C[0]]=sub;
@@ -5490,7 +5490,7 @@ function tabDiff(){return `<div class="card"><div class="row" style="padding-top
     <table class="ptab"><tr><th>난이도</th><th>세트</th><th>유니크</th><th>전설</th></tr>${DIFF.map((d,i)=>`<tr><td>${d.n}</td><td>${(DR_BASE.s*100*DROP_HI[i]).toFixed(2)}%</td><td>${(DR_BASE.u*100*DROP_HI[i]).toFixed(2)}%</td><td>${(DR_BASE.lg*100*DROP_HI[i]).toFixed(2)}%</td></tr>`).join('')}</table>
     장비가 떨어질 때의 등급 확률이에요 (정예·보스와 아이템 발견 효과로 더 올라가요).`)}</div>`;}
 function tabSet(){
-  return `${sfxCard()}<div class="card"><b>게임</b>${tgToast()}${tgWtCut()}${tgOpt('autoNext','자동 사냥 중 다음 층 이동','층을 다 정리하면 포털로 이동')}${tgOpt('mini','화면에 채팅 표시','게임 화면 왼쪽 아래에 최근 채팅 3줄을 보여요')}${tgOpt('hq','고화질 그래픽','바닥·벽 질감과 부드러운 조명 (느리면 끄세요)')}${tgOpt('fx','타격 연출','치명타·보스 타격 때 짧은 멈칫과 미세한 화면 줌 (고화질 그래픽을 끄면 함께 꺼져요)')}${tgOpt('c3d','3D 드래곤','드래곤을 입체로 움직여요 (끄면 그림으로 표시)')}<div class="opt" style="cursor:default"><b>화면 해상도</b><div class="sub">낮출수록 배터리를 덜 쓰고 빨라져요</div>${segB([[1,'낮음'],[1.5,'보통'],[2,'높음']],S.opt.rs||2,'rs')}</div></div>
+  return `${sfxCard()}<div class="card"><b>게임</b>${tgToast()}${tgWtCut()}${tgOpt('autoNext','자동 사냥 중 다음 층 이동','층을 다 정리하면 포털로 이동')}${tgOpt('mini','화면에 채팅 표시','게임 화면 왼쪽 아래에 최근 대화 3줄을 보여요 (공지는 채팅 창의 공지 탭에)')}${tgOpt('hq','고화질 그래픽','바닥·벽 질감과 부드러운 조명 (느리면 끄세요)')}${tgOpt('fx','타격 연출','치명타·보스 타격 때 짧은 멈칫과 미세한 화면 줌 (고화질 그래픽을 끄면 함께 꺼져요)')}${tgOpt('c3d','3D 드래곤','드래곤을 입체로 움직여요 (끄면 그림으로 표시)')}<div class="opt" style="cursor:default"><b>화면 해상도</b><div class="sub">낮출수록 배터리를 덜 쓰고 빨라져요</div>${segB([[1,'낮음'],[1.5,'보통'],[2,'높음']],S.opt.rs||2,'rs')}</div></div>
   <div class="card"><b>주울 때 자동 처리</b><div class="sub">지금보다 좋은 ▲ 장비와 강화·재련 장비는 항상 보관해요. 고대와 레이드 장비는 아래 줄에서 따로 정해요 (기본 보관).</div>${raHTML()}</div>
   <div class="card"><b>👤 캐릭터</b><div class="sub" style="margin:4px 0">캐릭터는 ${NSLOT}개까지 만들 수 있어요.</div><button class="btn wide" data-act="toslots">캐릭터 선택 화면으로</button></div>
   <div class="card"><b>📦 기록 옮기기</b><div class="sub" style="margin-top:4px">다른 사이트나 기기로 지금 캐릭터를 옮길 때 써요. 여기서 내보낸 코드를 복사해서, 옮길 곳의 같은 메뉴에서 ‘가져오기’에 붙여 넣으면 돼요.</div><div class="g2"><button class="btn" data-act="svexp">📤 내보내기</button><button class="btn" data-act="svimp">📥 가져오기</button></div></div>
@@ -5510,26 +5510,58 @@ const fmtLeft=ms=>{const m=Math.max(0,Math.ceil(ms/60000));return m>=60?`${Math.
 const chatTime=at=>{const t=typeof at==='number'?at:at&&at.toMillis?at.toMillis():0;if(!t)return'';const d=new Date(t);return `${d.getMonth()+1}.${pad2(d.getDate())} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;};
 const kstDay=()=>Math.floor((Date.now()+9*3600e3)/86400e3),kstWeek=()=>Math.floor((Date.now()+9*3600e3+3*86400e3)/(7*86400e3));
 /* ---------- 장비 강화 ---------- */
-const EN_MAX=15,EN_RATE=[1,1,.95,.9,.85,.8,.7,.62,.55,.48,.42,.36,.3,.25,.2];
+const EN_MAX=15,EN_RATE=[1,1,.95,.9,.85,.8,.7,.62,.55,.48,.42,.36,.3,.25,.2],EN_BOOM={12:.005,13:.0075,14:.01}; /* [2026.12.31-7] +12부터는 시도마다 이 확률로 장비가 터져서 사라져요 (성공 확률은 그대로, 실패 확률 안에서 나와요) */
+const enBoomTxt=n=>`${+(EN_BOOM[n]*100).toFixed(2)}%`;
+function enLose(it){for(const k of SLOT_KEYS)if(S.equip[k]===it)S.equip[k]=null;const i=S.inv.indexOf(it);if(i>=0)S.inv.splice(i,1);S.st.enBoom=(S.st.enBoom||0)+1;}
+let ENW=0;
 const enCost=it=>{const n=it.en|0;return{g:Math.round((40+it.ilvl*25)*Math.pow(n+1,1.8)),s:n>=7?n-5:0};};
 let ENLOCK=0;
 function enFind(id){const eq=SLOT_KEYS.find(s=>S.equip[s]&&S.equip[s].id===id);return eq?S.equip[eq]:S.inv.find(x=>x.id===id);}
 function enDlg(id,res){const it=enFind(id);if(!it)return;const n=it.en|0;let h=itemHTML(it);
-  if(res)h+=`<div class="enres ${res.ok?'ok':'no'}">${res.ok?`✨ 강화 성공! +${n}`:res.down?`💥 강화 실패 · +${n}(으)로 내려갔어요`:'💨 강화 실패 · 단계는 그대로예요'}</div>`;
+  if(res)h+=`<div class="enres ${res.ok?'ok':'no'}">${res.auto?res.auto:res.ok?`✨ 강화 성공! +${n}`:res.down?`💥 강화 실패 · +${n}(으)로 내려갔어요`:'💨 강화 실패 · 단계는 그대로예요'}</div>`;
   if(n>=EN_MAX)h+=`<div class="cur"><b style="color:var(--gold)">최대 강화 +${EN_MAX}이에요</b></div><div class="btns"><button class="btn" data-act="item" data-id="${it.id}">뒤로</button></div>`;
   else{const c=enCost(it),p=EN_RATE[n],okG=goldRepair(S.gold)>=c.g,okS=S.soul>=c.s;
-    h+=`<div class="cur"><b>⚒️ +${n} → +${n+1}</b><div class="sub" style="line-height:1.75;margin-top:4px">성공 확률 <b style="color:var(--gold)">${Math.round(p*100)}%</b> · 실패하면 ${n>=10?'<b class="r">한 단계 내려가요</b>':'단계는 그대로예요'} (장비는 사라지지 않아요)<br>
+    h+=`<div class="cur"><b>⚒️ +${n} → +${n+1}</b><div class="sub" style="line-height:1.75;margin-top:4px">성공 확률 <b style="color:var(--gold)">${Math.round(p*100)}%</b> · 실패하면 ${n>=10?'<b class="r">한 단계 내려가요</b>':'단계는 그대로예요'}${EN_BOOM[n]?`<br><b class="r">💥 ${enBoomTxt(n)} 확률로 장비가 터져서 사라져요</b>`:' (장비는 사라지지 않아요)'}<br>
       비용 <b class="${okG?'':'r'}">🪙 ${fmt(c.g)}</b>${c.s?` · <b class="${okS?'':'r'}">💎 ${c.s}</b>`:''}<br>가진 것 🪙 ${fmtG(S.gold)} · 💎 ${fmt(S.soul)}<br>${it.minD||it.def?`단계마다 ${it.minD?'무기 피해':'방어력'} +6% · `:''}추가 능력치 +2.5%</div></div>
-      <div class="btns"><button class="btn gold" data-act="enhgo" data-id="${it.id}" ${okG&&okS?'':'disabled'}>강화하기</button><button class="btn" data-act="item" data-id="${it.id}">뒤로</button></div>`;}
-  h+=`<details class="sub" style="margin-top:8px"><summary>강화 확률표</summary><div style="line-height:1.7;margin-top:4px">${EN_RATE.map((r,i)=>`+${i}→+${i+1} <b>${Math.round(r*100)}%</b>`).join(' · ')}<br>+10 이상에서 실패하면 한 단계 내려가요. +7부터는 영혼석도 필요해요.</div></details>`;
+      <div class="btns"><button class="btn ${EN_BOOM[n]&&ENW===id?'red':'gold'}" data-act="enhgo" data-id="${it.id}" ${okG&&okS?'':'disabled'}>${EN_BOOM[n]&&ENW===id&&!res?'한 번 더 누르면 강화해요':'강화하기'}</button><button class="btn" data-act="item" data-id="${it.id}">뒤로</button></div>`+enAutoBox(it,okG&&okS);}
+  h+=`<details class="sub" style="margin-top:8px"><summary>강화 확률표</summary><div style="line-height:1.7;margin-top:4px">${EN_RATE.map((r,i)=>`+${i}→+${i+1} <b>${Math.round(r*100)}%</b>`).join(' · ')}<br>+10 이상에서 실패하면 한 단계 내려가요. +7부터는 영혼석도 필요해요.<br><span class="r">💥 파괴 확률 (시도마다): ${Object.keys(EN_BOOM).map(n=>`+${n}→+${+n+1} <b>${enBoomTxt(n)}</b>`).join(' · ')}</span><br>파괴되면 장비가 사라져요. 성공 확률에는 영향이 없어요.</div></details>`;
   openModal(h);}
-function enhGo(id){const it=enFind(id);if(!it)return;const n=it.en|0;if(n>=EN_MAX)return;const c=enCost(it);if(goldRepair(S.gold)<c.g||S.soul<c.s){toast('재료가 모자라요','#ff9a9a');return;}
-  const now=Date.now();if(ENLOCK&&now-ENLOCK<200)return;ENLOCK=now; // [PR16] 빠른 두 번 누르기로 재료가 두 번 빠지지 않게 잠깐 잠가요
+/* 한 번 강화: 재료를 쓰고 결과를 돌려줘요 (직접 강화와 자동 강화가 함께 써요) */
+function enTry(it,auto){const n=it.en|0,c=enCost(it);
   S.gold=goldSum(S.gold,-c.g);S.soul-=c.s;const eg=it.ec&&typeof it.ec==='object'?it.ec:{};it.ec={g:Math.max(0,Math.round(+eg.g||0))+c.g,s:Math.max(0,Math.round(+eg.s||0))+c.s}; // [PR16] 실제로 쓴 강화 투자(성공·실패·하락 모두)
-  S.st.enTry=(S.st.enTry||0)+1;const ok=Math.random()<EN_RATE[n];let down=false;
-  if(ok){it.en=n+1;if(it.en>=10){toast(`✨ +${it.en} ${it.name} 강화 성공!`,'#ffd447',true);cloudSoon();}}else if(n>=10){it.en=n-1;down=true;}
+  S.st.enTry=(S.st.enTry||0)+1;const rl=Math.random(),ok=rl<EN_RATE[n];let down=false;if(!ok&&rl>=1-(EN_BOOM[n]||0)){enLose(it);sfxPlay('enh_fail');calc();try{refreshPet();}catch(e){}if(PL)PL.hp=Math.min(PL.hp,P.maxHp);cloudSoon();return{ok:false,down:false,boom:true,n};}
+  if(ok){it.en=n+1;if(it.en>=10&&!auto){toast(`✨ +${it.en} ${it.name} 강화 성공!`,'#ffd447',true);cloudSoon();}}else if(n>=10){it.en=n-1;down=true;}
   sfxPlay(ok?'enh_ok':'enh_fail');
-  if(!it.en)delete it.en;S.st.enMax=Math.max(S.st.enMax||0,it.en|0);calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);saveGame();enDlg(id,{ok,down});if(state==='menu'){renderMenu();hudPow();}} // [PR16] 모달 뒤 장비 칸 배지·전투력 즉시 갱신
+  if(!it.en)delete it.en;S.st.enMax=Math.max(S.st.enMax||0,it.en|0);calc();if(PL)PL.hp=Math.min(PL.hp,P.maxHp);return{ok,down};}
+function enhGo(id){const it=enFind(id);if(!it||ENA)return;const n=it.en|0;if(n>=EN_MAX)return;const c=enCost(it);if(goldRepair(S.gold)<c.g||S.soul<c.s){toast('재료가 모자라요','#ff9a9a');return;}
+  const now=Date.now();if(ENLOCK&&now-ENLOCK<200)return;ENLOCK=now; // [PR16] 빠른 두 번 누르기로 재료가 두 번 빠지지 않게 잠깐 잠가요
+  if(EN_BOOM[n]&&ENW!==id){ENW=id;ENLOCK=0;enDlg(id);return;}const r=enTry(it);saveGame();if(r.boom)enBoomDlg(it,r.n);else enDlg(id,r);if(state==='menu'){renderMenu();hudPow();}} // [PR16] 모달 뒤 장비 칸 배지·전투력 즉시 갱신
+/* ---------- [2026.12.31-7] 🔁 자동 강화 ----------
+   고른 목표까지 0.4초마다 한 번씩 강화해요. 중지를 누르거나 창이 닫히거나 재료가 모자라면 멈춰요. 확률과 비용은 직접 강화와 똑같아요 */
+let ENT=0,ENA=null;
+function enBoomDlg(it,n,use){openModal(`<div style="text-align:center"><div style="font-size:46px">💥</div><div class="iname" style="color:#ff8a8a">장비가 터졌어요</div><div class="cur"><b style="color:${RAR[it.r].c}">+${n} ${esc(it.name)}</b><div class="sub" style="margin-top:4px">+${n}에서 강화하다가 ${enBoomTxt(n)} 확률로 파괴됐어요${use?`<br>${use}`:''}</div></div></div><div class="btns"><button class="btn" data-act="closeModal">닫기</button></div>`);}
+/* 지금 단계에서 목표까지 가는 동안 터질 확률 */
+function enRisk(n0,to){let ok=1,prev=1;for(let n=0;n<to;n++){const p=EN_RATE[n],b=EN_BOOM[n]||0,q=1-p-b,s=n>=10?p/(1-q*prev):1;prev=s;if(n>=n0)ok*=s;}return 1-ok;}
+const enTo=it=>{const n=it.en|0;return clamp(ENT>n?ENT:n<7?7:n<10?10:n+1,n+1,EN_MAX);};
+/* 목표까지 평균으로 드는 횟수·재료: +10부터는 실패하면 한 단계를 다시 올려야 하는 것까지 셈해요 */
+function enAvg(it,to){const A=[],r={t:0,g:0,s:0};for(let n=0;n<to;n++){const c=enCost(Object.assign({},it,{en:n})),p=EN_RATE[n],q=1-p,b=n>=10?A[n-1]:{t:0,g:0,s:0};A[n]={t:(1+q*b.t)/p,g:(c.g+q*b.g)/p,s:(c.s+q*b.s)/p};if(n>=(it.en|0)){r.t+=A[n].t;r.g+=A[n].g;r.s+=A[n].s;}}return r;}
+function enAutoBox(it,can){const n=it.en|0,to=enTo(it),a=enAvg(it,to),Q=[7,10,12,15].filter(x=>x>n),st=(d,l)=>`<button class="btn sm" style="flex:none;min-width:44px" data-act="enset" data-id="${it.id}" data-n="${to+d}" ${to+d>n&&to+d<=EN_MAX?'':'disabled'} aria-label="목표 ${d>0?'올리기':'내리기'}">${l}</button>`;
+  return`<div class="cur" style="margin-top:8px"><div class="row" style="padding:0"><b>🔁 자동 강화</b><span style="display:flex;align-items:center;gap:8px">${st(-1,'−')}<span style="white-space:nowrap">목표 <b style="color:var(--gold);font-size:16px">+${to}</b></span>${st(1,'＋')}</span></div>${Q.length>1?`<div class="seg">${Q.map(x=>`<button class="btn${x===to?' on':''}" data-act="enset" data-id="${it.id}" data-n="${x}">+${x}</button>`).join('')}</div>`:''}
+    <div class="sub" style="margin-top:6px;line-height:1.65;word-break:keep-all">평균 ${a.t<10?a.t.toFixed(1):fmt(Math.round(a.t))}번 · 🪙\u00a0${fmtG(Math.round(a.g))}${a.s?` · 💎\u00a0${fmt(Math.round(a.s))}`:''} (운에 따라 달라요)${to>10?'<br>+10부터는 실패하면 한 단계 내려가고, 내려가도 목표까지 계속해요':''}${to>12?`<br><b class="r">💥 +12부터는 시도마다 0.5~1% 확률로 장비가 터져요 · 목표까지 가는 동안 약 ${Math.max(1,Math.round(enRisk(n,to)*100))}%</b>`:''}</div>
+    <button class="btn ${ENW==='a'+to?'red':'gold'}" style="width:100%;margin-top:8px" data-act="enauto" data-id="${it.id}" ${can?'':'disabled'}>${ENW==='a'+to?'한 번 더 누르면 시작해요 (터질 수 있어요)':`+${to}까지 자동 강화`}</button></div>`;}
+function enAutoGo(id){const it=enFind(id);if(!it||ENA||(it.en|0)>=EN_MAX)return;const c=enCost(it);if(goldRepair(S.gold)<c.g||S.soul<c.s){toast('재료가 모자라요','#ff9a9a');return;}
+  if(enTo(it)>12&&ENW!=='a'+enTo(it)){ENW='a'+enTo(it);enDlg(id);return;}ENW=0;
+  const A=ENA={id,to:enTo(it),from:it.en|0,t:0,ok:0,g:0,s:0,log:[],iv:0};
+  openModal(`<div id="enAuto" style="text-align:center"><div class="iname" style="color:${RAR[it.r].c}">${icoHTML(it,'iname-ic')} ${esc(it.name)}</div><div class="sub">🔁 자동 강화 중 · 목표 +${A.to}</div><div id="enNow" class="enres" style="font-size:22px"></div><div id="enLog" style="min-height:24px;letter-spacing:2px;overflow:hidden;white-space:nowrap"></div><div class="cur sub" id="enUse" style="line-height:1.75"></div></div><div class="btns"><button class="btn red" data-act="enstop">⏹ 중지</button></div>`);
+  enDraw(it,null);A.iv=setInterval(enTick,400);}
+function enDraw(it,r){const A=ENA,x=document.getElementById('enNow'),l=document.getElementById('enLog'),u=document.getElementById('enUse');if(!A||!x)return;x.textContent=`+${it.en|0}`;x.className='enres'+(r?r.ok?' ok':' no':'');l.textContent=A.log.slice(-10).join('');
+  u.innerHTML=`${A.t}번 시도 · 성공 ${A.ok}번<br>쓴 것 🪙 ${fmtG(A.g)}${A.s?` · 💎 ${fmt(A.s)}`:''}<br>남은 것 🪙 ${fmtG(S.gold)} · 💎 ${fmt(S.soul)}`;}
+function enTick(){const A=ENA;if(!A)return;const it=enFind(A.id);if(!it||!document.getElementById('enAuto')||$('#modal').classList.contains('hidden')){enEnd('close');return;}
+  if((it.en|0)>=A.to){enEnd('ok');return;}const c=enCost(it);if(goldRepair(S.gold)<c.g){enEnd('gold');return;}if(S.soul<c.s){enEnd('soul');return;}
+  const r=enTry(it,1);A.t++;A.g+=c.g;A.s+=c.s;if(r.boom){ENA=null;clearInterval(A.iv);saveGame();enBoomDlg(it,r.n,`${A.t}번 · 🪙 ${fmtG(A.g)}${A.s?` · 💎 ${fmt(A.s)}`:''} 사용`);if(state==='menu'){renderMenu();hudPow();}return;}if(r.ok)A.ok++;A.log.push(r.ok?'✨':r.down?'💥':'💨');if(A.t%5===0)saveGame();enDraw(it,r);if((it.en|0)>=A.to)setTimeout(()=>{if(ENA===A)enEnd('ok');},350);}
+function enEnd(why){const A=ENA;if(!A)return;ENA=null;clearInterval(A.iv);const it=enFind(A.id),n=it?it.en|0:0;saveGame();if(n>=10&&n>A.from)cloudSoon();
+  const use=`${A.t}번 · 🪙 ${fmtG(A.g)}${A.s?` · 💎 ${fmt(A.s)}`:''} 사용`,t=why==='ok'?`🎉 목표 +${A.to} 달성!`:why==='gold'?`🪙 골드가 모자라서 멈췄어요 · 지금 +${n}`:why==='soul'?`💎 영혼석이 모자라서 멈췄어요 · 지금 +${n}`:`⏹ 자동 강화를 멈췄어요 · 지금 +${n}`;
+  if(why==='close'||!it)toast(`${t} (${use})`,'#c9a6ff',true,{force:true});else enDlg(A.id,{auto:`${t}<div class="sub" style="font-weight:400;font-size:12px">${use}</div>`,ok:n>A.from});if(state==='menu'){renderMenu();hudPow();}}
 /* ---------- 모드 공통 (균열·월드 보스) ---------- */
 function sweepLoot(){if(!G)return;let exG=0,exN=0;for(const d of G.drops){if(d.k==='gold')S.gold=goldSum(S.gold,d.v);else if(d.k==='pot'){const gp=gainPotion(1);exG+=gp.gold;exN+=gp.ex;}else if(d.k==='soul')S.soul+=d.v;}G.drops=[];if(exN>0)toast(`물약 가득 → +${fmt(exG)}G`,'#ffd447'); /* [PR #64] sweepLoot 획득도 99개 초과분 자동 환전 */
   for(const gi of G.items){const it=gi.item;
@@ -5542,13 +5574,13 @@ function giveItems(L){for(const it of L){if((it.r|0)>=3||it.rd)sfxPlay('drop');i
 /* [2026.12.31-3] 결과 창 자동 확인: 버튼에 남은 초를 보여주고 3초 뒤에 눌러요. 창을 만지면 멈춰서 천천히 볼 수 있어요 */
 const ACF_S=3;let ACF=null;
 function acStop(){const A=ACF;if(!A)return;ACF=null;clearInterval(A.iv);if(A.box)A.box.removeEventListener('pointerdown',A.fn,true);if(A.b.isConnected&&!A.b.disabled)A.b.textContent=A.t;}
-function autoOk(btn,box,hold){acStop();const b=$(btn),bx=$(box);if(!b)return;const A=ACF={b,box:bx,t:b.textContent,end:Date.now()+ACF_S*1000,fn:e=>{if(!(e.target.closest&&e.target.closest('button')))acStop();}};
-  const go=()=>{if(ACF!==A)return;if(!b.isConnected||b.offsetParent===null||hold&&hold()){acStop();return;}if(CSU.active||document.querySelector('#wingCele.on'))A.end=Date.now()+ACF_S*1000; /* 날개 획득·스토리 연출이 끝난 뒤부터 세요 */
+function autoOk(btn,box,hold,sec){acStop();sec=sec||ACF_S;const b=$(btn),bx=$(box);if(!b)return;const A=ACF={b,box:bx,t:b.textContent,end:Date.now()+sec*1000,fn:e=>{if(!(e.target.closest&&e.target.closest('button')))acStop();}};
+  const go=()=>{if(ACF!==A)return;if(!b.isConnected||b.offsetParent===null||hold&&hold()){acStop();return;}if(CSU.active||document.querySelector('#wingCele.on'))A.end=Date.now()+sec*1000; /* 날개 획득·스토리 연출이 끝난 뒤부터 세요 */
     const l=Math.ceil((A.end-Date.now())/1000);if(l<=0){acStop();b.click();return;}const t=`${A.t} (${l})`;if(b.textContent!==t)b.textContent=t;};
   if(bx)bx.addEventListener('pointerdown',A.fn,true);A.iv=setInterval(go,200);go();}
 const arAuto=F=>autoOk('#arOk','#arRes',()=>AR.fight!==F||!!(F.net&&(F.net.ag||F.net.pag)));
-function resModal(title,sub,lines,items){if(menuOpen())$('#menu').classList.add('hidden');state='res';wlSync();resetJoy();
-  openModal(`<div class="iname">${title}</div><div class="sub">${sub}</div><div class="cur">${lines.map(l=>`<div style="margin:2px 0">${l}</div>`).join('')}${(items||[]).map(it=>`<div style="color:${RAR[it.r].c};margin-top:3px">${icoHTML(it,'sm-ic')} ${it.en?`+${it.en} `:''}${esc(it.name)} <small class="sub">${RAR[it.r].n}</small></div>`).join('')}</div><div class="btns"><button class="btn gold" data-act="mdone">확인</button></div>`);autoOk('#mcard [data-act=mdone]','#mcard');}
+function resModal(title,sub,lines,items,more){const ag=more&&more.e?more:null;if(menuOpen())$('#menu').classList.add('hidden');state='res';wlSync();resetJoy();
+  openModal(`<div class="iname">${title}</div><div class="sub">${sub}</div><div class="cur">${lines.map(l=>`<div style="margin:2px 0">${l}</div>`).join('')}${(items||[]).map(it=>`<div style="color:${RAR[it.r].c};margin-top:3px">${icoHTML(it,'sm-ic')} ${it.en?`+${it.en} `:''}${esc(it.name)} <small class="sub">${RAR[it.r].n}</small></div>`).join('')}</div>${more?`<div class="sub" style="text-align:center;margin-top:8px;line-height:1.6;word-break:keep-all">${ag?`${more.note}<br>「나가기」를 누르지 않으면 자동으로 다시 시작해요`:more.stop}</div>`:''}<div class="btns">${ag?`<button class="btn gold" style="flex:2 1 0" data-act="rdagain" data-k="${ag.e}" data-n="${ag.t}" data-s="${ag.test?1:0}">🔁 다시 하기</button><button class="btn" style="flex:1 1 0" data-act="mdone">나가기</button>`:'<button class="btn gold" data-act="mdone">확인</button>'}</div>`);if(ag)autoOk('#mcard [data-act=rdagain]','#mcard',null,ag.sec);else autoOk('#mcard [data-act=mdone]','#mcard');}
 function modeBlock(){if(!MODE)return false;toast(MODE==='rift'?'균열 안에서는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':MODE==='raid'?'레이드 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':'월드 보스 전투 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요','#ff9a9a');return true;}
 function modeDie(){state='res';wlSync();resetJoy();const m=MODE;setTimeout(()=>{if(m==='rift')riftEnd('dead');else if(m==='raid')raidEnd('dead');else wbEnd('dead');},0);}
 function modeQuit(){const m=MODE;if(!m)return;closeMenu();if(m==='rift')riftEnd('quit');else if(m==='raid')raidEnd('quit');else wbEnd('quit');}
@@ -5684,7 +5716,7 @@ function wbTake(q,w){const L=q.docs.map(d=>Object.assign({id:d.id},d.data())).fi
 async function chatPost(t,sys){if(!ON.user||!ON.db||ON.ro)return;
   const m={uid:ON.user.uid,name:ON.name,text:String(t).slice(0,100),at:Date.now(),ss:SEASON,lv:S.lv,cls:S.cls,sys};if(S.pg&&S.pg.lv&&!ON.chLite)m.pg=Math.min(100000,S.pg.lv);
   try{await tmo(ON.db.collection('chat').doc().set(m));}catch(e){if(/permission/.test(e.code||'')){if('pg' in m){ON.chLite=1;delete m.pg;try{await tmo(ON.db.collection('chat').doc().set(m));return;}catch(e2){}}delete m.sys;try{await tmo(ON.db.collection('chat').doc().set(m));}catch(e2){}}}}
-function chatSys(id,text,at){if(CH.sys.some(x=>x.id===id))return;CH.sys.push({id,sys:1,text,at});CH.sys=CH.sys.filter(x=>x.at>Date.now()-6*3600e3);CH.fresh=Date.now();miniChat();if(state==='menu'&&tab==='chat')chatRender();}
+function chatSys(id,text,at){if(CH.sys.some(x=>x.id===id))return;CH.sys.push({id,sys:1,text,at});CH.sys=CH.sys.filter(x=>x.at>Date.now()-6*3600e3);if(!chatSee('sys'))CH.nu++;if(state==='menu'&&tab==='chat')chatRender();}
 let WBCLK=0;
 function moreAlertLv(){if(!S)return 0;try{const w=wbWin(),now=Date.now();if(w.active&&!wbDeadNow(w)||wbClaimOK()||riftPrevOK())return 1;if((!w.active&&w.next-now<=10*60e3)||(S.raid&&raidClaims().length>0))return 2;}catch(e){}return 0;}
 function updateMoreDot(){const d=$('#moreDot');if(!d)return;const lv=moreAlertLv();if(hud.ml===lv)return;hud.ml=lv;d.classList.toggle('off',!lv);d.classList.toggle('gold',lv===2);}
@@ -5742,8 +5774,8 @@ function raidExV(R,rk){const v=R&&R.ex&&typeof R.ex==='object'?Math.round(+R.ex[
 function raidS(){const w=kstWeek();let R=S.raid;if(!R||R.w!==w){R=S.raid={w,c:{},rw:{},got:{},pend:[],ex:{}};}if(!R.ex||typeof R.ex!=='object')R.ex={};if(!S.rfr)S.rfr={};return R;}
 const raidCap=(e,t)=>RAID_REW+raidExV(raidS(),e+'_'+t);
 // [PR18] 회차(k)는 기본 2회 + 추가 입장 2회 = 최대 RAID_KMAX(4)회까지 진행돼요. 보상 수령은 개인의 raidCap(e,t)로 막아요
-function raidInst(e,t){const p=raidPool(t),w=RDI.w===kstWeek();
-  for(let k=1;k<=RAID_KMAX;k++){const tot=(w&&RDI.tot[raidKey(e,t,k)])||0;if(!raidDown1(tot,p))return{k,tot,pool:p};}
+function raidInst(e,t){const p=raidPool(t),w=RDI.w===kstWeek(),done=S.raid&&S.raid.w===kstWeek()&&S.raid.got||{}; /* 방금 보상까지 받은 토벌은 서버 합계가 늦게 와도 끝난 걸로 봐요 */
+  for(let k=1;k<=RAID_KMAX;k++){const tot=(w&&RDI.tot[raidKey(e,t,k)])||0;if(!raidDown1(tot,p)&&!done[raidKey(e,t,k)])return{k,tot,pool:p};}
   return{k:0,tot:p,pool:p};}
 function raidSlotName(e,slot){const B=RAID_B[e];return slot==='weapon'?`${B.pre}의 송곳니`:slot==='helm'?`${B.pre}의 왕관`:slot==='armor'?`${B.pre}의 비늘갑옷`:`${B.pre}의 ${B.am}`;}
 // [PR #37] 레이드 장비는 같은 레벨 고대 전설보다 한 단계 위(기본 2.06배, 능력치 1.36/1.46/1.70배)로 만들고, 신화는 내 헬 최고 층에 맞춰 아이템 레벨이 올라가요 (최소 150층)
@@ -5848,13 +5880,20 @@ function raidDown(last){RD.dead=1;RD.endT=3;G.shake=1;camPunch(.04,0,-5,.32);hit
   if(TST){toast(`🧪 운영자 테스트 · ${ELM[RD.e].ic} ${RAID_T[RD.t].n} 레이드 「${RD.name}」 토벌 (보상 지급 · 서버 기록 안 함)`,'#ffd447',true);return;}
   toast(`${ELM[RD.e].ic} ${RAID_T[RD.t].n} 레이드 「${RD.name}」 토벌!${last?' 마지막 일격!':''}`,'#ffb347',true);raidPush(true);
   if(last)chatPost(`${ELM[RD.e].ic} ${RAID_T[RD.t].n} 레이드 「${RD.name}」 ${RD.k}번째 토벌! 마지막 일격: ${ON.name}`,'wb');}
+/* [2026.12.31-7] 레이드 자동 다시 하기: 끝나면 5초를 세고 남은 보상 횟수만큼 다시 들어가요 (도전 탭에서 끌 수 있어요). 직접 나가거나 주가 바뀌면 멈추고, 세 번 연달아 쓰러지거나 토벌 없이 12판이 지나도 멈춰요 */
+let RDRUN={k:'',d:0,n:0};
+function raidMore(e,t,why,test){const k=e+'_'+t+(test?'_t':'');if(RDRUN.k!==k)RDRUN={k,d:0,n:0};if(why==='kill')RDRUN.d=RDRUN.n=0;else{RDRUN.n++;RDRUN.d=why==='dead'?RDRUN.d+1:0;}
+  if(why==='quit'||why==='week'||S.opt.rdAgain===false){RDRUN.k='';return null;}
+  const left=test?1:raidCap(e,t)-(raidS().rw[e+'_'+t]|0);if(left<=0||!test&&!raidInst(e,t).k){RDRUN.k='';return null;}
+  if(RDRUN.d>=3||RDRUN.n>=12){const stop=RDRUN.d>=3?'세 번 연달아 쓰러져서 자동 다시 하기를 멈췄어요':'여러 판 동안 토벌하지 못해서 자동 다시 하기를 멈췄어요';RDRUN.k='';return{stop};}
+  return{e,t,test:test?1:0,sec:Math.max(5,test?0:Math.ceil(((S.raidCd||0)-Date.now())/1000)+1),note:test?'🧪 테스트는 횟수 제한 없이 이어져요':`🎟️ 남은 보상 <b>${left}회</b>`};}
 function raidEnd(why){if(MODE!=='raid')return;const TST=!!RD.test;if(!TST)sweepLoot();const R=TST?null:raidS(),key=RD.key,e=RD.e,t=RD.t,name=RD.name;if(!TST)R.c[key]=RD.my;const pool=RD.pool,my=RD.my,killed=why==='kill';
   MODE='';RD=null;G.haz=[];hud.boss.classList.add('hidden');if(G){G.drops=[];G.items=[];}if(!TST){raidPush(true);if(why==='dead')S.raidCd=Date.now()+10000;}
-  const r=killed?(TST?raidReward(e+'_'+t+'_test',true):raidReward(key)):null;genFloor();if(!TST)saveGame();const pct=(my/pool*100).toFixed(2);
-  if(TST)resModal(killed?'🧪 운영자 테스트 입장 (보상 지급 · 서버 기록 안 함)':'🧪 운영자 테스트 입장 (서버 기록 안 함)',`${ELM[e].ic} ${RAID_T[t].n} 레이드 「${name}」 · ${why==='kill'?'토벌 완료':why==='dead'?'쓰러짐':why==='etime'?'전투 시간 종료':why==='week'?'주간 초기화':'종료'}`,r?[...r.lines,'<span class="sub">서버 기록(rdd)·기여도·주간 횟수는 바뀌지 않았어요</span>',`내 기여 ${pct}% (테스트)`]:['서버 기록(rdd)·기여도·주간 횟수는 바뀌지 않았어요',`내 기여 ${pct}% (테스트)`],r?r.items:[]);
-  else if(r)resModal(`${ELM[e].ic} 레이드 토벌 보상`,`${RAID_T[t].n} · 「${name}」을(를) 모두 함께 쓰러뜨렸어요!`,[`내 기여 ${pct}%`,...r.lines],r.items);
+  const r=killed?(TST?raidReward(e+'_'+t+'_test',true):raidReward(key)):null;genFloor();if(!TST)saveGame();const pct=(my/pool*100).toFixed(2),ag=raidMore(e,t,why,TST);
+  if(TST)resModal(killed?'🧪 운영자 테스트 입장 (보상 지급 · 서버 기록 안 함)':'🧪 운영자 테스트 입장 (서버 기록 안 함)',`${ELM[e].ic} ${RAID_T[t].n} 레이드 「${name}」 · ${why==='kill'?'토벌 완료':why==='dead'?'쓰러짐':why==='etime'?'전투 시간 종료':why==='week'?'주간 초기화':'종료'}`,r?[...r.lines,'<span class="sub">서버 기록(rdd)·기여도·주간 횟수는 바뀌지 않았어요</span>',`내 기여 ${pct}% (테스트)`]:['서버 기록(rdd)·기여도·주간 횟수는 바뀌지 않았어요',`내 기여 ${pct}% (테스트)`],r?r.items:[],ag);
+  else if(r)resModal(`${ELM[e].ic} 레이드 토벌 보상`,`${RAID_T[t].n} · 「${name}」을(를) 모두 함께 쓰러뜨렸어요!`,[`내 기여 ${pct}%`,...r.lines],r.items,ag);
   else resModal(`${ELM[e].ic} ${RAID_T[t].n} 레이드`,(why==='dead'?'쓰러졌어요 · 10초 뒤 다시 들어갈 수 있어요':why==='etime'?`전투 시간 ${Math.round(RAID_ETIME/60e3)}분이 끝났어요`:why==='week'?'주간 초기화로 레이드가 새로 시작됐어요':killed?`「${name}」이(가) 토벌됐어요!`:'레이드에서 나왔어요'),
-    [`내 기여 ${pct}% (기여도는 그대로 남아요)`,killed?'<span class="sub">기여가 0.4%보다 적거나 이번 주 보상을 다 받아서 보상이 없어요</span>':my<pool*RAID_MIN?`<span class="sub">보상을 받으려면 기여 ${(RAID_MIN*100).toFixed(1)}% 이상이 필요해요</span>`:'<span class="sub">레이드 보스가 쓰러지면 도전 탭에서 보상을 받을 수 있어요</span>'],[]);}
+    [`내 기여 ${pct}% (기여도는 그대로 남아요)`,killed?'<span class="sub">기여가 0.4%보다 적거나 이번 주 보상을 다 받아서 보상이 없어요</span>':my<pool*RAID_MIN?`<span class="sub">보상을 받으려면 기여 ${(RAID_MIN*100).toFixed(1)}% 이상이 필요해요</span>`:'<span class="sub">레이드 보스가 쓰러지면 도전 탭에서 보상을 받을 수 있어요</span>'],[],ag);}
 // [PR20] test=true면 서버·주간 기록(R.c/R.rw/R.got/R.pend)은 건드리지 않고 보상(조각·장비·골드·영혼석)만 로컬로 지급해요 (운영자 RD.test 전용)
 function raidReward(key,test){const R=raidS();if(!test&&R.got[key])return null;const[e,ts]=key.split('_'),t=+ts,T=RAID_T[t];
   const pool=raidPool(t),my=test?pool:R.c[key]||0;const rk=e+'_'+t,cap=raidCap(e,t);if(!test&&(my<pool*RAID_MIN||(R.rw[rk]|0)>=cap))return null;
@@ -5900,6 +5939,7 @@ function raidHTML(){const R=raidS(),e=RSEL,E=ELM[e],W=ELM[BEATS[e]],L=ELM[Object
       ${I.k?`<div class="bar" style="height:8px;margin:5px 0"><i style="width:${pct*100}%;background:linear-gradient(${E.c},#3a1a10)"></i></div>`:''}
       <div class="row" style="padding:2px 0 4px"><span class="sub${I.k?'':' g'}">${I.k?`${I.k}번째 토벌 · 남은 체력 ${(pct*100).toFixed(2)}%${myk?`<br>내 기여 ${(myk/I.pool*100).toFixed(2)}%`:''}`:`이번 주 ${RAID_KMAX}회 토벌 완료 ✅`}</span><span style="display:flex;gap:4px;flex:none;align-items:center">${ADM.ok?`<button class="btn sm" data-act="rdtest" data-k="${e}" data-n="${t}" ${MODE?'disabled':''}>🧪 테스트 입장</button>`:''}<button class="btn sm ${I.k&&!lock&&rw<cap?'gold':''}" data-act="rdgo" data-k="${e}" data-n="${t}" ${!MODE&&on&&I.k&&!lock&&rw<cap?'':'disabled'}>${MODE==='raid'?'전투 중':lock?`Lv.${T.lv}부터`:!I.k?'토벌 완료':rw>=cap?'보상 다 받음':'⚔️ 입장'}</button></span></div>
       <div class="row" style="padding:0 0 4px;border-top:1px dashed #2e2539"><span class="sub">추가 입장 구매 <b>${used}/${RAID_EXTRA_MAX}</b>${used<RAID_EXTRA_MAX?` · 다음 💎 ${cost}`:' · 이번 주 최대'}</span>${used<RAID_EXTRA_MAX?`<button class="btn sm ${S.soul>=cost?'gold':''}" data-act="rdx" data-k="${e}" data-n="${t}" ${!MODE&&S.soul>=cost?'':'disabled'}>+1회 (💎${cost})</button>`:`<span class="sub g">추가 구매 완료 (${RAID_EXTRA_MAX}/${RAID_EXTRA_MAX})</span>`}</div></div>`;});
+  h+=`<div style="margin-top:6px">${swBtn('rdAgain','🔁 끝나면 자동으로 다시 하기')}</div>`;
   const cl=raidClaims();if(cl.length)h+=`<div class="btns"><button class="btn gold" data-act="rdclaim">🎁 레이드 보상 받기 (${cl.length})</button></div>`;
   if(RDI.err)h+=`<div class="sub r">${esc(RDI.err)}</div>`;if(!on)h+=`<div class="sub r" style="margin-top:4px">레이드는 로그인해야 참여할 수 있어요</div>`;
   h+=`<details class="help" data-h="rdshop"${HOP.rdshop?' open':''}><summary>🧩 ${E.n} 조각으로 장비 교환 (보유 ${S.rfr[e]|0})</summary>
@@ -5935,6 +5975,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.31-7',d:'2026.12.31',t:'⚒️ 자동 강화 · 💥 +12부터 파괴 확률 · 🔁 레이드 자동 다시 하기 · 💬 채팅 탭',s:'목표 수치까지 자동으로 강화할 수 있어요. +12부터는 강화할 때 낮은 확률(0.5~1%)로 장비가 터질 수 있으니 주의하세요. 레이드는 남은 보상 횟수만큼 이어서 하고, 채팅은 일반과 공지로 나눴어요.',L:[['⚒️ 자동 강화',['장비를 누르고 강화를 열면 목표를 고를 수 있어요. 「자동 강화」를 누르면 목표가 될 때까지 알아서 강화해요.','「중지」를 누르면 바로 멈춰요. 골드나 영혼석이 모자라도 멈추고, 몇 번 시도해서 얼마를 썼는지 보여 줘요.','확률과 비용은 직접 강화할 때와 같아요. +10부터는 실패하면 한 단계 내려가요.']],['💥 +12부터 파괴 확률',['+12 이상인 장비를 강화하면 시도할 때마다 아주 낮은 확률로 장비가 터져서 사라져요. +12 → 13은 0.5%, +13 → 14는 0.75%, +14 → 15는 1%예요.','강화 성공 확률은 그대로예요. 강화 창에 확률이 보이고, 시작하기 전에 한 번 더 물어봐요. +12에서 멈추면 안전해요.']],['💬 채팅',['채팅 창이 「일반」과 「공지」로 나뉘었어요. 월드 보스, 레이드 토벌, 기록 달성, 내 판매 알림은 공지에 모여요.','사냥 화면 아래의 작은 채팅에는 대화만 나오고, 채팅 버튼의 숫자도 대화만 세요.']],['🔁 레이드 자동 다시 하기',['레이드가 끝나면 5초를 센 뒤 같은 레이드에 다시 들어가요. 남은 보상 횟수를 다 쓰면 멈춰요.','그만하려면 「나가기」를 누르세요. 창의 빈 곳을 누르면 시간만 멈춰요.','쓰러졌을 때는 다시 들어갈 수 있을 때까지 기다렸다가 시작하고, 세 번 연달아 쓰러지면 멈춰요.','모험 → 도전 → 주간 속성 레이드에서 끌 수 있어요.']]]},
   {v:'2026.12.31-6',d:'2026.12.31',t:'🆕 자동 업데이트',s:'새 버전이 나오면 저장하고 알아서 바뀌어요. 바뀐 뒤에는 하던 사냥을 이어서 해요.',L:[['🆕 자동 업데이트',['새 버전이 나오면 화면 위에 알림이 뜨고 잠시 뒤 자동으로 바뀌어요. 바로 바꾸려면 「지금」, 미루려면 「나중에」를 누르세요. 나중에를 누르면 10분 뒤에 다시 알려요.','바꾸기 전에 저장하고, 바닥에 떨어진 것도 챙겨요. 바뀐 뒤에는 하던 캐릭터로 돌아가고 자동 사냥도 이어져요.','레이드 · 월드 보스 · 균열 · 심연 · 대전 중이거나 메뉴를 보고 있을 때는 끝날 때까지 기다려요.','이 버전부터 되기 때문에, 다음 업데이트부터 자동으로 바뀌어요.']]]},
   {v:'2026.12.31-5',d:'2026.12.31',t:'🗂️ 장비 속성별 정렬 · ☁️ 서버 안정화',s:'정렬을 누르면 레이드 장비가 속성별로 모여요. 저장이 막히지 않게 서버를 훨씬 덜 쓰도록 정리했어요.',L:[['🗂️ 장비 정렬',['정렬을 누르면 레이드 장비가 불 · 물 · 대지 · 바람 순으로 모이고, 그 안에서 무기 · 투구 · 갑옷 · 목걸이 순으로 놓여요. 나머지 장비는 예전처럼 등급 순이에요.','개인 창고와 계정 창고에서도 정렬할 수 있어요.']],['☁️ 저장',['클라우드 자동 저장은 3분마다, 자동 사냥으로 오래 켜 두면 5분마다 해요. 게임을 닫거나 다른 앱으로 갈 때는 바로 저장하고, 레이드 보상처럼 값진 것을 얻으면 1분 안에 저장해요.','이 기기에는 예전처럼 그때그때 저장돼요. 다른 기기로 옮길 때는 「지금 저장」을 누르고 옮기면 가장 확실해요.','랭킹의 레벨 · 층 · 전투력은 10분마다 바뀌어요. 대전과 균열 기록은 바로 반영돼요.']]]},
   {v:'2026.12.31-4',d:'2026.12.31',t:'♻️ 레이드 장비 자동 정리',s:'레이드 장비도 가장 강한 것만 남기고 자동으로 분해하거나 판매할 수 있어요. 기본값은 보관이라 직접 켜야 해요.',L:[['♻️ 자동 정리 켜기',['장비 → 판매·분해 → 주울 때 자동 처리 맨 아래 「레이드」에서 판매나 분해를 고르세요. 분해하면 속성 조각이 나와요.','레이드 보상이나 조각 교환으로 장비를 얻을 때, 같은 속성·같은 부위끼리 비교해서 가장 강한 것만 남겨요. 불·물·대지·바람 세트는 따로 지켜져요.']],['🧹 가방에 쌓인 것 정리',['같은 창의 「지금 정리」에서 「레이드 장비」를 켜면 가방에 있던 것도 한 번에 정리할 수 있어요.']],['🛡️ 지켜지는 장비',['착용 중인 장비, 강화·재련한 장비, 창고에 넣은 장비는 정리하지 않아요. 지금은 약해도 강화하면 더 세질 장비도 남겨요.']]]},
@@ -6110,7 +6151,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=70;
+const PATCH_V=71;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -6214,32 +6255,34 @@ async function fbSend(cat,text,extra){if(!ON.user||!ON.db||ON.ro){toast('로그�
     else await tmo(ON.db.collection('feedback').doc().set(row));ON.fbAt=Date.now();return true;}
   catch(e){toast(errTxt('보내지 못했어요',e),'#ff9a9a');return false;}}
 /* ---------- 채팅 ---------- */
-const CH={on:false,msgs:[],sys:[],unsub:null,poll:0,last:0,err:''};
-const chatList=()=>[...CH.msgs,...CH.sys].sort((a,b)=>(+a.at||0)-(+b.at||0)).slice(-60);
+const CH={on:false,msgs:[],sys:[],unsub:null,poll:0,last:0,err:'',tab:'gen',nu:0};
+/* [2026.12.31-7] 대화(일반)와 알림(공지)을 나눠요: sys 표시가 있으면 공지(월드 보스·레이드 토벌·기록 달성·내 판매) */
+const chatList=k=>[...CH.msgs,...(k==='gen'?[]:CH.sys)].filter(m=>!k||!!m.sys===(k==='sys')).sort((a,b)=>(+a.at||0)-(+b.at||0)).slice(-60);
+const chatKeep=A=>{const g=A.filter(m=>!m.sys).slice(-30),n=A.filter(m=>m.sys).slice(-30);return g.concat(n).sort((a,b)=>(+a.at||0)-(+b.at||0));},chatSee=k=>state==='menu'&&tab==='chat'&&CH.tab===k;
 const BADW=['씨발','시발','씨바','시바','ㅅㅂ','ㅆㅂ','병신','ㅂㅅ','븅신','좆','존나','졸라','개새','새끼','쌔끼','미친놈','미친년','지랄','ㅈㄹ','닥쳐','꺼져','엿먹','니미','느금','애미','애비','fuck','shit','bitch','asshole'];
 function clean(t){let o=String(t||'');for(const w of BADW){const re=new RegExp(w.split('').map(c=>c.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('\\s*'),'gi');o=o.replace(re,m=>'＊'.repeat(Math.max(1,m.replace(/\s/g,'').length)));}return o;}
 function blocked(){try{return JSON.parse(localStorage.getItem('sh_block')||'[]');}catch(e){return[];}}
 function chatOpen(){if(CH.on||!ON.db||!ON.user)return;CH.on=true;clearTimeout(CH.off);
   /* [2026.12.31-5] 30분 안에 다시 열면 마지막으로 본 것보다 새 메시지만 받아요 */
   const old=CH.uid===ON.user.uid&&Date.now()-(CH.end||0)<1800e3?CH.msgs.slice():[],from=old.length?+old[old.length-1].at||0:0;CH.uid=ON.user.uid;if(!from)CH.seen=null;
-  let q=ON.db.collection('chat');if(from)q=q.where('at','>',from);q=q.orderBy('at','desc').limit(25);
-  const take=snap=>{const N=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(m=>m.ss===SEASON).reverse(),L=from?old.filter(m=>!CH.del||!CH.del[m.id]).concat(N).slice(-25):N,me=ON.user&&ON.user.uid,bl=new Set(blocked());
-    if(CH.seen){const viewing=state==='menu'&&tab==='chat';for(const m of L)if(!CH.seen.has(m.id)&&m.uid!==me&&!bl.has(m.uid)){if(!viewing)CH.unread=(CH.unread||0)+1;CH.fresh=Date.now();}}
-    CH.seen=new Set(L.map(m=>m.id));CH.msgs=L;CH.err='';if(state==='menu'&&tab==='chat')chatRender();miniChat();};
+  let q=ON.db.collection('chat');if(from)q=q.where('at','>',from);q=q.orderBy('at','desc').limit(40);
+  const take=snap=>{const N=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(m=>m.ss===SEASON).reverse(),L=from?old.filter(m=>!CH.del||!CH.del[m.id]).concat(N):N,me=ON.user&&ON.user.uid,bl=new Set(blocked());
+    if(CH.seen){for(const m of L)if(!CH.seen.has(m.id)&&m.uid!==me&&!bl.has(m.uid)){if(m.sys){if(!chatSee('sys'))CH.nu++;}else{if(!chatSee('gen'))CH.unread=(CH.unread||0)+1;CH.fresh=Date.now();}}}
+    CH.seen=new Set(L.map(m=>m.id));CH.msgs=chatKeep(L);CH.err='';if(state==='menu'&&tab==='chat')chatRender();miniChat();};
   if(typeof q.onSnapshot==='function')CH.unsub=q.onSnapshot(take,e=>{CH.err=errTxt('채팅을 불러오지 못했어요',e);chatRender();});
   else{const go=()=>tmo(q.get()).then(take).catch(e=>{CH.err=errTxt('채팅을 불러오지 못했어요',e);chatRender();});go();CH.poll=setInterval(go,6000);}}
 function chatClose(){clearTimeout(CH.off);if(!CH.on)return;CH.on=false;CH.end=Date.now();if(CH.unsub){try{CH.unsub();}catch(e){}CH.unsub=null;}if(CH.poll){clearInterval(CH.poll);CH.poll=0;}}
 function chatHTML(){const bl=new Set(blocked()),me=ON.user&&ON.user.uid;
-  return chatList().filter(m=>m.sys===1||m.uid===me||!bl.has(m.uid)).map(m=>m.sys===1?`<div class="cmsg sys"><small class="ctm">${chatTime(m.at)}</small><span class="ct">${esc(m.text)}</span></div>`:m.sys?`<div class="cmsg sys" data-act="chatmsg" data-id="${esc(m.id)}"><small class="ctm">${chatTime(m.at)}</small><span class="ct">${esc(clean(txt(m.text,100)))}</span></div>`:`<div class="cmsg${m.uid===me?' me':''}" data-act="chatmsg" data-id="${esc(m.id)}"><span class="cn"${pgTierOf(+m.pg|0)?` style="color:${pgCol(pgTierOf(+m.pg|0))}"`:''}>${esc((CLS[m.cls]||{}).ic||'')} ${esc(txt(m.name,12))}<small> Lv.${m.lv|0}${+m.pg>0?` ✦${+m.pg|0}`:''}</small><small class="ctm">${chatTime(m.at)}</small></span><span class="ct">${esc(clean(txt(m.text,100)))}</span></div>`).join('')||'<div class="sub" style="text-align:center;padding:20px">아직 메시지가 없어요. 첫 인사를 남겨 보세요!</div>';}
-function miniChat(){const el=$('#miniChat');if(!el)return;const show=S&&S.opt.mini!==false&&ON.user&&state!=='title'&&(CH.msgs.length||CH.sys.length);el.classList.toggle('hidden',!show);if(!show)return;
-  const me=ON.user.uid,bl=new Set(blocked()),L=chatList().filter(m=>m.sys===1||m.uid===me||!bl.has(m.uid)).slice(-3),hm=at=>{const t=chatTime(at);return t?t.split(' ')[1]:'';};
+  return chatList(CH.tab).filter(m=>m.sys===1||m.uid===me||!bl.has(m.uid)).map(m=>m.sys===1?`<div class="cmsg sys"><small class="ctm">${chatTime(m.at)}</small><span class="ct">${esc(m.text)}</span></div>`:m.sys?`<div class="cmsg sys" data-act="chatmsg" data-id="${esc(m.id)}"><small class="ctm">${chatTime(m.at)}</small><span class="ct">${esc(clean(txt(m.text,100)))}</span></div>`:`<div class="cmsg${m.uid===me?' me':''}" data-act="chatmsg" data-id="${esc(m.id)}"><span class="cn"${pgTierOf(+m.pg|0)?` style="color:${pgCol(pgTierOf(+m.pg|0))}"`:''}>${esc((CLS[m.cls]||{}).ic||'')} ${esc(txt(m.name,12))}<small> Lv.${m.lv|0}${+m.pg>0?` ✦${+m.pg|0}`:''}</small><small class="ctm">${chatTime(m.at)}</small></span><span class="ct">${esc(clean(txt(m.text,100)))}</span></div>`).join('')||`<div class="sub" style="text-align:center;padding:20px">${CH.tab==='sys'?'아직 알림이 없어요.':'아직 메시지가 없어요. 첫 인사를 남겨 보세요!'}</div>`;}
+function chatSeg(){const c=n=>n?` <b style="color:#ff8a8a">${n>99?'99+':n}</b>`:'';return segB([['gen','💬 일반'+(CH.tab==='gen'?'':c(CH.unread|0))],['sys','📢 공지'+(CH.tab==='sys'?'':c(CH.nu|0))]],CH.tab,'chtab');}
+function miniChat(){const el=$('#miniChat');if(!el)return;const show=S&&S.opt.mini!==false&&ON.user&&state!=='title'&&CH.msgs.some(m=>!m.sys);el.classList.toggle('hidden',!show);if(!show)return;
+  const me=ON.user.uid,bl=new Set(blocked()),L=chatList('gen').filter(m=>m.uid===me||!bl.has(m.uid)).slice(-3),hm=at=>{const t=chatTime(at);return t?t.split(' ')[1]:'';};
   el.innerHTML=L.map(m=>m.sys?`<div class="sys"><i>${hm(m.at)}</i>${esc(clean(txt(m.text,100)))}</div>`:`<div class="${m.uid===me?'me':''}"><i>${hm(m.at)}</i><b>${esc(txt(m.name,12))}</b>${esc(clean(txt(m.text,100)))}</div>`).join('');}
-function chatRender(){const box=document.getElementById('chatBox');if(!box)return;const atB=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.innerHTML=chatHTML();if(atB)box.scrollTop=box.scrollHeight;const e=document.getElementById('chatErr');if(e)e.textContent=CH.err;}
+function chatRender(){const box=document.getElementById('chatBox');if(!box)return;const sg=document.getElementById('chatSeg');if(sg)sg.innerHTML=chatSeg();const atB=box.scrollHeight-box.scrollTop-box.clientHeight<60;box.innerHTML=chatHTML();if(atB)box.scrollTop=box.scrollHeight;const e=document.getElementById('chatErr');if(e)e.textContent=CH.err;}
 function tabChat(){if(!ON.user||!ON.db)return `<div class="card"><b>💬 전체 채팅</b><div class="sub" style="margin-top:6px">채팅은 로그인하면 쓸 수 있어요. 타이틀 화면이나 온라인 탭에서 로그인해 주세요.</div></div>`;
   setTimeout(()=>{const b=document.getElementById('chatBox');if(b)b.scrollTop=b.scrollHeight;},0);
-  return `<div class="card"><div class="row"><b>💬 전체 채팅</b><span class="sub">최근 25개 · 메시지를 누르면 신고·차단</span></div><div id="chatBox" class="chatbox">${chatHTML()}</div><div id="chatErr" class="sub r">${esc(CH.err)}</div>
-  <div class="row" style="gap:6px;margin-top:6px"><input id="chatIn" class="inp" maxlength="100" placeholder="${ON.ro?'보기 전용이라 보낼 수 없어요':'메시지 (최대 100자)'}" style="flex:1" ${ON.ro?'disabled':''} enterkeyhint="send"><button class="btn sm gold" data-act="chatsend" ${ON.ro?'disabled':''}>보내기</button></div>
-  <div class="sub" style="margin-top:4px">욕설은 자동으로 가려져요. 3초에 한 번 보낼 수 있어요.</div></div>`;}
+  return `<div class="card"><div class="row"><b>💬 전체 채팅</b><span class="sub">${CH.tab==='sys'?'월드 보스 · 레이드 · 기록 · 내 판매 알림':'메시지를 누르면 신고·차단'}</span></div><div id="chatSeg">${chatSeg()}</div><div id="chatBox" class="chatbox">${chatHTML()}</div><div id="chatErr" class="sub r">${esc(CH.err)}</div>
+  ${CH.tab==='sys'?'':`<div class="row" style="gap:6px;margin-top:6px"><input id="chatIn" class="inp" maxlength="100" placeholder="${ON.ro?'보기 전용이라 보낼 수 없어요':'메시지 (최대 100자)'}" style="flex:1" ${ON.ro?'disabled':''} enterkeyhint="send"><button class="btn sm gold" data-act="chatsend" ${ON.ro?'disabled':''}>보내기</button></div><div class="sub" style="margin-top:4px">욕설은 자동으로 가려져요. 3초에 한 번 보낼 수 있어요.</div>`}</div>`;}
 async function chatSend(){const el=document.getElementById('chatIn');if(!el||!ON.user||!ON.db||ON.ro)return;const t=el.value.replace(/\s+/g,' ').trim().slice(0,100);if(!t)return;
   const now=Date.now();if(now-CH.last<3000){toast('조금 천천히 보내 주세요','#ff9a9a');return;}
   if(CH.msgs.slice(-3).filter(m=>m.uid===ON.user.uid&&m.text===t).length){toast('같은 메시지를 반복해서 보낼 수 없어요','#ff9a9a');return;}
@@ -6309,6 +6352,7 @@ function onAct0(e){
     case 'diagcopy':errCopy();return;
     case 'diagclear':{if(ask('diagclear'))return;errClear();break;}
     case 'chatsend':chatSend();return;
+    case 'chtab':CH.tab=k==='sys'?'sys':'gen';renderMenu();return;
     case 'chatmsg':chatMsgDlg(b.dataset.id);return;
     case 'chatblk':{const a=blocked();if(!a.includes(k))a.push(k);try{localStorage.setItem('sh_block',JSON.stringify(a.slice(-200)));}catch(e){}closeModal();chatRender();toast('차단했어요','#c9a6ff');return;}
     case 'admf':ADM.f=k;break;
@@ -6372,7 +6416,10 @@ function onAct0(e){
     case 'stash2ast':if(astDepositFromStash(id))closeModal();break;
     case 'astout':if(astWithdrawToInv(id))closeModal();break;
     case 'ast2stash':if(astWithdrawToStash(id))closeModal();break;
-    case 'enh':enDlg(id);return;
+    case 'enh':ENT=0;ENW=0;enDlg(id);return;
+    case 'enset':ENT=n;ENW=0;enDlg(id);return;
+    case 'enauto':enAutoGo(id);return;
+    case 'enstop':enEnd('stop');return;
     case 'refm':reforge(id);return;
     case 'refundo':reforgeUndo(id);return;
     case 'pgup':pgUp(k,n);break;
@@ -6393,6 +6440,7 @@ function onAct0(e){
     case 'rdbuy':raidBuy(k,n,b.dataset.s);break;
     case 'rdclaim':{const L=raidClaims();if(!L.length)break;const res=L.map(raidReward).filter(Boolean);if(!res.length)break;closeMenu();resModal('🎁 레이드 토벌 보상',`${res.length}건의 토벌 보상을 받았어요`,res.flatMap(r=>r.lines),res.flatMap(r=>r.items));return;}
     case 'mdone':closeModal();return;
+    case 'rdagain':{const tst=b.dataset.s==='1';closeModal();if(tst)raidTestEnter(k,n);else raidEnter(k,n);return;}
     case 'equip':if(equipItem(id))closeModal();break;
     case 'unequip':{const sl=SLOT_KEYS.find(s=>S.equip[s]&&S.equip[s].id===id);if(!sl)break;if(S.inv.length>=MAXINV){toast('가방이 가득 찼어요');return;}S.inv.push(S.equip[sl]);S.equip[sl]=null;closeModal();break;}
     case 'salv1':{const i=S.inv.findIndex(x=>x.id===id);if(i<0){closeModal();break;}const it=S.inv[i];if((it.r>=2||it.en||it.anc||it.rd)&&ITC!=='salv'+id){ITC='salv'+id;showItem(id,1);return;}const x=salvage(it,1);S.inv.splice(i,1);toast(`분해 · 🪙 +${fmt(x.gold)}${x.frag?` · 💎 조각 +${x.frag}`:''}${x.rfr?` · 🧩 ${x.elName} 조각 +${x.rfr}`:''}${x.refundS?` · 💎 +${x.refundS}`:''}`,'#9fd8ff');closeModal();break;}
@@ -8883,7 +8931,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.31-6';let UPD=null;
+const BUILD='2026.12.31-7';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
