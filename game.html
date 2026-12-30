@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.30-7' -->
+<!-- const BUILD='2026.12.30-8' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -553,6 +553,22 @@ button .riic.sm-ic{vertical-align:-5px}
 .wtc-badge small{display:block;font-size:10.5px;color:#cbb8e6;line-height:1.4}
 .wt-side .wt-act-cut .wt-cap{padding:46px 18px 16px}
 @media (prefers-reduced-motion:reduce){.wc-in::before{animation:none}}
+/* ---------- [PR #61] ✨ 캐릭터·맵 확대 · 드랍 빛기둥 · 웹툰 확장판 ---------- */
+.wt-scr{display:flex;flex-direction:column;gap:7px;padding:12px 16px 4px;background:#0b0714}
+.wt-line{font-size:14px;line-height:1.55;font-weight:800;letter-spacing:.1px;word-break:keep-all}
+.wt-scr .wt-nar{font-size:14px;line-height:1.55;text-align:center;color:#f6f0ff;text-shadow:0 1px 8px #000}
+.wt-dl{display:flex;align-items:flex-start;gap:8px;background:rgba(76,44,122,.32);border:1px solid #3a2c58;border-left:3px solid #b995ff;border-radius:10px;padding:7px 10px}
+.wt-sp{flex:none;font-size:12.5px;font-weight:800;color:#ffd447;white-space:nowrap;line-height:1.55}
+.wt-dg{flex:1;min-width:0;font-size:13.5px;font-weight:700;color:#f3ecff;line-height:1.5;word-break:keep-all}
+.wt-cap .wt-line+.wt-line{margin-top:6px}
+.wt-cap .wt-dl{padding:5px 8px;background:rgba(20,10,34,.7);border-color:rgba(185,149,255,.42)}
+.wt-cap .wt-sp{font-size:12px}
+.wt-cap .wt-dg{font-size:13px}
+.wt-c4 .wt-line{margin-top:8px}
+.wt-next-cta{padding:14px 14px 4px;background:#0b0714}
+.wt-next{min-height:48px;font-size:14.5px}
+.wt-cta2{padding-top:8px;background:#090610}
+.wt-side-scr{padding-top:0}
 </style>
 <div id="menu" class="hidden">
   <div class="mhead"><div id="tabs"></div><button id="mclose" aria-label="닫기">✕</button></div>
@@ -588,7 +604,7 @@ const $=s=>document.querySelector(s);
 const cv=$('#c');let ctx=cv.getContext('2d');
 const mmc=$('#mm'),mctx=mmc.getContext('2d');
 let W=0,H=0,DPR=1;
-const TILE=40,MW=48,MH=48,MAXLV=99;
+const TILE=40,MW=54,MH=54,MAXLV=99; /* [PR #61] 🗺️ 맵 확장 48×48 → 54×54 (면적 +26.6%) */
 const FONT='-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif';
 const rand=(a,b)=>a+Math.random()*(b-a);
 const ri=(a,b)=>Math.floor(a+Math.random()*(b-a+1));
@@ -1208,12 +1224,12 @@ function deepCheck(){const b=bestM(2);let got=[];while(b>=DEEP0+DEEPS*((S.deep|0
   if(got.length){if(S.opt.pgAuto&&pgOn())pgAuto();calc();saveGame();toast(`🔥 심층 기록 헬 ${got[got.length-1]}층 달성! 초월 포인트 +${got.length*DEEP_PTS} · 고대 전설 장비`,'#ff9a4a',true);if(PL)burst(PL.x,PL.y,30,'#ff9a4a');
     if(ON.user)chatPost(`🔥 ${ON.name}님이 헬 ${got[got.length-1]}층 심층 기록을 세웠어요!`,'wb');}}
 function hwUp(){const w=kstWeek();if(!S.hw||S.hw.w!==w)S.hw={w,f:0};S.hw.f=Math.max(S.hw.f,S.floor);}
-function pgAura(g,x,y,pt,t){const c=PG_TIER[pt-1].c;g.save();g.translate(x,y);g.scale(1,.5);
-  const R=26+pt*3,gr=g.createRadialGradient(0,0,4,0,0,R);gr.addColorStop(0,c+'55');gr.addColorStop(.7,c+'22');gr.addColorStop(1,c+'00');g.fillStyle=gr;g.beginPath();g.arc(0,0,R,0,TAU);g.fill();
+function pgAura(g,x,y,pt,t,k){const c=PG_TIER[pt-1].c;g.save();g.translate(x,y);g.scale(1,.5);
+  k=k||1;const R=(26+pt*3)*k,gr=g.createRadialGradient(0,0,4,0,0,R);gr.addColorStop(0,c+'55');gr.addColorStop(.7,c+'22');gr.addColorStop(1,c+'00');g.fillStyle=gr;g.beginPath();g.arc(0,0,R,0,TAU);g.fill();
   if(pt>=2){g.rotate(-t*.9);g.globalAlpha*=.7;g.strokeStyle=c;g.lineWidth=1.4;g.setLineDash([2,6]);g.beginPath();g.arc(0,0,R-3,0,TAU);g.stroke();g.setLineDash([]);}
   if(pt>=3){g.rotate(t*1.6);for(let i=0;i<4;i++){const a=i*TAU/4;g.beginPath();g.moveTo(Math.cos(a)*(R+2),Math.sin(a)*(R+2));g.lineTo(Math.cos(a+.18)*(R-6),Math.sin(a+.18)*(R-6));g.lineTo(Math.cos(a-.18)*(R-6),Math.sin(a-.18)*(R-6));g.closePath();g.fillStyle=c;g.fill();}}
   g.restore();
-  if(pt>=4){const n=pt>=5?9:6;g.save();for(let i=0;i<n;i++){const ph=(t*.55+i/n)%1,a=i*2.399+t*.4,px=x+Math.cos(a)*(12+pt*1.5),py=y+Math.sin(a)*5-ph*(40+pt*4);g.globalAlpha=(1-ph)*.85;g.fillStyle=i%2&&pt>=5?'#fff':c;g.beginPath();g.arc(px,py,pt>=5?2.1:1.6,0,TAU);g.fill();}g.restore();}}
+  if(pt>=4){const n=pt>=5?9:6;g.save();for(let i=0;i<n;i++){const ph=(t*.55+i/n)%1,a=i*2.399+t*.4,px=x+Math.cos(a)*(12+pt*1.5)*k,py=y+Math.sin(a)*5*k-ph*(40+pt*4);g.globalAlpha=(1-ph)*.85;g.fillStyle=i%2&&pt>=5?'#fff':c;g.beginPath();g.arc(px,py,pt>=5?2.1:1.6,0,TAU);g.fill();}g.restore();}}
 const PG_W={atk:2,hp:2,def:1,cd:1,as:1},pgOn=()=>S.rebirth>=RB_MAX&&S.lv>=MAXLV,pgNeed=l=>Math.round(200000*(1+l*.08));
 function pgAuto(){const g=S.pg;let guard=0;while(g.pts>0&&guard++<5000){let best=null,bv=1e9;for(const k in PG_W){const c=PG_C.find(x=>x.k===k),n=g.a[k]|0;if(n>=c.max)continue;const v=n/PG_W[k];if(v<bv){bv=v;best=k;}}if(!best)break;g.a[best]=(g.a[best]|0)+1;g.pts--;}}
 function pgAdd(v,quiet){const g=S.pg,t0=pgTierOf(g.lv);g.xp+=v;let n=0;while(g.xp>=pgNeed(g.lv)&&n<1000){g.xp-=pgNeed(g.lv);g.lv++;g.pts++;n++;}
@@ -1560,7 +1576,7 @@ function mapRooms(){const m=new Uint8Array(MW*MH).fill(1),rooms=[],cx=MW>>1,cy=M
   const cv=(x,y)=>{if(x>=2&&y>=2&&x<MW-2&&y<MH-2)m[y*MW+x]=0;};
   const room=(x,y,w,h)=>{for(let j=0;j<h;j++)for(let i=0;i<w;i++)cv(x+i,y+j);rooms.push({x:x+(w>>1),y:y+(h>>1)});};
   room(cx-3,cy-3,7,7);
-  for(let k=0;k<60&&rooms.length<14;k++){const w=ri(4,9),h=ri(4,9),x=ri(2,MW-w-3),y=ri(2,MH-h-3);let ok=true;
+  for(let k=0;k<90&&rooms.length<17;k++){const w=ri(4,9),h=ri(4,9),x=ri(2,MW-w-3),y=ri(2,MH-h-3);let ok=true; /* [PR #61] 넓어진 맵에 맞춰 방 14→17개 */
     for(let j=-2;j<=h+1&&ok;j++)for(let i=-2;i<=w+1;i++){const X=x+i,Y=y+j;if(X>=0&&Y>=0&&X<MW&&Y<MH&&m[Y*MW+X]===0){ok=false;break;}}if(ok)room(x,y,w,h);}
   const hl=(x0,x1,y)=>{for(let x=Math.min(x0,x1);x<=Math.max(x0,x1)+1;x++){cv(x,y);cv(x,y+1);}},vl=(y0,y1,x)=>{for(let y=Math.min(y0,y1);y<=Math.max(y0,y1)+1;y++){cv(x,y);cv(x+1,y);}};
   const link=(a,b)=>{if(Math.random()<.5){hl(a.x,b.x,a.y);vl(a.y,b.y,b.x);}else{vl(a.y,b.y,a.x);hl(a.x,b.x,b.y);}};
@@ -3593,6 +3609,7 @@ const HXC=new Map();
 function hex2rgba(h){let v=HXC.get(h);if(v)return v;const n=parseInt(h.slice(1),16);v=`rgba(${n>>16&255},${n>>8&255},${n&255},`;HXC.set(h,v);return v;}
 /* ---------- 그리기 (2.5D 쿼터뷰) ---------- */
 const KX=.8,KY=.4,WH=40;
+const CHAR_SCALE=1.3,WING_SCALE=1.3; /* [PR #61] ✨ 캐릭터·날개 시각 배율 (히트박스·이동 속도·충돌 판정 무변경) */
 let CX=0,CY=0;
 const sx_=(x,y)=>(x-y)*KX-CX,sy_=(x,y)=>(x+y)*KY-CY;
 const s2w=(sx,sy)=>norm(sx/KX+sy/KY,sy/KY-sx/KX);
@@ -3741,6 +3758,41 @@ function drawCorpse(c,x,y){const k=c.t/c.dur;ctx.save();ctx.globalAlpha=Math.max
   else if(c.d==='wraith'){ctx.translate(x,y-k*14);drawCre(c.d,c.fr,'n',c.sc,0,-12,c.fl);}
   else{ctx.translate(x,y+k*3);ctx.rotate(c.fl*Math.min(1,k*2.4)*1.35);ctx.scale(1,1-k*.25);drawCre(c.d,c.fr,'n',c.sc,0,c.fly?-(1-Math.min(1,k*2.2))*12:0,c.fl);}
   ctx.restore();}
+/* ---------- [PR #61] 💎 드랍 빛기둥(Light Beam) — 세트·유니크·전설·고대(신화) 장비 위로 하늘까지 솟는 반투명 빔 + 상승 불티 ---------- */
+const LOOT_BEAM={3:{h:150,w:5.2,c:'#19d27a',core:'#8ff4ff',sp:'#8ff4ff',anc:0},4:{h:186,w:6.2,c:'#ff9a3c',core:'#ffe38a',sp:'#ffe38a',anc:0},5:{h:226,w:8,c:'#ff5a3a',core:'#ffd447',sp:'#ffd447',anc:0}};
+function lootBeamDef(gi){const it=gi&&gi.item;if(!it)return null;const r=it.r|0;if(r<3)return null;
+  if(it.anc)return{h:250,w:9.4,c:'#a63cff',core:'#ff3b6a',sp:'#ffd447',anc:1}; /* ✦ 고대(신화) — 진홍·보라금빛 */
+  const b=LOOT_BEAM[r];return b?Object.assign({},b):null;}
+function drawLootBeams(t){
+  if(!G||!G.items||!G.items.length||typeof ctx==='undefined'||!ctx)return;
+  ctx.save();ctx.globalCompositeOperation='lighter';ctx.globalAlpha=1;
+  for(const gi of G.items){
+    const bd=lootBeamDef(gi);if(!bd)continue;
+    const x=sx_(gi.x,gi.y),y=sy_(gi.x,gi.y);if(x<-70||x>W+70||y<-60||y>H+130)continue;
+    const seed=((gi.x*13+gi.y*7)|0),pulse=.82+.18*Math.sin(t*3.1+seed*.11),bh=bd.h*pulse,bw=bd.w;
+    /* 바깥으로 퍼지는 반투명 수직 빛기둥 */
+    let gr=ctx.createLinearGradient(0,y-bh,0,y+3);
+    gr.addColorStop(0,hex2rgba(bd.c)+'0)');gr.addColorStop(.42,hex2rgba(bd.c)+'.2)');gr.addColorStop(.82,hex2rgba(bd.c)+'.58)');gr.addColorStop(1,hex2rgba(bd.core)+'.85)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(x-bw*2.1,y+2);ctx.lineTo(x-bw*.6,y-bh);ctx.lineTo(x+bw*.6,y-bh);ctx.lineTo(x+bw*2.1,y+2);ctx.closePath();ctx.fill();
+    /* 심지처럼 밝은 안쪽 빛줄기 */
+    gr=ctx.createLinearGradient(0,y-bh,0,y);
+    gr.addColorStop(0,hex2rgba(bd.core)+'0)');gr.addColorStop(.55,hex2rgba(bd.core)+'.6)');gr.addColorStop(1,'rgba(255,255,255,.95)');
+    ctx.fillStyle=gr;ctx.beginPath();ctx.moveTo(x-bw*.62,y+1);ctx.lineTo(x-bw*.16,y-bh*.94);ctx.lineTo(x+bw*.16,y-bh*.94);ctx.lineTo(x+bw*.62,y+1);ctx.closePath();ctx.fill();
+    /* 발밑에 맺히는 빛무리 */
+    const rr=bw*3.6;gr=ctx.createRadialGradient(x,y,0,x,y,rr);
+    gr.addColorStop(0,hex2rgba(bd.core)+'.72)');gr.addColorStop(.45,hex2rgba(bd.c)+'.4)');gr.addColorStop(1,hex2rgba(bd.c)+'0)');
+    ctx.save();ctx.translate(x,y);ctx.scale(1,.5);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(0,0,rr,0,TAU);ctx.fill();ctx.restore();
+    /* 위로 떠오르는 반짝이는 불티 */
+    const n=bd.anc?7:5;
+    for(let k=0;k<n;k++){
+      const ph=((t*(.24+.06*(k%3))+k*.19+seed*.017)%1+1)%1,px=x+Math.sin(k*2.4+seed+ph*5.5)*bw*2.3*(1-ph*.55),py=y-4-ph*(bh*.98),al=(1-ph)*(k<2?1:.72);
+      ctx.globalAlpha=al;ctx.fillStyle=k%3===0?'#fff':bd.sp;const r=1.1+(k%3)*.5;
+      ctx.beginPath();ctx.moveTo(px,py-r*2.1);ctx.lineTo(px+r,py);ctx.lineTo(px,py+r*2.1);ctx.lineTo(px-r,py);ctx.closePath();ctx.fill();
+    }
+    ctx.globalAlpha=1;
+  }
+  ctx.restore();
+}
 function render(){
   ctx.setTransform(DPR,0,0,DPR,0,0);
   ctx.fillStyle='#050307';ctx.fillRect(0,0,W,H);
@@ -3788,8 +3840,9 @@ function render(){
       G.lights.push({x:ssx,y:ssy-20,r:160,i:.85,c:'rgba(170,100,255,'});}
     else drawSpr('🔒',20,ssx,ssy-16);}
   for(const gi of G.items){const x=sx_(gi.x,gi.y),y=sy_(gi.x,gi.y);if(x<-40||x>W+40||y<-20||y>H+130)continue;const c=RAR[gi.item.r].c;
-    if(gi.item.r>=2){const g2=ctx.createLinearGradient(0,y-120,0,y);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,c+'bb');ctx.fillStyle=g2;const bw=gi.item.r>=3?8:4;ctx.fillRect(x-bw/2,y-120,bw,120);
-      G.lights.push({x,y:y-10,r:gi.item.r>=3?80:55,i:.6,c:hex2rgba(c)});}
+    if(gi.item.r===2){const g2=ctx.createLinearGradient(0,y-120,0,y);g2.addColorStop(0,'rgba(0,0,0,0)');g2.addColorStop(1,c+'bb');ctx.fillStyle=g2;ctx.fillRect(x-2,y-120,4,120);
+      G.lights.push({x,y:y-10,r:55,i:.6,c:hex2rgba(c)});}
+    else if(gi.item.r>=3){const bd=lootBeamDef(gi);if(bd)G.lights.push({x,y:y-12,r:bd.anc?100:84,i:.68,c:hex2rgba(bd.c)});} /* [PR #61] r>=3 빛기둥은 applyLights 뒤 additive 패스에서 그려요 */
     ellipse(x,y,13,6,c+'55');drawSpr(gi.item.icon,18,x,y-7);}
   for(const d of G.drops){const x=sx_(d.x,d.y),y=sy_(d.x,d.y);if(x<-20||x>W+20||y<-20||y>H+40)continue;shadow(x,y,5);
     drawSpr(d.k==='gold'?'🪙':d.k==='pot'?'🧪':d.k==='soul'?'💎':'🔮',d.k==='gold'?13:16,x,y-9+Math.sin(t*5+d.x)*1.5);}
@@ -3866,6 +3919,7 @@ function render(){
     else if(a.ty==='shard'){ctx.globalAlpha=al*(.45+.4*Math.sin(t*2.2+a.x*.1));ctx.fillStyle=(a.life%2<1)?'rgba(150,240,235,1)':'rgba(185,140,255,1)';ctx.beginPath();ctx.moveTo(x,y-a.s*2);ctx.lineTo(x+a.s*1.2,y);ctx.lineTo(x,y+a.s*2);ctx.lineTo(x-a.s*1.2,y);ctx.closePath();ctx.fill();}
     else if(a.ty==='sparkle'){ctx.globalAlpha=al*Math.max(0,Math.sin(t*4+a.x*.1));ctx.drawImage(glowSpr(hex2rgba(th.cc||'#c49cff')),x-a.s*4,y-a.s*4,a.s*8,a.s*8);}
     else{ctx.globalAlpha=al*.35;ctx.fillStyle='#fff3e0';ctx.fillRect(x,y,a.s,a.s);}}
+  drawLootBeams(t); /* [PR #61] 💎 드랍 빛기둥 — 어둠 위에 additive로 얹어 밝게 빛나요 */
   ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
   atmOverlay(th);
   if(G.act){const au=G.act;
@@ -4269,12 +4323,14 @@ function drawPlayer(x,y,ghost){
     PC=kyo?KY.p:(lk.style||0)===1?'#29222f':(lk.style||0)===2?'#1e2236':wux2?'#26242c':'#3a3550',PD=rgbS(mixC(hx2rgb(PC),[0,0,0],.35)),AE=rng&&su>=0?(k=>k*k*(3-2*k))(su<.25?su/.25:su<.7?1:1-(su-.7)/.3):0,bob=Math.abs(Math.cos(ph))*1.3*mk+Math.sin(t*2.2)*.5*(1-mk),B=-bob+env.L*1.4*(1-mk),lean=env.tw<0?env.tw*.06:env.tw*.1,shx=env.L*1.6;
   const SK=furry?hc.c:'#f9e2d4',SKD=furry?hc.d:'#efc8b4',lf={x:Math.abs(fd.x),y:fd.y},g=ctx;
   g.save();g.globalAlpha=ghost||(PL.stealth>0?.38:1);
-  g.save();g.translate(x,y);g.scale(1,.5);g.rotate(t*.6);g.globalAlpha*=.45;g.strokeStyle=glow;g.lineWidth=1.3;g.setLineDash([4,5]);g.beginPath();g.arc(0,0,22,0,TAU);g.stroke();g.setLineDash([]);
-  g.beginPath();for(let i=0;i<6;i++){const a=i*1.047;g.moveTo(Math.cos(a)*16,Math.sin(a)*16);g.lineTo(Math.cos(a+2.094)*16,Math.sin(a+2.094)*16);}g.stroke();g.restore();
-  if(!ghost&&!FIGHTER&&!S.opt.noAura){const pt=pgTier();if(pt)pgAura(g,x,y,pt,t);}
-  if(!ghost){const mkk2=clamp(PL.mvk??(mv?1:0),0,1),land2=.5+.5*Math.cos(ph*2);shadow(x,y,13*(1+SH_MOVE.shadowWiden*mkk2*land2),clamp(bob/1.6,0,1));}
-  if(PL.inv>0)ring(x,y,24,12,'rgba(225,195,255,.85)',2);
-  if(!ghost)wingDraw(g,x,y,62,t); /* [PR #60] 🪽 날개: 캐릭터 스프라이트 바로 아래(등 뒤) 레이어 */
+  const CS=FIGHTER?1:CHAR_SCALE; /* [PR #61] ✨ 플레이 화면 캐릭터·날개·발밑 오라만 1.3× (대전 투기장 FIGHTER는 그대로) */
+  g.save();g.translate(x,y);g.scale(1,.5);g.rotate(t*.6);g.globalAlpha*=.45;g.strokeStyle=glow;g.lineWidth=1.3;g.setLineDash([4,5]);g.beginPath();g.arc(0,0,22*CS,0,TAU);g.stroke();g.setLineDash([]);
+  g.beginPath();for(let i=0;i<6;i++){const a=i*1.047;g.moveTo(Math.cos(a)*16*CS,Math.sin(a)*16*CS);g.lineTo(Math.cos(a+2.094)*16*CS,Math.sin(a+2.094)*16*CS);}g.stroke();g.restore();
+  if(!ghost&&!FIGHTER&&!S.opt.noAura){const pt=pgTier();if(pt)pgAura(g,x,y,pt,t,CHAR_SCALE);}
+  if(!ghost){const mkk2=clamp(PL.mvk??(mv?1:0),0,1),land2=.5+.5*Math.cos(ph*2);shadow(x,y,13*CS*(1+SH_MOVE.shadowWiden*mkk2*land2),clamp(bob/1.6,0,1));}
+  if(PL.inv>0)ring(x,y,24*CS,12*CS,'rgba(225,195,255,.85)',2);
+  if(!ghost)wingDraw(g,x,y,62*(FIGHTER?1:WING_SCALE),t); /* [PR #60] 🪽 날개: 캐릭터 스프라이트 바로 아래(등 뒤) 레이어 · [PR #61] 날개 스팬 1.3× */
+  g.translate(x,y);g.scale(CS,CS);g.translate(-x,-y); /* [PR #61] 이 아래 모든 캐릭터 렌더(스프라이트·3D·벡터)를 발밑 기준 1.3× 확대 */
   const rdA=raidLookOn();
   if(rdA||charImgOn()){const sx=(lk.sex|0),cp=rdA?raidSprite():costSprite(clsK(),sx,lk.style);drawCharImg(g,x,y,ghost,{raid:rdA,cls:clsK(),sex:sx,style:lk.style,key:cp.key,im:cp.im,t,mk,ph,su,flip,rng:MDX?!!MDX.rng:!rdA&&costOf(lk.style).id==='basic'?rng:false,env,hurt:PL.hurt,side:PL.side,lean:PL.leanS||0});g.restore();return;}
   if(is3S(lk.style)&&ART.chr){if(sk3On())drawSkin3(g,x,y,ghost,{su,env,rng,mk,ph});else drawSkin(g,x,y,ghost,{su,env,rng,mk,ph,bob});if(!ghost)for(let i=0;i<4;i++){const p2=(t*.45+i*.25)%1,a=t*1.1+i*1.7,sx=x+Math.cos(a)*20,sy=y-6-p2*66;g.globalAlpha=(PL.stealth>0?.3:1)*(1-p2)*.9;g.fillStyle=i%2?'#ff5c86':'#ffd0dc';g.save();g.translate(sx,sy);g.rotate(t*2+i);g.beginPath();g.ellipse(0,0,2.1,1.1,0,0,TAU);g.fill();g.restore();}
@@ -4738,11 +4794,37 @@ const WT_CUTS=[
   {src:'assets/webtoon/ep0_3.webp',alt:'월광 묘지에 선 쌍검의 홍련',w:780,h:1040},
   {src:'assets/webtoon/ep0_4.webp',alt:'심연의 균열에서 강림하는 고대 흑룡',w:780,h:1040}
 ];
-const WT_NARR=[
-  '"빛이 사라진 날, 죽음마저 우리를 버렸다."',
-  '"일어나라, 홍련. 쓰러질수록 너는 더 깊어지리니."',
-  '"이름도, 내일도 필요 없다. 균열을 닫을 수만 있다면."'
+/* [PR #61] 📖 웹툰 확장 대본 — 한 줄 내레이션을 독백·대사·예고가 살아 있는 대본으로 교체 + 다음 화 이어보기
+   각 항목: {n:'내레이션'} · {l:'낮은 목소리(내레이션)'} · {d:'화자',s:'대사'} — 에피소드 번호는 WT_CH.n(0=프롤로그 · 1~5=제1~5화 · 6=외전) */
+const WT_SCR={
+  0:[[{n:'빛이 사라진 날, 죽음마저 우리를 버렸다. 갈라진 붉은 달 사이로 심연의 안개가 쏟아졌고, 산 자의 세계는 천천히 썩어 들어갔다.'}],
+     [{l:'(낮은 목소리) 일어나라, 홍련. 쓰러질수록 너는 더 깊어지리니.'},{d:'홍련',s:'…이 붉은 칼날이 아직 내 손을 기억하는군.'}],
+     [{n:'이름도, 내일도 필요 없다. 심연의 끝을 베어낼 수만 있다면.'}],
+     [{n:'그리고 어둠 가장 깊은 곳에서, 오래전 잠든 눈동자가 홍련을 향했다.'}]],
+  1:[[{n:'달빛이 닿지 않는 무덤마다 망자들이 일어섰다. 그들은 모두 한때 균열을 막으려다 잊힌 사냥꾼들이었다.'},{d:'홍련',s:'미안해. 편히 쉬게 해 줄게—적어도 여기서 끝낼 수는 없으니까.'},{n:'(마지막 망자가 잿더미로 흩어지며 남긴 부서진 인장. 그것은 북쪽 성벽을 가리키고 있었다.)'}]],
+  2:[[{n:'재가 비처럼 내리는 성벽 위, 불타 버린 왕국의 수문장이 거대한 검을 짚고 서 있었다.'},{d:'수문장',s:'돌아가라, 그림자를 품은 자여. 이 너머는 살아 있는 자가 발을 들일 곳이 아니다.'},{d:'홍련',s:'그럼 비켜. 난 이미 한 번 죽은 몸이니까.'},{n:'(무너진 성문 뒤로 얼어붙은 비명 소리가 새어 나왔다. 성채 깊숙이, 아직 꺼지지 않은 영혼들이 부르고 있었다.)'}]],
+  3:[[{n:'투명한 얼음 기둥 속에 갇힌 수많은 영혼들. 손끝이 닿자, 차가운 기억이 홍련의 머릿속으로 쏟아졌다.'},{d:'영혼',s:'…기억하지 못하는가? 우리 모두 너였다. 수없이 쓰러지고, 다시 눈을 뜬 또 다른 너의 조각들.'},{d:'홍련',s:'그렇다면 환생이란 축복이 아니라… 이 싸움을 끝낼 때까지 놓아주지 않는 족쇄였단 말인가.'},{n:'(얼음이 갈라지며 붉은 빛줄기가 천장을 뚫었다. 족쇄를 건 주인은 흑요석의 옥좌에 앉아 있다.)'}]],
+  4:[[{n:'부서진 사슬과 보라빛 번개가 계단을 밝혔다. 수백 번의 죽음과 기억을 등에 업은 홍련은 더 이상 망설이지 않았다.'},{d:'홍련',s:'내가 쓰러졌던 모든 밤의 무게를, 오늘 여기서 돌려주마.'},{n:'(빈 옥좌가 산산조각 나며 바닥이 열렸다. 그 아래는 끝없는 심연—모든 균열의 심장이 뛰고 있었다.)'}]],
+  5:[[{n:'균열의 끝, 흑요석 비늘을 두른 고대 흑룡이 거대한 입을 벌렸다. 그 숨결 하나에 공간이 찢기고 붉은 달이 흔들렸다.'},{d:'고대 흑룡',s:'어리석은 사냥꾼아. 네가 품은 그림자도 결국 나의 파편에 불과하다.'},{d:'홍련',s:'파편이면 어때. 이 칼끝이 네 심장에 닿는 순간, 긴 밤은 끝난다!'},{n:'(불꽃의 날개를 펼친 홍련이 심연의 어둠을 향해 몸을 던졌다.)'}]],
+  6:[[{n:'수천 번의 사투 끝에, 인간의 한계를 넘어선 자에게만 심연과 천공이 응답한다.'},{d:'홍련',s:'땅 위에서의 싸움은 끝났다. 이제 균열의 하늘 위를 베어라.'}]]
+};
+const WT_NEXT=[
+  {k:1,t:'다음 · 제1화 월광 묘지'},
+  {k:2,t:'다음 · 제2화 잿빛 성벽'},
+  {k:3,t:'다음 · 제3화 서리 영혼 성채'},
+  {k:4,t:'다음 · 제4화 흑요석 궁전'},
+  {k:5,t:'다음 · 제5화 심연의 틈'},
+  {k:6,t:'외전 · 날개의 각성'}
 ];
+function wtScrLineHTML(l){
+  if(!l)return '';
+  if(l.d)return `<div class="wt-line wt-dl"><span class="wt-sp">${l.d}:</span><span class="wt-dg">"${l.s}"</span></div>`;
+  return `<div class="wt-line wt-nar">"${l.l||l.n||l.s}"</div>`;
+}
+function wtScrHTML(lines,cls){
+  const a=(lines||[]).map(wtScrLineHTML).join('');
+  return a?`<div class="wt-scr${cls?' '+cls:''}">${a}</div>`:'';
+}
 /* 1~5막 챕터 목차 — 게임의 5막 진행 구간(1~5 / 6~10 / 11~15 / 16~20 / 21층~)과 짝을 이뤄요 */
 const WT_CH=[
   {n:1,t:'제1화 월광 묘지',short:'제1화',act:'1막',fl:'지하 1~5층',open:1,d:'붉은 달이 갈라진 밤, 홍련이 쌍검을 들고 월광 묘지에 선다.'},
@@ -4754,7 +4836,7 @@ const WT_CH=[
 ];
 /* [PR #60] 외전 · 날개의 각성 — 각성 컷신 2컷(wing_1 → 직업 전용 wing_{cls})을 뷰어에서 언제든 다시 봐요 */
 const WT_WING_CUTS=[
-  {src:'assets/webtoon/wing_1.webp',alt:'갈라진 땅 위에서 붉은 날개를 펼치며 일어서는 홍련',w:780,h:1040,nar:'"어둠을 찢는 신화의 빛이, 등 뒤에서 터져 나왔다."'},
+  {src:'assets/webtoon/wing_1.webp',alt:'갈라진 땅 위에서 붉은 날개를 펼치며 일어서는 홍련',w:780,h:1040,nar:'"수천 번의 사투 끝에, 인간의 한계를 넘어선 자에게만 심연과 천공이 응답한다."'},
   {src:'assets/webtoon/wing_2.webp',alt:'달빛 아래 붉은 날개를 펼치고 하늘을 나는 암흑기사',w:780,h:1040,cls:'scy',clsN:'암흑기사'},
   {src:'assets/webtoon/wing_dua.webp',alt:'푸른 날개를 펼치고 활을 든 그림자궁수',w:780,h:1040,cls:'dua',clsN:'그림자궁수'},
   {src:'assets/webtoon/wing_ice.webp',alt:'황금 날개와 마도서를 든 심연술사',w:780,h:1040,cls:'ice',clsN:'심연술사'},
@@ -4777,12 +4859,14 @@ function wtViewerHTML(){
   for(const c of WT_CH)h+=`<button class="wt-eptab" data-act="wtjump" data-k="${c.n}">${c.short}</button>`;
   h+=`</div><div class="wt-body"><div class="wt-ep" id="wtSec0">`;
   WT_CUTS.forEach((c,i)=>{
+    const lines=(WT_SCR[0]&&WT_SCR[0][i])||[];
     h+=`<div class="wt-cut" data-cut="${i+1}"><img data-src="${c.src}" alt="${c.alt}" width="${c.w}" height="${c.h}" loading="lazy" decoding="async">`;
-    if(i<3)h+=`<div class="wt-cap"><div class="wt-nar">${WT_NARR[i]}</div></div>`;
-    else h+=`<div class="wt-cap wt-c4"><div class="wt-k">고대 흑룡 강림</div><div class="wt-ept">제1화 · 월광 묘지</div></div>`;
+    if(i<3)h+=`<div class="wt-cap">${lines.map(wtScrLineHTML).join('')}</div>`;
+    else h+=`<div class="wt-cap wt-c4"><div class="wt-k">고대 흑룡 강림</div><div class="wt-ept">제1화 · 월광 묘지</div>${lines.map(wtScrLineHTML).join('')}</div>`;
     h+=`</div>`;
   });
-  h+=`</div><div class="wt-cta"><button class="btn gold wide" data-act="wtgo" id="wtGoBtn">⚔️ 제1화 사냥하러 가기</button></div>`;
+  h+=`</div><div class="wt-cta wt-next-cta"><button class="btn gold wide wt-next" data-act="wtgoact" data-k="${WT_NEXT[0].k}" id="wtNext0">${WT_NEXT[0].t} ▶</button></div>`;
+  h+=`<div class="wt-cta wt-cta2"><button class="btn wide" data-act="wtgo" id="wtGoBtn">⚔️ 제1화 사냥하러 가기</button></div>`;
   h+=wtActsHTML();
   h+=wtWingHTML();
   h+=wtTocHTML();
@@ -4828,16 +4912,16 @@ function renderMenu(){
    저장은 localStorage(sh_cs_on · sh_cs_last · sh_cs_seen_1~4 · sh_cs_seen_act2~5)만 — 세이브(S)·클라우드·규칙 변경 없음. */
 const CS_KEY='sh_cs_on',CS_GAP=30000,CS_ORDER=['1','2','3','4','act2','act3','act4','act5'];
 const CS_ACTS=[
-  {n:1,src:'assets/webtoon/act1.webp',alt:'월광 묘지에서 쌍검으로 망자들을 베는 홍련',w:780,h:1040,k:'1막 · 지하 1~5층',ept:'제1화 · 월광 묘지',nar:'"달빛 아래 되살아난 망자들. 홍련의 쌍검이 첫 번째 균열을 베었다."'},
-  {n:2,src:'assets/webtoon/act2.webp?v=2',alt:'불타는 잿빛 성벽에서 수문장과 마주한 홍련',w:780,h:1040,k:'2막 · 지하 6~10층',ept:'제2화 · 잿빛 성벽',nar:'"재가 비처럼 내리는 성벽 위, 무너진 왕국의 수문장이 앞을 막아선다."'},
-  {n:3,src:'assets/webtoon/act3.webp?v=2',alt:'서리 영혼 성채의 얼음 기둥 사이에 선 홍련',w:780,h:1040,k:'3막 · 지하 11~15층',ept:'제3화 · 서리 영혼 성채',nar:'"얼음 속에 갇힌 영혼들이 속삭인다. 죽어야만 더 강해지는 저주, 환생의 진실."'},
-  {n:4,src:'assets/webtoon/act4.webp?v=2',alt:'흑요석 궁전 옥좌 앞 계단에 선 홍련',w:780,h:1040,k:'4막 · 지하 16~20층',ept:'제4화 · 흑요석 궁전',nar:'"사슬을 끊고 옥좌에 다다른 순간, 한계를 부수는 초월의 불꽃이 타오른다."'},
-  {n:5,src:'assets/webtoon/act5.webp?v=2',alt:'심연의 틈에서 고대 흑룡에게 맞서는 홍련',w:780,h:1040,k:'5막 · 지하 21층~',ept:'제5화 · 심연의 틈',nar:'"균열의 끝, 고대 흑룡이 깨어났다. 이 밤을 끝낼 마지막 일격이 시작된다."'}
+  {n:1,src:'assets/webtoon/act1.webp',alt:'월광 묘지에서 쌍검으로 망자들을 베는 홍련',w:780,h:1040,k:'1막 · 지하 1~5층',ept:'제1화 · 월광 묘지',nar:'"달빛이 닿지 않는 무덤마다 망자들이 일어섰다. 그들은 모두 한때 균열을 막으려다 잊힌 사냥꾼들이었다."'},
+  {n:2,src:'assets/webtoon/act2.webp?v=2',alt:'불타는 잿빛 성벽에서 수문장과 마주한 홍련',w:780,h:1040,k:'2막 · 지하 6~10층',ept:'제2화 · 잿빛 성벽',nar:'"재가 비처럼 내리는 성벽 위, 불타 버린 왕국의 수문장이 거대한 검을 짚고 서 있었다."'},
+  {n:3,src:'assets/webtoon/act3.webp?v=2',alt:'서리 영혼 성채의 얼음 기둥 사이에 선 홍련',w:780,h:1040,k:'3막 · 지하 11~15층',ept:'제3화 · 서리 영혼 성채',nar:'"투명한 얼음 기둥 속에 갇힌 수많은 영혼들. 차가운 기억이 홍련의 머릿속으로 쏟아졌다."'},
+  {n:4,src:'assets/webtoon/act4.webp?v=2',alt:'흑요석 궁전 옥좌 앞 계단에 선 홍련',w:780,h:1040,k:'4막 · 지하 16~20층',ept:'제4화 · 흑요석 궁전',nar:'"부서진 사슬과 보라빛 번개가 계단을 밝혔다. 수백 번의 죽음과 기억을 등에 업은 홍련은 더 이상 망설이지 않았다."'},
+  {n:5,src:'assets/webtoon/act5.webp?v=2',alt:'심연의 틈에서 고대 흑룡에게 맞서는 홍련',w:780,h:1040,k:'5막 · 지하 21층~',ept:'제5화 · 심연의 틈',nar:'"균열의 끝, 흑요석 비늘을 두른 고대 흑룡이 거대한 입을 벌렸다."'}
 ];
 const CS_CUTS={
-  '1':{src:'assets/webtoon/ep0_1.webp',alt:'붉은 달이 갈라지며 보라빛 균열이 열리는 월광 묘지',w:756,h:1344,nar:'"빛이 사라진 날, 죽음마저 우리를 버렸다."'},
-  '2':{src:'assets/webtoon/ep0_2.webp',alt:'어둠 속에서 각성하는 홍련',w:780,h:1040,nar:'"일어나라, 홍련. 쓰러질수록 너는 더 깊어지리니."'},
-  '3':{src:'assets/webtoon/ep0_3.webp',alt:'월광 묘지에 선 쌍검의 홍련',w:780,h:1040,nar:'"이름도, 내일도 필요 없다. 균열을 닫을 수만 있다면."'},
+  '1':{src:'assets/webtoon/ep0_1.webp',alt:'붉은 달이 갈라지며 보라빛 균열이 열리는 월광 묘지',w:756,h:1344,nar:'"빛이 사라진 날, 죽음마저 우리를 버렸다. 갈라진 붉은 달 사이로 심연의 안개가 쏟아졌다."'},
+  '2':{src:'assets/webtoon/ep0_2.webp',alt:'어둠 속에서 각성하는 홍련',w:780,h:1040,nar:'"(낮은 목소리) 일어나라, 홍련. 쓰러질수록 너는 더 깊어지리니."'},
+  '3':{src:'assets/webtoon/ep0_3.webp',alt:'월광 묘지에 선 쌍검의 홍련',w:780,h:1040,nar:'"이름도, 내일도 필요 없다. 심연의 끝을 베어낼 수만 있다면."'},
   '4':{src:'assets/webtoon/ep0_4.webp',alt:'심연의 균열에서 강림하는 고대 흑룡',w:780,h:1040,k:'고대 흑룡 강림',ept:'제1화 · 월광 묘지'},
   'act2':CS_ACTS[1],'act3':CS_ACTS[2],'act4':CS_ACTS[3],'act5':CS_ACTS[4]
 };
@@ -4865,12 +4949,20 @@ function wtCutFloorChanged(){
 /* 1~5막 챕터 카드(이미지 1장 + 제목 + 내레이션) — 뷰어에서 data-src → src 로만 불러와요 */
 function wtActsHTML(){
   let h='';
-  for(const a of CS_ACTS)h+=`<section class="wt-act" id="wtSec${a.n}" data-act-n="${a.n}"><div class="wt-act-hd"><span class="wt-act-k">${a.k}</span><b class="wt-act-t">${a.ept}</b></div><div class="wt-cut wt-act-cut" data-cut="act${a.n}"><img data-src="${a.src}" alt="${a.alt}" width="${a.w}" height="${a.h}" loading="lazy" decoding="async"><div class="wt-cap"><div class="wt-nar">${a.nar}</div></div></div></section>`;
+  for(const a of CS_ACTS){
+    const lines=(WT_SCR[a.n]&&WT_SCR[a.n][0])||[{n:a.nar.replace(/^"|"$/g,'')}],rest=lines.slice(1),nx=WT_NEXT[a.n];
+    h+=`<section class="wt-act" id="wtSec${a.n}" data-act-n="${a.n}"><div class="wt-act-hd"><span class="wt-act-k">${a.k}</span><b class="wt-act-t">${a.ept}</b></div><div class="wt-cut wt-act-cut" data-cut="act${a.n}"><img data-src="${a.src}" alt="${a.alt}" width="${a.w}" height="${a.h}" loading="lazy" decoding="async"><div class="wt-cap"><div class="wt-nar">"${lines[0].l||lines[0].n||lines[0].s}"</div></div></div>`;
+    h+=rest.length?wtScrHTML(rest):'';
+    if(nx)h+=`<div class="wt-cta wt-next-cta"><button class="btn gold wide wt-next" data-act="wtgoact" data-k="${nx.k}" id="wtNext${a.n}">${nx.t} ▶</button></div>`;
+    h+=`</section>`;
+  }
   return h;
 }
 function wtWingHTML(){
   let h=`<section class="wt-act wt-side" id="wtSec6"><div class="wt-act-hd"><span class="wt-act-k">🪽 외전 · SIDE STORY</span><b class="wt-act-t">외전 · 날개의 각성</b></div>`;
-  for(const c of WT_WING_CUTS)h+=`<div class="wt-cut wt-act-cut" data-cut="${c.cls||'wing'}"><img data-src="${c.src}" alt="${c.alt}" width="${c.w}" height="${c.h}" loading="lazy" decoding="async">`+(c.nar?`<div class="wt-cap"><div class="wt-nar">${c.nar}</div></div>`:`<div class="wt-cap wt-c4"><div class="wt-k">${c.clsN} 전용</div><div class="wt-ept">외전 · 날개의 각성</div></div>`)+`</div>`;
+  for(let i=0;i<WT_WING_CUTS.length;i++){const c=WT_WING_CUTS[i];
+    h+=`<div class="wt-cut wt-act-cut" data-cut="${c.cls||'wing'}"><img data-src="${c.src}" alt="${c.alt}" width="${c.w}" height="${c.h}" loading="lazy" decoding="async">`+(c.nar?`<div class="wt-cap"><div class="wt-nar">${c.nar}</div></div>`:`<div class="wt-cap wt-c4"><div class="wt-k">${c.clsN} 전용</div><div class="wt-ept">외전 · 날개의 각성</div></div>`)+`</div>`;
+    if(i===0&&WT_SCR[6]&&WT_SCR[6][0]&&WT_SCR[6][0].length>1)h+=wtScrHTML(WT_SCR[6][0].slice(1),'wt-side-scr');}
   h+=`<div class="wt-cta"><button class="btn gold wide" data-act="wtgo">⚔️ 날개 달고 사냥하러 가기</button></div></section>`;
   return h;
 }
@@ -5712,6 +5804,11 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.30-8',d:'2026.12.30',t:'✨ 캐릭터·맵 확대 · 드랍 빛기둥 · 웹툰 확장판',s:'캐릭터와 날개가 한층 커지고 사냥터가 더 넓어졌어요. 전설급 장비 위로 하늘까지 빛기둥이 솟고, 스토리 웹툰에 풍성한 대사와 다음 화 이어보기가 생겼어요.',L:[
+    ['🧍 캐릭터·날개 확대',['캐릭터와 등에 단 날개가 약 1.3배 커져 묵직한 존재감으로 변했어요.','히트박스·이동 속도·충돌 판정은 그대로라 사냥 감각은 달라지지 않아요.']],
+    ['🗺️ 넓어진 사냥터',['던전이 약 27% 넓어져 시원한 개방감을 느낄 수 있어요.','방 연결과 계단·미니맵은 그대로라 끼임 없이 이어서 사냥할 수 있어요.']],
+    ['💎 드랍 빛기둥',['바닥에 떨어진 세트·유니크·전설·고대 장비 위로 하늘로 뻗는 빛기둥과 반짝이는 불티가 솟아올라요.','세트는 에메랄드·시안, 유니크는 주황, 전설은 주황·금빛, 고대는 진홍·보라금빛이에요.']],
+    ['📖 스토리 웹툰 확장판',['프롤로그부터 제5화·외전까지, 홍련의 독백과 대화가 한층 풍부해진 대본으로 바뀌었어요.','각 화가 끝나면 「다음 · 제N화 ▶」 버튼으로 다음 화를 바로 이어 볼 수 있어요.']]]},
   {v:'2026.12.30-7',d:'2026.12.30',t:'🪽 초희귀 신화 날개 4종 추가',s:'어둠을 찢는 신화의 날개 네 쌍이 찾아왔어요. 균열 수호자 · 월드 보스 · 주간 레이드에서만 희박하게 떨어지는 특별한 날개를 등에 달고 싸워 보세요.',L:[
     ['🪽 신화 날개 4종',['월광 천사의 날개 (신화) — 공격력·생명력 +5%, 이동 속도 +6%','홍련의 불꽃 날개 (신화) — 공격력·생명력 +6%, 이동 속도 +8%','심연의 흑룡 날개 (고대 신화) — 공격력·생명력 +8%, 이동 속도 +8%, 치명타 피해 +10%','성좌의 황금 날개 (고대 신화) — 공격력·생명력 +8%, 이동 속도 +10%, 모든 능력치 +5%']],
     ['🎲 나오는 곳',['일반 몬스터와 스테이지 보스에게서는 나오지 않아요.','🌀 균열 수호자 — 0.02% (5,000번에 1번)','🐲 월드 보스 · ⚔️ 주간 레이드 — 0.05% (2,000번에 1번)']],
@@ -5864,7 +5961,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=61;
+const PATCH_V=62;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -8573,7 +8670,7 @@ function shDrawTDecal(d,x,y){const k=d.life/d.max,a=Math.min(1,k*3)*(.35+.65*k),
 function shStateInfo(){try{return {state:typeof state!=='undefined'?state:'',floor:S?S.floor:0,diff:S?S.diff:0,auto:!!(S&&S.auto),bi:G?G.bi:-1,act:G&&G.act?G.act.id:-1,actName:G&&G.act?G.act.n:'',story:G&&G.act?G.act.story:'',amb:G&&G.th?G.th.amb:'',bdeco:G&&G.bdeco?G.bdeco.length:0,bdecoBad:G&&G.bdeco?G.bdeco.filter(d=>solidAt(d.x,d.y)).length:0,tdecals:G&&G.tdecals?G.tdecals.length:0,mfx:G&&G.mfx?G.mfx.length:0,mfxCap:SH_MOVE.mfxCap,move:{lean:SH_MOVE.lean,bounce:SH_MOVE.bounce,squash:SH_MOVE.squash,sway:SH_MOVE.sway},leanS:PL?PL.leanS:0,mvk:PL?PL.mvk:0,moving:PL?!!PL.moving:false,x:PL?PL.x:0,y:PL?PL.y:0,mons:G?G.mons.length:0,banner:document.getElementById('shActBanner')?document.getElementById('shActBanner').innerText:''};}catch(e){return {err:String(e)};}}
 /* ---------- [PR #32 끝] ---------- */
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.30-7';let UPD=null;
+const BUILD='2026.12.30-8';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
