@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.31-21' -->
+<!-- const BUILD='2026.12.31-22' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -5068,11 +5068,11 @@ const GLB3=(()=>{
     const r=new T.WebGLRenderer({canvas:c,alpha:true,antialias:true,premultipliedAlpha:true,preserveDrawingBuffer:true,powerPreference:'high-performance',stencil:false});
     r.setPixelRatio(1); r.setClearColor(0x000000,0); r.outputEncoding=T.sRGBEncoding; r.toneMapping=T.ACESFilmicToneMapping; r.toneMappingExposure=1.12; r.autoClear=true;
     const sc=new T.Scene(); sc.background=null;
-    sc.add(new T.HemisphereLight(0xd4dcff,0x4a3648,.95));
-    sc.add(new T.AmbientLight(0x58608a,.55));
-    const key=new T.DirectionalLight(0xfff2e2,1.5); sc.add(key); sc.add(key.target);
-    const rim=new T.DirectionalLight(0xa8c4ff,1.35); sc.add(rim); sc.add(rim.target);
-    const fill=new T.DirectionalLight(0xc09cff,.6); sc.add(fill); sc.add(fill.target);
+    sc.add(new T.HemisphereLight(0xd4dcff,0x4a3648,1.05));
+    sc.add(new T.AmbientLight(0x58608a,.68));
+    const key=new T.DirectionalLight(0xfff2e2,1.55); sc.add(key); sc.add(key.target);
+    const rim=new T.DirectionalLight(0xa8c4ff,1.4); sc.add(rim); sc.add(rim.target);
+    const fill=new T.DirectionalLight(0xc09cff,.8); sc.add(fill); sc.add(fill.target);
     try{ /* 금속 갑주도 어둡게 죽지 않게 : 간단한 환경 반사 */
       const cv=document.createElement('canvas'); cv.width=256; cv.height=128; const g=cv.getContext('2d');
       const gr=g.createLinearGradient(0,0,0,128); gr.addColorStop(0,'#93a2d0'); gr.addColorStop(.45,'#3a3a5c'); gr.addColorStop(.55,'#5a4050'); gr.addColorStop(1,'#1a1420'); g.fillStyle=gr; g.fillRect(0,0,256,128);
@@ -5120,9 +5120,52 @@ const GLB3=(()=>{
     ST.wingId=(id&&WINGOK[id])?id:'';
     if(ST.wingId&&!ST.wings.has(ST.wingId)){const w=ST.wingId;tryOnce('w:'+w,'wing_'+w+'_opt.glb',g=>prepWing(w,g));}
   }
+  /* [PR #74] 이름 키워드로 idle / walk / attack 클립을 찾아 바인딩하고, 상태에 따라 크로스페이드로 바꿔요 */
+  const RE_IDLE=/idle|rest|stand|대기/i, RE_WALK=/walk|run|move|걷기|달리기/i, RE_ATK=/slash|attack|hit|punch|swing|strike|베기|공격/i;
+  function clipWin(clip,thr){
+    const tl=clip.tracks||[]; let times=null, act=null;
+    for(const tr of tl){ if(!/\.quaternion$/.test(tr.name))continue;
+      if(!times){ times=tr.times; act=new Float32Array(times.length); }
+      if(!tr.times||tr.times.length!==times.length)continue;
+      const v=tr.values;
+      for(let i=1;i<times.length;i++){ const d=Math.abs(v[i*4]*v[(i-1)*4]+v[i*4+1]*v[(i-1)*4+1]+v[i*4+2]*v[(i-1)*4+2]+v[i*4+3]*v[(i-1)*4+3]); act[i]+=Math.max(0,1-Math.min(1,d)); }
+    }
+    if(!times||!times.length)return [0,clip.duration];
+    let mx=0; for(let i=0;i<act.length;i++)if(act[i]>mx)mx=act[i];
+    if(!(mx>0))return [0,clip.duration];
+    const th=mx*(thr||.12); let a=-1,b=-1;
+    for(let i=0;i<act.length;i++)if(act[i]>th){ if(a<0)a=i; b=i; }
+    if(a<0)return [0,clip.duration];
+    const t0=times[Math.max(0,a-1)], t1=Math.min(clip.duration,times[Math.min(times.length-1,b+1)]);
+    return [t0,Math.max(t0+.12,t1)];
+  }
+  function bindHeroAnims(rig,anims){
+    rig.mixer=null; rig.acts={}; rig.cur=''; rig.clip=''; rig.pSu=-1; rig.pCast=0; rig.aD=.32; rig.aWin=[0,1];
+    if(!anims||!anims.length)return rig;
+    const T=window.THREE; rig.mixer=new T.AnimationMixer(rig.root);
+    const skip=new Set();
+    const take=re=>{ for(const a of anims){ if(skip.has(a))continue; if(re.test(a.name||'')){ skip.add(a); return a; } } return null; };
+    let aIdle=take(RE_IDLE), aWalk=take(RE_WALK), aAtk=take(RE_ATK);
+    for(const a of anims){ if(skip.has(a))continue; skip.add(a); if(!aIdle)aIdle=a; else if(!aWalk)aWalk=a; else if(!aAtk)aAtk=a; }
+    const mk=(clip,loop)=>{ if(!clip)return null; const ac=rig.mixer.clipAction(clip); if(loop)ac.setLoop(T.LoopRepeat,Infinity); else { ac.setLoop(T.LoopOnce,1); ac.clampWhenFinished=true; } return ac; };
+    if(aIdle)rig.acts.idle=mk(aIdle,true);
+    if(aWalk)rig.acts.walk=mk(aWalk,true);
+    if(aAtk){ rig.acts.attack=mk(aAtk,false); rig.aWin=clipWin(aAtk,.12); }
+    rig.clip=anims.map(a=>a.name||'clip').join(' / ');
+    if(rig.acts.idle){ rig.acts.idle.play(); rig.cur='idle'; }
+    else if(rig.acts.walk){ rig.acts.walk.play(); rig.cur='walk'; }
+    else if(rig.acts.attack){ rig.acts.attack.play(); rig.cur='attack'; }
+    return rig;
+  }
+  function heroSet(rig,key,dur){
+    const nx=rig.acts&&rig.acts[key]; if(!nx||rig.cur===key)return;
+    const pr=rig.acts[rig.cur]; if(pr&&pr!==nx)pr.fadeOut(dur);
+    nx.reset(); nx.enabled=true; nx.setEffectiveWeight(1); nx.fadeIn(dur).play();
+    rig.cur=key;
+  }
   function prepHero(file,gltf){
     const T=window.THREE, root=gltf.scene;
-    root.traverse(o=>{ if(o.isMesh||o.isSkinnedMesh){ o.frustumCulled=false; const ms=Array.isArray(o.material)?o.material:[o.material]; for(const m of ms){ if(!m)continue; m.envMapIntensity=.85; if(m.map){m.emissiveMap=m.map;m.emissive=new T.Color(1,1,1);m.emissiveIntensity=.15;} m.needsUpdate=true; } } });
+    root.traverse(o=>{ if(o.isMesh||o.isSkinnedMesh){ o.frustumCulled=false; const ms=Array.isArray(o.material)?o.material:[o.material]; for(const m of ms){ if(!m)continue; m.envMapIntensity=.93; if(m.map){m.emissiveMap=m.map;m.emissive=new T.Color(1,1,1);m.emissiveIntensity=.17;} m.needsUpdate=true; } } });
     root.updateMatrixWorld(true);
     let bb=null; root.traverse(o=>{ if(o.isSkinnedMesh&&o.geometry&&!bb){ o.geometry.computeBoundingBox(); bb=o.geometry.boundingBox.clone(); } });
     if(!bb)bb=new T.Box3().setFromObject(root);
@@ -5134,7 +5177,7 @@ const GLB3=(()=>{
     if(!spine)root.traverse(o=>{ if(o.isBone&&!spine&&/spine1|spine/i.test(o.name||''))spine=o; });
     if(!spine)root.traverse(o=>{ if(o.isBone&&!spine&&/chest|shoulder|upperarm/i.test(o.name||''))spine=o; });
     const rig={file,root,wrap,mixer:null,act:null,spine,clip:'',ok:true};
-    if(gltf.animations&&gltf.animations.length){ rig.mixer=new T.AnimationMixer(root); rig.act=rig.mixer.clipAction(gltf.animations[0]); rig.act.play(); rig.mixer.timeScale=.95; rig.clip=gltf.animations[0].name||'clip0'; }
+    bindHeroAnims(rig,gltf.animations||[]);
     ST.heroG.add(wrap); ST.heroes.set(file,rig);
   }
   function prepWing(id,gltf){
@@ -5162,12 +5205,14 @@ const GLB3=(()=>{
     rig.wrap.updateMatrixWorld(true);
     const spW=new T.Vector3(); rig.spine.getWorldPosition(spW);
     const spM=rig.wrap.worldToLocal(spW.clone());
-    const pM=new T.Vector3(0,spM.y-.004,-.108);
+    /* [PR #74] 날개가 어깨 위 허공에 뜨지 않게 : 날개 뿌리 기준선(rootY)이 등 윗어깨뼈 높이에 오도록 내리고, 등 안쪽으로 더 붙여요 */
+    const wrs=1.12, rootY=w.rootY||.15;
+    const pM=new T.Vector3(0,spM.y-.060-rootY*wrs,-.072);
     const pW=rig.wrap.localToWorld(pM.clone());
     const pL=rig.spine.worldToLocal(pW);
     /* 뼈(mixamorig:Spine2)의 기울어진 회전을 상쇄해 날개를 캐릭터 등면(XY 평면)에 맞춰요 */
     const qw=rig.wrap.getWorldQuaternion(new T.Quaternion()), qs=rig.spine.getWorldQuaternion(new T.Quaternion());
-    rig.spine.add(w.grp); w.grp.position.copy(pL); w.grp.quaternion.copy(qs.invert().multiply(qw)); w.grp.scale.setScalar(1.12); w.grp.visible=true;
+    rig.spine.add(w.grp); w.grp.position.copy(pL); w.grp.quaternion.copy(qs.invert().multiply(qw)); w.grp.scale.setScalar(wrs); w.grp.visible=true;
     w.att=rig;
     rig.wrap.rotation.copy(sr); rig.wrap.position.copy(sp); rig.wrap.updateMatrixWorld(true);
   }
@@ -5223,7 +5268,23 @@ const GLB3=(()=>{
       gy.rotation.set(0,hs.yaw,0);
       rig.wrap.position.set(0,0,0);
       rig.wrap.rotation.set(dead>0?-1.35*dead:(sw*.22+mv*.05-hurt*.20), 0, Math.sin(ph)*.04*mv*(1-dead)+(hurt>0?Math.sin(now*.04)*.03*hurt:0));
-      if(rig.mixer)rig.mixer.update(dt);
+      /* [PR #74] 상태별 모션 크로스페이드 : 가만히 = idle · 이동 = walk(속도 비례) · 공격/시전 = attack */
+      if(rig.mixer&&rig.acts){
+        const fc=Math.max(0,Math.min(1,hs.cast||0)); let atk=false, atkNew=false;
+        if(su>=0){ atk=true;
+          if(rig.pSu<0||su<rig.pSu-.02)atkNew=true;
+          else if(su>rig.pSu+.001){ const d=dt/Math.max(.001,su-rig.pSu); if(d>.08&&d<.9)rig.aD=rig.aD*.6+d*.4; }
+        } else if(fc>.02){ atk=true; if(rig.pCast<=.02){ atkNew=true; rig.aD=.42; } }
+        if(atk&&rig.acts.attack){
+          const A=rig.acts.attack, aw=rig.aWin||[0,1], ts=Math.max(1.1,Math.min(9,(aw[1]-aw[0])/Math.max(.16,Math.min(.55,rig.aD))));
+          if(atkNew){
+            if(rig.cur!=='attack'){ const pr=rig.acts[rig.cur]; if(pr)pr.fadeOut(.1); A.reset(); A.enabled=true; A.setEffectiveWeight(1); A.fadeIn(.08).play(); rig.cur='attack'; }
+            A.time=aw[0]; A.timeScale=ts; A.paused=false;
+          } else if(rig.cur!=='attack'){ heroSet(rig,'attack',.08); A.time=aw[0]; A.timeScale=ts; }
+        } else if(mv>.1){ heroSet(rig,'walk',.15); if(rig.acts.walk)rig.acts.walk.timeScale=.9+.55*mv; }
+        else { heroSet(rig,'idle',.18); if(rig.acts.idle)rig.acts.idle.timeScale=1; }
+        rig.mixer.update(dt); rig.pSu=su; rig.pCast=fc;
+      }
       const w=ST.wings.get(ST.wingId)||null;
       for(const [id,ww] of ST.wings)ww.grp.visible=false;
       const ce=Cw.elements;
@@ -5235,7 +5296,7 @@ const GLB3=(()=>{
         if(ST.wyaw===null||ST.wyaw===undefined||Math.abs(ty-ST.wyaw)>2.2)ST.wyaw=ty; else ST.wyaw+=(ty-ST.wyaw)*Math.min(1,dt*9);
         w.yawG.rotation.y=ST.wyaw;
         const combat=Math.max(sw,Math.max(0,Math.min(1,hs.cast||0))*.8);
-        ST.wt+=dt*(1.5+1.6*mv+1.4*combat);
+        ST.wt+=dt*(1.5+1.6*mv+1.4*combat+(rig.cur==='attack'?.9:0));
         const phw=ST.wt, s1=Math.sin(phw), s2=Math.sin(phw-.72), s3=Math.sin(phw-1.35);
         const flap=.10+.26*mv+.36*combat+.26*s1+.08*s2-hurt*.15-dead*.4;
         const sweep=.05+.10*mv+.12*combat+.16*Math.sin(phw-.35)+.05*s3;
@@ -5287,7 +5348,7 @@ const GLB3=(()=>{
     rig.wrap.position.set(0,0,0); rig.wrap.rotation.set(0,0,0);
     const jt=(typeof R3!=='undefined'&&R3.joyT)||0, el=jt>t?1.6-(jt-t):9; let su=-1; if(el<.36)su=el/.36; else if(el<.72)su=(el-.36)/.36; else if(el<1.08)su=(el-.72)/.36;
     const sw=su>=0?Math.sin(su*Math.PI):0; rig.wrap.rotation.x=sw*.22; rig.wrap.position.set(0,Math.abs(Math.sin(t*1.8))*1.2,0);
-    if(rig.mixer)rig.mixer.update(dt);
+    if(rig.mixer&&rig.acts){ if(rig.cur!=='idle'&&rig.acts.idle)heroSet(rig,'idle',.01); if(rig.acts.idle)rig.acts.idle.timeScale=1; rig.mixer.update(dt); }
     const wd=ST.wings.get(ST.wingId)||null;
     for(const [k,ww] of ST.wings)ww.grp.visible=false;
     if(wd){
@@ -5327,6 +5388,7 @@ const GLB3=(()=>{
     const h=ST.heroes.get(ST.hk)||null;
     const w=ST.wings.get(ST.wingId)||null;
     return {stage:ST.stage,err:ST.err,loadErr:ST.loadErr,ready:ST.ready,hk:ST.hk,heroOn:!!(h&&h.ok),heroClip:h?h.clip:'',heroSpine:!!(h&&h.spine),
+      heroAnim:h?h.cur:'',heroActs:h?Object.keys(h.acts||{}).filter(k=>h.acts[k]):[],heroWin:h?h.aWin:null,heroActT:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].time.toFixed(2):0,heroActW:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].getEffectiveWeight().toFixed(2):0,
       heroLoaded:[...ST.heroes.keys()],wingId:ST.wingId,wingOk:!!w,wingLoaded:[...ST.wings.keys()],dragonOk:!!(ST.dragon&&ST.dragon.ok),dgOn:!!ST.dgOn,
       files:[...ST.files.keys()],hs:ST.hs?{x:ST.hs.x,z:ST.hs.z,yaw:ST.hs.yaw,mk:ST.hs.mk,su:ST.hs.su}:null,ps:ST.ps?{x:ST.ps.x,z:ST.ps.z,yaw:ST.ps.yaw}:null};
   }
@@ -5335,6 +5397,8 @@ const GLB3=(()=>{
 window.shP73=function(){try{return GLB3.info();}catch(e){return {err:String(e)};}};
 window.shP73st=()=>GLB3.st(); /* [PR #73] 검증용 */
 window.shP73pv=function(kind,g,w,h,p){try{return kind==='dragon'?GLB3.pvDragon(g,w,h,p):GLB3.pvHero(g,w,h);}catch(e){return String(e&&e.stack||e);}}; /* [PR #73] 미리보기 검증용 */ /* [PR #73] 검증용: 실제 3D GLB 상태 읽기 */
+window.shP74yaw=function(y){try{F3.yawT=+y||0;}catch(e){}}; /* [PR #74] 검증용: 카메라 회전 */
+window.shP74riftTest=function(){ /* [PR #74] 검증용: 균열 보스 드랍 대기 로직 */ const out={}; try{ const G0=G; MODE='rift'; RFT={start:1,lv:3,cleared:2,end:Date.now()+180000,g:0,need:1,ef:riftEF(3),th:G.th,guard:null,next:0.05,lw:0}; G.drops.length=0; G.items.length=0; G.drops.push({x:PL.x+400,y:PL.y,k:'gold',v:777}); G.items.push({x:PL.x+400,y:PL.y,item:genItem(5,2)}); modeTick(0.1); out.waitLv=RFT.lv; out.waitAdvanced=(G!==G0); out.waitNext=+RFT.next.toFixed(2); out.waitLw=+(RFT.lw||0).toFixed(2); out.pullDist=+Math.hypot(PL.x-G.drops[0].x,PL.y-G.drops[0].y).toFixed(0); G.drops.length=0; G.items.length=0; for(let i=0;i<20;i++)modeTick(0.05); out.afterLv=RFT.lv; out.afterNext=RFT.next; out.afterAdvanced=(G!==G0); const G1=G; RFT.next=0.05; RFT.lw=7.95; const gold0=S.gold, inv0=S.inv.length; G.drops.push({x:PL.x+400,y:PL.y,k:'gold',v:1234}); G.items.push({x:PL.x+400,y:PL.y,item:genItem(5,2)}); modeTick(0.1); out.timeoutLv=RFT.lv; out.timeoutAdvanced=(G!==G1); out.timeoutGold=S.gold-gold0; out.timeoutInv=S.inv.length-inv0; out.timeoutDrops=G.drops.length; out.timeoutItems=G.items.length; }catch(e){out.err=String(e&&e.stack||e)} try{ if(G){G.drops.length=0;G.items.length=0;} MODE=''; RFT=null; }catch(e){} return out; };
 let F3=F3MK();
 
 /* 3D 화면: 준비가 끝나면 저절로 바뀌어요. 설정에서 끄거나 기기가 못 쓰면 예전 화면 그대로예요 */
@@ -7074,7 +7138,17 @@ function modeDie(){state='res';wlSync();resetJoy();const m=MODE;setTimeout(()=>{
 function modeQuit(){const m=MODE;if(!m)return;closeMenu();if(m==='rift')riftEnd('quit');else if(m==='raid')raidEnd('quit');else wbEnd('quit');}
 function modeTick(dt){
   if(MODE==='raid')return raidTick(dt);
-  if(MODE==='rift'){if(Date.now()>=RFT.end){riftEnd('time');return true;}if(RFT.next>0){RFT.next-=dt;if(RFT.next<=0){riftLevel();return true;}}return false;}
+  if(MODE==='rift'){if(Date.now()>=RFT.end){riftEnd('time');return true;}
+    if(RFT.next>0){
+      /* [PR #74] 균열 수호자 처치 뒤에는 떨어진 아이템을 모두 챙길 때까지 다음 층으로 넘어가지 않아요 (최대 8초, 넘으면 안전하게 자동 획득) */
+      const pendLoot=()=>((G.drops&&G.drops.length)||0)+((G.items&&G.items.length)||0);
+      if(pendLoot()>0){ RFT.lw=(RFT.lw||0)+dt; riftLootPull(dt); }
+      RFT.next-=dt;
+      if(RFT.next<=0){
+        if(pendLoot()>0&&(RFT.lw||0)<8){ RFT.next=.35; }
+        else { if(pendLoot()>0)riftLootSweep(); riftLevel(); return true; }
+      }
+    }return false;}
   if(MODE==='wb'){if(S.wb)S.wb.u=WB.my;if(WB.endT>0){WB.endT-=dt;if(WB.endT<=0){wbEnd('kill');return true;}}else if(Date.now()>=WB.bid+WB_LEN){wbEnd('time');return true;}else if(Date.now()>=WB.eEnd){wbEnd('etime');return true;}
     if(!WB.dead&&(WB.addT-=dt)<=0){WB.addT=16;wbAdds();}
     const u=wbU();if(u>WB.unit*1.02){WB.unit=u;wbHp();}}
@@ -7137,7 +7211,13 @@ function riftGuard(){computeFlow();const f=G.flow,c=[];for(let i=0;i<MW*MH;i++)i
   const ti=c.length?pick(c):Math.floor(PL.y/TILE)*MW+Math.floor(PL.x/TILE),b=pick(BOSSES);
   const m=makeMon({n:'균열 수호자 · '+b.n,i:b.i,d:b.d,hp:.5,dmg:.9,sp:70,r:0,sz:30},(ti%MW+.5)*TILE,(((ti/MW)|0)+.5)*TILE,{boss:true});
   m.rg=1;m.aggro=true;G.mons.push(m);G.boss=m;RFT.guard=m;G.shake=.4;try{bossIntro(m);}catch(e){}toast('👁️ 균열 수호자가 나타났어요!','#d0a0ff',true);}
-function riftClear(){RFT.cleared=RFT.lv;RFT.lv++;RFT.next=1.6;RFT.guard=null;G.boss=null;}
+function riftClear(){RFT.cleared=RFT.lv;RFT.lv++;RFT.next=1.6;RFT.lw=0;RFT.guard=null;G.boss=null;}
+/* [PR #74] 균열 보스 드랍 자동 흡수 — 남은 드랍(골드·물약·영혼석·장비)을 플레이어 쪽으로 끌어당기고, 시간이 넘으면 안전하게 자동 획득해요 */
+function riftLootPull(dt){ if(!G)return; const SP=Math.max(420,((P&&P.ms)||150)*3.2);
+  for(const d of G.drops||[]){ const dx=PL.x-d.x, dy=PL.y-d.y, l=Math.hypot(dx,dy)||1; if(l<1)continue; if(l<=SP*dt){d.x=PL.x;d.y=PL.y;}else{d.x+=dx/l*SP*dt;d.y+=dy/l*SP*dt;} }
+  for(const gi of G.items||[]){ const dx=PL.x-gi.x, dy=PL.y-gi.y, l=Math.hypot(dx,dy)||1; if(l<1)continue; if(l<=SP*dt){gi.x=PL.x;gi.y=PL.y;}else{gi.x+=dx/l*SP*dt;gi.y+=dy/l*SP*dt;} }
+}
+function riftLootSweep(){ if(!G)return; sweepLoot(); if(G.items&&G.items.length){ const L=G.items.map(g=>g.item).filter(Boolean); G.items=[]; if(L.length)giveItems(L); } }
 function riftEnd(why){if(MODE!=='rift')return;sweepLoot();const R=riftS(),st=RFT.start,top=RFT.cleared,cl=Math.max(0,top-st+1);
   MODE='';RFT=null;const rec=cl>0&&top>(R.b|0);
   let gold=0;for(let l=st;l<=top;l++)gold+=Math.round(20*(2+riftEF(l)*3.2)*P.goldM*RIFT_D.gold);
@@ -7485,6 +7565,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.31-22',d:'2026.12.31',t:'⚔️ 3D 캐릭터 걷기·공격 모션 추가',s:'캐릭터가 걸을 때 다리를 움직여 걷고, 공격할 때 무기를 휘두르는 진짜 3D 모션이 생겼어요. 신화 날개가 어깨 위로 떠 있던 것도 등에 자연스럽게 붙였고, 균열 보스가 떨어뜨린 아이템을 모두 챙긴 뒤에 다음 층으로 넘어가요.',L:[['⚔️ 3D 모션',['홍련과 네 직업 캐릭터가 가만히 있을 때 · 걸을 때 · 공격할 때마다 자세가 부드럽게 바뀌어요.','걸으면 팔다리를 움직여 걷고, 공격하면 팔과 무기를 휘둘러요.']],['🪽 신화 날개',['날개가 어깨 위 허공에 떠 있던 문제를 고쳐 등 가운데에 자연스럽게 붙었어요.']],['🌀 균열',['균열 보스 드랍 아이템 전부 획득 후 다음 층 이동 — 수호자를 처치하면 떨어진 장비와 골드를 모두 챙긴 뒤 다음 층으로 넘어가요.','아이템을 바로 챙길 수 없을 때도 잠시 뒤 자동으로 획득돼요.']]]},
   {v:'2026.12.31-21',d:'2026.12.31',t:'🌌 실제 3D 캐릭터 · 드래곤 · 4대 신화 날개',s:'사냥터의 주인공과 동료 드래곤, 신화 날개가 진짜 3D 모델로 다시 태어났어요. 캐릭터는 숨 쉬고 걷는 움직임이 살아 있고, 날개는 등에 달려 좌우로 힘차게 펄럭여요.',L:[['🧝 캐릭터',['홍련과 네 직업 캐릭터가 입체감 있는 실제 3D 모델로 바뀌었어요. 가만히 있으면 숨을 쉬고, 걸으면 몸이 살짝 흔들리며, 공격하면 앞으로 파고들어요.']],['🪽 신화 날개',['월광 · 진홍 · 심연 · 성좌 신화 날개가 캐릭터 등에 달려 좌우로 펄럭여요. 걷거나 싸우면 더 빠르고 넓게 퍼져요.']],['🐉 드래곤',['함께 다니는 드래곤도 실제 3D 모델로 새로워졌어요.']]]},
   {v:'2026.12.31-20',d:'2026.12.31',t:'♾️ 초월 무한 단련 재오픈 · 초월 성장 안정화',s:'초월 포인트를 다 찍은 뒤에도 꾸준히 성장할 수 있도록 「무한 단련」이 돌아왔어요. 초월 레벨은 최고 9,999까지 오르고, 높아질수록 필요한 경험치가 조금씩 더 가파르게 늘어요. 이미 9,999를 넘긴 분들의 레벨은 그대로예요. 랭킹은 이제 전투력 순위부터 보여줘요.',L:[['♾️ 무한 단련 재오픈',['초월 칸 「무한 단련」이 다시 열렸어요. 포인트 1개마다 공격력과 생명력이 +0.02%씩(합연산) 오르고, 1,000개를 찍으면 +20%, 5,000개면 +100%, 9,999개까지 찍으면 +199.98%가 돼요.','공격력·생명력의 기존 초월 보너스에 그대로 더해져요. 예를 들어 공격력 +100%인 상태에서 무한 단련 1,000개를 찍으면 +120%가 돼요. 폭주 없이 꾸준히 세져요.','자동 분배를 켜 두면 기본 초월 칸이 모두 찬 뒤부터 남는 포인트가 무한 단련으로 들어가요. 지난번에 돌려받은 포인트도 이제 여기에 다시 찍을 수 있어요.']],['✦ 초월 성장 곡선',['초월 레벨이 높아질수록 다음 레벨에 필요한 경험치가 더 가파르게 올라요. 초월 100까지는 예전과 같고, 500에서는 약 2배, 1,000에서는 약 5배예요.','새로 오르는 초월 레벨은 최고 9,999까지예요. 이미 9,999를 넘긴 분들의 레벨은 그대로 지켜져요.']],['🏆 랭킹',['랭킹을 열면 이제 「전투력」 순위가 먼저 보여요. 레벨 · 최고층 · 주간 헬 · 대전 순위는 그대로 골라 볼 수 있어요.','레벨 순위는 초월 레벨이 높은 사람이 실제 순서대로 위에 보여요.']]]},
   {v:'2026.12.31-19',d:'2026.12.31',t:'⚖️ 4직업 개성 · 밸런스 패치',s:'네 직업이 각자 다른 매력으로 빛나도록 개성을 살리고, 중반부터 초고스펙까지 전투력 격차를 크게 줄였어요.',L:[['🌑 암흑기사',['체력과 방어력이 네 직업 중 가장 높아졌어요. 베기 한 번에 옆의 몬스터까지 더 넓게 베어요.']],['🏹 그림자궁수',['공격 속도가 4.0을 넘는 만큼 초과분이 치명타 피해로 바뀌어요. 최고 공격 속도 · 최고 회피는 그대로예요.']],['📖 심연술사',['원거리 폭딜과 마나 재생 1위는 그대로예요. 생명력 보너스만 줄여서, 이제 가장 단단한 직업은 근접의 암흑기사예요.']],['⛓️ 사슬사신',['치명타 확률이 75%를 넘는 만큼 초과분이 치명타 피해로 바뀌어요. 기본 흡혈 +2%, 아이템 발견 +15%도 함께 받아요.']]]},
@@ -7675,7 +7756,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=85;
+const PATCH_V=86;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -10506,7 +10587,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.31-21';let UPD=null;
+const BUILD='2026.12.31-22';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
