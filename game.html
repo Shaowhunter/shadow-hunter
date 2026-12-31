@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.31-19' -->
+<!-- const BUILD='2026.12.31-20' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1215,8 +1215,11 @@ function safeDir(){const tx=Math.floor(PL.x/TILE),ty=Math.floor(PL.y/TILE);let b
 function arrows(l){return Math.min(11,5+2*Math.floor(l/5));}
 const RB_LV=60,RB_REQ=[60,70,80,90,99],rbLv=()=>RB_REQ[Math.min(S.rebirth,RB_REQ.length-1)],RB_HELL=[30,60,90,120,150],rbHell=()=>RB_HELL[Math.min(S.rebirth,RB_HELL.length-1)],lifeHell=()=>S.dUnl<2?0:Math.max(S.dg[2].m,S.diff===2?S.maxFloor:0),rbOK=()=>S.rebirth<RB_MAX&&S.lv>=rbLv()&&lifeHell()>=rbHell(),bestM=d=>Math.max(S.dg[d].m,(S.best&&S.best[d])|0,S.diff===d?S.maxFloor:0),KYO_COST=2000,HS_F=['트윈테일','단발','긴 머리','포니테일'],HS_M=['짧은 머리','덮은 머리','장발','묶은 머리','구슬 장식 머리'];
 /* ---------- 초월 · 고대 · 재련 ---------- */
+/* [PR #72] ♾️ 무한 단련 재오픈: 포인트당 +0.02%p 합연산 — 1,000pt=+20%p, 5,000pt=+100%p, 9,999pt=+199.98%p (공격·생명력 배수 안에 더해요) */
+const INF_MAX=9999,INF_PER=.0002,fmtInfPct=n=>(n*.02).toFixed(2).replace(/\.?0+$/,'')+'%';
 const PG_C=[{k:'atk',ic:'⚔️',n:'공격력',max:100,d:n=>`피해 +${n}%`},{k:'hp',ic:'❤️',n:'생명력',max:100,d:n=>`최대 생명력 +${n}%`},{k:'def',ic:'🛡️',n:'방어력',max:100,d:n=>`방어력 +${(n*1.5).toFixed(1)}%`},
-  {k:'cd',ic:'💥',n:'치명 피해',max:100,d:n=>`치명타 피해 +${n*2}%`},{k:'as',ic:'⚡',n:'공격 속도',max:60,d:n=>`공격 속도 +${(n*.5).toFixed(1)}%`},{k:'mf',ic:'🍀',n:'아이템 발견',max:100,d:n=>`아이템 발견 +${n*3}%`}]; /* [PR #69] 무한 단련 되돌림 */
+  {k:'cd',ic:'💥',n:'치명 피해',max:100,d:n=>`치명타 피해 +${n*2}%`},{k:'as',ic:'⚡',n:'공격 속도',max:60,d:n=>`공격 속도 +${(n*.5).toFixed(1)}%`},{k:'mf',ic:'🍀',n:'아이템 발견',max:100,d:n=>`아이템 발견 +${n*3}%`},
+  {k:'inf',ic:'♾️',n:'무한 단련',max:INF_MAX,d:n=>`공격 · 생명력 +${fmtInfPct(n)} (pt당 +0.02% · 합연산)`}];
 const PG_TIER=[{lv:50,n:'별빛 초월자',c:'#9fe8ff'},{lv:100,n:'여명의 초월자',c:'#7dffb0'},{lv:200,n:'심연을 건넌 자',c:'#c9a6ff'},{lv:300,n:'영겁의 초월자',c:'#ffd447'},{lv:500,n:'초월의 정점',c:'#ff6b8a'}];
 const pgTierOf=l=>PG_TIER.filter(t=>(l|0)>=t.lv).length,pgTier=()=>S&&S.pg?pgTierOf(S.pg.lv):0,pgCol=t=>t?PG_TIER[t-1].c:null;
 const DEEP0=150,DEEPS=25,DEEP_PTS=2;
@@ -1231,9 +1234,9 @@ function pgAura(g,x,y,pt,t,k){const c=PG_TIER[pt-1].c;g.save();g.translate(x,y);
   if(pt>=3){g.rotate(t*1.6);for(let i=0;i<4;i++){const a=i*TAU/4;g.beginPath();g.moveTo(Math.cos(a)*(R+2),Math.sin(a)*(R+2));g.lineTo(Math.cos(a+.18)*(R-6),Math.sin(a+.18)*(R-6));g.lineTo(Math.cos(a-.18)*(R-6),Math.sin(a-.18)*(R-6));g.closePath();g.fillStyle=c;g.fill();}}
   g.restore();
   if(pt>=4){const n=pt>=5?9:6;g.save();for(let i=0;i<n;i++){const ph=(t*.55+i/n)%1,a=i*2.399+t*.4,px=x+Math.cos(a)*(12+pt*1.5)*k,py=y+Math.sin(a)*5*k-ph*(40+pt*4);g.globalAlpha=(1-ph)*.85;g.fillStyle=i%2&&pt>=5?'#fff':c;g.beginPath();g.arc(px,py,pt>=5?2.1:1.6,0,TAU);g.fill();}g.restore();}}
-const PG_W={atk:2,hp:2,def:1,cd:1,as:1},pgOn=()=>S.rebirth>=RB_MAX&&S.lv>=MAXLV,pgNeed=l=>Math.round(200000*(1+l*.08));
-function pgAuto(){const g=S.pg;let guard=0;while(g.pts>0&&guard++<5000){let best=null,bv=1e9;for(const k in PG_W){const c=PG_C.find(x=>x.k===k),n=g.a[k]|0;if(n>=c.max)continue;const v=n/PG_W[k];if(v<bv){bv=v;best=k;}}if(!best)break;g.a[best]=(g.a[best]|0)+1;g.pts--;}} /* [PR #69] 무한 단련 자동 분배 제거 */
-function pgAdd(v,quiet){const g=S.pg,t0=pgTierOf(g.lv);g.xp+=v;let n=0;while(g.xp>=pgNeed(g.lv)&&n<1000){g.xp-=pgNeed(g.lv);g.lv++;g.pts++;n++;}
+const PG_W={atk:2,hp:2,def:1,cd:1,as:1},PG_MAX=9999,pgOn=()=>S.rebirth>=RB_MAX&&S.lv>=MAXLV,pgNeed=l=>Math.round(200000*(1+l*.08)*Math.pow(1.0018,Math.min(Math.max(0,l-100),6000))); /* [PR #72] ✦ 초월 곡선: Lv.100까지는 예전과 같고 그 뒤로 완만한 지수형 · 지수 상한 6,000이라 Lv.9,999에서도 약 7.8조로 안전해요 · 새 레벨은 PG_MAX(9,999)까지 */
+function pgAuto(){const g=S.pg;let guard=0;while(g.pts>0&&guard++<5000){let best=null,bv=1e9;for(const k in PG_W){const c=PG_C.find(x=>x.k===k),n=g.a[k]|0;if(n>=c.max)continue;const v=n/PG_W[k];if(v<bv){bv=v;best=k;}}if(!best){const m=Math.min(g.pts,INF_MAX-(g.a.inf|0));if(m>0){g.a.inf=(g.a.inf|0)+m;g.pts-=m;}break;}g.a[best]=(g.a[best]|0)+1;g.pts--;}} /* [PR #72] ♾️ 기본 5칸이 다 차면 남는 포인트는 무한 단련에 찍어요 */
+function pgAdd(v,quiet){const g=S.pg,t0=pgTierOf(g.lv);g.xp+=v;let n=0;while(g.lv<PG_MAX&&g.xp>=pgNeed(g.lv)&&n<100){g.xp-=pgNeed(g.lv);g.lv++;g.pts++;n++;}if(g.lv>=PG_MAX)g.xp=0; /* [PR #72] 새 초월 레벨은 최고 9,999까지 · 이미 9,999를 넘긴 레벨은 그대로 두고 더 오르지 않아요 */
   if(n){if(S.opt.pgAuto)pgAuto();calc();if(!quiet){toast(`✦ 초월 Lv.${g.lv}! 초월 포인트 +${n}${S.opt.pgAuto?' · 자동 분배':''}`,'#9fe8ff',true);if(PL)burst(PL.x,PL.y,24,'#9fe8ff');}
     const t1=pgTierOf(g.lv);if(t1>t0){const T=PG_TIER[t1-1];if(!quiet){toast(`✦ 초월 Lv.${T.lv} 달성! 칭호 「${T.n}」 · 오라가 바뀌었어요`,T.c,true);if(PL)burst(PL.x,PL.y,40,T.c);}if(ON.user)chatPost(`✦ ${ON.name}님이 초월 Lv.${T.lv} 「${T.n}」에 올랐어요!`,'wb');}}}
 function pgUp(k,n){const c=PG_C.find(x=>x.k===k),g=S.pg;if(!c)return;const m=Math.min(n|0,g.pts,c.max-(g.a[k]|0));if(m<=0)return;g.a[k]=(g.a[k]|0)+m;g.pts-=m;calc();saveGame();}
@@ -1247,12 +1250,12 @@ function deepHTML(){const b=bestM(2),nx=DEEP0+DEEPS*((S.deep|0)+1),w=kstWeek(),h
   <div class="row"><span>최고 기록 <b>헬 ${b}층</b></span><span>다음 목표 <b style="color:#ff9a4a">헬 ${nx}층</b></span></div>
   <div class="row"><span>이번 주 최고층 <b>${hw?`헬 ${hw}층`:'기록 없음'}</b></span><span class="sub">랭킹 → 주간 헬</span></div></div>`;}
 function pgHTML(){const g=S.pg,on=pgOn();
-  if(!on&&!g.lv&&!g.pts&&!Object.values(g.a).some(v=>v>0))return `<div class="card"><div class="row"><span class="h2" style="color:#9fe8ff">✦ 초월</span><span class="sub">🔒 잠김</span></div><div class="sub" style="line-height:1.6">5차 환생 후 Lv.${MAXLV}를 달성하면 열려요. 그다음부터 얻는 경험치는 끝없는 초월 레벨로 쌓이고, 초월 레벨마다 포인트 1개로 영구 보너스를 올려요.</div></div>`;
+  if(!on&&!g.lv&&!g.pts&&!Object.values(g.a).some(v=>v>0))return `<div class="card"><div class="row"><span class="h2" style="color:#9fe8ff">✦ 초월</span><span class="sub">🔒 잠김</span></div><div class="sub" style="line-height:1.6">5차 환생 후 Lv.${MAXLV}를 달성하면 열려요. 그다음부터 얻는 경험치는 초월 레벨(최고 Lv.${fmt(PG_MAX)})로 쌓이고, 초월 레벨마다 포인트 1개로 영구 보너스를 올려요.</div></div>`;
   const nd=pgNeed(g.lv),used=Object.values(g.a).some(v=>v>0);
   let h=`<div class="card"><div class="row"><span class="h2" style="color:${pgCol(pgTier())||'#9fe8ff'}">✦ 초월 Lv.${g.lv}</span><span>포인트 <b style="color:var(--gold)">${g.pts}</b></span></div><div class="sub" style="line-height:1.6;word-break:keep-all">🔓 장비 봉인: 아이템 레벨 <b style="color:#9fe8ff">${fmt(ilCap(S))}</b>까지 힘이 모두 나와요. 초월 1마다 +${ILCK}</div>
   <div class="bar" style="height:7px;margin:6px 0"><i style="width:${on?Math.min(100,g.xp/nd*100):0}%;background:linear-gradient(90deg,#7de3ff,#e6a8ff)"></i></div>
-  <div class="sub">${on?`다음 초월까지 ${fmt(Math.max(0,Math.ceil(nd-g.xp)))} 경험치 · 레벨 제한 없음 · 초월 보너스는 대전에도 적용돼요`:`초월 레벨은 5차 환생 후 Lv.${MAXLV}부터 올라요 · 심층 기록으로 받은 포인트는 지금 바로 쓸 수 있어요`}</div>${on||g.lv?pgTierHTML():''}${tgOpt('pgAuto','자동 분배','초월 포인트가 생기면 공격력·생명력 위주로 알아서 찍어요')}`;
-  for(const c of PG_C){const n=g.a[c.k]|0,ok=g.pts>0&&n<c.max;h+=`<div class="pgrow"><div><b>${c.ic} ${c.n}</b> <span class="sub">${n}/${c.max}</span><div class="sub">${c.d(n)}${n<c.max?` → ${c.d(n+1)}`:' · 최대'}</div></div><span style="display:flex;gap:4px;flex:none"><button class="btn sm" data-act="pgup" data-k="${c.k}" data-n="1" ${ok?'':'disabled'}>+1</button><button class="btn sm" data-act="pgup" data-k="${c.k}" data-n="10" ${ok?'':'disabled'}>+10</button></span></div>`;}
+  <div class="sub">${on?(g.lv>=PG_MAX?`✦ 초월 최고 레벨 ${fmt(PG_MAX)} 달성 — 무한 단련으로 계속 성장해요`:`다음 초월까지 ${fmt(Math.max(0,Math.ceil(nd-g.xp)))} 경험치 · 최고 Lv.${fmt(PG_MAX)} · 초월 보너스는 대전에도 적용돼요`):`초월 레벨은 5차 환생 후 Lv.${MAXLV}부터 올라요 · 심층 기록으로 받은 포인트는 지금 바로 쓸 수 있어요`}</div>${on||g.lv?pgTierHTML():''}${tgOpt('pgAuto','자동 분배','초월 포인트가 생기면 공격력·생명력 위주로 알아서 찍고, 다 차면 무한 단련에 찍어요')}`;
+  for(const c of PG_C){const n=g.a[c.k]|0,ok=g.pts>0&&n<c.max,inf=c.k==='inf';h+=`<div class="pgrow"><div><b>${c.ic} ${c.n}</b> <span class="sub">${fmt(n)}/${fmt(c.max)}</span><div class="sub">${c.d(n)}${!inf&&n<c.max?` → ${c.d(n+1)}`:n>=c.max?' · 최대':''}</div></div><span style="display:flex;gap:4px;flex:none"><button class="btn sm" data-act="pgup" data-k="${c.k}" data-n="1" ${ok?'':'disabled'}>+1</button><button class="btn sm" data-act="pgup" data-k="${c.k}" data-n="10" ${ok?'':'disabled'}>+10</button>${inf?`<button class="btn sm" data-act="pgup" data-k="${c.k}" data-n="${c.max}" ${ok?'':'disabled'}>전체</button>`:''}</span></div>`;}
   return h+`<button class="btn wide" data-act="pgreset" style="margin-top:6px" ${used?'':'disabled'}>${confirmKey==='pgreset'?'한 번 더 누르면 초기화해요':'초월 포인트 초기화 (무료)'}</button></div>`;}
 const ANC_P=.08,ANC_C='#ffb86a';
 function makeAnc(it){if(it.anc)return it;it.anc=1;const m=1.3;if(it.minD){it.minD=Math.round(it.minD*m);it.maxD=Math.round(it.maxD*m);}if(it.def)it.def=Math.round(it.def*m);
@@ -1346,9 +1349,7 @@ function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if
     for(const q of srcQ){if(!q||typeof q!=='object'||typeof q.k!=='string'||typeof QDESC[q.k]!=='function'){bad=true;continue;}const qn=Math.max(1,Math.round(+q.n||1)),qp=Math.round(+q.p||0),rw=q.rw&&typeof q.rw==='object'?q.rw:{};
       const tmpl=typeof QDAY!=='undefined'?QDAY.find(x=>x.k===q.k):null;outQ.push({k:q.k,t:(typeof q.t==='string'&&q.t)?q.t:(tmpl?tmpl.t:q.k),n:qn,p:Math.max(0,Math.min(qn,qp)),done:q.done?1:0,rw:{gold:Math.max(0,Math.round(+rw.gold||0)),soul:Math.max(0,Math.round(+rw.soul||0))}});}
     s.q.daily=outQ.slice(0,5);if(bad||s.q.daily.length<3)s.q.day='';}
-  s.rebirth=clamp(s.rebirth|0,0,RB_MAX);{const g=o.pg||{};s.pg={lv:Math.max(0,g.lv|0),xp:Math.max(0,+g.xp||0),pts:Math.max(0,g.pts|0),a:{}};for(const c of PG_C)s.pg.a[c.k]=clamp((g.a||{})[c.k]|0,0,c.max);
-    /* [PR #69] 무한 단련 되돌림: 예전 세이브에 찍혀 있던 무한 단련 포인트는 전액 pts로 돌려줘요 */
-    const infP=clamp((g.a||{}).inf|0,0,9999);if(infP>0)s.pg.pts+=infP;s.pg.a.inf=0;}
+  s.rebirth=clamp(s.rebirth|0,0,RB_MAX);{const g=o.pg||{};s.pg={lv:Math.max(0,g.lv|0),xp:Math.max(0,+g.xp||0),pts:Math.max(0,g.pts|0),a:{}};for(const c of PG_C)s.pg.a[c.k]=clamp((g.a||{})[c.k]|0,0,c.max); /* [PR #72] ♾️ 무한 단련을 다시 저장해요(PR #69의 환불 제거) · 이미 9,999를 넘긴 초월 레벨도 그대로 보존해요 */}
   s.pets=(Array.isArray(o.pets)?o.pets:[]).map(cleanDragon).filter(Boolean);if(!s.pets.some(p=>p.id===s.activePet))s.activePet=s.pets[0]?s.pets[0].id:0;if(Array.isArray(o.sup))supClean(s);else supAuto(s);
   s.diff=clamp(s.diff|0,0,2);s.dUnl=clamp(s.dUnl|0,0,2);if(s.diff>s.dUnl)s.diff=s.dUnl;s.dg=[0,1,2].map(d=>{const g=(o.dg||[])[d]||{};return{f:Math.max(1,g.f|0),m:Math.max(1,g.m|0)};});s.dg[s.diff]={f:s.floor,m:s.maxFloor};s.best=[0,1,2].map(d=>Math.max(1,((o.best||[])[d])|0,s.dg[d].m));s.deep=Math.max(0,o.deep|0);s.hw={w:Math.max(0,(o.hw&&o.hw.w)|0),f:Math.max(0,(o.hw&&o.hw.f)|0)};
   // [PR16] 아이템 정규화: 강화 단계 0~15, 잘못된 레이드 정보(rd)는 지우고, 강화 투자 기록(ec)은 음수 없는 정수로 보존해요
@@ -1505,7 +1506,8 @@ function calc(){
   // PR #9 직업별 고유 주 스탯: 주 스탯 1pt가 가장 큰 화력 상승(힘1.28%+치명피해0.21·민첩0.6%·지능1.4%·행운0.89%+치명피해0.22%), 나머지 공격 스탯은 0.2% — PR #10: 민첩→치명피해·행운 효율 보강 (수치는 PR #71 시뮬레이션으로 튜닝)
   /* [PR #71] 4직업 개성: 🌑 암흑기사=최고 생명력·방어·넓은 베기(cleave .55) / 🏹 그림자궁수=공속 4.0 초과분→치명타 피해(1당 150%) / 📖 심연술사=원거리 폭딜·마나 재생(화력 그대로, 생명력 보너스만 1.2로) / ⛓️ 사슬사신=치명타 75% 초과분→치명타 피해(1:1.5) + 흡혈 +2%·아이템 발견 +15% */
   const dmgStat=(str*(cl==='scy'?1.28:.2)+dex*(cl==='dua'?.6:.2)+ene*(cl==='ice'?1.4:.2)+luk*(cl==='thu'?.89:.2))/100;
-  const mult=(1+dmgStat+g('atkPct')/100+(sv('dmast')+sv('wmast')+sv('arcane')+sv('bmast'))*.04)*(1+rb.atk*.05)*C.dmgM*(1+pa('atk')*.01);
+  const infPct=clamp(pa('inf'),0,INF_MAX)*INF_PER; /* [PR #72] ♾️ 무한 단련은 공격·생명력 배수 안에 합연산으로 더해요 (1,000pt=+20%p · 폭주 없음) */
+  const mult=(1+dmgStat+g('atkPct')/100+(sv('dmast')+sv('wmast')+sv('arcane')+sv('bmast'))*.04)*(1+rb.atk*.05)*C.dmgM*(1+pa('atk')*.01+infPct);
   const critRaw=5+dex*(cl==='dua'?.06:.13)+luk*(cl==='thu'?.06:.03)+g('crit')+sv('crit')*2+sv('ignite')*1.5+sv('eagle')*2;
   const aspdRaw=1.6*(1+dex*.0015+g('aspd')/100+pa('as')*.005+sv('speed')*.04+sv('rage')*.02)*C.asM;
   const ovfAs=cl==='dua'?Math.max(0,aspdRaw-4):0; /* [PR #71] 공속 상한 4.0 초과분 */
@@ -1514,7 +1516,7 @@ function calc(){
     crit:Math.min(75,critRaw),critRaw,aspdRaw,critOvf:0,aspdOvf:ovfAs,
     critDmg:150+g('critDmg')+sv('crit')*5+sv('ignite')*6+sv('eagle')*4+pa('cd')*2+(cl==='scy'?str*.21:0)+(cl==='ice'?ene*.25:0)+(cl==='dua'?dex*.25:0)+luk*(cl==='thu'?.22:.05)+ovfAs*150,
     aspd:Math.min(4,aspdRaw),
-    maxHp:Math.round((60+vit*6+(cl==='scy'?str*1.9:0)+(cl==='ice'?ene*1.2:0)+S.lv*6+g('hp'))*(1+g('hpPct')/100+rb.hp*.05+sv('iron')*.02)*C.hpM*(1+pa('hp')*.01)),
+    maxHp:Math.round((60+vit*6+(cl==='scy'?str*1.9:0)+(cl==='ice'?ene*1.2:0)+S.lv*6+g('hp'))*(1+g('hpPct')/100+rb.hp*.05+sv('iron')*.02)*C.hpM*(1+pa('hp')*.01+infPct)),
     maxMp:Math.round((30+ene*3+S.lv)*(1+sv('manaf')*.06)),
     def:Math.round((g('def')+dex*.2+(cl==='scy'?str*.25:0))*C.defM*(1+sv('iron')*.06+(ds?sv('vamp')*.04:0)+g('defPct')/100)*(1+pa('def')*.015)),
     dr:Math.min(30,Math.max(0,g('dr'))),
@@ -7196,6 +7198,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.31-20',d:'2026.12.31',t:'♾️ 초월 무한 단련 재오픈 · 초월 성장 안정화',s:'초월 포인트를 다 찍은 뒤에도 꾸준히 성장할 수 있도록 「무한 단련」이 돌아왔어요. 초월 레벨은 최고 9,999까지 오르고, 높아질수록 필요한 경험치가 조금씩 더 가파르게 늘어요. 이미 9,999를 넘긴 분들의 레벨은 그대로예요. 랭킹은 이제 전투력 순위부터 보여줘요.',L:[['♾️ 무한 단련 재오픈',['초월 칸 「무한 단련」이 다시 열렸어요. 포인트 1개마다 공격력과 생명력이 +0.02%씩(합연산) 오르고, 1,000개를 찍으면 +20%, 5,000개면 +100%, 9,999개까지 찍으면 +199.98%가 돼요.','공격력·생명력의 기존 초월 보너스에 그대로 더해져요. 예를 들어 공격력 +100%인 상태에서 무한 단련 1,000개를 찍으면 +120%가 돼요. 폭주 없이 꾸준히 세져요.','자동 분배를 켜 두면 기본 초월 칸이 모두 찬 뒤부터 남는 포인트가 무한 단련으로 들어가요. 지난번에 돌려받은 포인트도 이제 여기에 다시 찍을 수 있어요.']],['✦ 초월 성장 곡선',['초월 레벨이 높아질수록 다음 레벨에 필요한 경험치가 더 가파르게 올라요. 초월 100까지는 예전과 같고, 500에서는 약 2배, 1,000에서는 약 5배예요.','새로 오르는 초월 레벨은 최고 9,999까지예요. 이미 9,999를 넘긴 분들의 레벨은 그대로 지켜져요.']],['🏆 랭킹',['랭킹을 열면 이제 「전투력」 순위가 먼저 보여요. 레벨 · 최고층 · 주간 헬 · 대전 순위는 그대로 골라 볼 수 있어요.','레벨 순위는 초월 레벨이 높은 사람이 실제 순서대로 위에 보여요.']]]},
   {v:'2026.12.31-19',d:'2026.12.31',t:'⚖️ 4직업 개성 · 밸런스 패치',s:'네 직업이 각자 다른 매력으로 빛나도록 개성을 살리고, 중반부터 초고스펙까지 전투력 격차를 크게 줄였어요.',L:[['🌑 암흑기사',['체력과 방어력이 네 직업 중 가장 높아졌어요. 베기 한 번에 옆의 몬스터까지 더 넓게 베어요.']],['🏹 그림자궁수',['공격 속도가 4.0을 넘는 만큼 초과분이 치명타 피해로 바뀌어요. 최고 공격 속도 · 최고 회피는 그대로예요.']],['📖 심연술사',['원거리 폭딜과 마나 재생 1위는 그대로예요. 생명력 보너스만 줄여서, 이제 가장 단단한 직업은 근접의 암흑기사예요.']],['⛓️ 사슬사신',['치명타 확률이 75%를 넘는 만큼 초과분이 치명타 피해로 바뀌어요. 기본 흡혈 +2%, 아이템 발견 +15%도 함께 받아요.']]]},
   {v:'2026.12.31-18',d:'2026.12.31',t:'🛠️ 화면 글자 · 피해 숫자 잔상 긴급 수정',s:'전투 중 화면 위에 뜨는 피해 숫자 · 이름 · 체력 바가 이전 화면 위에 겹쳐 남던 문제를 긴급히 고쳤어요.',L:[['🛠️ 화면 표시',['전투 중 뜨는 피해 숫자 · 몬스터 이름 · 체력 바가 화면에 잔상처럼 겹쳐 남던 문제를 고쳤어요.']]]},
   {v:'2026.12.31-17',d:'2026.12.31',t:'🌌 캐릭터 · 몬스터 풀 3D · 날개 모션',s:'던전부터 캐릭터 · 몬스터 · 보스 · 날개까지 모두 입체로 돌아왔어요. 홍련은 비율과 색을 새로 다듬었고, 신화 날개 4종은 진짜 3D 깃털이 살랑살랑 펄럭여요.',L:[['✨ 캐릭터',['홍련을 비롯한 모든 캐릭터를 3.5등신 입체 SD로 되돌렸어요. 홍련은 은백발 · 검은 머리띠 · 진홍 눈동자 · 뾰족한 귀 · 흑요석과 진홍빛 코르셋 드레스, 진홍 테두리 쌍검으로 새 단장했어요.','몬스터 · 보스 · 드래곤도 다시 입체로 그려지고, 3D 던전의 차분한 조명과 분위기는 그대로예요.']],['🪽 날개',['신화 날개 4종(월광 · 진홍 · 심연 · 성좌)이 캐릭터 등에 달린 입체 날개로 펄럭여요. 날개 뼈대가 안쪽 · 바깥 · 깃끝으로 나뉘어 차례로 따라 흔들려요.','가만히 있을 때, 이동할 때, 공격 · 기술을 쓸 때, 맞을 때마다 날개가 다르게 움직여요.']],['📊 랭킹 · 전투력 표시',['전투력 표시에 해 · 자 단위를 더해 아주 큰 숫자도 깔끔하게 보여요.','1,000경이 넘으면 랭킹에 1.00조로 되돌아가 보이던 문제를 고쳤어요.','전투력이 크게 오르거나 초월 레벨이 바뀌면 랭킹에 바로 반영돼요.']],['✦ 초월',['무한 단련 보너스를 되돌려 전투력 · 생명력을 기존 정상 수치로 복구했어요. 무한 단련에 썼던 포인트는 전액 돌려드렸어요.']]]},
@@ -7384,7 +7387,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=83;
+const PATCH_V=84;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -7933,7 +7936,7 @@ function frame(now){let keep=1;try{const raw=(now-last)/1000,dt=Math.min(.05,raw
 /* ---------- 온라인 (Firebase: 구글 로그인 · 클라우드 저장 · 랭킹 · 거래소) ---------- */
 // Firebase 웹 앱 설정을 아래에 넣으면 온라인 기능이 켜져요. null 이면 지금처럼 오프라인으로만 동작해요.
 const FB_CONFIG={apiKey:"AIzaSyBj6TxXCggxFKa9mjox1HvKC_pjhgA6zM0",authDomain:"shadowhunter-c6529.firebaseapp.com",projectId:"shadowhunter-c6529",storageBucket:"shadowhunter-c6529.firebasestorage.app",messagingSenderId:"652350460569",appId:"1:652350460569:web:bc87d30b2282b727ed1e08"};
-const ON={st:'off',kind:'',ro:false,why:'',us:null,user:null,name:'',db:null,auth:null,err:'',sub:'rank',rk:'lv',mk:'item',ranks:{},market:null,mine:null,busy:false,loaded:false,cloud:null,upAt:0,upSv:0,upBusy:false,dTim:0,failAt:0,needFlush:0,rkKey:'',rkAt:0,failWait:0,rkTs:{},rkBusy:{},mkBusy:false,mkAt:0,mnBusy:false,mnAt:0,qWb:0,qRd:0,qLd:0};
+const ON={st:'off',kind:'',ro:false,why:'',us:null,user:null,name:'',db:null,auth:null,err:'',sub:'rank',rk:'power',mk:'item',ranks:{},market:null,mine:null,busy:false,loaded:false,cloud:null,upAt:0,upSv:0,upBusy:false,dTim:0,failAt:0,needFlush:0,rkKey:'',rkAt:0,failWait:0,rkTs:{},rkBusy:{},mkBusy:false,mkAt:0,mnBusy:false,mnAt:0,qWb:0,qRd:0,qLd:0};
 const MK_FEE=.05,MK_MAX=5,FBV='10.12.5';
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const inApp=()=>/KAKAOTALK|NAVER\(|Instagram|FBAN|FBAV|Line\/|BAND|Discord|Telegram|Slack|DaumApps|WhatsApp/i.test(navigator.userAgent); /* [PR #45] 밴드·디스코드·텔레그램·슬랙·다음·왓츠앱 추가 */
@@ -8172,7 +8175,7 @@ async function onSetName(){const el=document.getElementById('onName');if(!el||!O
   try{await ON.db.collection('users').doc(ON.user.uid).set({name:v});ON.name=v;await onUpload(true);toast('닉네임을 바꿨어요','#7dffb0');}catch(e){toast('바꾸지 못했어요 ('+(e.code||e.message)+')','#ff9a9a');}onRefresh();}
 /* [PR #51] 탭 목록 쿼리: limit 축소 · 중복 요청 가드 · 45초 캐시(새로고침 버튼/거래 직후 force=true는 캐시 무시) · QUOTA 5분 백오프 */
 async function loadRanks(k,force){if(!ON.db||ON.rkBusy[k])return;if(!force&&ON.qLd>Date.now()){ON.err=QUOTA_MSG;onRefresh();return;}if(!force&&ON.ranks[k]&&Date.now()-(ON.rkTs[k]||0)<RK_TTL){onRefresh();return;}if(force)ON.qLd=0;const f={lv:'score',floor:'floor',power:'power',arena:'ap',hw:'hw'}[k];ON.rkBusy[k]=1;
-  try{const q=await tmo(ON.db.collection('ranks').orderBy(f,'desc').limit(30).get());ON.ranks[k]=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.ss===SEASON&&(k!=='hw'||Math.floor((+r.hw||0)/1e5)===kstWeek()));if(k==='power')ON.ranks[k].sort((a,b)=>rkPw(b)-rkPw(a));ON.rkTs[k]=Date.now();ON.err='';}catch(e){if(QUOTA(e))ON.qLd=Date.now()+QUOTA_WAIT;ON.err=errTxt('랭킹 오류: ',e);}finally{ON.rkBusy[k]=0;}onRefresh();}
+  try{const q=await tmo(ON.db.collection('ranks').orderBy(f,'desc').limit(30).get());ON.ranks[k]=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(r=>r.ss===SEASON&&(k!=='hw'||Math.floor((+r.hw||0)/1e5)===kstWeek()));if(k==='power')ON.ranks[k].sort((a,b)=>rkPw(b)-rkPw(a));if(k==='lv')ON.ranks[k].sort((a,b)=>((b.rb|0)-(a.rb|0))||((b.lv|0)-(a.lv|0))||((b.pg|0)-(a.pg|0))); /* [PR #72] 🏆 초월 9,000 클램프로 score가 같아진 사람들은 실제 환생·레벨·초월 순서로 정렬해요 */ON.rkTs[k]=Date.now();ON.err='';}catch(e){if(QUOTA(e))ON.qLd=Date.now()+QUOTA_WAIT;ON.err=errTxt('랭킹 오류: ',e);}finally{ON.rkBusy[k]=0;}onRefresh();}
 async function loadMarket(force){if(!ON.user||ON.mkBusy)return;if(!force&&ON.qLd>Date.now()){ON.err=QUOTA_MSG;onRefresh();return;}if(!force&&ON.market&&Date.now()-ON.mkAt<LD_TTL){onRefresh();return;}if(force)ON.qLd=0;ON.mkBusy=true;
   try{const q=await tmo(ON.db.collection('market').where('status','==','open').limit(100).get());ON.market=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.ss===SEASON).sort((a,b)=>(b.ts||0)-(a.ts||0));ON.mkAt=Date.now();ON.err='';}catch(e){if(QUOTA(e))ON.qLd=Date.now()+QUOTA_WAIT;ON.err=errTxt('거래소 오류: ',e);}finally{ON.mkBusy=false;}onRefresh();}
 async function loadMine(force){if(!ON.user||ON.mnBusy)return;if(!force&&ON.qLd>Date.now()){ON.err=QUOTA_MSG;onRefresh();return;}if(!force&&Array.isArray(ON.mine)&&Date.now()-ON.mnAt<LD_TTL){onRefresh();return;}if(force)ON.qLd=0;ON.mnBusy=true;
@@ -8297,7 +8300,7 @@ function tabOnline(){
     ${ON.kind==='ad'?`<div class="card"><b>👥 친구 초대</b><div class="sub" style="margin-top:4px">공유에서 친구 이메일을 ‘편집자’로 초대하면, 친구도 이 링크로 같은 랭킹·대전·거래소에서 같이 놀 수 있어요. 편집자는 게임 파일도 고칠 수 있으니 믿을 수 있는 친구만 초대하세요.</div><div class="clrow"><claude-people></claude-people><claude-share></claude-share></div></div>`:''}
     <div style="margin:-2px 0 10px">${segB([['rank','🏆 랭킹'],['market','🛒 거래소'],['mine',`📦 내 판매${mlNew()?` <b style="color:#ff8a8a">${mlNew()}</b>`:''}`]],ON.sub,'onsub')}</div>`;
   if(ON.sub==='rank'){const L=ON.ranks[ON.rk];
-    h+=`<div class="card"><div class="row" style="padding-top:0"><b>🏆 랭킹</b><button class="btn sm" data-act="onrk" data-k="${ON.rk}">새로고침</button></div>${segB([['lv','레벨'],['floor','최고층'],['hw','주간 헬'],['power','전투력'],['arena','대전']],ON.rk,'onrk')}<div style="height:6px"></div>`;
+    h+=`<div class="card"><div class="row" style="padding-top:0"><b>🏆 랭킹</b><button class="btn sm" data-act="onrk" data-k="${ON.rk}">새로고침</button></div>${segB([['power','전투력'],['lv','레벨'],['floor','최고층'],['hw','주간 헬'],['arena','대전']],ON.rk,'onrk')}<div style="height:6px"></div>`;
     if(ON.rk==='hw')h+=`<div class="sub">이번 주(월요일 0시 초기화) 헬에서 가장 깊이 내려간 층 순위예요.</div>`;if(!L)h+=`<div class="sub">불러오는 중…</div>`;else if(!L.length)h+=`<div class="sub">아직 기록이 없어요.</div>`;
     else L.forEach((r,i)=>{const me=r.id===ON.user.uid,pc=pgCol(pgTierOf(+r.pg|0)),val=ON.rk==='lv'?`Lv.${r.lv}${r.rb?` · 환생 ${r.rb}`:''}${r.pg?` · ✦초월 ${r.pg|0}`:''}`:ON.rk==='floor'?gpTxt(r.floor|0):ON.rk==='hw'?`🔥 헬 ${(+r.hw||0)%1e5}층`:ON.rk==='arena'?`${r.ap??1000}점 · ${r.aw||0}승 ${r.al||0}패`:`전투력 ${fmtPow(rkPw(r))}`;
       h+=`<div class="row" style="${me?'background:#2a2140;border-radius:8px;padding:6px 8px':''}"><span><b style="display:inline-block;width:28px;color:${i<3?['#ffd447','#d6d6e6','#e0a070'][i]:'var(--sub)'}">${i+1}</b>${(CLS[r.cls]||CLS.scy).ic} <span${pc?` style="color:${pc};font-weight:700"`:''}>${esc(r.name)}</span>${me?' <span class="sub">(나)</span>':''}</span><span>${val}</span></div>`;});
@@ -10177,6 +10180,23 @@ function shP69Models(){try{const o={};for(const[k,m]of F3.GM){o[k]={bad:!!m.bad,
 function shP69Pv(g,w,h,id,look,cls,o){try{return F3.pvHero(g,w,h,id,look,cls,o);}catch(e){return false;}} /* [PR #69] 미리보기 검증용 */
 function shP69Util(){try{return {pow:[fmtPow(1e4),fmtPow(5e12),fmtPow(3e16),fmtPow(2e20),fmtPow(3e24)],rk:[rkPw({power:999999999999,ar:{pw:2e19}}),rkPw({power:999999999999,ar:{pw:2e20}}),rkPw({power:999999999999,ar:{pw:Infinity}}),rkPw({power:5e11,ar:{pw:2e13}}),rkPw({power:999999999999,ar:{pw:2e13}}),rkPw({power:999999999999,ar:{pw:NaN}})],pg:{pts:S.pg.pts,a:S.pg.a,lv:S.pg.lv},maxHp:P&&P.maxHp||0,minD:P&&P.minD||0,power:Math.round(power()/10)};}catch(e){return {err:String(e)};}} /* [PR #69] 검증용 */
 function shTestClsBalance(o){try{ /* [PR #71] 검증용: 직업별 calc() 체급 읽기 — 잠시 바꾼 S는 끝나면 그대로 되돌려요 */const sv={cls:S.cls,stats:S.stats,equip:S.equip,skills:S.skills,pg:S.pg,rbUp:S.rbUp,lv:S.lv,rebirth:S.rebirth,sup:S.sup,pets:S.pets,activePet:S.activePet};try{const c=(o&&o.cls)||'scy',st=Object.assign({str:0,dex:0,ene:0,luk:0,vit:0},(o&&o.stats)||{});S.cls=c;S.stats={str:st.str,dex:st.dex,ene:st.ene,luk:st.luk,vit:st.vit};S.equip={};S.skills={};S.sup=[];S.pets=[];S.activePet=0;S.pg=Object.assign({lv:0,xp:0,pts:0,a:{}},(o&&o.pg)||{});S.rbUp=Object.assign({atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},(o&&o.rbUp)||{});S.lv=(o&&o.lv)||99;S.rebirth=(o&&o.rebirth)||0;calc();return {cls:c,crit:+P.crit.toFixed(2),critRaw:+P.critRaw.toFixed(2),critOvf:+P.critOvf.toFixed(2),critDmg:Math.round(P.critDmg),aspd:+P.aspd.toFixed(3),aspdRaw:+P.aspdRaw.toFixed(3),aspdOvf:+P.aspdOvf.toFixed(2),maxHp:P.maxHp,def:P.def,dodge:+P.dodge.toFixed(1),ll:P.ll,mf:P.mf,dps:Math.round(P.dps),cleave:P.cleave,maxMp:P.maxMp,mpRegen:+P.mpRegen.toFixed(2),power:Math.round(power()/10),minD:P.minD,maxD:P.maxD};}finally{S.cls=sv.cls;S.stats=sv.stats;S.equip=sv.equip;S.skills=sv.skills;S.pg=sv.pg;S.rbUp=sv.rbUp;S.lv=sv.lv;S.rebirth=sv.rebirth;S.sup=sv.sup;S.pets=sv.pets;S.activePet=sv.activePet;calc();}}catch(e){return {err:String(e)};}} /* [PR #71] 검증용 */
+function shP72(o){try{ /* [PR #72] 검증용: 무한 단련 합연산·초월 곡선·pgAdd·pgAuto·parseSave를 잠시 바꿔 확인하고 되돌려요 */const sv={pg:S.pg,pa:S.opt.pgAuto,lv:S.lv};try{const r={};S.opt.pgAuto=false;
+  r.need=[0,100,500,1000,2000,5000,9999].map(l=>pgNeed(l));r.fin=isFinite(pgNeed(9999))&&Number.isSafeInteger(pgNeed(9999));r.pmax=PG_MAX;r.infmax=INF_MAX;
+  S.pg={lv:9990,xp:0,pts:0,a:{atk:0,hp:0,def:0,cd:0,as:0,mf:0,inf:0}};pgAdd(1e15,true);r.cap1={lv:S.pg.lv,xp:S.pg.xp,pts:S.pg.pts};pgAdd(1e15,true);r.cap2={lv:S.pg.lv,xp:S.pg.xp,pts:S.pg.pts};
+  S.pg={lv:84199,xp:77,pts:5,a:{atk:0,hp:0,def:0,cd:0,as:0,mf:0,inf:0}};pgAdd(1e18,true);r.keep={lv:S.pg.lv,xp:S.pg.xp,pts:S.pg.pts};
+  S.pg={lv:0,xp:0,pts:0,a:{atk:0,hp:0,def:0,cd:0,as:0,mf:0,inf:0}};pgAdd(1e18,true);r.burst={lv:S.pg.lv,xp:S.pg.xp,pts:S.pg.pts};
+  S.pg={lv:9999,xp:0,pts:1500,a:{atk:100,hp:100,def:100,cd:100,as:60,mf:0,inf:0}};pgAuto();r.au1={inf:S.pg.a.inf,pts:S.pg.pts};
+  S.pg={lv:9999,xp:0,pts:20000,a:{atk:100,hp:100,def:100,cd:100,as:60,mf:0,inf:0}};pgAuto();r.au2={inf:S.pg.a.inf,pts:S.pg.pts};
+  S.pg={lv:9999,xp:0,pts:50,a:{atk:0,hp:0,def:0,cd:0,as:0,mf:0,inf:100}};pgAuto();r.au3={inf:S.pg.a.inf,pts:S.pg.pts,base:S.pg.a.atk+S.pg.a.hp+S.pg.a.def+S.pg.a.cd+S.pg.a.as};
+  const p1=parseSave({v:1,lv:99,rebirth:5,pg:{lv:84199,xp:55,pts:3,a:{atk:100,hp:100,def:100,cd:100,as:60,inf:2500}}});r.ps={lv:p1.pg.lv,inf:p1.pg.a.inf,pts:p1.pg.pts,atk:p1.pg.a.atk};r.txt=[0,1,10,1000,5000,9999].map(n=>fmtInfPct(n));return r;}finally{S.pg=sv.pg;S.opt.pgAuto=sv.pa;S.lv=sv.lv;calc();}}catch(e){return {err:String(e)};}} /* [PR #72] 검증용 */
+window.shP72RkUI=async function(o){try{ /* [PR #72] 검증용: 랭킹 기본 탭·5탭 클릭·레벨/전투력 정렬을 가짜 문서로 확인해요 */const keep=!!(o&&o.keep),sv={st:ON.st,kind:ON.kind,name:ON.name,user:ON.user,loaded:ON.loaded,ro:ON.ro,sub:ON.sub,rk:ON.rk,ranks:ON.ranks,db:ON.db,rkBusy:ON.rkBusy};try{const r={defaultRk:ON.rk};
+  const docs=[{id:'a',data:()=>({name:'A',lv:99,rb:5,pg:84199,score:9599,power:100,ss:SEASON})},{id:'d',data:()=>({name:'D',lv:99,rb:5,pg:3084,score:9599,power:300,ss:SEASON})},{id:'e',data:()=>({name:'E',lv:99,rb:4,pg:50000,score:9499,power:200,ss:SEASON})},{id:'c',data:()=>({name:'C',lv:99,rb:5,pg:10996,score:9599,power:250,ss:SEASON})},{id:'b',data:()=>({name:'B',lv:99,rb:5,pg:29630,score:9599,power:50,ss:SEASON})}];
+  ON.st='ready';ON.kind='fb';ON.name='테스터';ON.user={uid:'u-me'};ON.loaded=true;ON.ro=true;ON.sub='rank';ON.ranks={};ON.rkBusy={};ON.db={collection:()=>({orderBy:()=>({limit:()=>({get:async()=>({docs})})})})};
+  await loadRanks('power',true);r.power=ON.ranks.power.map(x=>x.name);await loadRanks('lv',true);r.lv=ON.ranks.lv.map(x=>x.pg);
+  openMenu('online');await new Promise(x=>setTimeout(x,350));const seg=[...document.querySelectorAll('#mbody .seg button[data-act="onrk"]')];r.tabs=seg.map(b=>b.textContent);r.active=seg.filter(b=>b.classList.contains('on')).map(b=>b.textContent);
+  ON.rkBusy={lv:1,floor:1,hw:1,power:1,arena:1};r.clicks=[];
+  for(const k of ['lv','floor','hw','arena','power']){const b=document.querySelector('#mbody .seg button[data-act="onrk"][data-k="'+k+'"]');if(b)b.click();await new Promise(x=>setTimeout(x,150));if(typeof renderMenu==='function')renderMenu();const s2=[...document.querySelectorAll('#mbody .seg button[data-act="onrk"]')];r.clicks.push([k,ON.rk,(s2.filter(x=>x.classList.contains('on'))[0]||{}).textContent||'']);}
+  if(keep){if(o.rk){ON.rk=o.rk;renderMenu();}return r;}return r;}finally{if(!keep){Object.assign(ON,sv);try{closeModal();}catch(e){}}}}catch(e){return {err:String(e)};}}; /* [PR #72] 검증용 */
 function shTestPotSet(o){try{o=o||{};if(o.potions!=null)S.potions=o.potions;if(o.potHi!=null)S.potHi=o.potHi;if(o.potEl!=null)S.potEl=o.potEl;if(o.elixirAt!=null)S.elixirAt=o.elixirAt;if(o.frag!=null)S.frag=o.frag;if(o.hp!=null&&PL){PL.hp=o.hp;PL.potCd=0;PL.hot=0;PL.guard=0;}if(o.calc!==false)calc();return shPotInfo();}catch(e){return{err:String(e)};}} /* [PR #64] 검증용 물약 상태 설정 */
 function shPotDrop(kind,n){try{n=Math.max(1,n|0);if(kind==='sweep'){G.drops=[];for(let i=0;i<n;i++)G.drops.push({x:PL.x,y:PL.y,k:'pot',v:1});sweepLoot();}else{for(let i=0;i<n;i++)G.drops.push({x:PL.x,y:PL.y,k:'pot',v:1});}return G.drops.length;}catch(e){return -1;}} /* [PR #64] 검증용 물약 드랍/자동 환전 */
 /* ---------- [PR #32 끝] ---------- */
@@ -10198,7 +10218,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.31-19';let UPD=null;
+const BUILD='2026.12.31-20';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
