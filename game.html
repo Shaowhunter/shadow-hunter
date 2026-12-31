@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.31-18' -->
+<!-- const BUILD='2026.12.31-19' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1190,10 +1190,10 @@ for(const A of[SKILLS_SCY,SKILLS_DUA,SKILLS_ICE,SKILLS_THU])Object.assign(SKM,Ob
 Object.assign(SK_SHORT,{reap:'잔상',harvest:'파열',grasp:'사슬',reaper:'방벽',phantom:'도약',frost:'균열',chain:'잭팟',storm:'급습',clap:'약탈',overload:'선고',aegis:'보호막',gale:'관통',spin:'연사',shade:'월영',blizzard:'폭풍',nova:'왜곡',reap_spin:'회전참',dark_legion:'군세',ult_scy:'강림',moon_rain:'월영비',hawk_eye:'매눈',ult_dua:'천격',void_hole:'블랙홀',void_echo:'공명',ult_ice:'붕괴',chain_whirl:'사슬낫',lucky_scourge:'징벌',ult_thu:'처형식'});
 const BASE={sw:{n:'그림자 검사',ic:'🗡️'},so:{n:'그림자 술사',ic:'🔮'}};
 /* 2026.12.24-13 PR #33: 쉐도우 4직업 리셋 — 기존 ID(scy/dua/ice/thu)와 주 스탯·수치는 유지하고 이름·콘셉트·무기·스킬을 새로 입혔어요 */
-const CLS={scy:{base:'sw',n:'암흑기사',ic:'🌑',wn:'흑영 대검',d:'힘(STR) 주 스탯 · 흑영 대검·그림자 잔상 강타',stat:'str',statN:'힘(STR)',first:'reap',rng:0,hpM:1.18,defM:1.18,dmgM:1.085,asM:.92,wpn:'scythe',pre:'scy',bars:[82,95,46,30]},
-  dua:{base:'sw',n:'그림자궁수',ic:'🏹',wn:'월영 흑궁',d:'민첩(DEX) 주 스탯 · 월영 흑궁·치명타 연사',stat:'dex',statN:'민첩(DEX)',first:'gale',rng:0,hpM:1.26,defM:1.14,dmgM:.955,asM:1.02,wpn:'ds',pre:'dua',bars:[88,74,92,30]},
-  ice:{base:'so',n:'심연술사',ic:'📖',wn:'영혼 마도서',d:'지능(INT) 주 스탯 · 영혼 마도서·원거리 공간 왜곡',stat:'ene',statN:'지능(INT)',first:'frost',rng:240,hpM:1.19,defM:1.06,dmgM:.915,asM:.96,wpn:'staff',pre:'ice',bars:[80,58,52,100]},
-  thu:{base:'so',n:'사슬사신',ic:'⛓️',wn:'쌍사슬 낫',d:'행운(LUK) 주 스탯 · 쌍사슬 낫·치명타 잭팟 연쇄',stat:'luk',statN:'행운(LUK)',first:'chain',rng:240,hpM:1.38,defM:1.06,dmgM:1.095,asM:1,wpn:'staff',pre:'thu',bars:[82,55,60,100]}};
+const CLS={scy:{base:'sw',n:'암흑기사',ic:'🌑',wn:'흑영 대검',d:'힘(STR) 주 스탯 · 최고의 생명력·방어 + 넓은 베기로 맞딜 1위',stat:'str',statN:'힘(STR)',first:'reap',rng:0,hpM:1.18,defM:1.18,dmgM:1.085,asM:.92,wpn:'scythe',pre:'scy',bars:[82,95,46,30]},
+  dua:{base:'sw',n:'그림자궁수',ic:'🏹',wn:'월영 흑궁',d:'민첩(DEX) 주 스탯 · 최고 공속·회피, 공속 4.0 초과분이 치명타 피해로',stat:'dex',statN:'민첩(DEX)',first:'gale',rng:0,hpM:1.26,defM:1.14,dmgM:.955,asM:1.02,wpn:'ds',pre:'dua',bars:[88,74,92,30]},
+  ice:{base:'so',n:'심연술사',ic:'📖',wn:'영혼 마도서',d:'지능(INT) 주 스탯 · 원거리 폭딜 + 마나 재생 1위',stat:'ene',statN:'지능(INT)',first:'frost',rng:240,hpM:1.19,defM:1.06,dmgM:.915,asM:.96,wpn:'staff',pre:'ice',bars:[80,58,52,100]},
+  thu:{base:'so',n:'사슬사신',ic:'⛓️',wn:'쌍사슬 낫',d:'행운(LUK) 주 스탯 · 치명타 75% 초과분이 치명타 피해로, 흡혈·아이템 발견 우대',stat:'luk',statN:'행운(LUK)',first:'chain',rng:240,hpM:1.38,defM:1.06,dmgM:1.095,asM:1,wpn:'staff',pre:'thu',bars:[82,55,60,100]}};
 const CLS_SK={scy:SKILLS_SCY,dua:SKILLS_DUA,ice:SKILLS_ICE,thu:SKILLS_THU},
   CLS_T={scy:['암흑기사','그림자 기사','흑영 기사','심연의 기사','명계의 집행자','암영의 군주'],dua:['그림자궁수','은월 사수','흑월 사수','망령 사수','심연의 사수','월영의 신궁'],
     ice:['심연술사','그림자 술사','망령 술사','흑요석 술사','심연의 대현자','공허의 지배자'],thu:['사슬사신','사슬 처형자','밤의 처형자','망령 집행자','심연의 처형자','영혼의 사신']};
@@ -1502,30 +1502,34 @@ function calc(){
   /* [PR #60] 🪽 장착 날개: 올스탯 +%는 기본 능력치에 먼저 곱하고, 공격·생명력·이동 속도 %·치명타 피해 +는 아래에서 더해요 */const _wdf=(typeof wingEquipDef==='function')?wingEquipDef():null,_wam=(_wdf&&_wdf.all)?1+_wdf.all/100:1;const str=(S.stats.str+g('str'))*_wam,dex=(S.stats.dex+g('dex'))*_wam,vit=(S.stats.vit+g('vit'))*_wam,ene=(S.stats.ene+g('ene'))*_wam,luk=((S.stats.luk||0)+g('luk'))*_wam;
   const flat=3+S.lv*.8+g('atk');
   const ds=S.cls==='dua',C=clsD(),cl=S.cls,sv=k=>sk[k]||0;
-  // PR #9 직업별 고유 주 스탯: 주 스탯 1pt가 가장 큰 화력 상승(힘1.1%·민첩0.6%·지능1.4%·행운0.58%), 나머지 공격 스탯은 0.2% — PR #10: 민첩→치명피해·행운 효율 보강
-  const dmgStat=(str*(cl==='scy'?1.1:.2)+dex*(cl==='dua'?.6:.2)+ene*(cl==='ice'?1.4:.2)+luk*(cl==='thu'?.58:.2))/100;
+  // PR #9 직업별 고유 주 스탯: 주 스탯 1pt가 가장 큰 화력 상승(힘1.28%+치명피해0.21·민첩0.6%·지능1.4%·행운0.89%+치명피해0.22%), 나머지 공격 스탯은 0.2% — PR #10: 민첩→치명피해·행운 효율 보강 (수치는 PR #71 시뮬레이션으로 튜닝)
+  /* [PR #71] 4직업 개성: 🌑 암흑기사=최고 생명력·방어·넓은 베기(cleave .55) / 🏹 그림자궁수=공속 4.0 초과분→치명타 피해(1당 150%) / 📖 심연술사=원거리 폭딜·마나 재생(화력 그대로, 생명력 보너스만 1.2로) / ⛓️ 사슬사신=치명타 75% 초과분→치명타 피해(1:1.5) + 흡혈 +2%·아이템 발견 +15% */
+  const dmgStat=(str*(cl==='scy'?1.28:.2)+dex*(cl==='dua'?.6:.2)+ene*(cl==='ice'?1.4:.2)+luk*(cl==='thu'?.89:.2))/100;
   const mult=(1+dmgStat+g('atkPct')/100+(sv('dmast')+sv('wmast')+sv('arcane')+sv('bmast'))*.04)*(1+rb.atk*.05)*C.dmgM*(1+pa('atk')*.01);
+  const critRaw=5+dex*(cl==='dua'?.06:.13)+luk*(cl==='thu'?.06:.03)+g('crit')+sv('crit')*2+sv('ignite')*1.5+sv('eagle')*2;
+  const aspdRaw=1.6*(1+dex*.0015+g('aspd')/100+pa('as')*.005+sv('speed')*.04+sv('rage')*.02)*C.asM;
+  const ovfAs=cl==='dua'?Math.max(0,aspdRaw-4):0; /* [PR #71] 공속 상한 4.0 초과분 */
   P={str,dex,vit,ene,luk,add:a,sets:sc,
     minD:Math.round((wmin+flat)*mult),maxD:Math.round((wmax+flat)*mult),
-    crit:Math.min(75,5+dex*(cl==='dua'?.06:.13)+luk*(cl==='thu'?.06:.03)+g('crit')+sv('crit')*2+sv('ignite')*1.5+sv('eagle')*2),
-    critDmg:150+g('critDmg')+sv('crit')*5+sv('ignite')*6+sv('eagle')*4+pa('cd')*2+(cl==='scy'?str*.15:0)+(cl==='ice'?ene*.25:0)+(cl==='dua'?dex*.25:0)+luk*(cl==='thu'?.16:.05),
-    aspd:Math.min(4,1.6*(1+dex*.0015+g('aspd')/100+pa('as')*.005+sv('speed')*.04+sv('rage')*.02)*C.asM),
-    maxHp:Math.round((60+vit*6+(cl==='scy'?str*1.5:0)+(cl==='ice'?ene*2:0)+S.lv*6+g('hp'))*(1+g('hpPct')/100+rb.hp*.05+sv('iron')*.02)*C.hpM*(1+pa('hp')*.01)),
+    crit:Math.min(75,critRaw),critRaw,aspdRaw,critOvf:0,aspdOvf:ovfAs,
+    critDmg:150+g('critDmg')+sv('crit')*5+sv('ignite')*6+sv('eagle')*4+pa('cd')*2+(cl==='scy'?str*.21:0)+(cl==='ice'?ene*.25:0)+(cl==='dua'?dex*.25:0)+luk*(cl==='thu'?.22:.05)+ovfAs*150,
+    aspd:Math.min(4,aspdRaw),
+    maxHp:Math.round((60+vit*6+(cl==='scy'?str*1.9:0)+(cl==='ice'?ene*1.2:0)+S.lv*6+g('hp'))*(1+g('hpPct')/100+rb.hp*.05+sv('iron')*.02)*C.hpM*(1+pa('hp')*.01)),
     maxMp:Math.round((30+ene*3+S.lv)*(1+sv('manaf')*.06)),
-    def:Math.round((g('def')+dex*.2+(cl==='scy'?str*.15:0))*C.defM*(1+sv('iron')*.06+(ds?sv('vamp')*.04:0)+g('defPct')/100)*(1+pa('def')*.015)),
+    def:Math.round((g('def')+dex*.2+(cl==='scy'?str*.25:0))*C.defM*(1+sv('iron')*.06+(ds?sv('vamp')*.04:0)+g('defPct')/100)*(1+pa('def')*.015)),
     dr:Math.min(30,Math.max(0,g('dr'))),
     ms:Math.min(MS_CAP,150*(1+g('ms')/100+sv('nimble')*.02)*rbMs()),
-    ll:Math.min(20,g('ll')+sv('vamp')*.6+sv('rage')*.5),cleave:ds?.3+sv('cleave')*.05:S.cls==='scy'?.45:0,
+    ll:Math.min(20,g('ll')+sv('vamp')*.6+sv('rage')*.5+(cl==='thu'?2:0)),cleave:ds?.3+sv('cleave')*.05:S.cls==='scy'?.55:0,
     dodge:Math.min(40,dex*.06+g('dodge')+sv('nimble')),
     xpM:1+g('xp')/100+rb.xp*.1,
-    mf:g('mf')+rb.mf*10+pa('mf')*3,
+    mf:g('mf')+rb.mf*10+pa('mf')*3+(cl==='thu'?15:0),
     goldM:1+g('gold')/100+rb.gold*.1,
     petM:1+g('petAtk')/100+rb.pet*.1,
     petHpM:1+g('petHp')/100+rb.pet*.1,
     mpRegen:(2+ene*.08)*(1+sv('manaf')*.1),
     poison:sv('poison')*.12};
   {const U=supSum(),m=k=>1+(U[k]||0)/100;P.minD=Math.round(P.minD*m('atk'));P.maxD=Math.round(P.maxD*m('atk'));P.maxHp=Math.round(P.maxHp*m('hp'));P.def=Math.round(P.def*m('def'));P.ms=Math.min(MS_CAP,P.ms*m('ms'));P.dodge=Math.min(40,P.dodge+(U.dodge||0));
-   P.crit=Math.min(75,P.crit+(U.cr||0));P.critDmg+=U.cd||0;P.xpM+=(U.xp||0)/100;P.goldM+=(U.xp||0)/100;P.supDr=Math.min(25,U.dr||0);P.supBoss=U.boss||0;}
+   {const cr0=P.critRaw+(U.cr||0);P.crit=Math.min(75,cr0);if(cl==='thu'&&cr0>75){P.critOvf=cr0-75;P.critDmg+=P.critOvf*1.5;}}P.critDmg+=U.cd||0;P.xpM+=(U.xp||0)/100;P.goldM+=(U.xp||0)/100;P.supDr=Math.min(25,U.dr||0);P.supBoss=U.boss||0;}
   if(_wdf){P.minD=Math.round(P.minD*(1+_wdf.atk/100));P.maxD=Math.round(P.maxD*(1+_wdf.atk/100));P.maxHp=Math.round(P.maxHp*(1+_wdf.hp/100));P.ms=Math.min(MS_CAP,P.ms*(1+(+_wdf.ms||0)/100));P.critDmg+=(+_wdf.cd||0);P.wing={id:_wdf.id,n:_wdf.n,tier:_wdf.tier,atk:_wdf.atk,hp:_wdf.hp,ms:_wdf.ms||0,cd:_wdf.cd||0,all:_wdf.all||0};}else P.wing=null;
   /* [PR #64] ⚔️ 전투 비약: 10분 동안 공격력·경험치·드랍률 +15% (S.elixirAt 만료 시각 기준) */if(typeof elixirOn==='function'&&elixirOn()){const _ek=1+ELIXIR_PCT/100;P.minD=Math.round(P.minD*_ek);P.maxD=Math.round(P.maxD*_ek);P.xpM*=_ek;P.mf+=ELIXIR_PCT;}
   P.dps=((P.minD+P.maxD)/2)*(1+P.crit/100*(P.critDmg/100-1))*P.aspd;
@@ -6396,6 +6400,8 @@ function tabChar(){
   h=h.replace('<div class="card"><div class="row"><b>능력치</b>',()=>freeCard+clsH+lookH+'<div class="card"><div class="row"><b>능력치</b>');
   const D=[['공격 피해',`${fmt(P.minD)} - ${fmt(P.maxD)}`],['초당 피해',numTxt(P.dps)],['치명타 확률',P.crit.toFixed(1)+'%'],['치명타 피해',fmt(Math.round(P.critDmg))+'%'],['공격 속도',P.aspd.toFixed(2)+'/초'],['생명력',fmt(P.maxHp)],['마나',fmt(P.maxMp)],['방어력',fmt(P.def)],['피해 감소',(100*(1-(1-P.def/(P.def+40+S.floor*16))*(1-(P.dr||0)/100))).toFixed(1)+'%'],['회피',P.dodge.toFixed(1)+'%'],['이동 속도',Math.round(P.ms/1.5)+'%'],['생명력 흡수',P.ll+'%'],['경험치',`+${Math.round((P.xpM-1)*100)}%`],['아이템 발견',`+${Math.round(P.mf)}%`],['골드 획득',`+${Math.round((P.goldM-1)*100)}%`],['드래곤 공격력',`+${Math.round((P.petM-1)*100)}%`]];
   if(S.skills&&S.skills.hawk_eye)D[3][1]=fmt(Math.round(critDmgNow()))+'%';
+  if(P.aspdOvf>0)D.push(['공속 4.0 초과 → 치명 피해','+'+Math.round(P.aspdOvf*150)+'%']);
+  if(P.critOvf>0)D.push(['치명타 75% 초과 → 치명 피해','+'+Math.round(P.critOvf*1.5)+'%']);
   h+=`<div class="card"><b>세부 능력치</b><div class="stats" style="margin-top:6px">${D.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('')}</div></div>`;
   return h;}
 function setSummary(){const ids=Object.keys(P.sets||{});if(!ids.length)return'';
@@ -7190,6 +7196,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.31-19',d:'2026.12.31',t:'⚖️ 4직업 개성 · 밸런스 패치',s:'네 직업이 각자 다른 매력으로 빛나도록 개성을 살리고, 중반부터 초고스펙까지 전투력 격차를 크게 줄였어요.',L:[['🌑 암흑기사',['체력과 방어력이 네 직업 중 가장 높아졌어요. 베기 한 번에 옆의 몬스터까지 더 넓게 베어요.']],['🏹 그림자궁수',['공격 속도가 4.0을 넘는 만큼 초과분이 치명타 피해로 바뀌어요. 최고 공격 속도 · 최고 회피는 그대로예요.']],['📖 심연술사',['원거리 폭딜과 마나 재생 1위는 그대로예요. 생명력 보너스만 줄여서, 이제 가장 단단한 직업은 근접의 암흑기사예요.']],['⛓️ 사슬사신',['치명타 확률이 75%를 넘는 만큼 초과분이 치명타 피해로 바뀌어요. 기본 흡혈 +2%, 아이템 발견 +15%도 함께 받아요.']]]},
   {v:'2026.12.31-18',d:'2026.12.31',t:'🛠️ 화면 글자 · 피해 숫자 잔상 긴급 수정',s:'전투 중 화면 위에 뜨는 피해 숫자 · 이름 · 체력 바가 이전 화면 위에 겹쳐 남던 문제를 긴급히 고쳤어요.',L:[['🛠️ 화면 표시',['전투 중 뜨는 피해 숫자 · 몬스터 이름 · 체력 바가 화면에 잔상처럼 겹쳐 남던 문제를 고쳤어요.']]]},
   {v:'2026.12.31-17',d:'2026.12.31',t:'🌌 캐릭터 · 몬스터 풀 3D · 날개 모션',s:'던전부터 캐릭터 · 몬스터 · 보스 · 날개까지 모두 입체로 돌아왔어요. 홍련은 비율과 색을 새로 다듬었고, 신화 날개 4종은 진짜 3D 깃털이 살랑살랑 펄럭여요.',L:[['✨ 캐릭터',['홍련을 비롯한 모든 캐릭터를 3.5등신 입체 SD로 되돌렸어요. 홍련은 은백발 · 검은 머리띠 · 진홍 눈동자 · 뾰족한 귀 · 흑요석과 진홍빛 코르셋 드레스, 진홍 테두리 쌍검으로 새 단장했어요.','몬스터 · 보스 · 드래곤도 다시 입체로 그려지고, 3D 던전의 차분한 조명과 분위기는 그대로예요.']],['🪽 날개',['신화 날개 4종(월광 · 진홍 · 심연 · 성좌)이 캐릭터 등에 달린 입체 날개로 펄럭여요. 날개 뼈대가 안쪽 · 바깥 · 깃끝으로 나뉘어 차례로 따라 흔들려요.','가만히 있을 때, 이동할 때, 공격 · 기술을 쓸 때, 맞을 때마다 날개가 다르게 움직여요.']],['📊 랭킹 · 전투력 표시',['전투력 표시에 해 · 자 단위를 더해 아주 큰 숫자도 깔끔하게 보여요.','1,000경이 넘으면 랭킹에 1.00조로 되돌아가 보이던 문제를 고쳤어요.','전투력이 크게 오르거나 초월 레벨이 바뀌면 랭킹에 바로 반영돼요.']],['✦ 초월',['무한 단련 보너스를 되돌려 전투력 · 생명력을 기존 정상 수치로 복구했어요. 무한 단련에 썼던 포인트는 전액 돌려드렸어요.']]]},
   {v:'2026.12.31-16',d:'2026.12.31',t:'🪽 3D 던전 날개 배경 오류 수정',s:'3D 던전에서 날개를 착용하면 날개 뒤에 보이던 검은 네모를 고쳤어요.',L:[['🪽 날개',['3D 화면에서 날개 뒤에 검은 사각형이 보이던 문제를 고쳤어요.','반투명한 깃털과 빛이 던전 바닥과 배경 위에 자연스럽게 겹쳐 보여요.']]]},
@@ -7377,7 +7384,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=82;
+const PATCH_V=83;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -7885,7 +7892,7 @@ function slotScreen(){const tb=$('#tbtns');tb.classList.add('wide');$('#title').
   draw();}
 function toTitle(slots){if(UPD&&!updTried()){updMem({v:UPD,t:Date.now()});applyUpd();return;}try{if(state==='abyss'&&typeof abClose==='function')abClose();}catch(e){}psOff();try{bgmPause();}catch(e){}fxReset();bgReset();MODE='';RD=null;RFT=null;WB=null;state='title';wlSync();resetJoy&&resetJoy();setMore(false);for(const id of['#hud','#mm','#hudSide','#ctrls','#joy','#miniChat'])$(id)&&$(id).classList.add('hidden');$('#title').classList.remove('hidden');if(slots&&ACC)slotScreen();else titleScreen();}
 const CLS_BARS=k=>{const b=CLS[k].bars||[80,70,60,30];return [['공격',b[0]],['생존',b[1]],['속도',b[2]],['사거리',b[3]]];};
-const CLS_ROLE={scy:'근접 · 광역',dua:'근접 · 치명타 연사',ice:'원거리 · 공간 왜곡',thu:'원거리 · 연쇄 처형'};
+const CLS_ROLE={scy:'근접 · 광역 탱커',dua:'근접 · 초고속 연사',ice:'원거리 · 폭딜',thu:'원거리 · 잭팟 파밍'};
 const STAT_HINT={scy:'묵직한 피해 + 생명력·방어력',dua:'빠른 공격 + 치명타 연사',ice:'강력한 마법 피해 + 생명력·마나',thu:'치명타 잭팟 + 연쇄 처형'};
 function creScreen(go){const tb=$('#tbtns'),C={sex:0,cls:'scy',st:0};tb.classList.add('wide');$('#title').classList.add('cr');
   const draw=()=>{const cost=costOf(C.st);
@@ -10169,6 +10176,7 @@ function shF3Info(){try{const i=F3?F3.info():null;return {on:!!(F3&&F3.on),ok:F3
 function shP69Models(){try{const o={};for(const[k,m]of F3.GM){o[k]={bad:!!m.bad,cnt:m.cnt||0,bones:(m.bones||[]).map(b=>b[0])};}return{on:!!F3.on,busy:F3?F3.busy():0,build:BUILD,patchV:PATCH_V,models:o};}catch(e){return{err:String(e)};}} /* [PR #69] 3D 모델 · 날개 검증용 읽기 */
 function shP69Pv(g,w,h,id,look,cls,o){try{return F3.pvHero(g,w,h,id,look,cls,o);}catch(e){return false;}} /* [PR #69] 미리보기 검증용 */
 function shP69Util(){try{return {pow:[fmtPow(1e4),fmtPow(5e12),fmtPow(3e16),fmtPow(2e20),fmtPow(3e24)],rk:[rkPw({power:999999999999,ar:{pw:2e19}}),rkPw({power:999999999999,ar:{pw:2e20}}),rkPw({power:999999999999,ar:{pw:Infinity}}),rkPw({power:5e11,ar:{pw:2e13}}),rkPw({power:999999999999,ar:{pw:2e13}}),rkPw({power:999999999999,ar:{pw:NaN}})],pg:{pts:S.pg.pts,a:S.pg.a,lv:S.pg.lv},maxHp:P&&P.maxHp||0,minD:P&&P.minD||0,power:Math.round(power()/10)};}catch(e){return {err:String(e)};}} /* [PR #69] 검증용 */
+function shTestClsBalance(o){try{ /* [PR #71] 검증용: 직업별 calc() 체급 읽기 — 잠시 바꾼 S는 끝나면 그대로 되돌려요 */const sv={cls:S.cls,stats:S.stats,equip:S.equip,skills:S.skills,pg:S.pg,rbUp:S.rbUp,lv:S.lv,rebirth:S.rebirth,sup:S.sup,pets:S.pets,activePet:S.activePet};try{const c=(o&&o.cls)||'scy',st=Object.assign({str:0,dex:0,ene:0,luk:0,vit:0},(o&&o.stats)||{});S.cls=c;S.stats={str:st.str,dex:st.dex,ene:st.ene,luk:st.luk,vit:st.vit};S.equip={};S.skills={};S.sup=[];S.pets=[];S.activePet=0;S.pg=Object.assign({lv:0,xp:0,pts:0,a:{}},(o&&o.pg)||{});S.rbUp=Object.assign({atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},(o&&o.rbUp)||{});S.lv=(o&&o.lv)||99;S.rebirth=(o&&o.rebirth)||0;calc();return {cls:c,crit:+P.crit.toFixed(2),critRaw:+P.critRaw.toFixed(2),critOvf:+P.critOvf.toFixed(2),critDmg:Math.round(P.critDmg),aspd:+P.aspd.toFixed(3),aspdRaw:+P.aspdRaw.toFixed(3),aspdOvf:+P.aspdOvf.toFixed(2),maxHp:P.maxHp,def:P.def,dodge:+P.dodge.toFixed(1),ll:P.ll,mf:P.mf,dps:Math.round(P.dps),cleave:P.cleave,maxMp:P.maxMp,mpRegen:+P.mpRegen.toFixed(2),power:Math.round(power()/10),minD:P.minD,maxD:P.maxD};}finally{S.cls=sv.cls;S.stats=sv.stats;S.equip=sv.equip;S.skills=sv.skills;S.pg=sv.pg;S.rbUp=sv.rbUp;S.lv=sv.lv;S.rebirth=sv.rebirth;S.sup=sv.sup;S.pets=sv.pets;S.activePet=sv.activePet;calc();}}catch(e){return {err:String(e)};}} /* [PR #71] 검증용 */
 function shTestPotSet(o){try{o=o||{};if(o.potions!=null)S.potions=o.potions;if(o.potHi!=null)S.potHi=o.potHi;if(o.potEl!=null)S.potEl=o.potEl;if(o.elixirAt!=null)S.elixirAt=o.elixirAt;if(o.frag!=null)S.frag=o.frag;if(o.hp!=null&&PL){PL.hp=o.hp;PL.potCd=0;PL.hot=0;PL.guard=0;}if(o.calc!==false)calc();return shPotInfo();}catch(e){return{err:String(e)};}} /* [PR #64] 검증용 물약 상태 설정 */
 function shPotDrop(kind,n){try{n=Math.max(1,n|0);if(kind==='sweep'){G.drops=[];for(let i=0;i<n;i++)G.drops.push({x:PL.x,y:PL.y,k:'pot',v:1});sweepLoot();}else{for(let i=0;i<n;i++)G.drops.push({x:PL.x,y:PL.y,k:'pot',v:1});}return G.drops.length;}catch(e){return -1;}} /* [PR #64] 검증용 물약 드랍/자동 환전 */
 /* ---------- [PR #32 끝] ---------- */
@@ -10190,7 +10198,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.31-18';let UPD=null;
+const BUILD='2026.12.31-19';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
