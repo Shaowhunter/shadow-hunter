@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.31-22' -->
+<!-- const BUILD='2026.12.31-23' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1323,10 +1323,24 @@ function syncDg(){S.dg[S.diff]={f:S.floor,m:S.maxFloor};}
 const diffLv=d=>DIFF[d].lv|0;
 function fixDiffLv(){let d=S.diff;while(d>0&&S.lv<diffLv(d))d--;if(d===S.diff)return false;syncDg();S.diff=d;const g=S.dg[d]||{f:1,m:1};S.floor=g.f;S.maxFloor=g.m;return true;}
 function setDiff(d){if(d===S.diff||d>S.dUnl||modeBlock())return;if(S.lv<diffLv(d)){toast(`🔒 ${DIFF[d].n}은(는) Lv.${diffLv(d)}부터 들어갈 수 있어요`,'#ff9a9a');return;}RETR=null;syncDg();S.diff=d;const g=S.dg[d]||{f:1,m:1};S.floor=g.f;S.maxFloor=g.m;travel=S.floor;genFloor();saveGame();toast(`${DIFF[d].ic} ${DIFF[d].n} · 지하 ${S.floor}층 · ${G.th.n}`,DIFF[d].c,true);}
+/* ---------- [PR #75] 🔁 장비 프리셋 3칸 (사냥·보스·대전) — 아이템 객체 복제 없이 장비 ID만 보관 ---------- */
+const PRESET_DEF=['사냥','보스','대전'],PRESET_MARK=['①','②','③'],PRESET_N=3;
+function presetClean(src){
+  const out=[],a=Array.isArray(src)?src:[];
+  for(let i=0;i<PRESET_N;i++){
+    const o=(a[i]&&typeof a[i]==='object'&&!Array.isArray(a[i]))?a[i]:{};
+    let nm='';if(typeof o.name==='string')nm=Array.from(o.name.trim()).slice(0,8).join('');
+    const items={},si=(o.items&&typeof o.items==='object'&&!Array.isArray(o.items))?o.items:{};
+    for(const sl of SLOT_KEYS){const id=Math.round(+si[sl]||0);if(id>0)items[sl]=id;}
+    out.push({name:nm||PRESET_DEF[i],items});
+  }
+  return out;
+}
 let memStore=null;
 function newSave(){return{v:1,sv:SV,nid:2,lv:1,xp:0,statPts:0,skillPts:0,stats:{str:5,dex:10,vit:8,ene:5,luk:5},statVer:2,statFree:0,
   skills:Object.assign(ALL_SK(),{reap:1}),skEq:{scy:{fan:'harvest'},dua:{fan:'spin'},ice:{fan:'blizzard'},thu:{fan:'storm'}},cls:'scy',ss:SEASON,gold:30,potions:5,potHi:0,potEl:0,elixirAt:0,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:0,hs:3,sex:0,aura:'',wing:''},cos:{},wings:[],soul:0,frag:0,rfr:{water:0,fire:0,earth:0,wind:0},q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
   equip:{weapon:{id:1,slot:'weapon',name:'낡은 카타르',r:0,ilvl:1,minD:5,maxD:10,st:{},icon:'🗡️'},helm:null,armor:null,gloves:null,boots:null,ring:null,amulet:null},
+  presets:[{name:'사냥',items:{}},{name:'보스',items:{}},{name:'대전',items:{}}],presetIdx:-1,
   inv:[],stash:[],pets:[],activePet:0,sup:[],dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},
   opt:{ra:[1,2,0,0,0,0],raAnc:0,raRd:0,rdAgain:true,mini:true,autoNext:true,autoStat:true,preset:'scy',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true,fx:true},auto:false,kills:0,tut:0};}
 function saveGame(){if(!S)return;if(BGF>1){BGSV=1;return;}S.gold=goldRepair(S.gold);S.savedAt=Date.now();if(!ACC)ACC=newAcct();ACC.slots[ACC.cur]=S;persistAcct();ACC.savedAt=S.savedAt;cloudMarkDirty();}
@@ -1362,6 +1376,8 @@ function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if
     // [PR21] 아이템 ID 정리: 장비·가방·개인 창고에서 ID가 겹치거나 빠지면 새 ID를 줘요 (창고 이동·중복 방지)
     {let mx=Math.max(1,(+s.nid|0)||2);const seen=new Set();const take=it=>{if(!it||typeof it!=='object'||Array.isArray(it))return;let id=Math.round(+it.id||0);if(!(id>0)||seen.has(id))id=mx++;seen.add(id);it.id=id;if(id>=mx)mx=id+1;};const SK=typeof SLOT_KEYS!=='undefined'?SLOT_KEYS:['weapon','helm','armor','gloves','boots','ring','amulet'];
       for(const k of SK)take(s.equip&&s.equip[k]);(s.inv||[]).forEach(take);(s.stash||[]).forEach(take);s.nid=mx;}}
+  /* [PR #75] 🔁 장비 프리셋 정규화: 예전 세이브도 항상 3칸 · 이름 8글자(빈 이름은 기본값) · items는 SLOT_KEYS→양수 ID만 보존 */
+  s.presets=presetClean(o.presets);s.presetIdx=(o.presetIdx===0||o.presetIdx===1||o.presetIdx===2)?o.presetIdx:-1;
   s.skills=Object.assign(newSave().skills,o.skills||{});{const own=new Set(CLS_SK[s.cls].map(x=>x.k)),f=CLS[s.cls].first;let rf=0;for(const k in s.skills){const v=+s.skills[k];if(!isFinite(v)||v<0){s.skills[k]=0;continue;}s.skills[k]=v;if(!own.has(k)&&v>0){rf+=v;s.skills[k]=0;}}if(!(s.skills[f]>0)){s.skills[f]=1;rf--;}s.skillPts=Math.max(0,(+s.skillPts||0)+rf);}
   // [PR #46] 교체형(fan) 장착 스킬 정규화: 구세이브·손상값은 기본 fan 스킬로 (신규 스킬 레벨 0·하위 호환)
   {const src=o.skEq&&typeof o.skEq==='object'&&!Array.isArray(o.skEq)?o.skEq:{},ne={};for(const c of Object.keys(CLS_SK)){const list=CLS_SK[c].filter(x=>x.slot==='fan'),e=src[c]&&src[c].fan;ne[c]={fan:(list.length&&list.some(x=>x.k===e))?e:(list[0]?list[0].k:'')};}s.skEq=ne;}
@@ -5398,6 +5414,11 @@ window.shP73=function(){try{return GLB3.info();}catch(e){return {err:String(e)};
 window.shP73st=()=>GLB3.st(); /* [PR #73] 검증용 */
 window.shP73pv=function(kind,g,w,h,p){try{return kind==='dragon'?GLB3.pvDragon(g,w,h,p):GLB3.pvHero(g,w,h);}catch(e){return String(e&&e.stack||e);}}; /* [PR #73] 미리보기 검증용 */ /* [PR #73] 검증용: 실제 3D GLB 상태 읽기 */
 window.shP74yaw=function(y){try{F3.yawT=+y||0;}catch(e){}}; /* [PR #74] 검증용: 카메라 회전 */
+window.shP75=function(){try{const eq={};for(const k of SLOT_KEYS)eq[k]=S.equip[k]?{id:S.equip[k].id,n:S.equip[k].name}:null;return{build:BUILD,patchV:PATCH_V,idx:S.presetIdx,presets:S.presets.map(p=>({name:p.name,items:Object.assign({},p.items)})),equip:eq,invIds:S.inv.map(x=>x.id),stashIds:S.stash.map(x=>x.id),invLen:S.inv.length,stashLen:S.stash.length,dps:P.dps,power:power(),maxHp:P.maxHp,lv:S.lv};}catch(e){return{err:String(e)};}}; /* [PR #75] 검증용 */
+window.shP75eq=function(id){try{const ok=equipItem(id);calc();refreshPet();if(state==='menu')renderMenu();return !!ok;}catch(e){return String(e);}}; /* [PR #75] 검증용 */
+window.shP75sw=function(op,id){try{if(op==='with')return !!stashWithdraw(id);if(op==='dep')return !!stashDeposit(id);if(op==='r'){if(state==='menu')renderMenu();return true;}}catch(e){}return false;}; /* [PR #75] 검증용 */
+window.shP75set=function(lv,delId){try{if(typeof lv==='number'&&lv>0)S.lv=lv;if(delId)S.inv=S.inv.filter(x=>x.id!==delId);calc();refreshPet();if(state==='menu')renderMenu();return true;}catch(e){return String(e);}}; /* [PR #75] 검증용 */
+window.shP75audit=function(){try{const all=[];for(const k of SLOT_KEYS){if(S.equip[k])all.push(S.equip[k].id);}for(const x of S.inv)all.push(x.id);for(const x of S.stash)all.push(x.id);const eq={};for(const k of SLOT_KEYS)eq[k]=S.equip[k]?S.equip[k].id:0;return{ids:all.sort((a,b)=>a-b),uniq:new Set(all).size,total:all.length,invLen:S.inv.length,stashLen:S.stash.length,eq,invIdx:Object.fromEntries(S.inv.map((x,i)=>[x.id,i])),stashIdx:Object.fromEntries(S.stash.map((x,i)=>[x.id,i]))};}catch(e){return{err:String(e)};}}; /* [PR #75] 검증용 */
 window.shP74riftTest=function(){ /* [PR #74] 검증용: 균열 보스 드랍 대기 로직 */ const out={}; try{ const G0=G; MODE='rift'; RFT={start:1,lv:3,cleared:2,end:Date.now()+180000,g:0,need:1,ef:riftEF(3),th:G.th,guard:null,next:0.05,lw:0}; G.drops.length=0; G.items.length=0; G.drops.push({x:PL.x+400,y:PL.y,k:'gold',v:777}); G.items.push({x:PL.x+400,y:PL.y,item:genItem(5,2)}); modeTick(0.1); out.waitLv=RFT.lv; out.waitAdvanced=(G!==G0); out.waitNext=+RFT.next.toFixed(2); out.waitLw=+(RFT.lw||0).toFixed(2); out.pullDist=+Math.hypot(PL.x-G.drops[0].x,PL.y-G.drops[0].y).toFixed(0); G.drops.length=0; G.items.length=0; for(let i=0;i<20;i++)modeTick(0.05); out.afterLv=RFT.lv; out.afterNext=RFT.next; out.afterAdvanced=(G!==G0); const G1=G; RFT.next=0.05; RFT.lw=7.95; const gold0=S.gold, inv0=S.inv.length; G.drops.push({x:PL.x+400,y:PL.y,k:'gold',v:1234}); G.items.push({x:PL.x+400,y:PL.y,item:genItem(5,2)}); modeTick(0.1); out.timeoutLv=RFT.lv; out.timeoutAdvanced=(G!==G1); out.timeoutGold=S.gold-gold0; out.timeoutInv=S.inv.length-inv0; out.timeoutDrops=G.drops.length; out.timeoutItems=G.items.length; }catch(e){out.err=String(e&&e.stack||e)} try{ if(G){G.drops.length=0;G.items.length=0;} MODE=''; RFT=null; }catch(e){} return out; };
 let F3=F3MK();
 
@@ -6770,12 +6791,102 @@ function bagSegHTML(){
 const SORT_EL=['fire','water','earth','wind'];
 function bagSort(L){const g=it=>{const i=SORT_EL.indexOf(raidElOf(it));return i<0?9:i;},sl=it=>SLOT_KEYS.indexOf(it.slot),t=it=>it.rd?it.rd.t|0:-1;
   return L.sort((x,y)=>{const a=g(x),b=g(y);if(a!==b)return a-b;return a<9?sl(x)-sl(y)||t(y)-t(x)||(y.anc|0)-(x.anc|0)||(y.en|0)-(x.en|0)||y.ilvl-x.ilvl:y.r-x.r||sl(x)-sl(y)||(y.anc|0)-(x.anc|0)||y.ilvl-x.ilvl;});}
+/* ---------- [PR #75] 🔁 장비 프리셋 3칸: 저장(현재 장비 ID) · 적용(1:1 맞바꾸기) · 이름 변경 ---------- */
+function presetName(idx){const p=(S&&Array.isArray(S.presets))?S.presets[idx]:null;return (p&&p.name)||PRESET_DEF[idx]||'프리셋';}
+function presetBarHTML(){
+  const arr=(S&&Array.isArray(S.presets))?S.presets:[];
+  const act=(S&&(S.presetIdx===0||S.presetIdx===1||S.presetIdx===2))?S.presetIdx:-1;
+  let h=`<div class="presetbar" id="presetBar" role="group" aria-label="장비 프리셋 3칸"><div class="pb-hd"><b>🔁 장비 프리셋</b><span class="sub">이름을 누르면 원터치 교체</span></div><div class="pb-row">`;
+  for(let i=0;i<PRESET_N;i++){
+    const p=arr[i]||{name:PRESET_DEF[i],items:{}};
+    const nm=p.name||PRESET_DEF[i];
+    const n=SLOT_KEYS.reduce((c,sl)=>c+((+((p.items||{})[sl])>0)?1:0),0);
+    const on=act===i,emp=n===0;
+    h+=`<div class="pb-col"><button class="pb-pill${on?' on':''}${emp?' empty':''}" data-act="presetapply" data-k="${i}" aria-pressed="${on?'true':'false'}" aria-label="${esc(nm)} 프리셋 적용"><span class="pb-ttl"><i class="pb-no">${PRESET_MARK[i]}</i><span class="pb-nm">${esc(nm)}</span></span><span class="pb-ct">${n?`${n}칸 저장됨`:'비어 있음'}</span></button><div class="pb-acts"><button class="pb-btn" data-act="presetsave" data-k="${i}" aria-label="${esc(nm)} 프리셋에 현재 장비 저장">저장</button><button class="pb-btn pen" data-act="presetrename" data-k="${i}" aria-label="${esc(nm)} 프리셋 이름 바꾸기">✎</button></div></div>`;
+  }
+  return h+`</div></div>`;
+}
+/* 현재 착용 중인 장비의 ID만 프리셋 칸에 기록 — 아이템 객체는 복제하지 않아요 */
+function presetSave(idx){
+  if(!S||!Array.isArray(S.presets))return false;
+  idx=clamp(idx|0,0,PRESET_N-1);
+  const p=S.presets[idx];if(!p||typeof p!=='object')return false;
+  if(!p.items||typeof p.items!=='object'||Array.isArray(p.items))p.items={};
+  const items={};for(const sl of SLOT_KEYS){const it=S.equip&&S.equip[sl];if(it&&+it.id>0)items[sl]=+it.id;}
+  p.items=items;S.presetIdx=idx;
+  try{saveGame();}catch(e){}
+  try{if(state==='menu')renderMenu();}catch(e){}
+  try{toast(`「${p.name||PRESET_DEF[idx]}」 프리셋 저장 완료`,'#c9a6ff',false,{force:true});}catch(e){}
+  return true;
+}
+/* 저장된 ID를 가방·개인 창고·착용 칸에서 찾아 1:1로 맞바꿔요 (가방이 가득 차도 안전 · 없는 ID는 건너뜀) */
+function presetApply(idx){
+  if(!S||!Array.isArray(S.presets))return {applied:0,missing:0,skipped:0};
+  idx=clamp(idx|0,0,PRESET_N-1);
+  const p=S.presets[idx];if(!p||typeof p!=='object')return {applied:0,missing:0,skipped:0};
+  const nm=p.name||PRESET_DEF[idx];
+  const saved=(p.items&&typeof p.items==='object'&&!Array.isArray(p.items))?p.items:{};
+  const keys=SLOT_KEYS.filter(sl=>+saved[sl]>0);
+  if(!keys.length){try{toast('저장된 장비가 없어요 — 먼저 저장 버튼을 눌러 주세요','#ffd27a',false,{force:true});}catch(e){}return {applied:0,missing:0,skipped:0,empty:true};}
+  if(!S.equip||typeof S.equip!=='object')S.equip={};
+  if(!Array.isArray(S.inv))S.inv=[];
+  if(!Array.isArray(S.stash))S.stash=[];
+  let applied=0,missing=0,skipped=0;
+  for(const sl of keys){
+    const sid=+saved[sl];
+    const eqSl=SLOT_KEYS.find(k=>S.equip[k]&&+S.equip[k].id===sid);
+    if(eqSl===sl){applied++;continue;}      /* 이미 그 칸에 착용 중 → 그대로 */
+    if(eqSl){skipped++;continue;}           /* 다른 칸에 같은 ID(비정상) → 건드리지 않음 */
+    let arr=null,si=-1;
+    si=S.inv.findIndex(x=>x&&+x.id===sid);if(si>=0)arr=S.inv;
+    if(si<0){si=S.stash.findIndex(x=>x&&+x.id===sid);if(si>=0)arr=S.stash;}
+    if(si<0){missing++;continue;}           /* 팔았거나 사라진 장비 → 이 칸만 건너뜀 */
+    const it=arr[si];
+    if(!it||it.slot!==sl||(S.lv|0)<reqLv(it)){skipped++;continue;} /* 레벨 부족·손상 → 건너뜀 */
+    const old=S.equip[sl]||null;
+    S.equip[sl]=it;
+    if(old)arr[si]=old;else arr.splice(si,1); /* 끼고 있던 장비는 들어온 장비가 있던 바로 그 자리로 */
+    applied++;
+  }
+  if(applied>0){
+    S.presetIdx=idx;
+    calc();refreshPet();
+    if(PL)PL.hp=Math.min(PL.hp,P.maxHp);
+    try{hudPow();}catch(e){}
+    try{saveGame();}catch(e){}
+  }
+  const bad=missing+skipped;
+  try{
+    if(bad===0)toast(`「${nm}」 프리셋 적용 완료!`,'#7dffb0',false,{force:true});
+    else toast(`「${nm}」 프리셋 적용 (${applied}칸 · ${bad}칸 없음/불가)`,'#ffd27a',false,{force:true});
+  }catch(e){}
+  try{if(state==='menu')renderMenu();}catch(e){}
+  return {applied,missing,skipped};
+}
+function presetRename(idx){
+  idx=clamp(idx|0,0,PRESET_N-1);
+  const p=(S&&Array.isArray(S.presets))?S.presets[idx]:null;if(!p)return;
+  const nm=p.name||PRESET_DEF[idx];
+  openModal(`<div class="iname">✎ 프리셋 이름 바꾸기</div><div class="sub" style="margin:6px 0 8px">${PRESET_MARK[idx]} ${PRESET_DEF[idx]} 프리셋 · 최대 8글자 · 비워 두면 기본 이름으로 돌아가요</div><input id="presetNameIn" class="inp" maxlength="8" value="${esc(nm)}" placeholder="${PRESET_DEF[idx]}" enterkeyhint="done" style="width:100%" onkeydown="if(event.key==='Enter'&&!event.isComposing){event.preventDefault();var q=document.querySelector('[data-act=presetrnok]');if(q)q.click();}"><div class="btns"><button class="btn gold" data-act="presetrnok" data-k="${idx}">이름 저장</button><button class="btn" data-act="closeModal">취소</button></div>`);
+  setTimeout(()=>{try{const el=document.getElementById('presetNameIn');if(el){el.focus();el.select();}}catch(e){}},90);
+}
+function presetRenameOk(idx){
+  idx=clamp(idx|0,0,PRESET_N-1);
+  const p=(S&&Array.isArray(S.presets))?S.presets[idx]:null;if(!p)return false;
+  const el=(typeof document!=='undefined')?document.getElementById('presetNameIn'):null;
+  const raw=el?String(el.value||''):'';
+  const nm=Array.from(raw.trim()).slice(0,8).join('')||PRESET_DEF[idx];
+  p.name=nm;
+  try{saveGame();}catch(e){}
+  try{toast(`프리셋 이름을 「${nm}」로 바꿨어요`,'#c9a6ff',false,{force:true});}catch(e){}
+  return true;
+}
 function tabEquip(){
   const A=astashLoad(),v=(BAGV==='stash'||BAGV==='ast')?BAGV:'inv';
   const L=v==='inv'?S.inv:v==='stash'?S.stash:A,cap=v==='inv'?MAXINV:v==='ast'?MAXASTASH:MAXSTASH;
   const nm=v==='inv'?'가방':v==='stash'?'개인 창고':'계정 창고';
   let h=`<div class="card"><div class="row"><b>착용 장비</b><span>전투력 <b style="color:var(--gold)">${powerTxt()}</b></span></div><div class="sub">초당 피해 ${P.dps.toFixed(1)} · 생명력 ${fmt(P.maxHp)}</div>
-  <div class="g2">${swBtn('autoEquip','자동 장착')}<button class="btn" data-act="bestequip">최고 장비 착용</button></div><div class="grid eq">`;
+  <div class="g2">${swBtn('autoEquip','자동 장착')}<button class="btn" data-act="bestequip">최고 장비 착용</button></div>${presetBarHTML()}<div class="grid eq">`;
   for(const sl of SLOT_KEYS){const it=S.equip[sl];h+=it?`<button class="cell rc${it.r}" data-act="item" data-id="${it.id}" style="${cellStyle(it,'33')}">${icoHTML(it)}${it.anc?'<span class="anc">✦</span>':''}${it.en?`<span class="en">+${it.en}</span>`:''}<span class="lbl">${SLOT_NAME[sl]}</span></button>`:`<div class="cell" style="opacity:.35">${SLOT_ICON[sl]}<span class="lbl">${SLOT_NAME[sl]}</span></div>`;}
   h+=`</div>${setSummary()}</div><div class="card"><div class="row"><b>${nm} ${L.length}/${cap}</b><span style="display:flex;gap:6px;flex:none">${v==='inv'?'<button class="btn sm" data-act="sort">정렬</button><button class="btn sm gold" data-act="bagopen">판매·분해</button>':'<button class="btn sm" data-act="sort">정렬</button><button class="btn sm" data-act="bagv" data-k="inv">가방 보기</button>'}</span></div>${bagSegHTML()}<div class="sub" style="margin-top:6px">${v==='inv'?'<span class="g">▲</span> 지금보다 좋은 장비 · 장비를 누르면 자세히 볼 수 있어요':v==='stash'?'캐릭터 전용 보관함 · 장비를 누르면 꺼낼 수 있어요':'계정 공용 보관함 · 같은 계정의 모든 캐릭터가 함께 써요'}</div><div class="grid">`;
   for(let i=0;i<cap;i++){const it=L[i];h+=it?`<button class="cell rc${it.r}" data-act="item" data-id="${it.id}" data-src="${v}" style="${cellStyle(it,'2b')}">${icoHTML(it)}${it.anc?'<span class="anc">✦</span>':''}${v==='inv'&&isUp(it)?'<span class="up">▲</span>':''}${it.en?`<span class="en">+${it.en}</span>`:''}</button>`:`<div class="cell"></div>`;}
@@ -7565,6 +7676,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.31-23',d:'2026.12.31',t:'🔁 장비 프리셋 3칸 스왑 추가',s:'사냥 · 보스 · 대전용 장비를 3칸에 저장해 두고, 장비 탭 위의 버튼 한 번으로 통째로 바꿔 끼울 수 있어요.',L:[['🔁 장비 프리셋 3칸',['장비 탭 맨 위에 ① 사냥 · ② 보스 · ③ 대전 프리셋이 생겼어요. 지금 끼고 있는 장비를 칸 아래 「저장」 버튼으로 저장하세요.','프리셋 이름을 누르면 그 장비로 한 번에 바뀌어요. 가방이 가득 차 있어도 끼고 있던 장비와 1:1로 맞바꿔서 잃는 장비가 없어요.','저장했던 장비를 팔았거나 레벨이 모자라면 그 칸만 건너뛰고, 몇 칸을 바꿨는지 알려 줘요.','✎ 버튼으로 프리셋 이름을 8글자까지 바꿀 수 있어요.']]]},
   {v:'2026.12.31-22',d:'2026.12.31',t:'⚔️ 3D 캐릭터 걷기·공격 모션 추가',s:'캐릭터가 걸을 때 다리를 움직여 걷고, 공격할 때 무기를 휘두르는 진짜 3D 모션이 생겼어요. 신화 날개가 어깨 위로 떠 있던 것도 등에 자연스럽게 붙였고, 균열 보스가 떨어뜨린 아이템을 모두 챙긴 뒤에 다음 층으로 넘어가요.',L:[['⚔️ 3D 모션',['홍련과 네 직업 캐릭터가 가만히 있을 때 · 걸을 때 · 공격할 때마다 자세가 부드럽게 바뀌어요.','걸으면 팔다리를 움직여 걷고, 공격하면 팔과 무기를 휘둘러요.']],['🪽 신화 날개',['날개가 어깨 위 허공에 떠 있던 문제를 고쳐 등 가운데에 자연스럽게 붙었어요.']],['🌀 균열',['균열 보스 드랍 아이템 전부 획득 후 다음 층 이동 — 수호자를 처치하면 떨어진 장비와 골드를 모두 챙긴 뒤 다음 층으로 넘어가요.','아이템을 바로 챙길 수 없을 때도 잠시 뒤 자동으로 획득돼요.']]]},
   {v:'2026.12.31-21',d:'2026.12.31',t:'🌌 실제 3D 캐릭터 · 드래곤 · 4대 신화 날개',s:'사냥터의 주인공과 동료 드래곤, 신화 날개가 진짜 3D 모델로 다시 태어났어요. 캐릭터는 숨 쉬고 걷는 움직임이 살아 있고, 날개는 등에 달려 좌우로 힘차게 펄럭여요.',L:[['🧝 캐릭터',['홍련과 네 직업 캐릭터가 입체감 있는 실제 3D 모델로 바뀌었어요. 가만히 있으면 숨을 쉬고, 걸으면 몸이 살짝 흔들리며, 공격하면 앞으로 파고들어요.']],['🪽 신화 날개',['월광 · 진홍 · 심연 · 성좌 신화 날개가 캐릭터 등에 달려 좌우로 펄럭여요. 걷거나 싸우면 더 빠르고 넓게 퍼져요.']],['🐉 드래곤',['함께 다니는 드래곤도 실제 3D 모델로 새로워졌어요.']]]},
   {v:'2026.12.31-20',d:'2026.12.31',t:'♾️ 초월 무한 단련 재오픈 · 초월 성장 안정화',s:'초월 포인트를 다 찍은 뒤에도 꾸준히 성장할 수 있도록 「무한 단련」이 돌아왔어요. 초월 레벨은 최고 9,999까지 오르고, 높아질수록 필요한 경험치가 조금씩 더 가파르게 늘어요. 이미 9,999를 넘긴 분들의 레벨은 그대로예요. 랭킹은 이제 전투력 순위부터 보여줘요.',L:[['♾️ 무한 단련 재오픈',['초월 칸 「무한 단련」이 다시 열렸어요. 포인트 1개마다 공격력과 생명력이 +0.02%씩(합연산) 오르고, 1,000개를 찍으면 +20%, 5,000개면 +100%, 9,999개까지 찍으면 +199.98%가 돼요.','공격력·생명력의 기존 초월 보너스에 그대로 더해져요. 예를 들어 공격력 +100%인 상태에서 무한 단련 1,000개를 찍으면 +120%가 돼요. 폭주 없이 꾸준히 세져요.','자동 분배를 켜 두면 기본 초월 칸이 모두 찬 뒤부터 남는 포인트가 무한 단련으로 들어가요. 지난번에 돌려받은 포인트도 이제 여기에 다시 찍을 수 있어요.']],['✦ 초월 성장 곡선',['초월 레벨이 높아질수록 다음 레벨에 필요한 경험치가 더 가파르게 올라요. 초월 100까지는 예전과 같고, 500에서는 약 2배, 1,000에서는 약 5배예요.','새로 오르는 초월 레벨은 최고 9,999까지예요. 이미 9,999를 넘긴 분들의 레벨은 그대로 지켜져요.']],['🏆 랭킹',['랭킹을 열면 이제 「전투력」 순위가 먼저 보여요. 레벨 · 최고층 · 주간 헬 · 대전 순위는 그대로 골라 볼 수 있어요.','레벨 순위는 초월 레벨이 높은 사람이 실제 순서대로 위에 보여요.']]]},
@@ -7756,7 +7868,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=86;
+const PATCH_V=87;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -8137,6 +8249,10 @@ function onAct0(e){
     case 'qbonus':{if(S.q.dbonus||!S.q.daily.every(q=>q.done))break;S.q.dbonus=1;S.soul+=5;toast('일일 보너스 💎 5','#7fe8ff',true);break;}
     case 'qmain':{const q=mainQ();if(!q||!mainDone())break;S.q.main++;S.gold=goldSum(S.gold,q.gold);S.soul+=q.soul;toast(`메인 퀘스트 보상: ${rwText(q)}`,'#ffd447',true);break;}
     case 'qach':{const a=ACH[id];if(!a||!achReady(a))break;S.q.ach[a.k]=1;S.soul+=a.soul;toast(`🏆 ${a.t} · 💎 ${a.soul}`,'#ffd447',true);break;}
+    case 'presetapply':presetApply(+k);return;
+    case 'presetsave':presetSave(+k);return;
+    case 'presetrename':presetRename(+k);return;
+    case 'presetrnok':{presetRenameOk(+k);closeModal();if(state==='menu')renderMenu();return;}
     case 'closeModal':rrPending=null;closeModal();if(state==='menu')renderMenu();return;
   }
   calc();refreshPet();PL.hp=Math.min(PL.hp,P.maxHp);PL.mp=Math.min(PL.mp,P.maxMp);
@@ -10587,7 +10703,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.31-22';let UPD=null;
+const BUILD='2026.12.31-23';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -10929,6 +11045,31 @@ window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?
 #shActBanner .shab-story{font-size:12.5px;color:#d3c7ea;margin-top:3px;line-height:1.5;word-break:keep-all;text-shadow:0 1px 4px rgba(0,0,0,.9)}
 @keyframes shabIn{0%{opacity:0;transform:translate(-50%,-8px) scale(.965)}10%{opacity:1;transform:translate(-50%,0) scale(1)}80%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:0;transform:translate(-50%,-4px) scale(.99)}}
 @media (max-height:520px){#shActBanner{top:calc(var(--hb,110px) + 6px);padding:6px 14px 7px}#shActBanner .shab-name{font-size:17px}#shActBanner .shab-story{font-size:11px}}
+</style>
+<style id="pr75css">
+/* ---------- [PR #75] 🔁 장비 프리셋 3칸 바 (장비 탭 상단 · 다크 퍼플) ---------- */
+.presetbar{margin:8px 0 2px;padding:9px 9px 8px;border-radius:12px;background:linear-gradient(180deg,#241a38,#160f24);border:1px solid #4a3580;box-shadow:inset 0 0 18px rgba(120,80,220,.14)}
+.pb-hd{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-bottom:6px}
+.pb-hd b{font-size:13px;color:#e6d8ff;letter-spacing:.2px}
+.pb-hd .sub{font-size:10.5px;color:#9c8cbd;white-space:nowrap}
+.pb-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.pb-col{display:flex;flex-direction:column;gap:4px;min-width:0}
+.pb-pill{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:54px;padding:5px 4px;border-radius:10px;border:1.5px solid #5b3a9c;background:#2a1d44;color:#f0e8ff;font-weight:800;line-height:1.15;min-width:0;touch-action:manipulation}
+.pb-pill .pb-ttl{display:flex;align-items:center;gap:3px;max-width:100%;min-width:0}
+.pb-no{font-style:normal;font-size:12px;color:#b995ff;flex:none}
+.pb-nm{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pb-ct{font-size:10px;font-weight:600;color:#b5a6cc;white-space:nowrap}
+.pb-pill.on{border-color:#c9a6ff;background:linear-gradient(180deg,#4a2f86,#321f5e);box-shadow:0 0 0 1px #c9a6ff66,0 0 14px #b48cff66;color:#fff}
+.pb-pill.on .pb-no{color:#ffd447}
+.pb-pill.on .pb-ct{color:#e2d4ff}
+.pb-pill.empty{opacity:.58;border-style:dashed}
+.pb-pill.empty.on{opacity:.85}
+.pb-pill:active{transform:scale(.985)}
+.pb-acts{display:flex;gap:4px}
+.pb-btn{flex:1;min-width:0;min-height:34px;padding:3px 2px;border-radius:8px;border:1px solid #5b3a9c;background:#221733;color:#d9c9ff;font-size:11.5px;font-weight:700;line-height:1;touch-action:manipulation}
+.pb-btn.pen{flex:none;width:36px;color:#c9a6ff;font-size:15px}
+@media (pointer:coarse){.pb-btn{min-height:40px}.pb-pill{min-height:58px}}
+@media (max-width:359px){.pb-nm{font-size:12px}.pb-ct{font-size:9.5px}}
 </style>
 <div id="shActBanner" class="hidden" aria-live="polite"><div class="shab-no"></div><div class="shab-name"></div><div class="shab-story"></div></div>
 </body>
