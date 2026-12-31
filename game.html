@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2027.01.01-1' -->
+<!-- const BUILD='2027.01.01-2' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -2348,29 +2348,40 @@ function autoStep0(dt){if(MODE==='raid'){const dv=hazDodge();if(dv)return dv;}co
   return null;}
 function petSpot(){const r=11,ok=(x,y)=>!solidAt(x,y)&&!solidAt(x-r,y)&&!solidAt(x+r,y)&&!solidAt(x,y-r)&&!solidAt(x,y+r)&&los(PL,{x,y});
   for(const[dx,dy]of[[-22,16],[22,16],[-22,-16],[22,-16],[0,26],[0,-26],[-28,0],[28,0]])if(ok(PL.x+dx,PL.y+dy))return{x:PL.x+dx,y:PL.y+dy};return{x:PL.x,y:PL.y};}
-function petWarp(){const p=petSpot();if(PET){burst(PET.x,PET.y-10,8,'#c9a6ff');PET.x=p.x;PET.y=p.y;PET.stk=0;PET.chk=0;burst(PET.x,PET.y-10,8,'#c9a6ff');}}
+function petWarp(){const p=petSpot();if(PET){burst(PET.x,PET.y-10,8,'#c9a6ff');PET.x=p.x;PET.y=p.y;PET.stk=0;PET.chk=0;PET.lag=0;PET._ym=-9;PET._px=undefined;try{GLB3.st().dyaw=null;}catch(e){}burst(PET.x,PET.y-10,8,'#c9a6ff');}}
 function petMove(dir,sp,dt){const x0=PET.x,y0=PET.y;moveDir(PET,dir,sp,dt);PET.mvd=(PET.mvd||0)+Math.hypot(PET.x-x0,PET.y-y0);PET.want=(PET.want||0)+sp*dt;}
 function updatePet(dt){
   if(!PET)return;
   if(PET.dead>0){PET.dead-=dt;if(PET.dead<=0){PET.hp=PET.maxHp*.6;const p=petSpot();PET.x=p.x;PET.y=p.y;addText(PET.x,PET.y-12,'회복!','#9dffc4',12,true,48);}return;}
   {const ooc=G.time-(PET.hitT??-9)>3;PET.restCd=(PET.restCd||0)-dt;if(PET.rest>0){PET.rest-=dt;if(PET.hp>=PET.maxHp*.65)PET.rest=0;}
    PET.hp=Math.min(PET.maxHp,PET.hp+PET.maxHp*(PET.rest>0?.08:ooc?.06:.02)*dt);}
+  const _px0=PET.x,_py0=PET.y; /* [PR #81] 이번 틱 이동 방향 계산용 */
   PET.atkT-=dt;PET.lunge-=dt;PET.brT=(PET.brT??2)-dt;
   const st=petStat,sp=SPEC[PET.ref.sp],rng=1;
   let t=null,bd=1e9;
   if(!(PET.rest>0))for(const m of G.mons){if(m.dead||m.stun>0)continue;if(dist(m,PL)>360)continue;const d=dist(m,PET);if(d<bd&&(m.aggro||d<170)&&los(PET,m)){bd=d;t=m;}}
-  PET.tg=t;const spd=Math.max(175,P.ms*1.15),dP=dist(PET,PL),seeP=los(PET,PL);
-  const follow=()=>{const dir=(!seeP||dP>TILE*2)&&flowDir(PET)||norm(PL.x-PET.x,PL.y-PET.y);petMove(dir,spd*(dP>200?1.3:1),dt);};
+  PET.tg=t;const spd=Math.max(190,P.ms*1.2),dP=dist(PET,PL),seeP=los(PET,PL);
+  /* [PR #81] 영웅 곁의 빈 옆자리(petSpot — 벽을 피해 가까운 자리)에 나란히 붙어 날아요.
+     목표를 '영웅 중심'이 아닌 이 자리로 잡아 제자리에서 빙빙 돌지 않고 나란히 동행해요 */
+  const _hv=Math.hypot(PL.iv?PL.iv.x:0,PL.iv?PL.iv.y:0), _sp=petSpot(), sx=_sp.x, sy=_sp.y;
+  const dS=Math.hypot(sx-PET.x,sy-PET.y), spdH=Math.max(spd,_hv*1.28);
+  /* 거리가 멀수록 더 빠르게 따라붙어요 (영웅이 빠르게 달려도 뒤처지지 않게) */
+  const follow=()=>{let dir=null;if((!seeP||dS>TILE*2.2)&&dS>60)dir=flowDir(PET);if(!dir)dir=norm(sx-PET.x,sy-PET.y);
+    const boost=dS>210?1.9:dS>140?1.55:dS>80?1.25:1;petMove(dir,spdH*boost,dt);};
   if(t){const reach=rng?185:PET.r+t.r+6;
-    if(bd>reach)petMove(norm(t.x-PET.x,t.y-PET.y),spd,dt);
+    if(bd>reach)petMove(norm(t.x-PET.x,t.y-PET.y),spdH*(bd>reach+140?1.45:bd>reach+60?1.2:1),dt);
     else if(PET.atkT<=0){PET.atkT=1/petRate(st.agi);const br=PET.brT<=0,rb=PET.ref.rb;if(br){PET.brT=PET_BR;addText(PET.x,PET.y-14,'브레스!',sp.el?ELM[sp.el].c:'#e8e4ff',12,true,50);}const crit=Math.random()<.1;const d=st.atk*rand(.85,1.15)*(crit?1.5:1);PET._yt=yawW(t.x-PET.x,t.y-PET.y);PET._yh=G.time+.5;
       if(rng){const a=Math.atan2(t.y-PET.y,t.x-PET.x),em=elMul(sp.el,t.el);G.projs.push({x:PET.x,y:PET.y-6,vx:Math.cos(a)*400,vy:Math.sin(a)*400,r:br?12+rb*2:7+rb,life:.75,from:'pet',spl:br?84+rb*12:PET_SPL[rb],br,dmg:d*em*(br?2.5:1),crit:crit||em>1.1,pierce:0,hit:new Set(),color:sp.el?ELM[sp.el].c:'#e8e4ff',kind:'dbreath',col:sp.el?ELM[sp.el].rgba:'rgba(230,225,255,',efx:sp.el});PET.lunge=.12;}
       else{hitMon(t,d,crit,'pet');PET.lunge=.12;}}
     else if(!seeP&&dP>120)follow();}
-  else if(dP>70||!seeP)follow();
+  else if(dS>18||!seeP)follow();
   // 벽에 걸렸는지 확인: 움직이려는데 거의 못 움직이면 주인 곁으로 날아와요
   PET.chk=(PET.chk||0)+dt;if(PET.chk>=.5){const stuck=PET.want>40&&PET.mvd<PET.want*.25;PET.stk=stuck?(PET.stk||0)+1:0;PET.chk=0;PET.mvd=0;PET.want=0;if(PET.stk>=2)petWarp();}
-  if(dP>650||(dP>360&&!seeP&&(PET.far=(PET.far||0)+dt)>1.5)){PET.far=0;petWarp();}else if(seeP||dP<=360)PET.far=0;}
+  /* [PR #81] 아무리 멀어져도 화면 밖에 남지 않게 — 250px 넘게 벌어지거나, 시야 밖에서 205px 넘게 떨어지면 곁으로 블링크 합류 */
+  if(dP>120){PET.lag=(PET.lag||0)+dt;if(PET.lag>.4)petWarp();}else PET.lag=0; /* 0.4초 넘게 120px 밖에서 뒤처지면(벽에 막혀 따라붙지 못할 때) 바로 합류 */
+  if(dP>250||(dP>205&&!seeP))petWarp();
+  /* [PR #81] 이번 틱에 실제로 움직인 방향을 시선 대상(_yt, 화면각)으로 기록 — 드래곤이 가는 쪽을 바라보게 */
+  {const mdx=PET.x-_px0,mdy=PET.y-_py0;if(mdx*mdx+mdy*mdy>0.04){PET._yt=yawW(mdx,mdy);PET._ym=G.time;}}}
 function petSplash(p,m0){const k=p.br?1:.5;for(const m of G.mons){if(m===m0||m.dead||m.stun>0||p.hit.has(m)||dist(p,m)>=p.spl+m.r)continue;p.hit.add(m);hitMon(m,p.dmg*k,p.crit,'pet');if(p.br&&p.efx)dragonFx(m,p.efx);if(!G)return;}
   if(p.br)G.fx.push({k:'boom',x:p.x,y:p.y,R:p.spl,life:.4,max:.4,c:p.col});else fxRing(p.x,p.y,p.spl,p.col,.22);}
 function dragonFx(m,el){if(m.dead)return;if(el==='ice')ccMon(m,0,1);else if(el==='thunder'&&Math.random()<.12)ccMon(m,.4,0,'기절');else if(el==='poison'&&!m.poison)applyPoison(m,petStat.atk*.5);else if(el==='wind'&&!m.boss){const n=norm(m.x-PET.x,m.y-PET.y);moveDir(m,n,600,.03);}}
@@ -5138,6 +5149,9 @@ Object.assign(Z,{init,ready,warm,render,mesh,GM,heroOpt,setQ,kill,cv:()=>cv3,bus
 const GLB3=(()=>{
   /* [PR #76] 영웅 108→138(≈1.28배) · 드래곤은 기존 대비 1.15배만 큼 · idle 정면 3/4 각도 오프셋 */
   const BASE='assets/3d/', HERO_H=138, DG_F=(1.15/(138/108)), FACE_OFF=.32;
+  /* [PR #81] dragon_opt.glb 는 머리(뱃머리)가 로컬 +X 를 향해요 — +X·-X·+Z·-Z 직교 투영으로 확인.
+     world 회전 rotation.y = groundYaw + DG_YAW 이면 머리가 groundYaw 방향(sin,0,cos)을 정확히 바라봐요 */
+  const DG_YAW=-Math.PI/2, sy3=a=>Math.atan2(Math.sin(a)+Math.cos(a),Math.sin(a)-Math.cos(a)); /* 화면각(yawW)→땅 위 yaw (y3 와 같은 식, GLB3 안에서 씀) */
   /* [PR #78] v2 3D 무기·영웅 교체: GLB URL에 버전 쿼리를 붙여 예전 캐시(v1)를 쓰지 않게 하고,
      예전 3등신 머리 비율 영웅은 Head 본만 0.85로 살짝 줄여 새 히어로 비율(~4.5등신)과 통일해요 */
   /* [PR #79] dua_f 는 히어로 비율(~4.5등신)로 새로 만들어 Head 0.85 보정에서 뺐어요. 남은 3등신 리그만 0.85 유지 */
@@ -5337,9 +5351,12 @@ const GLB3=(()=>{
     root.updateMatrixWorld(true);
     let bb=null; root.traverse(o=>{ if(o.isSkinnedMesh&&o.geometry&&!bb){ o.geometry.computeBoundingBox(); bb=o.geometry.boundingBox.clone(); } });
     if(!bb)bb=new T.Box3().setFromObject(root);
-    const wrap=new T.Group(); wrap.add(root); root.position.y-=bb.min.y; root.position.x-=(bb.min.x+bb.max.x)/2;
+    /* [PR #81] 피벗을 몸통 중심(X·Z 모두)에 맞춰요 — 돌 때 머리·꼬리가 한쪽으로 쏠리지 않고 제자리에서 돎 */
+    const wrap=new T.Group(); wrap.add(root); root.position.y-=bb.min.y; root.position.x-=(bb.min.x+bb.max.x)/2; root.position.z-=(bb.min.z+bb.max.z)/2;
+    root.updateMatrixWorld(true);
     ST.dgWrap=wrap; ST.dgG.add(wrap);
-    ST.dragon={root,wrap,ok:true,h:bb.max.y-bb.min.y};
+    ST.dyaw=null; ST.droll=0; ST.dmv=0; ST.dpx=null; ST.dpz=null;
+    ST.dragon={root,wrap,ok:true,h:bb.max.y-bb.min.y,len:Math.max(bb.max.x-bb.min.x,bb.max.z-bb.min.z),piv:[+((bb.min.x+bb.max.x)/2).toFixed(4),+((bb.min.z+bb.max.z)/2).toFixed(4)]};
   }
   /* 매 프레임 F3(필드)에서 호출 : 상태만 기록하고 GLB 가 준비됐는지 알려줘요 */
   function heroFrame(s,cfg,wingId){
@@ -5353,8 +5370,17 @@ const GLB3=(()=>{
     if(!ST.dragon){ tryOnce('dragon','dragon_opt.glb',g=>prepDragon(g)); return false; }
     if(!ST.dragon.ok)return false;
     let a=.44; try{a=eyaw(pet);}catch(e){}
-    let yaw=a; try{yaw=y3(a);}catch(e){}
-    ST.ps={x:pet.x,z:pet.y,yaw,rb:rb|0,_now:performance.now(),dead:pet.dead>0?1:0}; try{pet._h=68;}catch(e){}
+    let yaw=a; try{yaw=sy3(a);}catch(e){}
+    /* [PR #81] 드래곤이 바라볼 방향(땅 위 ground yaw, +Z 정면 기준)
+       · 표적이 있으면 → 표적 방향 (싸울 땐 표적을 바라봄)
+       · 방금 움직였으면 → 실제로 움직인 방향 (기존에는 3D 필드에서 _yt 가 공격 때만 갱신돼 시선이 멈춰 있었어요)
+       · 가만히 있으면 → 영웅이 바라보는 방향 (idle 땐 카메라 앞 3/4 = ST.hyaw) */
+    let want=yaw;
+    const tg=(pet.tg&&!pet.tg.dead)?pet.tg:null;
+    if(tg)want=Math.atan2(tg.x-pet.x,tg.y-pet.y);
+    else if(pet._yt!=null&&pet._ym>G.time-.22)want=sy3(pet._yt);
+    else if(ST.hyaw!=null)want=ST.hyaw;
+    ST.ps={x:pet.x,z:pet.y,yaw:want,rb:rb|0,_now:performance.now(),dead:pet.dead>0?1:0,tg:tg?1:0}; try{pet._h=68;}catch(e){}
     ST.dgOn=true; return true;
   }
   /* [PR #76] idle 클립이 팔짱 낀 듯 팔을 안으로 모아 들고 있어서, idle일 때만 어깨·팔꿈치를 바깥/아래로 부드럽게 열어요 (walk/attack 클립은 그대로) */
@@ -5532,10 +5558,26 @@ const GLB3=(()=>{
     if(ST.dragon&&ST.dragon.ok&&pFresh){
       const stg=STG_PS[ps.rb|0]||.95;
       ST.dgG.visible=true; any=true;
-      ST.dgG.position.set(ps.x,Math.sin(t*2.2)*1.6+(ps.dead?1:0),ps.z);
-      ST.dgG.rotation.set(0,ps.yaw-Math.PI/2,0); /* 드래곤 모델의 앞쪽은 +X : 이동·대상 방향(+Z 기준 yaw)에 맞춰요 */
-      ST.dgG.scale.setScalar(ST.heroScale*(stg/1.1)*.98*DG_F);
-      ST.dgWrap.rotation.z=Math.sin(t*1.6)*.03; ST.dgWrap.rotation.x=Math.sin(t*2.1)*.025;
+      /* [PR #81] 실제 이동 속도(부드럽게) → 호버 높이 · 날갯짓 · 선회 기울기(bank)에 반영 */
+      const pdx=ps.x-(ST.dpx==null?ps.x:ST.dpx), pdz=ps.z-(ST.dpz==null?ps.z:ST.dpz); ST.dpx=ps.x; ST.dpz=ps.z;
+      const vsp=(dt>.0005&&ps.dead<1)?Math.min(1,Math.hypot(pdx,pdz)/dt/230):0;
+      ST.dmv=(ST.dmv||0)+(vsp-(ST.dmv||0))*Math.min(1,dt*7);
+      const mv3=ST.dmv, dgd=ps.dead||0;
+      /* 목표 방향(ps.yaw)으로 부드럽게 회전 — 각도 차를 감쇠시켜 툭 끊기거나 떨리지 않게 (이동 중엔 조금 더 민첩하게) */
+      if(ST.dyaw==null||Math.abs(camYawDiff(ps.yaw,ST.dyaw))>2.4)ST.dyaw=ps.yaw;
+      const dstep=camYawDiff(ps.yaw,ST.dyaw)*Math.min(1,dt*(mv3>.3?11:7.5)); ST.dyaw+=dstep;
+      /* 선회 각속도에 따른 기울기(bank): 왼쪽으로 돌면 왼쪽으로 기울어요 (모델 앞축=+X → rotation.x 가 롤) */
+      const drate=dt>.0005?dstep/Math.max(dt,.001):0;
+      const bankT=Math.max(-.42,Math.min(.42,-drate*.20)), wob=Math.sin(t*1.7)*(.020+.020*mv3);
+      ST.droll=(ST.droll||0)+(bankT-(ST.droll||0))*Math.min(1,dt*6);
+      /* 이동 중엔 살짝 떠서 날갯짓하듯 오르내리고, 가만히 있을 땐 낮게 숨 쉬듯 부유 */
+      const hover=(3.2+Math.sin(t*2.1)*(1.25+2.4*mv3)+mv3*4.2)*(1-dgd*.75)+dgd*.8;
+      ST.dgG.position.set(ps.x,hover,ps.z);
+      ST.dgG.rotation.set(0,ST.dyaw+DG_YAW,0); /* 머리=로컬 +X → 이동·표적·영웅 방향을 정확히 바라봄 */
+      ST.dgG.scale.setScalar(ST.heroScale*(stg/1.1)*.98*DG_F*(1+Math.sin(t*2.1)*.012*mv3));
+      /* 몸통 프레임: +X 앞 → rotation.x=롤(선회 기울기), rotation.z=피치(살짝 코 들기) */
+      ST.dgWrap.rotation.x=ST.droll+wob;
+      ST.dgWrap.rotation.z=-Math.sin(t*2.05)*(.020+.030*mv3)+mv3*.035-dgd*.25;
     }else if(ST.dgG)ST.dgG.visible=false;
     if(!any)return;
     const e=Cw.elements, lx=hFresh?hs.x:0, lz=hFresh?hs.z:0, ly=72;
@@ -5601,9 +5643,10 @@ const GLB3=(()=>{
     const rb=(p&&p.rb)|0, stg=STG_PS[rb]||.95, sc=ST.heroScale*(stg/1.1)*.98*DG_F;
     for(const [k,r] of ST.heroes)r.wrap.visible=false;
     for(const [k,ww] of ST.wings)ww.grp.visible=false;
-    const spin=Math.sin(t*.4)*.95+.35;
-    ST.dgG.visible=true; ST.dgG.position.set(0,Math.abs(Math.sin(t*1.6))*1.2,0); ST.dgG.rotation.set(0,spin,0); ST.dgG.scale.setScalar(sc);
-    ST.dgWrap.rotation.set(0,0,0); ST.dgWrap.position.set(0,0,0);
+    /* [PR #81] 머리(+X)가 카메라 앞 3/4(+Z 쪽)를 향하도록 DG_YAW 보정 — 예전엔 90° 옆모습으로 보였어요 */
+    const spin=Math.sin(t*.42)*.52+.16;
+    ST.dgG.visible=true; ST.dgG.position.set(0,Math.abs(Math.sin(t*1.6))*1.2,0); ST.dgG.rotation.set(0,spin+DG_YAW,0); ST.dgG.scale.setScalar(sc);
+    ST.dgWrap.rotation.set(Math.sin(t*1.9)*.028,0,Math.sin(t*1.5)*.018); ST.dgWrap.position.set(0,0,0);
     const dH=ST.dragon.h*sc, cy=dH*.5, D=Math.max(230,dH*3.3);
     const sz=pvSetup(w,h),cw=sz[0],ch=sz[1];
     pvCam(w,h,cy,D,D*.16); pvLights(cy);
@@ -5616,7 +5659,7 @@ const GLB3=(()=>{
     const w=ST.wings.get(ST.wingId)||null;
     return {stage:ST.stage,err:ST.err,loadErr:ST.loadErr,ready:ST.ready,hk:ST.hk,heroOn:!!(h&&h.ok),heroClip:h?h.clip:'',heroSpine:!!(h&&h.spine),
       heroAnim:h?h.cur:'',heroActs:h?Object.keys(h.acts||{}).filter(k=>h.acts[k]):[],heroWin:h?h.aWin:null,heroActT:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].time.toFixed(2):0,heroActW:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].getEffectiveWeight().toFixed(2):0,
-      heroLoaded:[...ST.heroes.keys()],wingId:ST.wingId,wingOk:!!w,wingLoaded:[...ST.wings.keys()],dragonOk:!!(ST.dragon&&ST.dragon.ok),dgOn:!!ST.dgOn,
+      heroLoaded:[...ST.heroes.keys()],wingId:ST.wingId,wingOk:!!w,wingLoaded:[...ST.wings.keys()],dragonOk:!!(ST.dragon&&ST.dragon.ok),dgOn:!!ST.dgOn,dg:ST.dragon?{h:ST.dragon.h,len:ST.dragon.len,piv:ST.dragon.piv}:null,dyaw:ST.dyaw==null?null:+ST.dyaw.toFixed(3),droll:+(ST.droll||0).toFixed(3),dmv:+(ST.dmv||0).toFixed(2),dgY:ST.dgG?+ST.dgG.position.y.toFixed(2):null,dgRotY:ST.dgG?+ST.dgG.rotation.y.toFixed(3):null,
       files:[...ST.files.keys()],hs:ST.hs?{x:ST.hs.x,z:ST.hs.z,yaw:ST.hs.yaw,mk:ST.hs.mk,su:ST.hs.su}:null,ps:ST.ps?{x:ST.ps.x,z:ST.ps.z,yaw:ST.ps.yaw}:null,
       heroH:HERO_H,dgF:+DG_F.toFixed(3),faceOff:FACE_OFF,glbV:GLB_V,headScale:h?+(h.headScale||1):1,headBoneS:h&&h.armB&&h.armB.hd?+h.armB.hd.scale.x.toFixed(3):0,headScales:HEAD_SC,aniso:ST.aniso,expo:ST.renderer?+ST.renderer.toneMappingExposure.toFixed(2):0,hyaw:ST.hyaw==null?null:+ST.hyaw.toFixed(3),rlW:h?+(h.rlW||0).toFixed(2):0,dprQ:ST.q===undefined?1:+ST.q.toFixed(2),atkComp:+(ST.atkComp||0).toFixed(3),atkFixW:h?+(h.aFixW||0).toFixed(2):0,emi:h?+(EMI[h.file]||.19):0,hdLo:ATK_HD_LO,atkCaps:ATK_PITCH,wkW:h?+(h.wkW||0).toFixed(2):0,wkFix:h?+(h.wkFix||0).toFixed(3):0,walkCaps:WALK_PITCH,walkCb:.16,walkTs:h&&h.acts&&h.acts.walk?+h.acts.walk.timeScale.toFixed(2):0};
   }
@@ -7975,6 +8018,10 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2027.01.01-2',d:'2027.01.01',t:'🐉 동행 드래곤 시선·방향 수정 및 자연스러운 추종 속도 개선',
+s:'동행 드래곤이 가는 쪽을 바르게 바라보고, 주인공 곁에 바짝 붙어 부드럽게 따라오도록 다듬었어요.',
+L:[['🐉 동행 드래곤 시선·방향',['드래곤이 날아가는 방향을 똑바로 바라봐요. 뒤돌아 있거나 옆을 보고 떠다니던 어색함을 고쳤어요.','싸울 때는 표적을, 가만히 있을 때는 주인공 쪽(정면 3/4)을 자연스럽게 바라봐요.','날아갈 때 부드럽게 몸을 기울이고 살짝 떠오르며 날갯짓하듯 움직여요.']],
+   ['🐉 자연스러운 추종',['주인공의 오른쪽 뒤 어깨 곁에 나란히 붙어 따라와요.','빠르게 달려도 거리에 따라 속도를 높여 바로 따라붙고, 아주 멀어지면 곁으로 순간이동해 절대 놓치지 않아요.']]]},
   {v:'2027.01.01-1',d:'2027.01.01',t:'🏃 이동 모션 전면 개선 (자연스럽게 팔·무기를 내리며 부드럽게 이동)',
 s:'걸어 다닐 때 팔과 무기를 몸 옆으로 자연스럽게 내리고, 걸음 리듬에 맞춰 부드럽게 흔들리도록 이동 모션을 새로 다듬었어요.',
 L:[['🏃 이동 모션 전면 개선',['걸을 때 양팔과 무기를 몸 옆으로 깔끔하게 내리고 걸음에 맞춰 가볍게 흔들려요.','무기가 가슴 앞을 가로지르지 않아 이동할 때 훨씬 자연스러워요.','상체와 고개가 흔들리지 않고 걸음에 맞춰 부드럽게 움직여요.']]]},
@@ -8174,7 +8221,7 @@ L:[['🏃 이동 모션 전면 개선',['걸을 때 양팔과 무기를 몸 옆�
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=92;
+const PATCH_V=93;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -11024,7 +11071,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2027.01.01-1';let UPD=null;
+const BUILD='2027.01.01-2';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -11059,6 +11106,19 @@ addEventListener('pagehide',()=>{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))
 function boot(d){titleScreen(d||{});requestAnimationFrame(frame);onInit();setTimeout(()=>updCheck(false),1500);setTimeout(()=>{try{loadLord();}catch(e){}},500);}
 window.claude?.hot?.snapshot?.(()=>({ACC:ACC?JSON.stringify(ACC):null}));
 window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??{});
+/* [PR #81] 검증용: 드래곤 시선·추종 상태 읽기 (테스트 전용, 게임 동작과 무관) */
+window.shP81=function(){try{const st=GLB3.st(),info=GLB3.info(),p=st.ps,h=st.hs;
+  return {ps:p?{x:+p.x.toFixed(1),z:+p.z.toFixed(1),yaw:+p.yaw.toFixed(3)}:null,hs:h?{x:+h.x.toFixed(1),z:+h.z.toFixed(1),yaw:+h.yaw.toFixed(3)}:null,
+    dgOn:info.dgOn,dragonOk:info.dragonOk,hyaw:info.hyaw,roty:st.dgG?+st.dgG.rotation.y.toFixed(3):null,dgY:st.dgG?+st.dgG.position.y.toFixed(2):null,
+    dyaw:st.dyaw==null?null:+st.dyaw.toFixed(3),droll:st.droll==null?null:+st.droll.toFixed(3),dmv:st.dmv==null?null:+st.dmv.toFixed(2),
+    pet:{x:+PET.x.toFixed(1),y:+PET.y.toFixed(1),yt:PET._yt==null?null:+PET._yt.toFixed(3),ym:PET._ym==null?null:+PET._ym.toFixed(2),tg:!!PET.tg,tgx:PET.tg?+PET.tg.x.toFixed(1):null,tgy:PET.tg?+PET.tg.y.toFixed(1):null,dead:PET.dead,dP:+Math.hypot(PET.x-PL.x,PET.y-PL.y).toFixed(1),see:los(PET,PL),stk:PET.stk||0},
+    pl:{x:+PL.x.toFixed(1),y:+PL.y.toFixed(1),ms:+P.ms.toFixed(0),fx:+PL.face.x.toFixed(2),fy:+PL.face.y.toFixed(2),spd:+(Math.hypot(PL.iv?PL.iv.x:0,PL.iv?PL.iv.y:0)).toFixed(0)},
+    t:G.time, mons:G.mons.filter(m=>!m.dead).length, dg:st.dragon?{h:+st.dragon.h.toFixed(3),len:+(st.dragon.len||0).toFixed(3),piv:st.dragon.piv||null}:null};}catch(e){return {err:String(e&&e.stack||e)}}};
+window.shP81ms=function(v){try{P.ms=+v||P.ms;return P.ms;}catch(e){return String(e);}}; /* [PR #81] 검증용: 이동 속도 임시 설정 */
+window.shP81tp=function(x,y){try{PL.x=+x;PL.y=+y;return {x:PL.x,y:PL.y,dP:Math.hypot(PET.x-PL.x,PET.y-PL.y)};}catch(e){return String(e);}}; /* [PR #81] 검증용: 영웅 위치 이동(블링크 추종 시험) */
+window.shP81tg=function(i,d,lv){try{return shP77put(i,d,0,lv||50);}catch(e){return String(e);}}; /* [PR #81] 검증용: 표적 몬스터 배치 */
+window.shP81far=function(){try{const tx0=Math.floor(PL.x/TILE),ty0=Math.floor(PL.y/TILE);for(let r=11;r<=16;r++)for(let dy=-4;dy<=4;dy++)for(const s of[1,-1]){const tx=tx0+s*r,ty=ty0+dy;if(tx>0&&ty>0&&tx<MW&&ty<MH&&isFloor(tx,ty)){const nx=(tx+.5)*TILE,ny=(ty+.5)*TILE;PL.x=nx;PL.y=ny;return{x:nx,y:ny,d:Math.hypot(PET.x-nx,PET.y-ny)};}}}catch(e){return String(e)}return null;}; /* [PR #81] 검증용: 먼 바닥 타일로 영웅 순간이동(블링크 합류 시험) */
+window.shP81clear=function(){try{for(const m of G.mons){m.dead=true;m.hp=0;}PET.tg=null;return G.mons.length;}catch(e){return String(e);}}; /* [PR #81] 검증용: 근처 몬스터 제거(깨끗한 화면 촬영) */
 }
 </script>
 <style id="landfix">
