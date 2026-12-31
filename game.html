@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.31-25' -->
+<!-- const BUILD='2026.12.31-26' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -5138,6 +5138,9 @@ Object.assign(Z,{init,ready,warm,render,mesh,GM,heroOpt,setQ,kill,cv:()=>cv3,bus
 const GLB3=(()=>{
   /* [PR #76] 영웅 108→138(≈1.28배) · 드래곤은 기존 대비 1.15배만 큼 · idle 정면 3/4 각도 오프셋 */
   const BASE='assets/3d/', HERO_H=138, DG_F=(1.15/(138/108)), FACE_OFF=.32;
+  /* [PR #78] v2 3D 무기·영웅 교체: GLB URL에 버전 쿼리를 붙여 예전 캐시(v1)를 쓰지 않게 하고,
+     예전 3등신 머리 비율 영웅은 Head 본만 0.85로 살짝 줄여 새 히어로 비율(~4.5등신)과 통일해요 */
+  const GLB_V='?v=pr78', HEAD_SC={'dua_f_rigged.glb':.85,'scy_f_rigged.glb':.85,'scy_m_rigged.glb':.85,'hongryeon_rigged.glb':.85};
   const WINGOK={moonlight:1,crimson:1,abyss:1,astral:1};
   const ST={stage:0,err:'',loadErr:'',ready:false,cvs:null,renderer:null,scene:null,cam:null,key:null,rim:null,fill:null,
     files:new Map(),heroes:new Map(),wings:new Map(),dragon:null,
@@ -5177,7 +5180,7 @@ const GLB3=(()=>{
   }
   function loadGLB(file){
     if(ST.files.has(file))return ST.files.get(file);
-    const p=new Promise((res,rej)=>{try{const L=new window.THREE.GLTFLoader(); L.load(BASE+file,g=>res(g),undefined,()=>rej(new Error('glb '+file)));}catch(e){rej(e);}});
+    const p=new Promise((res,rej)=>{try{const L=new window.THREE.GLTFLoader(); L.load(BASE+file+GLB_V,g=>res(g),undefined,()=>rej(new Error('glb '+file)));}catch(e){rej(e);}});
     ST.files.set(file,p); p.catch(()=>{ST.files.delete(file);ST.loadErr=file;});
     return p;
   }
@@ -5253,6 +5256,17 @@ const GLB3=(()=>{
   }
   /* [PR #76] 모든 GLB 텍스처(알베도·노멀·러프니스·메탈·발광)에 최대 8x 비등방성 필터 — 눈·레이스·금속 테두리·깃털이 비스듬히서도 또렷 */
   function crispen(m){ if(!m||!ST.aniso)return; for(const k of ['map','normalMap','roughnessMap','metalnessMap','emissiveMap']){ const t=m[k]; if(t&&t.isTexture){ t.anisotropy=ST.aniso; t.needsUpdate=true; } } }
+  /* [PR #78] Head 본만 k배(0.85) — 클립의 '...Head.scale' 트랙 값에도 한 번만 곱해 두어 mixer가 덮어쓰지 않게 해요. Neck은 그대로. */
+  function shrinkHead(rig,clips,k){
+    const hd=rig.armB&&rig.armB.hd; if(!hd||!(k>0))return;
+    hd.scale.multiplyScalar(k);
+    const nm=hd.name||'';
+    for(const c of clips||[]){ for(const tr of (c.tracks||[])){
+      if(!/\.scale$/.test(tr.name))continue;
+      const bn=tr.name.slice(0,-6);
+      if(bn===nm||(!nm&&/Head$/.test(bn))){ const v=tr.values; for(let i=0;i<v.length;i++)v[i]*=k; }
+    } }
+  }
   function prepHero(file,gltf){
     const T=window.THREE, root=gltf.scene;
     root.traverse(o=>{ if(o.isMesh||o.isSkinnedMesh){ o.frustumCulled=false; const ms=Array.isArray(o.material)?o.material:[o.material]; for(const m of ms){ if(!m)continue; m.envMapIntensity=1.0; crispen(m); if(m.map){m.emissiveMap=m.map;m.emissive=new T.Color(1,1,1);m.emissiveIntensity=.19;} m.needsUpdate=true; } } });
@@ -5269,6 +5283,7 @@ const GLB3=(()=>{
     const armB={}; root.traverse(o=>{ if(o.isBone){ const n=o.name||''; if(/RightArm$/.test(n))armB.ra=o; else if(/RightForeArm$/.test(n))armB.rf=o; else if(/LeftArm$/.test(n))armB.la=o; else if(/LeftForeArm$/.test(n))armB.lf=o; else if(/Neck$/.test(n))armB.nk=o; else if(/Head$/.test(n))armB.hd=o; else if(/Spine1$/.test(n))armB.s1=o; else if(/Spine2$/.test(n))armB.s2=o; } });
     const rig={file,root,wrap,mixer:null,act:null,spine,armB,rlW:0,clip:'',ok:true};
     bindHeroAnims(rig,gltf.animations||[]);
+    if(HEAD_SC[file]){ rig.headScale=HEAD_SC[file]; try{shrinkHead(rig,gltf.animations||[],HEAD_SC[file]);}catch(e){} }
     ST.heroG.add(wrap); ST.heroes.set(file,rig);
   }
   function prepWing(id,gltf){
@@ -5532,7 +5547,7 @@ const GLB3=(()=>{
       heroAnim:h?h.cur:'',heroActs:h?Object.keys(h.acts||{}).filter(k=>h.acts[k]):[],heroWin:h?h.aWin:null,heroActT:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].time.toFixed(2):0,heroActW:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].getEffectiveWeight().toFixed(2):0,
       heroLoaded:[...ST.heroes.keys()],wingId:ST.wingId,wingOk:!!w,wingLoaded:[...ST.wings.keys()],dragonOk:!!(ST.dragon&&ST.dragon.ok),dgOn:!!ST.dgOn,
       files:[...ST.files.keys()],hs:ST.hs?{x:ST.hs.x,z:ST.hs.z,yaw:ST.hs.yaw,mk:ST.hs.mk,su:ST.hs.su}:null,ps:ST.ps?{x:ST.ps.x,z:ST.ps.z,yaw:ST.ps.yaw}:null,
-      heroH:HERO_H,dgF:+DG_F.toFixed(3),faceOff:FACE_OFF,aniso:ST.aniso,expo:ST.renderer?+ST.renderer.toneMappingExposure.toFixed(2):0,hyaw:ST.hyaw==null?null:+ST.hyaw.toFixed(3),rlW:h?+(h.rlW||0).toFixed(2):0,dprQ:ST.q===undefined?1:+ST.q.toFixed(2),atkComp:+(ST.atkComp||0).toFixed(3),atkFixW:h?+(h.aFixW||0).toFixed(2):0};
+      heroH:HERO_H,dgF:+DG_F.toFixed(3),faceOff:FACE_OFF,glbV:GLB_V,headScale:h?+(h.headScale||1):1,headBoneS:h&&h.armB&&h.armB.hd?+h.armB.hd.scale.x.toFixed(3):0,headScales:HEAD_SC,aniso:ST.aniso,expo:ST.renderer?+ST.renderer.toneMappingExposure.toFixed(2):0,hyaw:ST.hyaw==null?null:+ST.hyaw.toFixed(3),rlW:h?+(h.rlW||0).toFixed(2):0,dprQ:ST.q===undefined?1:+ST.q.toFixed(2),atkComp:+(ST.atkComp||0).toFixed(3),atkFixW:h?+(h.aFixW||0).toFixed(2):0};
   }
   return {boot,heroFrame,petFrame,draw,pvHero,pvDragon,info,st:()=>ST};
 })();
@@ -7888,6 +7903,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.31-26',d:'2026.12.31',t:'🏹 3D 궁수·술사·사신 무기 및 영웅 비율 리뉴얼 (발광 활·마도서·쌍사슬 낫)',s:'그림자궁수의 활, 심연술사의 마도서·지팡이, 사슬사신의 쌍사슬 낫이 빛을 머금어 어두운 배경에서도 또렷하게 보여요. 새로 다듬은 히어로 비율과 어울리도록 모든 영웅의 머리·몸 비율도 한데 맞췄어요.',L:[['🏹 발광 무기 리뉴얼',['그림자궁수의 활이 흰보랏빛으로 빛나 화살과 함께 한눈에 들어와요.','심연술사의 마도서·지팡이와 사슬사신의 쌍사슬 낫도 빛을 머금어 어두운 전장에서 잘 읽혀요.']],['✨ 영웅 비율 통일',['그림자궁수(여)·암흑기사·홍련의 머리 크기를 살짝 다듬어, 새 히어로 비율의 영웅들과 나란히 서도 자연스럽게 어울려요.','등 뒤 날개도 새 몸에 맞게 어깨·등에 더 밀착되도록 다시 맞췄어요.']]]},
   {v:'2026.12.31-25',d:'2026.12.31',t:'🏹 4직업 사거리 개편 · 1~5막 3D 리마스터 · 시즌2 천공섬 미리보기',s:'그림자궁수가 멀리서 그림자 화살을 쏘고, 심연술사·사슬사신·암흑기사까지 네 직업의 사거리가 달라졌어요. 1~5막 던전을 새로 다듬고, 다음 시즌 「천공섬」 3종 맵을 미리 구경할 수 있어요.',L:[['🏹 4직업 사거리 개편',['그림자궁수(280) · 심연술사(215) · 사슬사신(120) · 암흑기사(근접) 순으로 사거리가 달라졌어요.','그림자궁수는 이제 멀리서 그림자 화살을 쏘고, 사슬사신은 중거리에서 사슬을 휘둘러요. 직접 결투에서도 같은 거리 비율을 써요.']],['🗺️ 1~5막 3D 리마스터',['월광 묘지·잿빛 성벽·서리 영혼 성채·흑요석 궁전·심연의 틈 5개 막의 바닥·벽·불빛과 공기 입자가 막마다 색다르게 다듬어졌어요.','막마다 횃불·푸른 화로·진홍 기둥·보랏빛 균열 같은 분위기 차이가 뚜렷해졌어요.']],['🏝️ 시즌2 「천공섬」 미리보기',['설정 → 🗺️ 시즌2 맵 구경에서 황금 성역·수정 계곡·부서진 달의 다리 3종 맵을 미리 둘러볼 수 있어요.','구경만 하는 화면이라 기록·보상·진행도에는 아무런 영향이 없어요.']]]},
   {v:'2026.12.31-24',d:'2026.12.31',t:'✨ 3D 캐릭터 확대 · 선명도 및 인물 조명 대폭 개선',s:'3D 캐릭터가 약 1.28배 커지고 훨씬 또렷해졌어요. 얼굴·눈·갑주·날개까지 선명하게 빛나고, 가만히 서 있을 때 카메라 쪽을 바라봐요.',L:[['✨ 3D 캐릭터 확대·선명도·조명',['캐릭터가 약 1.28배 커지고, 질감과 조명이 또렷해졌어요.','가만히 있을 때 정면 3/4 각도로 자연스럽게 돌아서고, 팔짱 낀 듯한 자세를 풀어 무기를 든 자연스러운 대기 자세가 됐어요.','던전 바닥·횃불 빛과 캐릭터·드래곤 발밑 그림자도 한층 정돈됐어요.']]]},
   {v:'2026.12.31-23',d:'2026.12.31',t:'🔁 장비 프리셋 3칸 스왑 추가',s:'사냥 · 보스 · 대전용 장비를 3칸에 저장해 두고, 장비 탭 위의 버튼 한 번으로 통째로 바꿔 끼울 수 있어요.',L:[['🔁 장비 프리셋 3칸',['장비 탭 맨 위에 ① 사냥 · ② 보스 · ③ 대전 프리셋이 생겼어요. 지금 끼고 있는 장비를 칸 아래 「저장」 버튼으로 저장하세요.','프리셋 이름을 누르면 그 장비로 한 번에 바뀌어요. 가방이 가득 차 있어도 끼고 있던 장비와 1:1로 맞바꿔서 잃는 장비가 없어요.','저장했던 장비를 팔았거나 레벨이 모자라면 그 칸만 건너뛰고, 몇 칸을 바꿨는지 알려 줘요.','✎ 버튼으로 프리셋 이름을 8글자까지 바꿀 수 있어요.']]]},
@@ -8082,7 +8098,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=89;
+const PATCH_V=90;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -10932,7 +10948,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.31-25';let UPD=null;
+const BUILD='2026.12.31-26';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
