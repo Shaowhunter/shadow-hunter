@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2026.12.31-26' -->
+<!-- const BUILD='2026.12.31-27' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -5140,7 +5140,10 @@ const GLB3=(()=>{
   const BASE='assets/3d/', HERO_H=138, DG_F=(1.15/(138/108)), FACE_OFF=.32;
   /* [PR #78] v2 3D 무기·영웅 교체: GLB URL에 버전 쿼리를 붙여 예전 캐시(v1)를 쓰지 않게 하고,
      예전 3등신 머리 비율 영웅은 Head 본만 0.85로 살짝 줄여 새 히어로 비율(~4.5등신)과 통일해요 */
-  const GLB_V='?v=pr78', HEAD_SC={'dua_f_rigged.glb':.85,'scy_f_rigged.glb':.85,'scy_m_rigged.glb':.85,'hongryeon_rigged.glb':.85};
+  /* [PR #79] dua_f 는 히어로 비율(~4.5등신)로 새로 만들어 Head 0.85 보정에서 뺐어요. 남은 3등신 리그만 0.85 유지 */
+  const GLB_V='?v=pr79', HEAD_SC={'scy_f_rigged.glb':.85,'scy_m_rigged.glb':.85,'hongryeon_rigged.glb':.85};
+  /* [PR #79] 어두운 갑옷·무기가 상단 아이소메트릭 시점에서 묻히지 않게 v2 영웅 발광을 살짝 올려요 (기본 0.19) */
+  const EMI={'thu_f_rigged.glb':.27,'thu_m_rigged.glb':.24,'ice_m_rigged.glb':.23,'dua_m_rigged.glb':.22,'dua_f_rigged.glb':.24};
   const WINGOK={moonlight:1,crimson:1,abyss:1,astral:1};
   const ST={stage:0,err:'',loadErr:'',ready:false,cvs:null,renderer:null,scene:null,cam:null,key:null,rim:null,fill:null,
     files:new Map(),heroes:new Map(),wings:new Map(),dragon:null,
@@ -5268,8 +5271,8 @@ const GLB3=(()=>{
     } }
   }
   function prepHero(file,gltf){
-    const T=window.THREE, root=gltf.scene;
-    root.traverse(o=>{ if(o.isMesh||o.isSkinnedMesh){ o.frustumCulled=false; const ms=Array.isArray(o.material)?o.material:[o.material]; for(const m of ms){ if(!m)continue; m.envMapIntensity=1.0; crispen(m); if(m.map){m.emissiveMap=m.map;m.emissive=new T.Color(1,1,1);m.emissiveIntensity=.19;} m.needsUpdate=true; } } });
+    const T=window.THREE, root=gltf.scene, emi=EMI[file]||.19;
+    root.traverse(o=>{ if(o.isMesh||o.isSkinnedMesh){ o.frustumCulled=false; const ms=Array.isArray(o.material)?o.material:[o.material]; for(const m of ms){ if(!m)continue; m.envMapIntensity=1.0; crispen(m); if(m.map){m.emissiveMap=m.map;m.emissive=new T.Color(1,1,1);m.emissiveIntensity=emi;} m.needsUpdate=true; } } });
     root.updateMatrixWorld(true);
     let bb=null; root.traverse(o=>{ if(o.isSkinnedMesh&&o.geometry&&!bb){ o.geometry.computeBoundingBox(); bb=o.geometry.boundingBox.clone(); } });
     if(!bb)bb=new T.Box3().setFromObject(root);
@@ -5280,7 +5283,7 @@ const GLB3=(()=>{
     let spine=null; root.traverse(o=>{ if(o.isBone&&!spine&&/spine2/i.test(o.name||''))spine=o; });
     if(!spine)root.traverse(o=>{ if(o.isBone&&!spine&&/spine1|spine/i.test(o.name||''))spine=o; });
     if(!spine)root.traverse(o=>{ if(o.isBone&&!spine&&/chest|shoulder|upperarm/i.test(o.name||''))spine=o; });
-    const armB={}; root.traverse(o=>{ if(o.isBone){ const n=o.name||''; if(/RightArm$/.test(n))armB.ra=o; else if(/RightForeArm$/.test(n))armB.rf=o; else if(/LeftArm$/.test(n))armB.la=o; else if(/LeftForeArm$/.test(n))armB.lf=o; else if(/Neck$/.test(n))armB.nk=o; else if(/Head$/.test(n))armB.hd=o; else if(/Spine1$/.test(n))armB.s1=o; else if(/Spine2$/.test(n))armB.s2=o; } });
+    const armB={}; root.traverse(o=>{ if(o.isBone){ const n=o.name||''; if(/RightArm$/.test(n))armB.ra=o; else if(/RightForeArm$/.test(n))armB.rf=o; else if(/LeftArm$/.test(n))armB.la=o; else if(/LeftForeArm$/.test(n))armB.lf=o; else if(/Hips$/.test(n))armB.hips=o; else if(/Spine$/.test(n))armB.sp=o; else if(/Neck$/.test(n))armB.nk=o; else if(/Head$/.test(n))armB.hd=o; else if(/Spine1$/.test(n))armB.s1=o; else if(/Spine2$/.test(n))armB.s2=o; } });
     const rig={file,root,wrap,mixer:null,act:null,spine,armB,rlW:0,clip:'',ok:true};
     bindHeroAnims(rig,gltf.animations||[]);
     if(HEAD_SC[file]){ rig.headScale=HEAD_SC[file]; try{shrinkHead(rig,gltf.animations||[],HEAD_SC[file]);}catch(e){} }
@@ -5362,19 +5365,30 @@ const GLB3=(()=>{
     /* 위에서 내려다보는 카메라라 idle 때 턱을 살짝 들어 얼굴이 보이게 */
     if(a.nk)rb(a.nk,xAx,-0.08); if(a.hd)rb(a.hd,xAx,-0.30);
   }
-  /* [PR77] 공격 클립(slash)은 상체·목·머리를 앞으로 크게 숙여 고개가 바닥으로 꺾여 보여요.
-     공격 중에만 상체·목·머리를 위로 살짝 들어 올려 얼굴이 대상을 향해 정면을 보게 보정해요 (idle/walk 원본 클립은 그대로) */
+  /* [PR #79] TRUE 공격 자세 교정 — PR #77의 약한 상한(뼈마다 따로 0.3~0.6rad)은 상한이 누적돼 머리가 여전히 ~70° 숙었어요
+     (Tripo 'slash' 클립 자체가 Spine 1.1 · Spine2 1.5 · Neck 2.0 · Head 1.8rad 로 한꺼번에 꺾임).
+     영웅 정면(+Z)·위(+Y) 기준 '월드 피치'를 매 프레임 재서, 절대 상한을 넘으면 월드 X축으로 되돌려요.
+     · 상체(Spine→Spine1→Spine2)는 상한을 0.38→0.24→0.10rad 로 나눠 분산 → 허리 한 곳이 꺾이지 않고 자연스럽게 펴짐
+     · 목 0.02rad · 머리 −0.05rad(살짝 턱듦, 하한 −0.18) → 얼굴이 정면을 향함
+     · Hips(다리)·팔·무기와 Y축 비틀림은 손대지 않아 보폭·베기 동작은 클립 그대로 살아 있어요 */
+  const ATK_PITCH=[['sp',.38],['s1',.24],['s2',.10],['nk',.02],['hd',-.05]];
+  const ATK_HD_LO=-.18;
   function fixAttackPitch(rig,w){
-    const a=rig.armB;if(!a||(!a.hd&&!a.nk&&!a.s2))return 0;
-    const T=window.THREE;rig.wrap.updateWorldMatrix(true,false);
-    const bq=rig.wrap.getWorldQuaternion(new T.Quaternion()), bqi=bq.clone().invert();
-    const xAx=new T.Vector3(1,0,0).applyQuaternion(bq);
-    const pq=new T.Quaternion(),dq=new T.Quaternion(),pi=new T.Quaternion(),v=new T.Vector3(),q=new T.Quaternion();
-    const pitch=b=>{ if(!b)return 0; b.getWorldQuaternion(q); q.premultiply(bqi); v.set(0,1,0).applyQuaternion(q); return Math.atan2(v.z,v.y); };
-    const rb=(bone,ang)=>{ if(!bone||!bone.parent)return; bone.parent.getWorldQuaternion(pq); dq.setFromAxisAngle(xAx,ang); pi.copy(pq).invert().multiply(dq).multiply(pq); bone.quaternion.premultiply(pi); };
-    let cum=0,applied=0;
-    const step=(bone,L,f,c)=>{ if(!bone)return; const p=pitch(bone)-cum; if(p>L){ const e=Math.min(c,(p-L)*f)*w; rb(bone,-e); cum+=e; applied+=e; } };
-    step(a.s1,0.26,.70,.30); step(a.s2,0.32,.75,.36); step(a.nk,0.40,.95,.50); step(a.hd,0.22,.95,.62);
+    const a=rig.armB; if(!a||!(w>.001))return 0;
+    const par=rig.wrap&&rig.wrap.parent; if(!par||!par.getWorldQuaternion)return 0;
+    const T=window.THREE;
+    const gq=par.getWorldQuaternion(new T.Quaternion());   /* 영웅 yaw 기준틀(히어로는 +Z 정면) */
+    const ax=new T.Vector3(1,0,0).applyQuaternion(gq), gi=gq.clone().invert();
+    const q=new T.Quaternion(), pq=new T.Quaternion(), dq=new T.Quaternion(), pi=new T.Quaternion(), rel=new T.Quaternion(), v=new T.Vector3();
+    const pitch=b=>{ b.getWorldQuaternion(q); rel.copy(gi).multiply(q); v.set(0,1,0).applyQuaternion(rel); return Math.atan2(v.z,v.y); };
+    const rb=(b,ang)=>{ b.parent.getWorldQuaternion(pq); dq.setFromAxisAngle(ax,ang); pi.copy(pq).invert().multiply(dq).multiply(pq); b.quaternion.premultiply(pi).normalize(); };
+    let applied=0;
+    for(let i=0;i<ATK_PITCH.length;i++){
+      const k=ATK_PITCH[i][0], b=a[k], cap=ATK_PITCH[i][1]; if(!b||!b.parent)continue;
+      const p=pitch(b); let d=0;
+      if(p>cap)d=p-cap; else if(k==='hd'&&p<ATK_HD_LO)d=p-ATK_HD_LO;
+      if(Math.abs(d)>.0008){ rb(b,-d*w); applied+=d*w; }
+    }
     return applied;
   }
   function camYawDiff(a,b){let d=(a-b)%(Math.PI*2);if(d>Math.PI)d-=Math.PI*2;if(d<-Math.PI)d+=Math.PI*2;return d;}
@@ -5432,7 +5446,7 @@ const GLB3=(()=>{
         const rlT=(rig.cur==='idle'&&!atk&&mv<=.12&&calm)?1:0;
         rig.rlW=(rig.rlW||0)+(rlT-(rig.rlW||0))*Math.min(1,dt*(rlT?7:14));
         if(rig.rlW>.002)relaxIdle(rig,rig.rlW);
-        /* [PR77] 공격 중 고개·상체가 바닥으로 꺾이지 않게 위로 보정 */
+        /* [PR #79] 공격 중 상체·목·머리를 절대 월드 피치로 정면 고정(PR #77 약한 보정을 대체) */
         const aw=atk?1:0;
         rig.aFixW=(rig.aFixW||0)+(aw-(rig.aFixW||0))*Math.min(1,dt*(aw>rig.aFixW?34:12));
         rig.aComp=0;if(rig.aFixW>.01&&!ST.noAtkFix){try{rig.aComp=fixAttackPitch(rig,rig.aFixW);}catch(e){}}
@@ -5547,7 +5561,7 @@ const GLB3=(()=>{
       heroAnim:h?h.cur:'',heroActs:h?Object.keys(h.acts||{}).filter(k=>h.acts[k]):[],heroWin:h?h.aWin:null,heroActT:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].time.toFixed(2):0,heroActW:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].getEffectiveWeight().toFixed(2):0,
       heroLoaded:[...ST.heroes.keys()],wingId:ST.wingId,wingOk:!!w,wingLoaded:[...ST.wings.keys()],dragonOk:!!(ST.dragon&&ST.dragon.ok),dgOn:!!ST.dgOn,
       files:[...ST.files.keys()],hs:ST.hs?{x:ST.hs.x,z:ST.hs.z,yaw:ST.hs.yaw,mk:ST.hs.mk,su:ST.hs.su}:null,ps:ST.ps?{x:ST.ps.x,z:ST.ps.z,yaw:ST.ps.yaw}:null,
-      heroH:HERO_H,dgF:+DG_F.toFixed(3),faceOff:FACE_OFF,glbV:GLB_V,headScale:h?+(h.headScale||1):1,headBoneS:h&&h.armB&&h.armB.hd?+h.armB.hd.scale.x.toFixed(3):0,headScales:HEAD_SC,aniso:ST.aniso,expo:ST.renderer?+ST.renderer.toneMappingExposure.toFixed(2):0,hyaw:ST.hyaw==null?null:+ST.hyaw.toFixed(3),rlW:h?+(h.rlW||0).toFixed(2):0,dprQ:ST.q===undefined?1:+ST.q.toFixed(2),atkComp:+(ST.atkComp||0).toFixed(3),atkFixW:h?+(h.aFixW||0).toFixed(2):0};
+      heroH:HERO_H,dgF:+DG_F.toFixed(3),faceOff:FACE_OFF,glbV:GLB_V,headScale:h?+(h.headScale||1):1,headBoneS:h&&h.armB&&h.armB.hd?+h.armB.hd.scale.x.toFixed(3):0,headScales:HEAD_SC,aniso:ST.aniso,expo:ST.renderer?+ST.renderer.toneMappingExposure.toFixed(2):0,hyaw:ST.hyaw==null?null:+ST.hyaw.toFixed(3),rlW:h?+(h.rlW||0).toFixed(2):0,dprQ:ST.q===undefined?1:+ST.q.toFixed(2),atkComp:+(ST.atkComp||0).toFixed(3),atkFixW:h?+(h.aFixW||0).toFixed(2):0,emi:h?+(EMI[h.file]||.19):0,hdLo:ATK_HD_LO,atkCaps:ATK_PITCH};
   }
   return {boot,heroFrame,petFrame,draw,pvHero,pvDragon,info,st:()=>ST};
 })();
@@ -7903,6 +7917,7 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2026.12.31-27',d:'2026.12.31',t:'⚔️ 공격 중 상체·시선 자세 완전 교정 · 🏹 그림자궁수(여) 히어로 비율 리뉴얼 & 사슬사신(여) 무기 발광 강화',s:'공격할 때 상체와 고개가 바닥으로 꺾이던 자세를 완전히 고쳤어요. 이제 영웅이 꼿꼿이 선 채 정면을 바라보며 시원하게 베어요. 그림자궁수(여)는 히어로 비율로 새로 태어났고, 사슬사신(여)의 보랏빛 쌍사슬 낫이 더 밝게 빛나요.',L:[['⚔️ 공격 중 상체·시선 자세 완전 교정',['공격 중 상체·목·머리가 앞으로 꺾이지 않고 꼿꼿이 서서 정면을 바라봐요.','무기 휘두름과 상체의 비틀림은 그대로라 베는 손맛은 그대로예요. (정면을 보며 시원하게 베기)']],['🏹 그림자궁수(여) 히어로 비율 리뉴얼 & 사슬사신(여) 무기 발광 강화',['그림자궁수(여)가 머리·몸 비율을 새로 다듬은 히어로 모습으로 바뀌었어요.','사슬사신(여)의 보랏빛 쌍사슬 낫과 어두운 갑옷이 어두운 전장에서도 더 또렷하게 빛나요.']]]},
   {v:'2026.12.31-26',d:'2026.12.31',t:'🏹 3D 궁수·술사·사신 무기 및 영웅 비율 리뉴얼 (발광 활·마도서·쌍사슬 낫)',s:'그림자궁수의 활, 심연술사의 마도서·지팡이, 사슬사신의 쌍사슬 낫이 빛을 머금어 어두운 배경에서도 또렷하게 보여요. 새로 다듬은 히어로 비율과 어울리도록 모든 영웅의 머리·몸 비율도 한데 맞췄어요.',L:[['🏹 발광 무기 리뉴얼',['그림자궁수의 활이 흰보랏빛으로 빛나 화살과 함께 한눈에 들어와요.','심연술사의 마도서·지팡이와 사슬사신의 쌍사슬 낫도 빛을 머금어 어두운 전장에서 잘 읽혀요.']],['✨ 영웅 비율 통일',['그림자궁수(여)·암흑기사·홍련의 머리 크기를 살짝 다듬어, 새 히어로 비율의 영웅들과 나란히 서도 자연스럽게 어울려요.','등 뒤 날개도 새 몸에 맞게 어깨·등에 더 밀착되도록 다시 맞췄어요.']]]},
   {v:'2026.12.31-25',d:'2026.12.31',t:'🏹 4직업 사거리 개편 · 1~5막 3D 리마스터 · 시즌2 천공섬 미리보기',s:'그림자궁수가 멀리서 그림자 화살을 쏘고, 심연술사·사슬사신·암흑기사까지 네 직업의 사거리가 달라졌어요. 1~5막 던전을 새로 다듬고, 다음 시즌 「천공섬」 3종 맵을 미리 구경할 수 있어요.',L:[['🏹 4직업 사거리 개편',['그림자궁수(280) · 심연술사(215) · 사슬사신(120) · 암흑기사(근접) 순으로 사거리가 달라졌어요.','그림자궁수는 이제 멀리서 그림자 화살을 쏘고, 사슬사신은 중거리에서 사슬을 휘둘러요. 직접 결투에서도 같은 거리 비율을 써요.']],['🗺️ 1~5막 3D 리마스터',['월광 묘지·잿빛 성벽·서리 영혼 성채·흑요석 궁전·심연의 틈 5개 막의 바닥·벽·불빛과 공기 입자가 막마다 색다르게 다듬어졌어요.','막마다 횃불·푸른 화로·진홍 기둥·보랏빛 균열 같은 분위기 차이가 뚜렷해졌어요.']],['🏝️ 시즌2 「천공섬」 미리보기',['설정 → 🗺️ 시즌2 맵 구경에서 황금 성역·수정 계곡·부서진 달의 다리 3종 맵을 미리 둘러볼 수 있어요.','구경만 하는 화면이라 기록·보상·진행도에는 아무런 영향이 없어요.']]]},
   {v:'2026.12.31-24',d:'2026.12.31',t:'✨ 3D 캐릭터 확대 · 선명도 및 인물 조명 대폭 개선',s:'3D 캐릭터가 약 1.28배 커지고 훨씬 또렷해졌어요. 얼굴·눈·갑주·날개까지 선명하게 빛나고, 가만히 서 있을 때 카메라 쪽을 바라봐요.',L:[['✨ 3D 캐릭터 확대·선명도·조명',['캐릭터가 약 1.28배 커지고, 질감과 조명이 또렷해졌어요.','가만히 있을 때 정면 3/4 각도로 자연스럽게 돌아서고, 팔짱 낀 듯한 자세를 풀어 무기를 든 자연스러운 대기 자세가 됐어요.','던전 바닥·횃불 빛과 캐릭터·드래곤 발밑 그림자도 한층 정돈됐어요.']]]},
@@ -8098,7 +8113,7 @@ const PATCHES=[
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=90;
+const PATCH_V=91;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -10948,7 +10963,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2026.12.31-26';let UPD=null;
+const BUILD='2026.12.31-27';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
