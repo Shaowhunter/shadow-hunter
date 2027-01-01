@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2027.01.01-8' -->
+<!-- const BUILD='2027.01.01-9' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -5170,7 +5170,8 @@ const GLB3=(()=>{
   /* [PR #83] 코스튬 3D 17종 연동: 캐시 버전 갱신 · 신규 코스튬은 모두 히어로 비율이라 Head 축소에서 제외(기존 3종만 0.85 유지) */
   /* [PR #84] 홍련(여) v2 히어로 비율(~4.5등신) 새 모델로 교체 · Head 0.85 보정에서 제외(남은 2종만 0.85 유지) */
   /* [PR #85] 날개 세이더·드래곤 본 애니·자세 보정이 반영되도록 캐시 버전 갱신(?v=pr85) */
-  const GLB_V='?v=pr85', HEAD_SC={'scy_f_rigged.glb':.85,'scy_m_rigged.glb':.85};
+  /* [PR #88] 신규 무기 GLB 4종 추가 + 코스튬 9종 손에 박혀 있던 옛 무기 제거 반영으로 캐시 버전 갱신(?v=pr88) */
+  const GLB_V='?v=pr88', HEAD_SC={'scy_f_rigged.glb':.85,'scy_m_rigged.glb':.85};
   /* [PR #79] 어두운 갑옷·무기가 상단 아이소메트릭 시점에서 묻히지 않게 v2 영웅 발광을 살짝 올려요 (기본 0.19) */
   /* [PR #83] 어두운 코스튬(심연·황혼·혈월)·레이드 갑주도 던전에서 묻히지 않게 발광을 0.22~0.28 로 보정 */
   const EMI={'thu_f_rigged.glb':.27,'thu_m_rigged.glb':.24,'ice_m_rigged.glb':.23,'dua_m_rigged.glb':.22,'dua_f_rigged.glb':.24,
@@ -5868,9 +5869,91 @@ const GLB3=(()=>{
   const WPN_ROT={scy:[0,0,-1.10],dua:[.15,.15,-1.25],ice:[.10,0,-1.35],thu:[.05,.10,-1.15]};
   const WPN_SCL={scy:1.5,dua:1.7,ice:1.4,thu:1.55};
   /* 무기 자세 — 영웅 로컬 프레임(+Z 정면·+Y 위·+X 왼쪽)에서 무기 +Y(칼날·조준)와 +Z(평면 법선)가 향할 방향과 손에서의 위치(cm) */
-  const WPN_AIM={scy:[-.50,-.84,.20, 0,0,1], dua:[.80,.10,-.59, 0,0,1], ice:[.10,.95,.25, 0,0,1], thu:[.42,.80,.42, 0,0,-1]};
-  const WPN_AIM_L={scy:[-.50,-.84,.20, 0,0,1], dua:[-.80,.10,-.59, 0,0,1], ice:[-.10,.95,.25, 0,0,1], thu:[-.42,.80,.42, 0,0,1]};
-  const WPN_OFF={scy:[0,0,0],dua:[0,0,0],ice:[-5,7,10],thu:[-7,2,0]};
+  const WPN_AIM={scy:[-.50,-.84,.20, 0,0,1], dua:[.05,.99,.05, 0,0,1], ice:[.10,.95,.25, 0,0,1], thu:[-.35,.90,.25, 0,0,-1]};
+  const WPN_AIM_L={scy:[-.50,-.84,.20, 0,0,1], dua:[-.05,.99,.05, 0,0,1], ice:[-.10,.95,.25, 0,0,1], thu:[.35,.90,.25, 0,0,1]};
+  const WPN_OFF={scy:[0,0,0],dua:[-8,0,4],ice:[-26,6,12],thu:[-4,0,2]};
+  /* =====================================================================
+     [PR #88] ⚔️ 신규 오리지널 3D 무기 4종 — Tripo 실사 GLB 정적 프롭 지연 로딩 (추가 크레딧 0)
+     · scy=일식의 송곳니(흑요석 대검+진홍 용암) · dua=월영 흑궁(초승달 활+월광 활시위)
+     · ice=심연의 서(부유 마도서+궤도 룬 고리+서리 수정) · thu=황혼의 쌍낫(양손 대칭 1자루+룬 사슬)
+     · GLB 로컬 +Y=칼날·조준, +Z=평면 법선 — 기존 wpnCalib 자세(A)를 그대로 써요
+     · 로딩 실패 시 PR #87 절차적 무기(buildClassWeapon)로 자동 폴백
+     ===================================================================== */
+  const WPN_GLB={
+    scy:{f:'wpn_scy.glb',h:.62,grip:[0,.16,0]},
+    dua:{f:'wpn_dua.glb',h:.62,grip:[-.039,.50,0]},
+    ice:{f:'wpn_ice.glb',h:.30,grip:[0,.42,0]},
+    thu:{f:'wpn_thu.glb',h:.66,grip:[-.158,.42,0]}
+  };
+  const WPN_GLB_V='?v=pr88';
+  const WPN_EMI={scy:.30,dua:.34,ice:.30,thu:.32};
+  const wpnG=(ST.wpg||(ST.wpg={}));
+  function prepWpnTpl(cls,gltf){
+    const T=window.THREE, D=WPN_GLB[cls], P=WPN_COL[cls]||WPN_COL.scy;
+    const root=gltf.scene; root.updateMatrixWorld(true);
+    const bb=new T.Box3().setFromObject(root), H=Math.max(1e-4,bb.max.y-bb.min.y), cx=(bb.min.x+bb.max.x)/2, cz=(bb.min.z+bb.max.z)/2;
+    const mats=[], meshes=[];
+    root.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; meshes.push(o);
+      const ms=Array.isArray(o.material)?o.material:[o.material];
+      for(const m of ms){ if(!m)continue; m.envMapIntensity=.95; m.side=T.DoubleSide; crispen(m);
+        if(m.map){ m.emissiveMap=m.map; m.emissive=new T.Color(1,1,1); m.emissiveIntensity=WPN_EMI[cls]||.3; }
+        m.needsUpdate=true; if(mats.indexOf(m)<0)mats.push(m); } } });
+    /* 정규화: 높이 1 · 그립 지점이 원점 */
+    const inner=new T.Group(); inner.add(root);
+    root.position.set(-cx,-bb.min.y,-cz); inner.scale.setScalar(1/H); inner.position.set(-D.grip[0],-D.grip[1],-D.grip[2]);
+    const norm=new T.Group(); norm.add(inner);
+    /* 클래스 컬러 Additive 림 글로우 셸 (같은 지오메트리 · BackSide · 1.035배) */
+    const auraMat=new T.MeshBasicMaterial({color:new T.Color(P.aura),toneMapped:false,transparent:true,opacity:.16,blending:T.AdditiveBlending,depthWrite:false,side:T.BackSide});
+    const shell=norm.clone(true); shell.traverse(o=>{ if(o.isMesh){ o.material=auraMat; o.frustumCulled=false; o.renderOrder=2; } }); shell.scale.setScalar(1.035);
+    const N=(p)=>[(p[0]-cx)/H-D.grip[0],(p[1]-bb.min.y)/H-D.grip[1],(p[2]-cz)/H-D.grip[2]];
+    const tpl={norm,shell,auraMat,mats,meshes:meshes.length,H,cls,strMat:null,chainMat:null,inner};
+    if(cls==='dua'){ /* 월광 활시위: 위·아래 결정 팁을 잇는 가는 Additive 실 */
+      let s=[0,0,0,0], e=[0,0,0,0]; const pos=meshes[0].geometry.attributes.position;
+      for(let i=0;i<pos.count;i++){ const x=pos.getX(i),y=pos.getY(i),z=pos.getZ(i);
+        if(y>bb.min.y+H*.965){ s[0]+=x;s[1]+=y;s[2]+=z;s[3]++; } else if(y<bb.min.y+H*.035){ e[0]+=x;e[1]+=y;e[2]+=z;e[3]++; } }
+      if(s[3]&&e[3]){ const a=N([s[0]/s[3],s[1]/s[3],s[2]/s[3]]), b=N([e[0]/e[3],e[1]/e[3],e[2]/e[3]]);
+        const va=new T.Vector3(a[0],a[1],a[2]), vb=new T.Vector3(b[0],b[1],b[2]), dv=vb.clone().sub(va), len=dv.length();
+        const sm=new T.MeshBasicMaterial({color:new T.Color(P.edge),toneMapped:false,transparent:true,opacity:.62,blending:T.AdditiveBlending,depthWrite:false});
+        const sg=new T.CylinderGeometry(.0042,.0042,len,5,1,true);
+        const smesh=new T.Mesh(sg,sm); smesh.position.copy(va).add(vb).multiplyScalar(.5); smesh.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dv.normalize());
+        norm.add(smesh); tpl.strMat=sm; tpl.strGeo=sg;
+      }
+    }else if(cls==='thu'){ /* 룬 사슬: 자루 끝(폼멜)에서 흔들리는 발광 골드 링크 */
+      const ch=new T.Group(); ch.name='wpnChain'; ch.position.set(0,-D.grip[1]-.01,0);
+      const cm=new T.MeshBasicMaterial({color:new T.Color(P.core),toneMapped:false,transparent:true,opacity:.62,blending:T.AdditiveBlending,depthWrite:false});
+      for(let i=0;i<5;i++){ const g=new T.TorusGeometry(.017,.0062,5,10);
+        const m=new T.Mesh(g,cm); m.position.set((i%2?.3:-.3)*i*.004,-.018-i*.030,0); m.rotation.set(i%2?0:Math.PI/2,0,i%2?Math.PI/2:0); ch.add(m); }
+      norm.add(ch); tpl.chainMat=cm;
+    }
+    return tpl;
+  }
+  function wpnGlbTpl(cls){
+    const D=WPN_GLB[cls]; if(!D)return null;
+    const q=wpnG[cls]||(wpnG[cls]={tpl:null,n:0,at:0,busy:0});
+    if(q.tpl)return q.tpl;
+    if(q.busy||q.n>=2)return null;
+    q.busy=1;
+    try{
+      const T=window.THREE, L=new T.GLTFLoader();
+      L.load(BASE+D.f+WPN_GLB_V, g=>{ q.busy=0; try{ q.tpl=prepWpnTpl(cls,g); ST.wpgRev=(ST.wpgRev||0)+1; }catch(e){ q.n++; ST.err='wpn '+cls+' '+e; } },
+        undefined, ()=>{ q.busy=0; q.n++; q.at=performance.now()+20000; ST.loadErr=D.f; });
+    }catch(e){ q.busy=0; q.n++; }
+    return null;
+  }
+  function buildClassWpnGLB(cls,tpl){
+    const T=window.THREE, P=WPN_COL[cls]||WPN_COL.scy, grp=new T.Group();
+    const M={core:new T.MeshBasicMaterial({color:new T.Color(P.core),toneMapped:false}),aura:tpl.auraMat};
+    const fg=new T.Group(); grp.add(fg);
+    const inst=tpl.norm.clone(true); fg.add(inst);
+    const sh=tpl.shell.clone(true); fg.add(sh);
+    inst.traverse(o=>{ if(o.isMesh){ o.frustumCulled=false; o.userData.wpnCls=cls; } });
+    sh.traverse(o=>{ if(o.isMesh)o.frustumCulled=false; });
+    return {cls,grp,geos:[],mats:[],M,spin:[],meshN:tpl.meshes,glb:true,tpl,fg,inst,sh};
+  }
+  function makeWpnPart(cls){
+    const tpl=ST.noWpnGlb?null:wpnGlbTpl(cls);
+    return tpl? buildClassWpnGLB(cls,tpl) : buildClassWeapon(cls);
+  }
   function wpnCalib(rig,cls,hand){
     const T=window.THREE, b=rig.armB&&rig.armB[hand||'rh']; if(!b)return null;
     const par=rig.wrap&&rig.wrap.parent; if(!par||!b.getWorldQuaternion)return null;
@@ -5969,18 +6052,18 @@ const GLB3=(()=>{
     const T=window.THREE, rh=rig.armB&&rig.armB.rh; if(!rh)return null;
     rig.wrap.updateWorldMatrix(true,true);
     const ws=rh.getWorldScale(new T.Vector3()).x||ST.heroScale||138;
-    const main=buildClassWeapon(cls), r=(ST.wpnRot&&ST.wpnRot[cls])||WPN_ROT[cls]||[0,0,-1.1];
+    const main=makeWpnPart(cls), r=(ST.wpnRot&&ST.wpnRot[cls])||WPN_ROT[cls]||[0,0,-1.1];
     const cal=(!ST.wpnRot&&rig.wpnCalib&&rig.wpnCalib[cls])||null;
-    main.baseScale=((ST.wpnScl&&ST.wpnScl[cls])||WPN_SCL[cls]||1)/ws;
+    main.baseScale=main.glb?((ST.wpnGScl&&ST.wpnGScl[cls])||WPN_GLB[cls].h)*HERO_H/ws:((ST.wpnScl&&ST.wpnScl[cls])||WPN_SCL[cls]||1)/ws;
     if(cal){ main.grp.quaternion.copy(cal.q); main.grp.position.copy(cal.off).multiplyScalar(1/ws); }
     else { main.grp.rotation.set(r[0],r[1],r[2]); main.grp.position.set(0,0,0); }
     main.grp.scale.setScalar(main.baseScale);
     rh.add(main.grp);
-    const W={cls,file:rig.file,grp:main.grp,main,off:null,mats:main.mats,geos:main.geos,meshN:main.meshN,hand:'rh',pulse:0,cal:!!cal,baseHex:(WPN_COL[cls]||WPN_COL.scy).core};
+    const W={cls,file:rig.file,grp:main.grp,main,off:null,mats:main.mats,geos:main.geos,meshN:main.meshN,hand:'rh',pulse:0,cal:!!cal,baseHex:(WPN_COL[cls]||WPN_COL.scy).core,glb:!!main.glb};
     /* 사슬사신은 왼손에도 한 자루 더 — 쌍사슬 낫 */
     if(cls==='thu'&&rig.armB.lh){
-      const o2=buildClassWeapon(cls), calL=(!ST.wpnRot&&rig.wpnCalib&&rig.wpnCalib[cls+'L'])||null;
-      o2.baseScale=((ST.wpnScl&&ST.wpnScl[cls])||WPN_SCL[cls]||1)*.86/ws;
+      const o2=makeWpnPart(cls), calL=(!ST.wpnRot&&rig.wpnCalib&&rig.wpnCalib[cls+'L'])||null;
+      o2.baseScale=o2.glb?(((ST.wpnGScl&&ST.wpnGScl[cls])||WPN_GLB[cls].h)*HERO_H/ws):(((ST.wpnScl&&ST.wpnScl[cls])||WPN_SCL[cls]||1)*.86/ws);
       if(calL){ o2.grp.quaternion.copy(calL.q); o2.grp.position.copy(calL.off).multiplyScalar(1/ws); }
       else { o2.grp.rotation.set(r[0],r[1],r[2]); o2.grp.position.set(0,0,0); }
       o2.grp.scale.setScalar(o2.baseScale);
@@ -6003,6 +6086,8 @@ const GLB3=(()=>{
         if(chg){ rig.wpnCalib[cls+hk]=c; if(rig.wpn&&rig.wpn.cls===cls&&rig.wpn.file===rig.file&&(rig.wpnRevN||0)<6){ rig.wpnRevN=(rig.wpnRevN||0)+1; disposeClassWpn(rig); } }
       }
     }
+    /* [PR #88] 실사 GLB 무기 템플릿이 도착한 프레임에 절차적 대체 무기를 실제 GLB로 한 번 교체 */
+    if(rig.wpn&&!rig.wpn.glb&&wpnG[cls]&&wpnG[cls].tpl)disposeClassWpn(rig);
     /* 클래스가 바뀌면 다른 히어로에 붙어 있던 예전 무기도 함께 정리 */
     for(const [k,r] of ST.heroes){ if(r!==rig&&r.wpn&&r.wpn.cls!==cls)disposeClassWpn(r); }
     const W=ensureClassWpn(rig,cls); if(!W){ST.wpn=null;return;}
@@ -6015,19 +6100,31 @@ const GLB3=(()=>{
       M.metal.emissiveIntensity=.45+.25*pu+.55*a;
       if(M.lit)M.lit.emissiveIntensity=.85+.30*pu+.70*a;
     };
+    /* [PR #88] GLB 무기 펄스: PBR 이미시브 + Additive 림 셸 + 활시위·룬사슬 글로우 */
+    const pulseG=(main)=>{ const tp=main&&main.tpl; if(!tp)return;
+      tp.auraMat.opacity=Math.min(.55,.16+.10*pu+.30*a);
+      for(const m of tp.mats){ if(m.emissiveMap)m.emissiveIntensity=(WPN_EMI[cls]||.3)*(1+.30*pu+.85*a); }
+      if(tp.strMat)tp.strMat.opacity=.50+.22*pu+.36*a;
+      if(tp.chainMat)tp.chainMat.opacity=.55+.22*pu+.30*a;
+    };
     const animate=(main)=>{ if(!main)return;
       for(const i of (main.spin||[])){ if(i.kind==='ring'&&i.o){i.o.rotation.y=t*i.spd*(1+1.6*a); i.o.rotation.x=Math.sin(t*.9)*.18;}
         else if(i.kind==='chain'&&i.o){i.o.rotation.z=Math.sin(t*2.2)*.14+a*.5; i.o.rotation.x=Math.sin(t*1.7+1.0)*.10;} }
       if(main.cry){main.cry.rotation.y=t*.7; main.cry.position.y=18.5+Math.sin(t*2.0)*.9+a*1.6;}
       if(main.book){main.book.position.y=Math.sin(t*1.8)*.5; main.book.rotation.z=Math.sin(t*1.2)*.05;}
+      if(main.inst){ /* [PR #88] GLB 서브 모션 */
+        if(cls==='ice'){ main.fg.position.y=Math.sin(t*1.8)*.014+a*.03; main.fg.rotation.z=Math.sin(t*1.2)*.03; main.fg.rotation.y=Math.sin(t*.7)*.06; }
+        else if(cls==='thu'){ const ch=main.inst.getObjectByName('wpnChain'); if(ch){ ch.rotation.z=Math.sin(t*2.2)*.16+a*.45; ch.rotation.x=Math.sin(t*1.7+1.0)*.10; } }
+      }
     };
-    pulseM(W.main); if(W.off)pulseM(W.off.main);
+    if(W.glb){ pulseG(W.main); if(W.off)pulseG(W.off.main); } else { pulseM(W.main); if(W.off)pulseM(W.off.main); }
     W.main.grp.scale.setScalar(W.main.baseScale*(1+.06*a));
     if(W.off)W.off.grp.scale.setScalar(W.off.main.baseScale*(1+.06*a));
     animate(W.main); if(W.off)animate(W.off.main);
     ST.wpn={cls,file:W.file,on:!!W.grp.parent,hand:W.hand,meshN:W.meshN,mats:W.mats.length,geos:W.geos.length,
       scale:+W.main.grp.scale.x.toFixed(5),base:+W.main.baseScale.toFixed(5),off:!!W.off,pulse:+W.pulse.toFixed(3),
-      coreHex:'#'+W.main.M.core.color.getHexString(),baseHex:P.core,auraOp:+W.main.M.aura.opacity.toFixed(2),rebuilds:ST.wpnRebuilds||0};
+      coreHex:'#'+W.main.M.core.color.getHexString(),baseHex:P.core,auraOp:+W.main.M.aura.opacity.toFixed(2),rebuilds:ST.wpnRebuilds||0,
+      glb:!!W.glb,glbTpl:!!(W.glb&&W.main&&W.main.tpl),glbFiles:Object.keys(wpnG).filter(k=>wpnG[k]&&wpnG[k].tpl),glbErr:W.glb?(W.main.tpl?W.main.tpl.meshes:0):0};
   }
   function prepDragon(gltf){
     const T=window.THREE, root=gltf.scene;
@@ -8872,6 +8969,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2027.01.01-9',d:'2027.01.01',t:'⚔️ 신규 오리지널 3D 무기 4종 — 일식의 송곳니 · 월영 흑궁 · 심연의 서 · 황혼의 쌍낫',
+s:'코스튬과 레이드 갑주를 입으면 직업마다 새로 만든 오리지널 3D 무기가 손에 붙어요. 암흑기사의 일식의 송곳니, 그림자궁수의 월영 흑궁, 심연술사의 심연의 서, 사슬사신의 황혼의 쌍낫이 실사 3D 모델로 빛나요.',
+L:[['⚔️ 신규 오리지널 3D 무기 4종',['암흑기사 · 일식의 송곳니 — 흑요석 대검에 진홍빛 용암 혈관이 맥동해요.','그림자궁수 · 월영 흑궁 — 초승달 흑궁과 얼음 결정 팁, 월광 활시위가 빛나요.','심연술사 · 심연의 서 — 궤도 룬 고리와 서리 수정이 떠 있는 부유 마도서예요.','사슬사신 · 황혼의 쌍낫 — 양손에 쥔 초승달 낫 두 자루와 금빛 룬 사슬이 흔들려요.']]]},
   {v:'2027.01.01-8',d:'2027.01.01',t:'🗡️ 직업별 3D 무기 · 공격 모션 · 걷기 뒤뚱거림 · 오로라 헤일로 보정',
 s:'코스튬과 레이드 갑주를 입으면 직업마다 다른 3D 발광 무기가 손에 자동으로 붙어요. 이동할 때 좌우로 뒤뚱거리던 동작이 사라지고, 네 직업의 공격 동작이 각자 다르게 보여요. 고대 날개의 오로라 커튼 헤일로는 어두운 띠 없이 부드럽게 빛나요.',
 L:[['🚶 이동 뒤뚱거림 제거',['이동할 때 좌우로 뒤뚱거리던 흔들림을 없애고 부드럽고 안정적인 걸음걸이로 다듬었어요.']],['⚔️ 직업별 공격 모션',['공격할 때 상체 경직을 풀고, 암흑기사·그림자궁수·심연술사·사슬사신이 각자 다른 동작으로 공격해요.']],['🗡️ 직업별 3D 발광 무기',['코스튬·레이드 갑주를 입어도 직업 고유의 3D 발광 무기(흑영 대검·월영 흑궁·영혼 마도서·쌍사슬 낫)가 손에 함께 붙어요.']],['🌌 고대 오로라 헤일로 보정',['고대 날개의 오로라 커튼 헤일로가 어두운 띠 없이 부드러운 빛으로 퍼져요.']]]},
@@ -9093,7 +9193,7 @@ L:[['🏃 이동 모션 전면 개선',['걸을 때 양팔과 무기를 몸 옆�
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=99;
+const PATCH_V=100;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -11965,7 +12065,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2027.01.01-8';let UPD=null;
+const BUILD='2027.01.01-9';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -12055,14 +12155,21 @@ window.shP87info=function(){try{const st=GLB3.st(),rig=st.heroes.get(st.hk)||nul
   return {build:BUILD,pv:PATCH_V,cls:(function(){try{const c=clsK();return(c==='scy'||c==='dua'||c==='ice'||c==='thu')?c:'scy';}catch(e){return 'scy';}})(),file:rig?rig.file:'',heroOn:!!st.heroOn,anim:rig?rig.cur:'',rlW:rig?+(rig.rlW||0).toFixed(2):0,wkW:rig?+(rig.wkW||0).toFixed(2):0,aFixW:rig?+(rig.aFixW||0).toFixed(2):0,
     wpn:w?{cls:w.cls,file:w.file,on:!!w.grp.parent,hand:w.hand,meshN:w.meshN,mats:w.mats.length,geos:w.geos.length,scale:+w.main.grp.scale.x.toFixed(5),base:+w.main.baseScale.toFixed(5),off:!!w.off,pulse:+(w.pulse||0).toFixed(3),rebuilds:st.wpnRebuilds||0,
       coreHex:'#'+w.main.M.core.color.getHexString(),baseHex:w.baseHex||'',auraAdd:w.main.M.aura.blending===THREE.AdditiveBlending,auraDepth:!!w.main.M.aura.depthWrite,auraOp:+w.main.M.aura.opacity.toFixed(2),
-      grpIsBoneChild:!!(w.grp.parent&&w.grp.parent.isBone),parentHand:!!(rig&&w.grp.parent===rig.armB[w.hand]),childCount:w.grp.children.length}:null,
+      grpIsBoneChild:!!(w.grp.parent&&w.grp.parent.isBone),parentHand:!!(rig&&w.grp.parent===rig.armB[w.hand]),childCount:w.grp.children.length,
+      glb:!!w.glb,glbTpl:!!(w.glb&&w.main&&w.main.tpl),glbFiles:Object.keys(st.wpg||{}).filter(k=>st.wpg[k]&&st.wpg[k].tpl),glbQ:Object.keys(st.wpg||{}).map(k=>k+':'+(st.wpg[k].tpl?'ok':(st.wpg[k].busy?'load':('n'+st.wpg[k].n)))).join(','),
+      auraBlend:w.main.M.aura.blending}:null,
     atkOv:rig&&rig.atkOv?rig.atkOv:null,walk:st.walkInfo||null,halo,ovErr:st.ovErr||'',wpErr:st.wpErr||'',wpnRebuilds:st.wpnRebuilds||0,
     wpnAll:(()=>{const o={};for(const [k,r] of st.heroes)o[k]=r.wpn?r.wpn.cls:'-';return o;})()};
 }catch(e){return {err:String(e&&e.stack||e)}}};
 window.shP87=function(o){try{const st=GLB3.st(); if(!o)return window.shP87info(); if(o.noAtkOv!=null)st.noAtkOv=!!o.noAtkOv; if(o.setCls!=null){try{S.cls=o.setCls;}catch(e){}} if(o.setStyle!=null){try{S.look.style=o.setStyle;}catch(e){}}
-  if(o.tune){const cls=o.cls||(function(){try{return clsK();}catch(e){return 'scy';}})(); if(o.tune.rot)st.wpnRot=Object.assign({},st.wpnRot||{},{[cls]:o.tune.rot}); if(o.tune.aim)st.wpnAim=Object.assign({},st.wpnAim||{},{[cls]:o.tune.aim}); if(o.tune.aimL)st.wpnAimL=Object.assign({},st.wpnAimL||{},{[cls]:o.tune.aimL}); if(o.tune.off)st.wpnOff=Object.assign({},st.wpnOff||{},{[cls]:o.tune.off}); if(o.tune.scl!=null)st.wpnScl=Object.assign({},st.wpnScl||{},{[cls]:o.tune.scl});
+  if(o.tune){const cls=o.cls||(function(){try{return clsK();}catch(e){return 'scy';}})(); if(o.tune.rot)st.wpnRot=Object.assign({},st.wpnRot||{},{[cls]:o.tune.rot}); if(o.tune.aim)st.wpnAim=Object.assign({},st.wpnAim||{},{[cls]:o.tune.aim}); if(o.tune.aimL)st.wpnAimL=Object.assign({},st.wpnAimL||{},{[cls]:o.tune.aimL}); if(o.tune.off)st.wpnOff=Object.assign({},st.wpnOff||{},{[cls]:o.tune.off}); if(o.tune.scl!=null)st.wpnScl=Object.assign({},st.wpnScl||{},{[cls]:o.tune.scl}); if(o.tune.gscl!=null)st.wpnGScl=Object.assign({},st.wpnGScl||{},{[cls]:o.tune.gscl});
     const rig=st.heroes.get(st.hk); if(rig){if(rig.wpnCalib){delete rig.wpnCalib[cls];delete rig.wpnCalib[cls+'L'];} rig.wpnRevN=0; GLB3.disposeClassWpn(rig);} return window.shP87info();}
   if(o.clearWpn){const rig=st.heroes.get(st.hk);if(rig)GLB3.disposeClassWpn(rig);return {cleared:true};} return window.shP87info();}catch(e){return {err:String(e&&e.stack||e)}}};
+/* [PR #88] 검증·캘리브레이션용 훅 (게임 동작과 무관) — GLB 무기 그립·스케일·폴백 테스트 */
+window.shP88=function(o){try{const st=GLB3.st(); if(!o)return window.shP87info();
+  if(o.grip){const cls=o.cls||'scy', q=st.wpg&&st.wpg[cls]; if(q&&q.tpl){ q.tpl.inner.position.set(-o.grip[0],-o.grip[1],-o.grip[2]); const rig=st.heroes.get(st.hk); if(rig)GLB3.disposeClassWpn(rig); } return window.shP87info();}
+  if(o.noGlb!=null){st.noWpnGlb=!!o.noGlb; const rig=st.heroes.get(st.hk); if(rig)GLB3.disposeClassWpn(rig); return window.shP87info();}
+  return window.shP87info();}catch(e){return {err:String(e&&e.stack||e)}}};
 window.shP83=function(){try{const st=GLB3.st(),info=GLB3.info(),we=typeof wingEquipDef==='function'?wingEquipDef():null;return{build:BUILD,patchV:PATCH_V,cls:clsK(),style:(S.look.style|0),sex:(S.look.sex|0),costId:costOf(S.look.style).id,wing:(S.look.wing||''),wingEquip:we?we.id:'',raidOn:raidLookOn(),raidEl:raidLookEl(),heroFile:info.hk,glbV:info.glbV,heroOn:!!info.heroOn,heroAnim:info.heroAnim,heroActs:info.heroActs,heroClip:info.heroClip,glbWingId:info.wingId,glbWingOk:!!info.wingOk,headScale:info.headScale,emi:info.emi,heroLoaded:info.heroLoaded,hs:st.hs?{mk:+st.hs.mk.toFixed(2),su:st.hs.su!=null?+st.hs.su.toFixed(2):null,yaw:+st.hs.yaw.toFixed(2)}:null,hyaw:info.hyaw,rlW:info.rlW,wkW:info.wkW,aFixW:info.atkFixW,atkComp:info.atkComp,heroActT:info.heroActT,walkTs:info.walkTs,wingLoaded:info.wingLoaded};}catch(e){return{err:String(e&&e.stack||e)}}}; /* [PR #83] 검증용: 코스튬 3D 착용·클립 상태 */
 /* [PR #82] 검증용: 5종 밸런스·QOL 상수와 스킬/드래곤/심연 상태 읽기 (테스트 전용, 게임 동작과 무관) */
 window.shP82=function(){try{return{build:BUILD,patchV:PATCH_V,t:+G.time.toFixed(3),maxInv:MAXINV,invLen:S.inv.length,petInh:PET_INH,petRaid:PET_RAID,petDgv:PET_DGV,petDgvMul:PET_DGV_MUL,petM:+P.petM.toFixed(3),petInhCap:+Math.min(3,Math.sqrt(P.petM)).toFixed(3),petAtk:petStat?petStat.atk:0,petDps:PET?+petDpsOf(PET.ref).toFixed(1):0,petInhVal:PET?+petInh(PET.ref).toFixed(2):0,petInhQ:PET?+petInhQ(PET.ref,'atk').toFixed(4):0,petBaseAtk:PET?PET.ref.base.atk+((PET.ref.rbB&&PET.ref.rbB.atk)||0)+PET.ref.acc.atk:0,petAgi:PET?petStat.agi:0,petLv:PET?PET.ref.lv:0,petRb:PET?PET.ref.rb:0,pdps:+P.dps.toFixed(2),
