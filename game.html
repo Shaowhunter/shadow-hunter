@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2027.01.01-6' -->
+<!-- const BUILD='2027.01.01-7' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -3260,6 +3260,7 @@ const WING_SRC_TXT='획득처: 균열 수호자 0.02% · 월드/레이드 0.05%'
 const wingDef=id=>(id&&Object.prototype.hasOwnProperty.call(WING_DEF,id))?WING_DEF[id]:null;
 const wingOwned=id=>{if(!wingDef(id))return false;return !!(typeof S!=='undefined'&&S&&Array.isArray(S.wings)&&S.wings.indexOf(id)>=0);};
 const wingEquipDef=()=>{if(typeof S==='undefined'||!S||!S.look)return null;const w=wingDef(S.look.wing);return (w&&Array.isArray(S.wings)&&S.wings.indexOf(w.id)>=0)?w:null;};
+/* [PR #86] 고대 등급(고대 신화) 날개 — 전용 밤하늘 오로라 커튼 헤일로 */const wingAncient=id=>{const w=wingDef(id);return !!(w&&/고대/.test(w.tier||''));};
 const WING_IM={},WING_AC={};
 /* [PR #68] 날개 원본 webp는 검은 배경 불투명 그림이라, 투명 2D 오버레이(하이브리드 3D) 위에서 screen 합성하면 검은 사각형이 찍혔어요.
    불러온 날개를 한 번만 오프스크린 캔버스로 읽어 최대 밝기 기준 알파로 바꿔 캐시하고(어두운 노이즈 컷오프 + 알파로 언프리멀티플라이),
@@ -4928,7 +4929,7 @@ function wingAct(h,id,t,mk,a,sc,s){const o=WGO[id];if(!o)return;const m=mesh('wi
 function player(dt){const t=G.time,p=PS,f=RF();if(p.g!==G){p.g=G;p.yaw=atan2(f.x,f.y);p.sT=-9;p.lg=0;}const ty=atan2(f.x,f.y),y0=p.yaw;p.yaw=turn(p.yaw,ty,min(1,dt*15));let dy=(p.yaw-y0)%TAU;p.sy=mx(p.sy||0,cl(dt>0?dy/dt*.09:0,-1,1),min(1,dt*8));
   if(PL.swing>p.sw+.01){const iv=t-p.sT;if(iv<1.2)p.D=cl(mx(p.D,iv*.92,.5),.2,.46);p.sT=t;p.sd=PL.side;}p.sw=PL.swing;for(const k in PL.cds){const v=PL.cds[k];if(v>(p.cd[k]||0)+.25)p.cT=t;p.cd[k]=v;}
   const mk=cl(PL.mvk??(PL.moving?1:0),0,1),su=(t-p.sT)/p.D,cs=(t-p.cT)/.42,L=S.look||{},rd=raidLookOn(),cfg=heroOpt(L,clsK(),rd?raidEl3():null);p.lg=mx(p.lg||0,mk,min(1,dt*5));p.wg=typeof wingEquipDef==='function'&&wingEquipDef()?S.look.wing:null;const spn=PL.spin||PL.rspin||PL.whirl?1:0;p.sp=spn?p.sp+dt*19:0;const a=PL.stealth>0?.42:1,HH=PH3;
-  const s={dt,x:PL.x,y:0,z:PL.y,yaw:p.yaw+p.sp,h:HH,t,mk,ph:PL.walk*13*.62,su:su<1&&su>=0?su:-1,sd:p.sd,cast:cs>=0&&cs<1?wv(cs,.3,.55,1):0,hurt:PL.hurt>0?min(1,PL.hurt*3)*.6:0,lag:p.lg,sway:-p.sy*1.1,a,hit:PL.hurt>.12?[1.6,.25,.2,.32]:null,dead:state==='dead'?min(1,(p.dT=(p.dT||0)+dt)*1.8):(p.dT=0),tilt:mk*.05,roll:-p.sy*.10};
+  const s={dt,x:PL.x,y:0,z:PL.y,yaw:p.yaw+p.sp,h:HH,t,mk,ph:PL.walk*13*.62,su:su<1&&su>=0?su:-1,sd:p.sd,cast:cs>=0&&cs<1?wv(cs,.3,.55,1):0,hurt:PL.hurt>0?min(1,PL.hurt*3)*.6:0,lag:p.lg,sway:-p.sy*1.1,a,hit:PL.hurt>.12?[1.6,.25,.2,.32]:null,dead:state==='dead'?min(1,(p.dT=(p.dT||0)+dt)*1.8):(p.dT=0),gd:(PL.guard>0||PL.shield>0)?1:0,tilt:mk*.05,roll:-p.sy*.10};
   const glb=GLB3.heroFrame(s,cfg,p.wg),h=glb?null:hero('pl',cfg,s);blob(PL.x,PL.y,23,.62);if(glb){p.h=null;}else{if(!h){puff({x:PL.x,y:PL.y});return;}if(p.wg)wingAct(h,p.wg,t,mk,a,0,s);p.h=h;trail(h,s,TR);}
   /* 발밑 문양과 오라 */
   const rc=RB_COL[min(S.rebirth,5)],gw=hl(rc==='#ece6f3'?'#b48cff':rc);gfx(PL.x,PL.y,34,34,9,gw,.34*a,.6);if(!S.opt.noAura){const pt=pgTier();if(pt){const c=hl(PG_TIER[pt-1].c),R=44+pt*5;gfx(PL.x,PL.y,R*1.5,R*1.5,0,c,.42*a);if(pt>=2)gfx(PL.x,PL.y,R,R,2,m3(c,1.6),.6*a,.8);if(pt>=3)gfx(PL.x,PL.y,R*1.25,R*1.25,9,m3(c,1.4),.4*a,-1.4);if(pt>=4){const n=pt>=5?14:9;for(let i=0;i<n;i++){const q=(t*.55+i/n)%1,b=i*2.399+t*.5;bfx(PL.x+cos(b)*(22+pt*2),q*(80+pt*6),PL.y+sin(b)*(22+pt*2),pt>=5?4.2:3.2,0,i%2&&pt>=5?[2,2,2]:m3(c,2.2),(1-q)*.95);}}}}
@@ -5260,7 +5261,8 @@ const GLB3=(()=>{
   function wingWant(id){
     if(ST.stage!==2)return;
     ST.wingId=(id&&WINGOK[id])?id:'';
-    if(ST.wingId&&!ST.wings.has(ST.wingId)){const w=ST.wingId;tryOnce('w:'+w,'wing_'+w+'_opt.glb',g=>prepWing(w,g));}
+    /* [PR #86] 절차 생성 오리지널 6날개 — 기존 wing_*.glb 는 레거시 자산으로만 보관(로딩 비활성) */
+    if(ST.wingId&&!ST.wings.has(ST.wingId)){const w=ST.wingId;try{prepProcWing(w);}catch(e){ST.err='wing '+w+' '+e;}}
   }
   /* [PR #74] 이름 키워드로 idle / walk / attack 클립을 찾아 바인딩하고, 상태에 따라 크로스페이드로 바꿔요 */
   const RE_IDLE=/idle|rest|stand|대기/i, RE_WALK=/walk|run|move|걷기|달리기/i, RE_ATK=/slash|attack|hit|punch|swing|strike|베기|공격/i;
@@ -5346,52 +5348,475 @@ const GLB3=(()=>{
     }catch(e){} }
     ST.heroG.add(wrap); ST.heroes.set(file,rig);
   }
-  /* [PR #85] MU 온라인 감성 '살아있는 날개' — Tripo 크레딧 0! 버텍스 셰이더로 깃털 물결(날개 끝으로 갈수록 크게·늦게 출렁) */
-  function wingWaveMat(m){
-    if(!m||m.userData.wWave)return; m.userData.wWave=1;
-    m.customProgramCacheKey=function(){return 'shWingWave85';};
-    m.onBeforeCompile=function(sh){
-      try{
-        sh.uniforms.uWT={value:0};
-        const src=sh.vertexShader; if(src.indexOf('#include <begin_vertex>')<0)return;
-        sh.vertexShader='uniform float uWT;\n'+src.replace('#include <begin_vertex>',
-          '#include <begin_vertex>\n'+
-          '  float wvU=clamp(abs(position.x)/0.5,0.0,1.0);\n'+
-          '  float wvA=pow(wvU,1.55);\n'+
-          '  float wvS=position.x<0.0?1.0:-1.0;\n'+
-          '  transformed.z+=wvA*(0.042*sin(wvU*6.2-uWT*4.6+wvS*0.55)+0.020*sin(position.y*13.0-uWT*3.1+wvS*0.9));\n'+
-          '  transformed.y+=wvA*0.016*sin(wvU*5.0-uWT*3.6+wvS*0.4+1.1);\n');
-        m.userData.wSh=sh;
-      }catch(e){}
+  /* =====================================================================
+     [PR #86] 🪽 오리지널 6날개(대익·중익·소익) — 100% 절차 생성 (Tripo 크레딧 0)
+     · 레이어드 캔버스 알파 텍스처(흑요석 연기 뿌리 → 오로라 실크 깃 → 에너지 혈관)
+     · 커스텀 버텍스 셰이더 물결 + 혈관 크랙클 펄스 + 표면/AdditiveBlending 글로우 2레이어
+     · 고대 등급(심연·성광) 전용 밤하늘 오로라 커튼 헤일로 (Option A)
+     · 공격 시 뒤로 접힘 · 피격/방어 시 앞으로 감싸 보호 (감쇠 보간)
+     ===================================================================== */
+  const WPAL={
+    moonlight:{root:'#080e24',root2:'#1a2456',mid:'#9dbdff',light:'#cfe0ff',tip:'#f4f7ff',shim:'#b9a8ff',vein:'#c8f0ff',spark:'#e6f2ff',
+      halo:['#5fc8ff','#a888ff','#dfeaff','#7fb0ff']},
+    crimson:{root:'#0c0508',root2:'#2a0a10',mid:'#e02848',light:'#ff6a88',tip:'#ffe2c2',shim:'#ffa8c8',vein:'#ff2a42',spark:'#ffd9a0',
+      halo:['#ff5c7c','#ffc060','#ffb8d8','#ffe0a0']},
+    abyss:{root:'#050308',root2:'#1a0f30',mid:'#7c3cff',light:'#b070ff',tip:'#e0c4ff',shim:'#58e0ff',vein:'#b060ff',spark:'#d0b0ff',
+      halo:['#8a3cff','#38d4f0','#b46cff','#5a58ff']},
+    astral:{root:'#1a1008',root2:'#3a2410',mid:'#ffc84a',light:'#ffe38a',tip:'#fff4dc',shim:'#9fc8ff',vein:'#ffe08a',spark:'#fff0b0',
+      halo:['#ffcf4a','#5fa8ff','#ffe9a0','#7fd8ff']}
+  };
+  const WTIER=[
+    {key:'up', cw:1024, ch:1024, W:0.58, H:0.66, arm:[[0.92,0.94],[0.88,0.54],[0.42,0.20]], n:30, lenMin:150, lenMax:440, wMin:52, wMax:126, aRoot:58, aTip:-6, bendK:0.10},
+    {key:'mid', cw:1024, ch:512, W:0.42, H:0.24, arm:[[0.92,0.60],[0.54,0.22],[0.10,0.56]], n:27, lenMin:95, lenMax:330, wMin:36, wMax:92, aRoot:55, aTip:-16, bendK:0.07},
+    {key:'low', cw:512, ch:512, W:0.26, H:0.26, arm:[[0.90,0.60],[0.62,0.34],[0.18,0.56]], n:18, lenMin:58, lenMax:185, wMin:20, wMax:48, aRoot:52, aTip:4, bendK:0.07}
+  ];function wprng(seed){let a=(seed>>>0)||1;return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function whex(h){const s=String(h||'#ffffff').replace('#','');const q=s.length===3?s.split('').map(c=>c+c).join(''):s;const n=parseInt(q,16)||0;return[(n>>16)&255,(n>>8)&255,n&255];}
+  function wrgba(h,a){const c=whex(h);return'rgba('+c[0]+','+c[1]+','+c[2]+','+a+')';}
+  function wdrawFeather(g,R,ang,len,wid,bend,cols,alphaK){
+    const ux=-Math.cos(ang),uy=-Math.sin(ang),px=-uy,py=ux;
+    const N=16,pts=[];
+    for(let k=0;k<=N;k++){const t=k/N,curve=Math.pow(t,1.7)*bend*len;pts.push([R[0]+ux*len*t+px*curve,R[1]+uy*len*t+py*curve]);}
+    const left=[],right=[];
+    for(let k=0;k<=N;k++){const t=k/N;
+      const env=Math.pow(Math.max(0,Math.sin(Math.PI*(0.06+0.90*t))),0.55)*(1-Math.pow(t,5)*0.72);
+      const w=wid*env;
+      const p=pts[k];const tx=ux+bend*px*1.7*Math.pow(t,.7),ty=uy+bend*py*1.7*Math.pow(t,.7);const tl=Math.hypot(tx,ty)||1;const nx=-ty/tl,ny=tx/tl;
+      left.push([p[0]+nx*w*.5,p[1]+ny*w*.5]);right.push([p[0]-nx*w*.5,p[1]-ny*w*.5]);}
+    g.beginPath();g.moveTo(left[0][0],left[0][1]);for(let k=1;k<=N;k++)g.lineTo(left[k][0],left[k][1]);for(let k=N;k>=0;k--)g.lineTo(right[k][0],right[k][1]);g.closePath();
+    const base=pts[0],tip=pts[N];
+    const gr=g.createLinearGradient(base[0],base[1],tip[0],tip[1]);
+    gr.addColorStop(0,wrgba(cols.root,0.95*alphaK));
+    gr.addColorStop(0.22,wrgba(cols.root2,0.86*alphaK));
+    gr.addColorStop(0.48,wrgba(cols.mid,0.64*alphaK));
+    gr.addColorStop(0.78,wrgba(cols.light,0.74*alphaK));
+    gr.addColorStop(1,wrgba(cols.tip,0.90*alphaK));
+    g.fillStyle=gr;g.fill();
+    /* 실크 결 필라멘트 — 은은하게 */
+    g.lineCap='round';g.strokeStyle=wrgba(cols.light,0.16*alphaK);g.lineWidth=Math.max(1,wid*0.07);
+    g.beginPath();g.moveTo(base[0],base[1]);for(let k=2;k<=N-2;k+=2){const p=pts[k];const off=wid*.16*Math.sin(k*1.3);g.lineTo(p[0]+px*off,p[1]+py*off);}g.stroke();
+    g.strokeStyle=wrgba(cols.tip,0.20*alphaK);g.lineWidth=Math.max(1,wid*0.05);
+    const p0=pts[Math.floor(N*.58)],p1=pts[Math.floor(N*.82)];
+    g.beginPath();g.moveTo(p0[0],p0[1]);g.quadraticCurveTo(p1[0]+px*wid*.32,p1[1]+py*wid*.32,tip[0]+px*wid*.26+ux*len*.05,tip[1]+py*wid*.26+uy*len*.05);g.stroke();
+  }
+  function warmB(t,f){const P=t.arm,A=P[0],B=P[1],C=P[2],W=t.cw,H=t.ch,m=1-f;return[(m*m*A[0]+2*m*f*B[0]+f*f*C[0])*W,(m*m*A[1]+2*m*f*B[1]+f*f*C[1])*H];}
+  function warmT(t,f){const P=t.arm,A=P[0],B=P[1],C=P[2],m=1-f;let dx=(2*m*(B[0]-A[0])+2*f*(C[0]-B[0])),dy=(2*m*(B[1]-A[1])+2*f*(C[1]-B[1]));const l=Math.hypot(dx,dy)||1;return[dx/l,dy/l];}
+  function warmDir(t,f,aDeg){const tg=warmT(t,f),nx=tg[1],ny=-tg[0],a=aDeg*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);return[tg[0]*ca+nx*sa,tg[1]*ca+ny*sa];}
+  function warmFeather(g,bx,by,dx,dy,len,wid,bend,cols,alphaK,tipMix){
+    const px=-dy,py=dx,N=16,pts=[];
+    for(let k=0;k<=N;k++){const q=k/N,curve=Math.pow(q,1.75)*bend*len;pts.push([bx+dx*len*q+px*curve,by+dy*len*q+py*curve]);}
+    const left=[],right=[];
+    for(let k=0;k<=N;k++){const q=k/N,env=Math.pow(Math.max(0,Math.sin(Math.PI*(0.05+0.92*q))),0.55)*(1-Math.pow(q,5)*0.75),w=wid*env;
+      const p=pts[k],tx=dx+bend*px*1.75*Math.pow(q,.75),ty=dy+bend*py*1.75*Math.pow(q,.75),tl=Math.hypot(tx,ty)||1,nx2=-ty/tl,ny2=tx/tl;
+      left.push([p[0]+nx2*w*.5,p[1]+ny2*w*.5]);right.push([p[0]-nx2*w*.5,p[1]-ny2*w*.5]);}
+    g.beginPath();g.moveTo(left[0][0],left[0][1]);for(let k=1;k<=N;k++)g.lineTo(left[k][0],left[k][1]);for(let k=N;k>=0;k--)g.lineTo(right[k][0],right[k][1]);g.closePath();
+    const base=pts[0],tip=pts[N],gr=g.createLinearGradient(base[0],base[1],tip[0],tip[1]);
+    gr.addColorStop(0,wrgba(cols.root,0.94*alphaK));
+    gr.addColorStop(0.20,wrgba(cols.root2,0.84*alphaK));
+    gr.addColorStop(0.46,wrgba(cols.mid,0.62*alphaK));
+    gr.addColorStop(0.74,wrgba(tipMix||cols.light,0.70*alphaK));
+    gr.addColorStop(1,wrgba(cols.tip,0.92*alphaK));
+    g.fillStyle=gr;g.fill();
+    g.lineCap='round';g.strokeStyle=wrgba(cols.light,0.14*alphaK);g.lineWidth=Math.max(1,wid*0.075);
+    g.beginPath();g.moveTo(base[0],base[1]);for(let k=2;k<=N-2;k+=2){const p=pts[k],off=wid*.16*Math.sin(k*1.3);g.lineTo(p[0]+px*off,p[1]+py*off);}g.stroke();
+    g.strokeStyle=wrgba(cols.tip,0.22*alphaK);g.lineWidth=Math.max(1,wid*0.055);
+    const p0=pts[Math.floor(N*.56)],p1=pts[Math.floor(N*.82)];
+    g.beginPath();g.moveTo(p0[0],p0[1]);g.quadraticCurveTo(p1[0]+px*wid*.30,p1[1]+py*wid*.30,tip[0]+px*wid*.24+dx*len*.05,tip[1]+py*wid*.24+dy*len*.05);g.stroke();
+  }
+  function wmakeSilk(id,ti){
+    const t=WTIER[ti],pal=WPAL[id],cv=document.createElement('canvas');cv.width=t.cw;cv.height=t.ch;
+    const g=cv.getContext('2d'),W=t.cw,H=t.ch,rnd=wprng(1000+ti*77+id.length*31+id.charCodeAt(0)*13);
+    const cols={root:pal.root,root2:pal.root2,mid:pal.mid,light:pal.light,tip:pal.tip};
+    const R=warmB(t,0);
+    /* 1) 오로라 실크 바탕 결 — 부챗살보다 '날개 흐름'을 따라 뻗는 넓은 실크 광채 */
+    g.globalCompositeOperation='lighter';
+    for(let i=0;i<7;i++){
+      const f0=0.06+0.8*rnd(),aDeg=t.aRoot+(t.aTip-t.aRoot)*f0+(rnd()-.5)*14;
+      const B=warmB(t,f0),D=warmDir(t,f0,aDeg),L=t.lenMax*(0.45+0.4*rnd());
+      const p0=[B[0]+D[0]*L*0.1,B[1]+D[1]*L*0.1],p2=[B[0]+D[0]*L,B[1]+D[1]*L];
+      const c=i%3===1?pal.shim:(i%3===0?pal.light:pal.tip);
+      const gr=g.createLinearGradient(p0[0],p0[1],p2[0],p2[1]);
+      gr.addColorStop(0,wrgba(c,0));gr.addColorStop(0.35,wrgba(c,0.13));gr.addColorStop(0.85,wrgba(c,0.09));gr.addColorStop(1,wrgba(c,0));
+      g.strokeStyle=gr;g.lineWidth=t.lenMax*(0.16+0.12*rnd());g.lineCap='round';
+      g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p2[0],p2[1]);g.stroke();
+    }
+    /* 2) 첫째날개깃(긴 원초깃) — 뒤에서부터 */
+    const layer=(n,f0,f1,aLen,lLen,wK,aOff,bendK,alpha,blend,tipMix)=>{
+      g.globalCompositeOperation=blend||'source-over';
+      for(let i=n-1;i>=0;i--){
+        const f=f0+(f1-f0)*(i/Math.max(1,n-1)+(rnd()-.5)*0.02),B=warmB(t,f);
+        const bell=Math.pow(Math.max(0,Math.sin(Math.PI*(0.03+0.94*f))),0.85);
+        const len=(t.lenMin*0.45+(t.lenMax-t.lenMin*0.45)*(lLen+(1-lLen)*bell))*(0.90+0.18*rnd());
+        const wid=(t.wMin+(t.wMax-t.wMin)*bell)*wK*(0.82+0.30*rnd());
+        const aDeg=t.aRoot+(t.aTip-t.aRoot)*f+aOff+(rnd()-.5)*7;
+        const D=warmDir(t,f,aDeg),bend=(rnd()<.5?-1:1)*bendK*(0.4+0.8*rnd());
+        warmFeather(g,B[0],B[1],D[0],D[1],len,wid,bend,cols,alpha*(0.82+0.32*rnd()),tipMix);
+      }
     };
+    layer(t.n,0.06,0.96,0.62,1.0,0.88,0,t.bendK||0.10,0.90);            /* 긴 첫째날개깃 */
+    layer(t.n,0.03,0.88,0.40,0.72,1.00,8,t.bendK||0.08,0.94);           /* 둘째날개깃 — 아래쪽을 lush하게 */
+    layer(Math.round(t.n*0.9),0.02,0.74,0.22,0.46,0.85,5,(t.bendK||0.08)*0.7,0.96); /* 덮깃 — 날개살 쪽을 풍성하게 */
+    /* 3) 불꽃처럼 뻗는 밝은 실크 깃끝(광채) */
+    layer(Math.max(7,Math.round(t.n*0.35)),0.38,0.97,0.65,1.08,0.30,-4,t.bendK||0.12,0.50,'lighter','#ffffff');
+    /* 4) 날개뼈(앞전) — 흑요석 뿌리에서 밝은 깃끝으로 흐르는 곡선 */
+    const armPts=[];for(let k=0;k<=24;k++)armPts.push(warmB(t,k/24));
+    g.globalCompositeOperation='source-over';
+    for(let k=0;k<24;k++){
+      const q=k/23,p0=armPts[k],p1=armPts[k+1],c=q<0.35?pal.root:(q<0.65?pal.root2:pal.mid),al=q<0.35?0.92:(q<0.65?0.78:0.50);
+      g.strokeStyle=wrgba(c,al);g.lineWidth=W*(0.070*(1-q)+0.018);g.lineCap='round';g.beginPath();g.moveTo(p0[0],p0[1]);g.lineTo(p1[0],p1[1]);g.stroke();
+    }
+    g.globalCompositeOperation='lighter';g.strokeStyle=wrgba(pal.tip,0.38);g.lineWidth=W*0.010;g.lineCap='round';
+    g.beginPath();g.moveTo(armPts[0][0],armPts[0][1]);for(let k=1;k<armPts.length;k++)g.lineTo(armPts[k][0],armPts[k][1]);g.stroke();
+    /* 5) 흑요석 연기 뿌리 — 뿌리와 날개뼈 안쪽을 어둠이 감싸고 연기가 흘러나와요 */
+    g.globalCompositeOperation='source-over';
+    const sg=g.createRadialGradient(R[0],R[1],2,R[0],R[1],t.lenMax*0.50);
+    sg.addColorStop(0,wrgba(pal.root,0.98));sg.addColorStop(0.38,wrgba(pal.root2,0.86));sg.addColorStop(0.74,wrgba(pal.root2,0.36));sg.addColorStop(1,wrgba(pal.root2,0));
+    g.fillStyle=sg;g.beginPath();g.arc(R[0],R[1],t.lenMax*0.52,0,6.2832);g.fill();
+    for(let i=0;i<16;i++){
+      const f=0.02+0.38*rnd(),B=warmB(t,f),D=warmDir(t,f,t.aRoot+(t.aTip-t.aRoot)*f+(rnd()-.5)*30),l=t.lenMax*(0.16+rnd()*0.30);
+      const sw=(rnd()-.5)*0.25,p1=[B[0]+D[0]*l*.55+(D[1]||1)*l*sw*.4,B[1]+D[1]*l*.55-(D[0]||1)*l*sw*.4],p2=[B[0]+D[0]*l+(D[1]||1)*l*sw,B[1]+D[1]*l-(D[0]||1)*l*sw];
+      g.strokeStyle=wrgba(i%3?pal.root:pal.root2,0.30+rnd()*0.24);g.lineWidth=W*(0.006+rnd()*0.013);
+      g.beginPath();g.moveTo(B[0],B[1]);g.quadraticCurveTo(p1[0],p1[1],p2[0],p2[1]);g.stroke();
+    }
+    /* 6) 날개 전체 실크 결 — 가는 궤적 110개 */
+    for(let i=0;i<110;i++){
+      const f=Math.pow(rnd(),0.85),B=warmB(t,f),D=warmDir(t,f,t.aRoot+(t.aTip-t.aRoot)*f+(rnd()-.5)*10),L=t.lenMin+(t.lenMax-t.lenMin)*rnd()*0.95;
+      const sw=(rnd()-.5)*0.10,p2=[B[0]+D[0]*L+(-D[1])*L*sw,B[1]+D[1]*L+D[0]*L*sw],mx=(B[0]+p2[0])/2+(-D[1])*L*sw*.5,my=(B[1]+p2[1])/2+D[0]*L*sw*.5;
+      const c=i%4===0?pal.tip:(i%4===1?pal.light:(i%4===2?pal.mid:pal.shim));
+      g.globalCompositeOperation=i%5===0?'lighter':'source-over';
+      const gr=g.createLinearGradient(B[0],B[1],p2[0],p2[1]);
+      gr.addColorStop(0,wrgba(c,0));gr.addColorStop(0.35,wrgba(c,0.10+0.12*rnd()));gr.addColorStop(1,wrgba(pal.tip,0.26+0.24*rnd()));
+      g.strokeStyle=gr;g.lineWidth=1.0+rnd()*2.4;g.lineCap='round';
+      g.beginPath();g.moveTo(B[0],B[1]);g.quadraticCurveTo(mx,my,p2[0],p2[1]);g.stroke();
+    }
+    /* 7) 별가루 반짝임 */
+    g.globalCompositeOperation='lighter';
+    for(let i=0;i<46;i++){const f=rnd(),B=warmB(t,f),D=warmDir(t,f,t.aRoot+(t.aTip-t.aRoot)*f+(rnd()-.5)*18),L=t.lenMin+(t.lenMax-t.lenMin)*rnd()*.95;
+      const x=B[0]+D[0]*L,y=B[1]+D[1]*L,r=1.5+rnd()*3.2;g.fillStyle=wrgba(pal.tip,0.35+0.45*rnd());g.beginPath();g.arc(x,y,r,0,6.2832);g.fill();}
+    g.globalCompositeOperation='source-over';
+    return cv;
   }
-  /* [PR #85] 날개 호흡 연출 — 깃털 물결 시간 + 은은한 발광 맥동 + 깃 전체가 살짝 부풀었다 가라앉는 호흡 */
-  function wingAlive(w,ph,combat,hurt,dead){
-    if(!w)return;
-    const breath=.5+.5*Math.sin(ph-.9);
-    const emi=.84+.30*breath+.20*combat-.25*hurt-.50*dead;
-    for(const m of (w.mats||[])){ if(!m)continue; const ud=m.userData; if(ud.wSh&&ud.wSh.uniforms&&ud.wSh.uniforms.uWT)ud.wSh.uniforms.uWT.value=ph; m.emissiveIntensity=Math.max(.04,(ud.wEmi0||.32)*Math.max(.12,emi)); }
-    const sc=.5+.5*Math.sin(ph-1.15), sy=.965+.075*sc+.05*combat;
-    w.gL.scale.set(1,sy,1); w.gR.scale.set(1,sy,1);
-    w.grp.rotation.set(0,0,.012*Math.sin(ph-.3)); /* [PR #85] 미세한 숨쉬기만 허용(좌우 대칭 유지) */
+  function wmakeVein(id,ti){
+    const t=WTIER[ti],pal=WPAL[id],cv=document.createElement('canvas');cv.width=t.cw;cv.height=t.ch;
+    const g=cv.getContext('2d');g.fillStyle='#000';g.fillRect(0,0,cv.width,cv.height);
+    const rnd=wprng(5000+ti*97+id.length*17+id.charCodeAt(1)*11),W=t.cw;
+    const vc=whex(pal.vein),glow='rgba('+vc[0]+','+vc[1]+','+vc[2]+',',core=pal.vein,baseW=Math.max(1.1,W*0.0016);
+    const stroke=(pts,width,br)=>{
+      g.beginPath();g.moveTo(pts[0][0],pts[0][1]);for(let k=1;k<pts.length;k++)g.lineTo(pts[k][0],pts[k][1]);
+      g.shadowColor=core;g.shadowBlur=br?7:11;g.strokeStyle=glow+(br?'0.52)':'0.62)');g.lineWidth=width*(br?1.4:1.7);g.lineCap='round';g.lineJoin='round';g.stroke();
+      g.shadowBlur=br?3:5;g.strokeStyle=glow+(br?'0.85)':'0.90)');g.lineWidth=width*(br?0.62:0.80);g.stroke();
+      g.shadowBlur=0;g.strokeStyle='rgba(255,255,255,0.86)';g.lineWidth=Math.max(1,width*(br?0.24:0.32));g.stroke();
+    };
+    /* 1) 날개뼈를 따라 흐르는 주 혈관 */
+    const trunk=[];const n=Math.max(8,Math.floor(t.lenMax/(W*0.055)));
+    for(let k=0;k<=n;k++){const f=k/n*0.97,B=warmB(t,f),tg=warmT(t,f),j=(rnd()-.5)*W*0.020;trunk.push([B[0]+tg[1]*j,B[1]-tg[0]*j]);}
+    stroke(trunk,baseW*1.35,false);
+    for(let k=2;k<trunk.length-1;k+=3){g.fillStyle=wrgba(core,0.82);g.shadowColor=core;g.shadowBlur=7;g.beginPath();g.arc(trunk[k][0],trunk[k][1],baseW*0.9,0,6.2832);g.fill();g.shadowBlur=0;}
+    /* 2) 깃마다 뻗는 잔 혈관 — 날개뼈에서 깃 방향으로 지그재그 */
+    const nB=ti===0?11:ti===1?10:6;
+    for(let i=0;i<nB;i++){
+      const f=0.10+0.82*(i/(nB-1))+(rnd()-.5)*0.05,B=warmB(t,f);
+      const aDeg=t.aRoot+(t.aTip-t.aRoot)*f+(rnd()-.5)*12,D=warmDir(t,f,aDeg);
+      const L=(t.lenMin+(t.lenMax-t.lenMin)*Math.pow(Math.sin(Math.PI*(0.06+0.88*f)),0.85))*(0.50+0.30*rnd());
+      const pts=[[B[0],B[1]]],m=Math.max(4,Math.floor(L/(W*0.035)));
+      for(let k=1;k<=m;k++){const q=k/m;const j=(rnd()-.5)*W*0.018*Math.sin(q*Math.PI);pts.push([B[0]+D[0]*L*q-D[1]*j,B[1]+D[1]*L*q+D[0]*j]);}
+      stroke(pts,baseW*(0.80-0.25*rnd()),true);
+      if(rnd()<0.45&&m>4){const q0=pts[Math.floor(m*0.55)],ba=aDeg+(rnd()<.5?1:-1)*(14+rnd()*20)*Math.PI/180;
+        const D2=[D[0]*Math.cos(ba)+(-D[1])*Math.sin(ba),D[1]*Math.cos(ba)+D[0]*Math.sin(ba)],L2=L*(0.25+0.2*rnd()),bp=[[q0[0],q0[1]]];
+        for(let k=1;k<=3;k++)bp.push([q0[0]+D2[0]*L2*k/3+(rnd()-.5)*W*0.012,q0[1]+D2[1]*L2*k/3+(rnd()-.5)*W*0.012]);
+        stroke(bp,baseW*0.55,true);}
+    }
+    return cv;
   }
-  function prepWing(id,gltf){
-    const T=window.THREE; let mesh=null; gltf.scene.traverse(o=>{ if(o.isMesh&&!mesh)mesh=o; });
-    if(!mesh)throw new Error('wing mesh 없음');
-    const geo=mesh.geometry, pos=geo.getAttribute('position'), idx=geo.getIndex(), tri=idx?idx.count:pos.count;
-    let minAx=1e9; for(let i=0;i<pos.count;i++){const ax=Math.abs(pos.getX(i)); if(ax<minAx)minAx=ax;}
-    const thr=minAx+.025; let sy=0,cn=0; for(let i=0;i<pos.count;i++){ if(Math.abs(pos.getX(i))<=thr){sy+=pos.getY(i);cn++;} }
-    const rootY=cn?sy/cn:.15;
-    const L=[],R=[];
-    for(let i=0;i<tri;i+=3){ const a=idx?idx.getX(i):i,b=idx?idx.getX(i+1):i+1,c=idx?idx.getX(i+2):i+2; ((pos.getX(a)+pos.getX(b)+pos.getX(c))<0?L:R).push(a,b,c); }
-    const mk=arr=>{ const g=new T.BufferGeometry(); for(const k in geo.attributes)g.setAttribute(k,geo.attributes[k]); g.setIndex(new T.BufferAttribute(new Uint32Array(arr),1)); g.boundingSphere=null; return g; };
-    const mat=mesh.material, ms=Array.isArray(mat)?mat:[mat];
-    for(const m of ms){ if(!m)continue; m.envMapIntensity=.95; m.side=T.DoubleSide; crispen(m); if(m.map){m.emissiveMap=m.map;m.emissive=new T.Color(1,1,1);m.emissiveIntensity=.32;} m.userData.wEmi0=.32; wingWaveMat(m); m.needsUpdate=true; }
-    const grp=new T.Group(), yawG=new T.Group(), gL=new T.Group(), gR=new T.Group(); gL.position.set(0,rootY,0); gR.position.set(0,rootY,0);
-    const mL=new T.Mesh(mk(L),mat), mR=new T.Mesh(mk(R),mat); mL.frustumCulled=mR.frustumCulled=false; mL.position.set(0,-rootY,0); mR.position.set(0,-rootY,0);
-    gL.add(mL); gR.add(mR); yawG.add(gL); yawG.add(gR); grp.add(yawG); grp.visible=false;
-    ST.scene.add(grp);
-    ST.wings.set(id,{id,grp,yawG,gL,gR,rootY,att:null,mats:ms});
+  function wmakeHalo(id){
+    const pal=WPAL[id],cols=pal.halo,cw=1024,ch=256,cv=document.createElement('canvas');cv.width=cw;cv.height=ch;
+    const g=cv.getContext('2d'),rnd=wprng(9000+id.length*7+id.charCodeAt(0));
+    const rgbAt=f=>{const q=Math.max(0,Math.min(1,f))*(cols.length-1);const i=Math.min(cols.length-2,Math.floor(q)),t=q-i;const A=whex(cols[i]),B=whex(cols[i+1]);return[Math.round(A[0]+(B[0]-A[0])*t),Math.round(A[1]+(B[1]-A[1])*t),Math.round(A[2]+(B[2]-A[2])*t)];};
+    /* 0) 아주 옅은 오로라 바탕 안개 */
+    for(let x=0;x<cw;x+=64){const c=rgbAt(x/cw);const bx=g.createLinearGradient(0,0,0,ch);
+      bx.addColorStop(0,'rgba('+c[0]+','+c[1]+','+c[2]+',0.06)');bx.addColorStop(0.4,'rgba('+c[0]+','+c[1]+','+c[2]+',0.035)');bx.addColorStop(1,'rgba('+c[0]+','+c[1]+','+c[2]+',0)');
+      g.fillStyle=bx;g.fillRect(x,0,72,ch);}
+    /* 1) 세로 커튼 빛줄기 — 사이로 배경이 비치는 반투명 오로라 커튼 22가닥 */
+    for(let i=0;i<16;i++){
+      const x0=(i+0.5)/16*cw+(rnd()-.5)*36,w=26+rnd()*58,h=ch*(0.42+0.52*rnd()),c=rgbAt(x0/cw);
+      const a0=0.36+0.26*rnd(),rgb='rgba('+c[0]+','+c[1]+','+c[2]+',';
+      const gr=g.createLinearGradient(0,0,0,h);
+      gr.addColorStop(0,rgb+a0.toFixed(2)+')');gr.addColorStop(0.32,rgb+(a0*0.66).toFixed(2)+')');
+      gr.addColorStop(0.70,rgb+(a0*0.22).toFixed(2)+')');gr.addColorStop(1,rgb+'0)');
+      g.fillStyle=gr;g.beginPath();
+      const sw=i*1.7,sm=(rnd()-.5)*0.5*w;
+      g.moveTo(x0-w*.5+Math.sin(sw)*w*.2,0);
+      for(let y=0;y<=h;y+=8){const q=y/ch;g.lineTo(x0-w*.5+Math.sin(y*0.030+sw)*12*q+sm*q, y);}
+      for(let y=h;y>=0;y-=8){const q=y/ch;g.lineTo(x0+w*.5+Math.sin(y*0.030+sw)*12*q-sm*q, y);}
+      g.closePath();g.fill();
+    }
+    /* 2) 밝은 오로라 실 가닥 */
+    g.globalCompositeOperation='lighter';
+    for(let i=0;i<104;i++){
+      const x=rnd()*cw,c=rgbAt(x/cw),h=ch*(0.26+rnd()*0.68),lw=0.7+rnd()*1.7;
+      const gr=g.createLinearGradient(0,0,0,h);
+      gr.addColorStop(0,'rgba('+c[0]+','+c[1]+','+c[2]+','+(0.24+rnd()*0.24).toFixed(2)+')');
+      gr.addColorStop(0.55,'rgba('+c[0]+','+c[1]+','+c[2]+','+(0.09+rnd()*0.10).toFixed(2)+')');
+      gr.addColorStop(1,'rgba('+c[0]+','+c[1]+','+c[2]+',0)');
+      g.strokeStyle=gr;g.lineWidth=lw;g.beginPath();const wob=6+rnd()*13;
+      g.moveTo(x,0);for(let y=8;y<=h;y+=10)g.lineTo(x+Math.sin(y*0.042+i)*wob*(y/h),y);g.stroke();
+    }
+    /* 3) 별가루 반짝임 + 윗면 밝은 테두리 */
+    for(let i=0;i<80;i++){const x=rnd()*cw,y=5+rnd()*ch*0.72,c=rgbAt(x/cw),r=1.1+rnd()*2.2;g.fillStyle='rgba('+c[0]+','+c[1]+','+c[2]+','+(0.38+0.42*rnd()).toFixed(2)+')';g.beginPath();g.arc(x,y,r,0,6.2832);g.fill();}
+    const rim=g.createLinearGradient(0,0,0,14);rim.addColorStop(0,'rgba(255,255,255,0.70)');rim.addColorStop(1,'rgba(255,255,255,0)');
+    g.fillStyle=rim;g.fillRect(0,0,cw,14);
+    /* 4) 좌우·아래 투명 페이드 */
+    g.globalCompositeOperation='destination-in';
+    const hg=g.createLinearGradient(0,0,cw,0);
+    hg.addColorStop(0,'rgba(0,0,0,0)');hg.addColorStop(0.15,'rgba(0,0,0,0.9)');hg.addColorStop(0.5,'rgba(0,0,0,1)');hg.addColorStop(0.85,'rgba(0,0,0,0.9)');hg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=hg;g.fillRect(0,0,cw,ch);
+    const vg=g.createLinearGradient(0,0,0,ch);
+    vg.addColorStop(0,'rgba(0,0,0,1)');vg.addColorStop(0.66,'rgba(0,0,0,0.92)');vg.addColorStop(0.90,'rgba(0,0,0,0.36)');vg.addColorStop(1,'rgba(0,0,0,0)');
+    g.fillStyle=vg;g.fillRect(0,0,cw,ch);
+    g.globalCompositeOperation='source-over';
+    return cv;
+  }
+  const WING_VS=[
+    'uniform float uTime,uTier,uPhase,uAmp;varying vec2 vUv;',
+    'void main(){vUv=uv;vec3 p=position;float span=1.0-uv.x;float a=pow(max(span,0.0),1.45)*uAmp;',
+    'float w1=sin(span*6.4-uTime*2.5+uv.y*2.6+uPhase);float w2=sin(span*11.0-uTime*3.3-uv.y*4.2+uPhase*1.7);',
+    'p.z+=a*(0.045*w1+0.020*w2);',
+    'p.y+=a*0.018*sin(span*5.2-uTime*2.1+uv.y*3.0+uPhase);',
+    'gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}'
+  ].join('\n');
+  const WING_FS_SILK=[
+    'uniform sampler2D uMap,uVein;uniform float uTime,uTier,uPhase,uGlow,uFlare,uAtk,uWrap,uOpacity;',
+    'uniform vec3 uTipCol,uShimCol,uVeinCol;varying vec2 vUv;',
+    'void main(){vec4 s=texture2D(uMap,vUv);if(s.a<0.015)discard;float span=1.0-vUv.x;',
+    'vec3 srgb=min(s.rgb/max(s.a,0.02),vec3(2.0));',
+    'float sh1=0.5+0.5*sin(span*10.0-uTime*1.9+vUv.y*6.5+uPhase);float sh2=0.5+0.5*sin(span*4.5+uTime*1.3-vUv.y*9.0+uPhase*0.7);',
+    'vec3 col=srgb;',
+    'col+=uShimCol*s.a*(0.03+0.10*sh1*sh2)*(0.35+0.65*span);',
+    'col+=uTipCol*s.a*span*span*0.14;',
+    'vec3 vm=texture2D(uVein,vUv).rgb;',
+    'float ck=0.55+0.45*sin(uTime*(5.0+uTier*1.1)+vUv.x*17.0+vUv.y*13.0+uPhase);',
+    'col+=vm*(0.50+0.85*ck)*(0.80+0.35*uGlow+0.40*uFlare+0.25*uAtk)*(0.35+0.65*span);',
+    'col+=uTipCol*s.a*uFlare*(0.25+0.50*span);',
+    'col+=uShimCol*s.a*uWrap*0.10;',
+    'gl_FragColor=vec4(col,clamp(s.a*uOpacity,0.0,1.0));}'
+  ].join('\n');
+  const WING_FS_GLOW=[
+    'uniform sampler2D uMap,uVein;uniform float uTime,uTier,uPhase,uGlow,uFlare,uAtk,uWrap;',
+    'uniform vec3 uTipCol,uShimCol,uVeinCol;varying vec2 vUv;',
+    'void main(){vec4 s=texture2D(uMap,vUv);float span=1.0-vUv.x;vec3 vm=texture2D(uVein,vUv).rgb;float vl=max(vm.r,max(vm.g,vm.b));if(s.a<0.01&&vl<0.01)discard;',
+    'float sh=0.5+0.5*sin(span*9.0-uTime*2.1+vUv.y*7.0+uPhase);',
+    'float ck=0.55+0.45*sin(uTime*(5.8+uTier*1.2)+vUv.x*19.0-vUv.y*11.0+uPhase);',
+    'vec3 col=uShimCol*s.a*(0.02+0.05*sh)*(0.40+0.60*span);',
+    'col+=uTipCol*s.a*span*span*(0.05+0.35*uFlare);',
+    'col+=vm*(0.32+0.68*ck)*(0.42+0.40*uGlow+0.70*uFlare+0.25*uAtk)*(0.30+0.70*span);',
+    'col+=uTipCol*s.a*uWrap*0.16;',
+    'col*=(0.82+0.22*sin(uTime*2.0+uPhase));',
+    'gl_FragColor=vec4(col,1.0);}'
+  ].join('\n');
+  const HALO_VS=[
+    'uniform float uTime,uPhase,uAmp;varying vec2 vUv;',
+    'void main(){vUv=uv;vec3 p=position;float tv=1.0-uv.y;',
+    'p.z+=sin(uv.x*9.0-uTime*1.7+tv*2.4+uPhase)*0.035*uAmp*(0.35+0.65*tv);',
+    'p.y+=sin(uv.x*6.5-uTime*1.25+tv*3.0+uPhase)*0.022*uAmp*(0.25+0.75*tv);',
+    'p.x+=sin(uv.x*4.5+uTime*0.8+tv*1.5)*0.012*uAmp;',
+    'gl_Position=projectionMatrix*modelViewMatrix*vec4(p,1.0);}'
+  ].join('\n');
+  const HALO_FS_SILK=[
+    'uniform sampler2D uMap;uniform float uTime,uGlow,uFlare,uPhase,uOpacity;uniform vec3 uColA,uColB;varying vec2 vUv;',
+    'void main(){vec4 s=texture2D(uMap,vUv);if(s.a<0.02)discard;vec3 srgb=min(s.rgb/max(s.a,0.03),vec3(1.2));',
+    'float flow=0.5+0.5*sin(vUv.x*24.0-uTime*1.9+vUv.y*6.0+uPhase);float flow2=0.5+0.5*sin(vUv.x*10.0+uTime*1.2-vUv.y*5.0+uPhase*0.7);',
+    'vec3 col=srgb*(0.70+0.34*flow*flow2);',
+    'col+=uColA*s.a*(0.10+0.14*flow);',
+    'col+=uColB*s.a*uFlare*0.24;',
+    'float a=s.a*uOpacity*(0.84+0.16*sin(vUv.x*30.0+uTime*1.4+vUv.y*3.0));',
+    'gl_FragColor=vec4(col,clamp(a,0.0,1.0));}'
+  ].join('\n');
+  const HALO_FS_GLOW=[
+    'uniform sampler2D uMap;uniform float uTime,uGlow,uFlare,uPhase;uniform vec3 uColA,uColB;varying vec2 vUv;',
+    'void main(){vec4 s=texture2D(uMap,vUv);if(s.a<0.02)discard;',
+    'float flow=0.5+0.5*sin(vUv.x*22.0-uTime*2.1+vUv.y*6.0+uPhase);float flow2=0.5+0.5*sin(vUv.x*9.0+uTime*1.4+vUv.y*7.0+uPhase);',
+    'vec3 col=(uColA*(0.34+0.34*flow)+uColB*(0.26+0.26*flow2))*s.a*(0.52+0.32*uGlow+0.62*uFlare);',
+    'gl_FragColor=vec4(col,1.0);}'
+  ].join('\n');
+  const SPK_VS=[
+    'uniform float uTime,uFlare,uGlow;attribute float aSeed;attribute float aSize;varying float vA;',
+    'void main(){vec3 p=position;float t=uTime*0.45+aSeed*6.283;',
+    'p.x+=sin(t*0.9+aSeed*9.0)*0.025;',
+    'p.y+=cos(t*1.2+aSeed*4.0)*0.032+fract(aSeed*7.3+uTime*0.055*(0.5+aSeed))*0.11-0.055;',
+    'p.z+=sin(t*1.1+aSeed*2.0)*0.04+0.02;',
+    'vec4 mv=modelViewMatrix*vec4(p,1.0);gl_Position=projectionMatrix*mv;',
+    'gl_PointSize=aSize*(230.0/max(1.0,-mv.z))*(1.0+uFlare*0.8+uGlow*0.25);',
+    'vA=(0.40+0.55*abs(sin(t*0.9+aSeed*3.0)))*(0.70+0.45*uGlow+0.9*uFlare);}'
+  ].join('\n');
+  const SPK_FS=[
+    'uniform vec3 uCol;varying float vA;',
+    'void main(){vec2 q=gl_PointCoord-0.5;float d=length(q);float a=smoothstep(0.5,0.03,d);gl_FragColor=vec4(uCol*a*vA,1.0);}'
+  ].join('\n');
+  function buildWingGeo(t,side){
+    const T=window.THREE,cols=18,rows=10,pos=[],uv=[],idx=[];
+    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+      const u=i/cols,v=j/rows;
+      const x=side*(1-u)*t.W,y=v*t.H;
+      const z=-0.035-0.10*Math.pow(1-u,1.3)*(0.35+0.65*v)+0.035*Math.sin(v*Math.PI)*(1-u);
+      pos.push(x,y,z);uv.push(u,v);
+    }
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=j*(cols+1)+i,b=a+1,c=a+cols+1,d=c+1;idx.push(a,c,b,b,c,d);}
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    g.setIndex(idx);
+    g.addGroup(0,idx.length,0);g.addGroup(0,idx.length,1);
+    return g;
+  }
+  function buildHaloGeo(phaseOff){
+    const T=window.THREE,cols=48,rows=6,pos=[],uv=[],idx=[];
+    for(let j=0;j<=rows;j++)for(let i=0;i<=cols;i++){
+      const u=i/cols,v=j/rows;
+      const x=(u-.5)*1.26;
+      const yTop=0.68-0.20*Math.pow(Math.abs(2*u-1),2.0);
+      const drop=0.20*(0.62+0.38*Math.sin(u*Math.PI))*(1.0+0.55*Math.pow(Math.abs(Math.sin(u*13+phaseOff*3.1)),0.8))*(0.75+0.25*Math.sin(u*5+1.2));
+      const y=yTop-v*drop;
+      const z=-0.045-0.025*Math.sin(u*Math.PI)-phaseOff*0.022+0.012*Math.sin(u*12+v*4+phaseOff*2);
+      pos.push(x,y,z);uv.push(u,1-v);
+    }
+    for(let j=0;j<rows;j++)for(let i=0;i<cols;i++){const a=j*(cols+1)+i,b=a+1,c=a+cols+1,d=c+1;idx.push(a,c,b,b,c,d);}
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+    g.setIndex(idx);
+    g.addGroup(0,idx.length,0);g.addGroup(0,idx.length,1);
+    return g;
+  }
+  function buildSparkGeo(t,side,seed){
+    const T=window.THREE,n=16,pos=[],sd=[],sz=[],r=wprng(seed);
+    for(let i=0;i<n;i++){
+      const u=0.10+0.86*r(),v=0.06+0.86*r();
+      pos.push(side*(1-u)*t.W+(r()-.5)*0.035,v*t.H*0.92+0.02+r()*0.03,(r()-.5)*0.07+0.02);
+      sd.push(r());sz.push(2.6+r()*4.2);
+    }
+    const g=new T.BufferGeometry();
+    g.setAttribute('position',new T.Float32BufferAttribute(pos,3));
+    g.setAttribute('aSeed',new T.Float32BufferAttribute(sd,1));
+    g.setAttribute('aSize',new T.Float32BufferAttribute(sz,1));
+    return g;
+  }
+  const wingAnc=id=>{try{return typeof wingAncient==='function'?wingAncient(id):false;}catch(e){return false;}};
+  function disposeWing(w){
+    if(!w||!w.proc)return;
+    try{
+      for(const t of w.tiers){
+        for(const s of ['L','R']){const g=t['geo'+s];if(g)g.dispose();const sp=t['spk'+s];if(sp&&sp.geometry)sp.geometry.dispose();}
+        for(const m of (t.meshes||[])){for(const mm of (Array.isArray(m.material)?m.material:[m.material]))if(mm&&mm.dispose)mm.dispose();}
+      }
+      for(const m of (w.haloMeshes||[])){if(m.geometry)m.geometry.dispose();for(const mm of (Array.isArray(m.material)?m.material:[m.material]))if(mm&&mm.dispose)mm.dispose();}
+      if(w.haloMoteGeo)w.haloMoteGeo.dispose();
+      for(const u of (w.unis||[])){if(u.uMap&&u.uMap.value)u.uMap.value.dispose();if(u.uVein&&u.uVein.value)u.uVein.value.dispose();}
+      if(w.haloTex)w.haloTex.dispose();
+      if(w.grp&&w.grp.parent)w.grp.parent.remove(w.grp);
+    }catch(e){}
+  }
+  function prepProcWing(id){
+    const T=window.THREE,pal=WPAL[id];
+    if(!pal)throw new Error('wing palette '+id);
+    if(ST.wings.has(id)){const old=ST.wings.get(id);try{disposeWing(old);}catch(e){}ST.wings.delete(id);}
+    const grp=new T.Group(),yawG=new T.Group();grp.add(yawG);grp.visible=false;ST.scene.add(grp);
+    const W={id,proc:1,grp,yawG,rootY:-0.02,att:null,tiers:[],wingMeshes:[],unis:[],halo:null,haloG:null,haloMeshes:[],haloUnis:[],haloAux:[],
+      st:{atk:0,wrap:0,flare:0,glow:0.35,ph:0}};
+    for(let ti=0;ti<3;ti++){
+      const t=WTIER[ti];
+      const silkCv=wmakeSilk(id,ti),veinCv=wmakeVein(id,ti);
+      /* 투명 여백이 있는 캔버스는 밉맵 평균에서 검은 테두리가 생겨요 → 밉맵 없이 LINEAR 로 또렷하게 */
+      const tex=new T.CanvasTexture(silkCv);tex.minFilter=T.LinearFilter;tex.magFilter=T.LinearFilter;tex.generateMipmaps=false;tex.anisotropy=ST.aniso||1;tex.needsUpdate=true;
+      const vtex=new T.CanvasTexture(veinCv);vtex.minFilter=T.LinearMipmapLinearFilter;vtex.magFilter=T.LinearFilter;vtex.generateMipmaps=true;vtex.anisotropy=ST.aniso||1;vtex.needsUpdate=true;
+      const uni={
+        uTime:{value:0},uMap:{value:tex},uVein:{value:vtex},uTier:{value:ti},uPhase:{value:ti*1.35},uAmp:{value:ti===0?1.0:ti===1?0.82:0.62},
+        uGlow:{value:0.35},uFlare:{value:0},uAtk:{value:0},uWrap:{value:0},uOpacity:{value:1.0},
+        uTipCol:{value:new T.Color(pal.tip)},uShimCol:{value:new T.Color(pal.shim)},uVeinCol:{value:new T.Color(pal.vein)},uSparkCol:{value:new T.Color(pal.spark)}
+      };
+      W.unis.push(uni);
+      const mkMat=(frag,extra)=>new T.ShaderMaterial(Object.assign({uniforms:Object.assign({},uni),vertexShader:WING_VS,fragmentShader:frag,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false},extra||{}));
+      const silkMat=mkMat(WING_FS_SILK,{blending:T.NormalBlending});
+      const glowMat=mkMat(WING_FS_GLOW,{blending:T.AdditiveBlending});
+      const spkMat=new T.ShaderMaterial({uniforms:Object.assign({},uni),vertexShader:SPK_VS,fragmentShader:SPK_FS,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
+      const tier={key:t.key,idx:ti,L:null,R:null,meshes:[],unis:[uni]};
+      for(const side of [1,-1]){
+        const hg=new T.Group();
+        const hx=side*([0.035,0.032,0.026][ti]),hy=[-0.005,-0.070,-0.130][ti];
+        hg.position.set(hx,hy,-0.006);
+        const geo=buildWingGeo(t,side);
+        const mesh=new T.Mesh(geo,[silkMat,glowMat]);mesh.frustumCulled=false;mesh.renderOrder=2;
+        mesh.userData={wingTier:ti,wingSide:side,wingMain:true,wingId:id};
+        const spk=new T.Points(buildSparkGeo(t,side,7000+ti*17+(side>0?3:5)+id.length*11),spkMat);spk.frustumCulled=false;spk.renderOrder=3;
+        hg.add(mesh);hg.add(spk);yawG.add(hg);
+        tier[side>0?'L':'R']=hg;tier.meshes.push(mesh);W.wingMeshes.push(mesh);
+        tier['geo'+(side>0?'L':'R')]=geo;tier['spk'+(side>0?'L':'R')]=spk;
+      }
+      W.tiers.push(tier);
+    }
+    /* 고대 등급 전용 — 밤하늘 오로라 커튼 헤일로 (Option A) */
+    const haloG=new T.Group();yawG.add(haloG);haloG.visible=false;
+    const hcv=wmakeHalo(id),htex=new T.CanvasTexture(hcv);
+    htex.minFilter=T.LinearFilter;htex.magFilter=T.LinearFilter;htex.generateMipmaps=false;htex.anisotropy=ST.aniso||1;htex.needsUpdate=true;
+    for(let k=0;k<2;k++){
+      const hu={uTime:{value:0},uMap:{value:htex},uGlow:{value:0.35},uFlare:{value:0.2},uPhase:{value:k*1.9},uOpacity:{value:k===0?0.92:0.62},uAmp:{value:k===0?1.0:0.72},
+        uColA:{value:new T.Color(pal.halo[k===0?0:1])},uColB:{value:new T.Color(pal.halo[2])}};
+      const hmk=(frag,extra)=>new T.ShaderMaterial(Object.assign({uniforms:Object.assign({},hu),vertexShader:HALO_VS,fragmentShader:frag,transparent:true,depthWrite:false,side:T.DoubleSide,toneMapped:false},extra||{}));
+      const hm=new T.Mesh(buildHaloGeo(k*1.6),[hmk(HALO_FS_SILK,{blending:T.NormalBlending}),hmk(HALO_FS_GLOW,{blending:T.AdditiveBlending})]);
+      hm.frustumCulled=false;hm.renderOrder=1;hm.position.z=k*0.018;hm.userData={wingHalo:1,layer:k};
+      haloG.add(hm);W.haloMeshes.push(hm);W.haloUnis.push(hu);W.haloAux.push(hu);
+    }
+    const moteGeo=(function(){const n=40,pos=[],sd=[],sz=[],r=wprng(9100+id.length*13);for(let i=0;i<n;i++){const u=r();const x=(u-.5)*1.08;const yTop=0.61-0.22*Math.pow(Math.abs(2*u-1),2.0);pos.push(x,yTop-0.01-r()*0.30,-0.045-r()*0.045);sd.push(r());sz.push(2.4+r()*3.6);}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('aSeed',new T.Float32BufferAttribute(sd,1));g.setAttribute('aSize',new T.Float32BufferAttribute(sz,1));return g;})();
+    const moteUni={uTime:{value:0},uFlare:{value:0.2},uGlow:{value:0.35},uCol:{value:new T.Color(pal.spark)}};
+    const motes=new T.Points(moteGeo,new T.ShaderMaterial({uniforms:moteUni,vertexShader:SPK_VS,fragmentShader:SPK_FS,transparent:true,depthWrite:false,blending:T.AdditiveBlending}));
+    motes.frustumCulled=false;motes.renderOrder=3;haloG.add(motes);
+    W.haloG=haloG;W.halo=haloG;W.haloTex=htex;W.haloMoteGeo=moteGeo;W.haloMoteUni=moteUni;W.haloAux.push(moteUni);
+    ST.wings.set(id,W);
+    return W;
+  }
+  /* [PR #86] 날개 전투 모션 — idle 호흡(대익>중익>소익 위상차) · 공격 뒤로 접힘 · 피격/방어 앞으로 감싸기 · 고대 헤일로 표시 */
+  function wingProcUpdate(w,dt,st){
+    if(!w||!w.proc)return;
+    const S=w.st||(w.st={atk:0,wrap:0,flare:0,glow:0.35,ph:0});
+    const ph=st.ph||0,gd=Math.max(0,Math.min(1,st.guard||0)),ht=Math.max(0,Math.min(1,st.hurt||0));
+    const su=(st.su===undefined?-1:st.su);let atkT=0;
+    if(su>=0&&su<=1)atkT=Math.sin(Math.min(1,su*1.06)*Math.PI);
+    if((st.cast||0)>0)atkT=Math.max(atkT,Math.sin(Math.min(1,st.cast)*Math.PI)*0.85);
+    atkT=Math.max(0,Math.min(1,atkT));
+    let wrapT=Math.max(gd,Math.min(1,ht*1.35));
+    const ov=st.ov||null;
+    if(ov){if(ov.atk!=null)atkT=+ov.atk;if(ov.wrap!=null)wrapT=+ov.wrap;}
+    S.atk+=(atkT-S.atk)*Math.min(1,dt*(atkT>S.atk?20:6));
+    S.wrap+=(wrapT-S.wrap)*Math.min(1,dt*(wrapT>S.wrap?15:4.5));
+    if(ov){if(ov.atk!=null)S.atk=atkT;if(ov.wrap!=null)S.wrap=wrapT;}
+    const flareT=Math.max(gd*0.55,ht);
+    S.flare=Math.max(S.flare*(1-Math.min(1,dt*3.0)),flareT);
+    if(ov&&ov.flare!=null)S.flare=+ov.flare;
+    const glT=0.35+0.45*Math.max(S.atk,gd,ht,st.combat||0);
+    S.glow+=(glT-S.glow)*Math.min(1,dt*6);
+    S.ph=ph;
+    const dead=Math.max(0,Math.min(1,st.dead||0));
+    const I_RZ=[0.05,-0.05,-0.82],I_RY=[0.02,0.0,-0.02],FLAP=[0.085,0.058,0.040],LAG=[0.0,0.55,1.05];
+    const ATK_RY=[0.52,0.42,0.33],ATK_RZ=[-0.16,-0.12,-0.08],ATK_RX=[0.10,0.08,0.05];
+    const WR_RY=[0.62,0.52,0.46],WR_RZ=[-0.20,-0.12,0.34],WR_RX=[0.26,0.20,0.12];
+    for(let i=0;i<w.tiers.length;i++){
+      const t=w.tiers[i],lag=LAG[i],f=Math.sin(ph-lag),br=Math.sin(ph*0.62-lag*0.8);
+      let rx=0.02*Math.sin(ph*0.8-lag),ry=I_RY[i]+0.03*Math.sin(ph-lag-0.4),rz=I_RZ[i]+FLAP[i]*f+0.02*br;
+      rz+=ATK_RZ[i]*S.atk;ry+=ATK_RY[i]*S.atk;rx+=ATK_RX[i]*S.atk;
+      rz+=WR_RZ[i]*S.wrap;ry-=WR_RY[i]*S.wrap;rx+=WR_RX[i]*S.wrap;
+      rz-=(0.30-0.05*i)*dead;
+      const sy=1+0.035*br+0.020*S.atk+0.020*S.wrap,sx=1+0.015*f;
+      if(t.L){t.L.rotation.set(rx,ry,rz);t.L.scale.set(sx,sy,1);}
+      if(t.R){t.R.rotation.set(rx,-ry,-rz);t.R.scale.set(sx,sy,1);}
+      for(const u of (t.unis||[])){u.uTime.value=ph;u.uGlow.value=S.glow;u.uFlare.value=S.flare;u.uAtk.value=S.atk;u.uWrap.value=S.wrap;}
+    }
+    const anc=(ST.ancOv==null)?wingAnc(w.id):!!ST.ancOv;
+    if(w.haloG){
+      w.haloG.visible=anc;
+      if(anc){w.haloG.position.y=0.012*Math.sin(ph*0.55);w.haloG.rotation.z=0.016*Math.sin(ph*0.45);w.haloG.rotation.x=0.012*Math.sin(ph*0.38+0.7);}
+    }
+    if(anc&&w.haloAux){
+      const hf=Math.max(S.flare,0.20+0.55*S.wrap+0.25*S.atk);
+      for(const u of w.haloAux){u.uTime.value=ph;if(u.uGlow)u.uGlow.value=S.glow;if(u.uFlare)u.uFlare.value=hf;}
+    }
   }
   /* [PR #85] 날개 붙이기 — 앵커(위치)는 Spine2 등판을 따라가되, 날개의 자세(회전)는 척추의 기울기·비틀림을 상속하지 않아요.
      날개 그룹을 척추 뼈의 자식이 아니라 영웅 루트(gy, yaw 회전만 있는 프레임)에 달고 매 프레임 등판 앵커만 옮겨요 → 정면·뒷면·아이소 어디서나 좌우 수평·대칭 유지 */
@@ -5693,12 +6118,9 @@ const GLB3=(()=>{
         w.yawG.rotation.y=ST.wyaw;
         const combat=Math.max(sw,Math.max(0,Math.min(1,hs.cast||0))*.8);
         ST.wt+=dt*(1.5+1.6*mv+1.4*combat+(rig.cur==='attack'?.9:0));
-        const phw=ST.wt, s1=Math.sin(phw), s2=Math.sin(phw-.72), s3=Math.sin(phw-1.35);
-        wingAlive(w,phw,combat,hurt,dead); /* [PR #85] 깃털 물결 세이더 시간 + 발광 호흡 맥동 + 깃 호흡 */
-        const flap=.10+.26*mv+.36*combat+.27*s1+.09*s2+.05*Math.sin(2*phw-.5)-hurt*.15-dead*.4;
-        const sweep=.05+.10*mv+.12*combat+.17*Math.sin(phw-.35)+.06*s3;
-        w.gL.rotation.set(0,sweep,-flap);
-        w.gR.rotation.set(0,-sweep,flap);
+        const phw=ST.wt;
+        /* [PR #86] 오리지널 6날개 전투 모션 — idle 호흡 · 공격 뒤로 접힘 · 피격/방어(가드·보호막) 앞으로 감싸기 · 고대 오로라 헤일로 */
+        wingProcUpdate(w,dt,{mv,su,cast:(hs.cast||0),hurt,dead,guard:(hs.gd||0),combat,ph:phw,ov:ST.wOv});
       }
     }
     const ps=ST.ps, pFresh=ps&&(now-(ps._now||0)<2500);
@@ -5783,10 +6205,8 @@ const GLB3=(()=>{
       wd.grp.visible=true; try{placeWing(rig,wd);}catch(e){}
       const ty=Math.max(-WING_YAW_MAX,Math.min(WING_YAW_MAX,-spin)); /* [PR #85] 미리보기도 yaw 상한 */ if(ST.wyaw==null||Math.abs(ty-ST.wyaw)>1.6)ST.wyaw=ty; else ST.wyaw+=(ty-ST.wyaw)*Math.min(1,dt*8);
       wd.yawG.rotation.y=ST.wyaw;
-      ST.wt+=dt*1.6; const ph=ST.wt, s1=Math.sin(ph), s2=Math.sin(ph-.72);
-      wingAlive(wd,ph,sw,0,0);
-      const flap=.08+.25*s1+.07*s2+.05*Math.sin(2*ph-.5)+sw*.30, sweep=.06+.15*Math.sin(ph-.35);
-      wd.gL.rotation.set(0,sweep,-flap); wd.gR.rotation.set(0,-sweep,flap);
+      ST.wt+=dt*1.6; const ph=ST.wt;
+      wingProcUpdate(wd,dt,{mv:0,su:-1,cast:0,hurt:0,dead:0,guard:0,combat:sw,ph,ov:ST.wOv}); /* [PR #86] 미리보기 6날개 + 고대 헤일로 */
     }
     const sz=pvSetup(w,h),cw=sz[0],ch=sz[1];
     pvCam(w,h,74,392,24); pvLights(74);
@@ -5821,7 +6241,7 @@ const GLB3=(()=>{
       heroAnim:h?h.cur:'',heroActs:h?Object.keys(h.acts||{}).filter(k=>h.acts[k]):[],heroWin:h?h.aWin:null,heroActT:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].time.toFixed(2):0,heroActW:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].getEffectiveWeight().toFixed(2):0,
       heroLoaded:[...ST.heroes.keys()],wingId:ST.wingId,wingOk:!!w,wingLoaded:[...ST.wings.keys()],dragonOk:!!(ST.dragon&&ST.dragon.ok),dgOn:!!ST.dgOn,dg:ST.dragon?{h:ST.dragon.h,len:ST.dragon.len,piv:ST.dragon.piv}:null,dyaw:ST.dyaw==null?null:+ST.dyaw.toFixed(3),droll:+(ST.droll||0).toFixed(3),dmv:+(ST.dmv||0).toFixed(2),dgY:ST.dgG?+ST.dgG.position.y.toFixed(2):null,dgRotY:ST.dgG?+ST.dgG.rotation.y.toFixed(3):null,
       files:[...ST.files.keys()],hs:ST.hs?{x:ST.hs.x,z:ST.hs.z,yaw:ST.hs.yaw,mk:ST.hs.mk,su:ST.hs.su}:null,ps:ST.ps?{x:ST.ps.x,z:ST.ps.z,yaw:ST.ps.yaw}:null,
-      heroH:HERO_H,dgF:+DG_F.toFixed(3),faceOff:FACE_OFF,glbV:GLB_V,headScale:h?+(h.headScale||1):1,headBoneS:h&&h.armB&&h.armB.hd?+h.armB.hd.scale.x.toFixed(3):0,headScales:HEAD_SC,aniso:ST.aniso,expo:ST.renderer?+ST.renderer.toneMappingExposure.toFixed(2):0,hyaw:ST.hyaw==null?null:+ST.hyaw.toFixed(3),rlW:h?+(h.rlW||0).toFixed(2):0,dprQ:ST.q===undefined?1:+ST.q.toFixed(2),atkComp:+(ST.atkComp||0).toFixed(3),atkFixW:h?+(h.aFixW||0).toFixed(2):0,emi:h?+(EMI[h.file]||.19):0,hdLo:ATK_HD_LO,atkCaps:ATK_PITCH,wkW:h?+(h.wkW||0).toFixed(2):0,wkFix:h?+(h.wkFix||0).toFixed(3):0,walkCaps:WALK_PITCH,walkCb:.16,walkTs:h&&h.acts&&h.acts.walk?+h.acts.walk.timeScale.toFixed(2):0,idleCaps:{nk:IDLE_NK_MAX,hdLo:IDLE_HD_LO,hdHi:IDLE_HD_HI},wingYaw:ST.wyaw==null?null:+ST.wyaw.toFixed(3),wingYawMax:WING_YAW_MAX,wingWave:!!(w&&w.mats&&w.mats[0]&&w.mats[0].userData&&w.mats[0].userData.wSh),wingEmi:w&&w.mats&&w.mats[0]?+(w.mats[0].emissiveIntensity||0).toFixed(3):0,dAk:+(ST.dAk||0).toFixed(2),dBk:+(ST.dBk||0).toFixed(2),dPh:ST.dPh==null?null:ST.dPh,dTl:ST.dTl==null?null:ST.dTl,drErr:ST.drErr||''};
+      heroH:HERO_H,dgF:+DG_F.toFixed(3),faceOff:FACE_OFF,glbV:GLB_V,headScale:h?+(h.headScale||1):1,headBoneS:h&&h.armB&&h.armB.hd?+h.armB.hd.scale.x.toFixed(3):0,headScales:HEAD_SC,aniso:ST.aniso,expo:ST.renderer?+ST.renderer.toneMappingExposure.toFixed(2):0,hyaw:ST.hyaw==null?null:+ST.hyaw.toFixed(3),rlW:h?+(h.rlW||0).toFixed(2):0,dprQ:ST.q===undefined?1:+ST.q.toFixed(2),atkComp:+(ST.atkComp||0).toFixed(3),atkFixW:h?+(h.aFixW||0).toFixed(2):0,emi:h?+(EMI[h.file]||.19):0,hdLo:ATK_HD_LO,atkCaps:ATK_PITCH,wkW:h?+(h.wkW||0).toFixed(2):0,wkFix:h?+(h.wkFix||0).toFixed(3):0,walkCaps:WALK_PITCH,walkCb:.16,walkTs:h&&h.acts&&h.acts.walk?+h.acts.walk.timeScale.toFixed(2):0,idleCaps:{nk:IDLE_NK_MAX,hdLo:IDLE_HD_LO,hdHi:IDLE_HD_HI},wingYaw:ST.wyaw==null?null:+ST.wyaw.toFixed(3),wingYawMax:WING_YAW_MAX,wingWave:!!(w&&w.proc&&w.tiers&&w.tiers.length===3),wingEmi:w&&w.proc&&w.st?+(w.st.glow||0).toFixed(3):0,wingProc:!!(w&&w.proc),wingTiers:w&&w.tiers?w.tiers.length:0,wingMeshes:w&&w.wingMeshes?w.wingMeshes.length:0,wingHalo:!!(w&&w.haloG&&w.haloG.visible),wingAnc:ST.wingId?wingAnc(ST.wingId):false,dAk:+(ST.dAk||0).toFixed(2),dBk:+(ST.dBk||0).toFixed(2),dPh:ST.dPh==null?null:ST.dPh,dTl:ST.dTl==null?null:ST.dTl,drErr:ST.drErr||''};
   }
   return {boot,heroFrame,petFrame,draw,pvHero,pvDragon,info,st:()=>ST};
 })();
@@ -8185,6 +8605,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2027.01.01-7',d:'2027.01.01',t:'🪽 오리지널 6날개 · 오로라 헤일로 · 전투 날개 모션',
+s:'신화 날개 4종이 대익·중익·소익 3단 6날개 오로라 실크로 새로워졌어요. 고대 등급 날개에는 밤하늘 오로라 커튼 헤일로가 펼쳐지고, 공격하면 날개가 뒤로 접히며 피격·방어 시 앞으로 감싸 보호해요.',
+L:[['🪽 오리지널 6날개(대익·중익·소익) 리뉴얼 — 월광·진홍·심연·성광 오로라 실크',['월광·진홍·심연·성광 날개가 대익·중익·소익 3단 6날개 오로라 실크로 새로워졌어요.','어두운 흑요석 뿌리에서 오로라 실크 깃이 뻗어 나가고, 혈관 같은 빛줄기가 은은하게 맥동해요.']],['🌌 고대 등급 날개 전용 밤하늘 오로라 커튼 헤일로',['고대 신화 등급 날개(심연·성광)에는 머리 위로 밤하늘 오로라 커튼 헤일로가 펼쳐져요.']],['⚔️ 전투 날개 모션',['공격 시 날개 뒤로 접힘 · 피격/방어 시 앞으로 감싸 보호 모션']]]},
   {v:'2027.01.01-6',d:'2027.01.01',t:'✨ 캐릭터 자세 · 신화 날개 · 동행 드래곤 · 거래소 완성도 개선',
 s:'캐릭터의 팔·무기·고개 자세가 한층 자연스러워지고, 신화 날개는 등에 바짝 붙어 살아 움직이며 빛나요. 동행 드래곤이 날갯짓하며 숨 쉬듯 살아 움직이고, 거래소에 아이템을 올리는 안정성도 개선했어요.',
 L:[['🦸 캐릭터 자세',['캐릭터 팔·무기·고개 자세가 자연스럽게 다듬어졌어요']],['🪽 신화 날개',['신화 날개 펄럭임·등 밀착·빛남이 한층 살아났어요 (레이드 갑주 착용 시에도 표시)']],['🐉 동행 드래곤',['동행 드래곤이 날갯짓하며 숨 쉬듯 살아 움직여요']],['🏪 거래소',['거래소 아이템 올리기 안정성을 개선했어요']]]},
@@ -8400,7 +8823,7 @@ L:[['🏃 이동 모션 전면 개선',['걸을 때 양팔과 무기를 몸 옆�
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=97;
+const PATCH_V=98;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -11272,7 +11695,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2027.01.01-6';let UPD=null;
+const BUILD='2027.01.01-7';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -11321,6 +11744,32 @@ window.shP81tg=function(i,d,lv){try{return shP77put(i,d,0,lv||50);}catch(e){retu
 window.shP81far=function(){try{const tx0=Math.floor(PL.x/TILE),ty0=Math.floor(PL.y/TILE);for(let r=11;r<=16;r++)for(let dy=-4;dy<=4;dy++)for(const s of[1,-1]){const tx=tx0+s*r,ty=ty0+dy;if(tx>0&&ty>0&&tx<MW&&ty<MH&&isFloor(tx,ty)){const nx=(tx+.5)*TILE,ny=(ty+.5)*TILE;PL.x=nx;PL.y=ny;return{x:nx,y:ny,d:Math.hypot(PET.x-nx,PET.y-ny)};}}}catch(e){return String(e)}return null;}; /* [PR #81] 검증용: 먼 바닥 타일로 영웅 순간이동(블링크 합류 시험) */
 window.shP81clear=function(){try{for(const m of G.mons){m.dead=true;m.hp=0;}PET.tg=null;return G.mons.length;}catch(e){return String(e);}}; /* [PR #81] 검증용: 근처 몬스터 제거(깨끗한 화면 촬영) */
 /* [PR #83] 검증용: 코스튬 3D 매핑·착용 상태 읽기 (테스트 전용, 게임 동작과 무관) */
+/* [PR #86] 검증용: 6날개·헤일로·전투 모션 상태 읽기 + 고대/포즈 미리보기 오버라이드 (테스트 전용, 게임 동작과 무관) */
+window.shP86info=function(){try{const st=GLB3.st(),w=st.wings.get(st.wingId)||null;
+  const tier=w&&w.tiers?w.tiers.map(t=>({key:t.key,L:t.L?{x:+t.L.rotation.x.toFixed(4),y:+t.L.rotation.y.toFixed(4),z:+t.L.rotation.z.toFixed(4)}:null,R:t.R?{x:+t.R.rotation.x.toFixed(4),y:+t.R.rotation.y.toFixed(4),z:+t.R.rotation.z.toFixed(4)}:null})):null;
+  const anc=(st.ancOv==null)?(st.wingId&&typeof wingAncient==='function'?wingAncient(st.wingId):false):!!st.ancOv;
+  const u0=w&&w.tiers&&w.tiers[0]&&w.tiers[0].unis&&w.tiers[0].unis[0];
+  return {build:BUILD,patchV:PATCH_V,wingId:st.wingId||'',proc:!!(w&&w.proc),meshes:w&&w.wingMeshes?w.wingMeshes.length:0,tierCount:w&&w.tiers?w.tiers.length:0,
+    meshFlags:w&&w.wingMeshes?w.wingMeshes.map(m=>!!(m.userData&&m.userData.wingMain)):[],
+    meshTiers:w&&w.wingMeshes?w.wingMeshes.map(m=>m.userData?m.userData.wingTier:-1):[],meshSides:w&&w.wingMeshes?w.wingMeshes.map(m=>m.userData?m.userData.wingSide:0):[],
+    matsBR:w&&w.wingMeshes&&w.wingMeshes[0]?w.wingMeshes[0].material.map(mm=>!!mm.blending):[],
+    tiers:tier,
+    halo:w&&w.haloG?{exists:true,visible:!!w.haloG.visible,meshes:(w.haloMeshes||[]).length}:{exists:false,visible:false,meshes:0},
+    anc:anc,ancOv:st.ancOv==null?null:!!st.ancOv,ov:st.wOv||null,
+    st:w&&w.st?{atk:+w.st.atk.toFixed(4),wrap:+w.st.wrap.toFixed(4),flare:+w.st.flare.toFixed(4),glow:+w.st.glow.toFixed(4)}:null,
+    uni:u0?{uTime:+u0.uTime.value.toFixed(2),uGlow:+u0.uGlow.value.toFixed(3),uFlare:+u0.uFlare.value.toFixed(3)}:null,
+    hs:st.hs?{su:st.hs.su==null?null:+st.hs.su.toFixed(2),gd:st.hs.gd==null?null:+st.hs.gd.toFixed(2),hurt:+((st.hs.hurt||0)).toFixed(2),cast:+((st.hs.cast||0)).toFixed(2),mk:+((st.hs.mk||0)).toFixed(2)}:null,
+    parent:w&&w.grp&&w.grp.parent?(w.grp.parent===st.heroG?'heroG':'other'):null,yaw:st.wyaw==null?null:+st.wyaw.toFixed(3),
+    plate:st.plate!==undefined?st.plate:null};}catch(e){return {err:String(e&&e.stack||e)}}};
+window.shP86=function(o){try{const st=GLB3.st();
+  if(o===false||o===null){st.ancOv=null;st.wOv=null;return window.shP86info();}
+  if(o){ if(o.anc!==undefined)st.ancOv=(o.anc===null||o.anc==='auto')?null:!!o.anc;
+    if(o.ov!==undefined)st.wOv=(o.ov===null)?null:Object.assign({},o.ov||{});
+    if(o.guard!==undefined){PL.guard=Math.max(0,+o.guard);}
+    if(o.shield!==undefined){PL.shield=Math.max(0,+o.shield);}
+    if(o.hurt!==undefined){PL.hurt=Math.max(0,+o.hurt);}
+  }
+  return window.shP86info();}catch(e){return {err:String(e&&e.stack||e)}}};
 window.shP83=function(){try{const st=GLB3.st(),info=GLB3.info(),we=typeof wingEquipDef==='function'?wingEquipDef():null;return{build:BUILD,patchV:PATCH_V,cls:clsK(),style:(S.look.style|0),sex:(S.look.sex|0),costId:costOf(S.look.style).id,wing:(S.look.wing||''),wingEquip:we?we.id:'',raidOn:raidLookOn(),raidEl:raidLookEl(),heroFile:info.hk,glbV:info.glbV,heroOn:!!info.heroOn,heroAnim:info.heroAnim,heroActs:info.heroActs,heroClip:info.heroClip,glbWingId:info.wingId,glbWingOk:!!info.wingOk,headScale:info.headScale,emi:info.emi,heroLoaded:info.heroLoaded,hs:st.hs?{mk:+st.hs.mk.toFixed(2),su:st.hs.su!=null?+st.hs.su.toFixed(2):null,yaw:+st.hs.yaw.toFixed(2)}:null,hyaw:info.hyaw,rlW:info.rlW,wkW:info.wkW,aFixW:info.atkFixW,atkComp:info.atkComp,heroActT:info.heroActT,walkTs:info.walkTs,wingLoaded:info.wingLoaded};}catch(e){return{err:String(e&&e.stack||e)}}}; /* [PR #83] 검증용: 코스튬 3D 착용·클립 상태 */
 /* [PR #82] 검증용: 5종 밸런스·QOL 상수와 스킬/드래곤/심연 상태 읽기 (테스트 전용, 게임 동작과 무관) */
 window.shP82=function(){try{return{build:BUILD,patchV:PATCH_V,t:+G.time.toFixed(3),maxInv:MAXINV,invLen:S.inv.length,petInh:PET_INH,petRaid:PET_RAID,petDgv:PET_DGV,petDgvMul:PET_DGV_MUL,petM:+P.petM.toFixed(3),petInhCap:+Math.min(3,Math.sqrt(P.petM)).toFixed(3),petAtk:petStat?petStat.atk:0,petDps:PET?+petDpsOf(PET.ref).toFixed(1):0,petInhVal:PET?+petInh(PET.ref).toFixed(2):0,petInhQ:PET?+petInhQ(PET.ref,'atk').toFixed(4):0,petBaseAtk:PET?PET.ref.base.atk+((PET.ref.rbB&&PET.ref.rbB.atk)||0)+PET.ref.acc.atk:0,petAgi:PET?petStat.agi:0,petLv:PET?PET.ref.lv:0,petRb:PET?PET.ref.rb:0,pdps:+P.dps.toFixed(2),
