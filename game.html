@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2027.01.01-3' -->
+<!-- const BUILD='2027.01.01-4' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -5166,9 +5166,26 @@ const GLB3=(()=>{
   /* [PR #78] v2 3D 무기·영웅 교체: GLB URL에 버전 쿼리를 붙여 예전 캐시(v1)를 쓰지 않게 하고,
      예전 3등신 머리 비율 영웅은 Head 본만 0.85로 살짝 줄여 새 히어로 비율(~4.5등신)과 통일해요 */
   /* [PR #79] dua_f 는 히어로 비율(~4.5등신)로 새로 만들어 Head 0.85 보정에서 뺐어요. 남은 3등신 리그만 0.85 유지 */
-  const GLB_V='?v=pr80', HEAD_SC={'scy_f_rigged.glb':.85,'scy_m_rigged.glb':.85,'hongryeon_rigged.glb':.85};
+  /* [PR #83] 코스튬 3D 17종 연동: 캐시 버전 갱신 · 신규 코스튬은 모두 히어로 비율이라 Head 축소에서 제외(기존 3종만 0.85 유지) */
+  const GLB_V='?v=pr83', HEAD_SC={'scy_f_rigged.glb':.85,'scy_m_rigged.glb':.85,'hongryeon_rigged.glb':.85};
   /* [PR #79] 어두운 갑옷·무기가 상단 아이소메트릭 시점에서 묻히지 않게 v2 영웅 발광을 살짝 올려요 (기본 0.19) */
-  const EMI={'thu_f_rigged.glb':.27,'thu_m_rigged.glb':.24,'ice_m_rigged.glb':.23,'dua_m_rigged.glb':.22,'dua_f_rigged.glb':.24};
+  /* [PR #83] 어두운 코스튬(심연·황혼·혈월)·레이드 갑주도 던전에서 묻히지 않게 발광을 0.22~0.28 로 보정 */
+  const EMI={'thu_f_rigged.glb':.27,'thu_m_rigged.glb':.24,'ice_m_rigged.glb':.23,'dua_m_rigged.glb':.22,'dua_f_rigged.glb':.24,
+    'abyss_f_rigged.glb':.26,'abyss_m_rigged.glb':.26,'dusk_f_rigged.glb':.24,'dusk_m_rigged.glb':.24,'crimson_f_rigged.glb':.24,'crimson_m_rigged.glb':.24,
+    'raid_set_rigged.glb':.24,'raid_set_earth_rigged.glb':.24,'raid_set_water_rigged.glb':.24,'raid_set_wind_rigged.glb':.24};
+  /* [PR #83] 코스튬 id · 레이드 원소 → 3D GLB 매핑 (매칭 모델이 없으면 직업 기본 cls_f/m 로 폴백) */
+  const COST_GLB={
+    hongryeon:{f:'hongryeon_rigged.glb',m:'hongryeon_m_rigged.glb'},
+    constellation:{f:'constellation_f_rigged.glb',m:'constellation_m_rigged.glb'},
+    crimson:{f:'crimson_f_rigged.glb',m:'crimson_m_rigged.glb'},
+    school:{f:'school_f_rigged.glb',m:'school_m_rigged.glb'},
+    frostmage:{f:'frostmage_f_rigged.glb',m:'frostmage_m_rigged.glb'},
+    dusk:{f:'dusk_f_rigged.glb',m:'dusk_m_rigged.glb'},
+    abyss:{f:'abyss_f_rigged.glb',m:'abyss_m_rigged.glb'}
+  };
+  const RAID_GLB={}; for(const _el in RAID_SKIN)RAID_GLB[_el]=RAID_SKIN[_el]+'_rigged.glb';
+  /* [PR #83] 레이드 갑주 GLB 에는 원소 날개가 이미 달려 있어요 — 신화 날개를 함께 장착해도 겹치지 않게 별도 날개만 숨겨요 (날개 능력치는 그대로) */
+  const WING_BUILT={}; for(const _el in RAID_GLB)WING_BUILT[RAID_GLB[_el]]=1;
   const WINGOK={moonlight:1,crimson:1,abyss:1,astral:1};
   const ST={stage:0,err:'',loadErr:'',ready:false,cvs:null,renderer:null,scene:null,cam:null,key:null,rim:null,fill:null,
     files:new Map(),heroes:new Map(),wings:new Map(),dragon:null,
@@ -5215,9 +5232,13 @@ const GLB3=(()=>{
   function heroFile(){
     let st=0,cls='scy',m=0,cid='';
     try{st=(S&&S.look&&S.look.style)|0;cls=clsK();m=(S.look.sex|0)?1:0;cid=costOf(S.look.style).id;}catch(e){}
-    if(st===5||cid==='hongryeon')return 'hongryeon_rigged.glb';
+    /* [PR #83] 레이드 4세트 외형이 켜져 있으면 코스튬보다 레이드 갑주 3D(현재 원소)를 우선해요 */
+    try{ if(raidLookOn()){ const rf=RAID_GLB[raidLookEl()]; if(rf)return rf; } }catch(e){}
     if(['scy','dua','ice','thu'].indexOf(cls)<0)cls='scy';
-    return cls+'_'+(m?'m':'f')+'_rigged.glb';
+    const g=m?'m':'f';
+    /* [PR #83] 착용 코스튬에 맞는 3D 모델 (홍련 여=hongryeon_rigged / 남=hongryeon_m_rigged) */
+    if(cid&&cid!=='basic'&&COST_GLB[cid]){ const f=COST_GLB[cid][g]; if(f)return f; }
+    return cls+'_'+g+'_rigged.glb';
   }
   function tryOnce(key,file,fn){
     const q=ST.try[key]||(ST.try[key]={n:0,at:0,busy:0});
@@ -5372,7 +5393,7 @@ const GLB3=(()=>{
   /* 매 프레임 F3(필드)에서 호출 : 상태만 기록하고 GLB 가 준비됐는지 알려줘요 */
   function heroFrame(s,cfg,wingId){
     s._now=performance.now(); if(ST.hold){s.x=ST.hx; s.z=ST.hy;} ST.hs=s;
-    const ok=heroWant(); wingWant(wingId);
+    const ok=heroWant(); wingWant(WING_BUILT[ST.hk]?'':wingId);
     ST.heroOn=ok; return ok;
   }
   function petFrame(pet,rb){
@@ -5616,7 +5637,7 @@ const GLB3=(()=>{
     if(!ST.ready||!w||!h)return false;
     const f=heroFile(), rig=ST.heroes.get(f);
     if(!rig){ heroWant(); return false; }
-    wingWant(wingEquip());
+    wingWant(WING_BUILT[f]?'':wingEquip());
     const T=window.THREE, now=performance.now(), dt=Math.min(.05,Math.max(0,(now-(ST.lt||now))/1000)); ST.lt=now;
     const t=now/1000;
     for(const [k,r] of ST.heroes)r.wrap.visible=(r===rig);
@@ -8031,6 +8052,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2027.01.01-4',d:'2027.01.01',t:'👗 모든 코스튬이 3D 캐릭터로 새로워졌어요',
+s:'홍련·성좌 기사·혈월·교복·서리 마도·황혼 암살자·심연의 지배자 코스튬과 레이드 4속성 갑주가 모두 3D 입체 모델로 바뀌었어요.',
+L:[['👗 코스튬 3D 외형',['홍련(여·남)·성좌 기사·혈월·교복·서리 마도·황혼 암살자·심연의 지배자 코스튬이 남녀 각각 3D 입체 모델로 바뀌었어요.','같은 속성 레이드 장비 4부위를 모두 착용하면 🔥화염·🌍대지·💧물·🌪️바람 속성 갑주가 각각의 3D 모델과 원소 날개로 보여요.']],['✨ 자연스러운 움직임',['코스튬을 입어도 가만히 있을 때·걸을 때·공격할 때의 움직임이 그대로 자연스럽게 이어져요.','레이드 갑주에는 원소 날개가 함께 달려 있어, 신화 날개를 함께 착용해도 겹치지 않고 갑주 날개로 보여요.']]]},
   {v:'2027.01.01-3',d:'2027.01.01',t:'🏹 그림자궁수 원거리 스킬 개편 · 🎒 가방 200칸 · 👟 신발 이동속도 재련 · 🐉 드래곤 상향 · 🎲 심연 밸런스 조정',
 s:'그림자궁수의 1·2·3번 스킬이 모두 진짜 활 화살로 바뀌었어요. 가방이 200칸으로 늘고, 신발에 이동 속도 옵션(최대 10%)을 다시 붙일 수 있어요. 동행 드래곤이 훨씬 강해지고 브레스로 적을 약화시키며, 심연은 흡혈 없이도 깰 수 있게 다듬었어요.',
 L:[['🏹 그림자궁수 원거리 스킬 개편',['관통 그림자 화살: 몸으로 돌진하지 않고 고속 관통 화살을 쏘아 지나간 길의 모든 적을 꿰뚫어요. 발사 순간 잠깐 무적이에요.','고속 연사: 대상을 향해 월영 화살을 3~5연발 빠르게 쏘아요.','그림자 도약: 적과 거리를 벌리는 후방 도약 뒤, 전방으로 강화 그림자 화살을 일제 발사해 모두 치명타로 꽂히고 2초 동안 느려져요.']],['🎒 가방 200칸',['가방이 100칸에서 200칸으로 늘어나 미니맵·가방 표시와 가득 참 안내도 200칸 기준으로 바뀌어요.']],['👟 신발 이동 속도 재련',['이동 속도가 이미 붙은 신발도 재련 후보에 이동 속도가 다시 나와요.','신발의 이동 속도 재련은 최대 10%까지 나와요.']],['🐉 동행 드래곤 상향',['드래곤이 주인공의 공격력을 더 많이 이어받아 전투가 훨씬 강해지고, 레이드에서도 약해지지 않아요.','드래곤의 브레스에 맞은 적은 3.5초 동안 받는 피해가 10% 늘어나요.']],['🎲 심연 밸런스 정상화',['심연 웨이브 제한 시간을 줄여(보스 75초 · 중간보스 42초) 흡혈 없이도 클리어할 수 있게 조정했어요.','적의 공격이 약해지고 방어로 막을 수 있는 비율이 높아졌으며, 웨이브를 깰 때 생명력 20%를 회복해요.']]]},
@@ -8237,7 +8261,7 @@ L:[['🏃 이동 모션 전면 개선',['걸을 때 양팔과 무기를 몸 옆�
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=94;
+const PATCH_V=95;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -11087,7 +11111,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2027.01.01-3';let UPD=null;
+const BUILD='2027.01.01-4';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -11135,6 +11159,8 @@ window.shP81tp=function(x,y){try{PL.x=+x;PL.y=+y;return {x:PL.x,y:PL.y,dP:Math.h
 window.shP81tg=function(i,d,lv){try{return shP77put(i,d,0,lv||50);}catch(e){return String(e);}}; /* [PR #81] 검증용: 표적 몬스터 배치 */
 window.shP81far=function(){try{const tx0=Math.floor(PL.x/TILE),ty0=Math.floor(PL.y/TILE);for(let r=11;r<=16;r++)for(let dy=-4;dy<=4;dy++)for(const s of[1,-1]){const tx=tx0+s*r,ty=ty0+dy;if(tx>0&&ty>0&&tx<MW&&ty<MH&&isFloor(tx,ty)){const nx=(tx+.5)*TILE,ny=(ty+.5)*TILE;PL.x=nx;PL.y=ny;return{x:nx,y:ny,d:Math.hypot(PET.x-nx,PET.y-ny)};}}}catch(e){return String(e)}return null;}; /* [PR #81] 검증용: 먼 바닥 타일로 영웅 순간이동(블링크 합류 시험) */
 window.shP81clear=function(){try{for(const m of G.mons){m.dead=true;m.hp=0;}PET.tg=null;return G.mons.length;}catch(e){return String(e);}}; /* [PR #81] 검증용: 근처 몬스터 제거(깨끗한 화면 촬영) */
+/* [PR #83] 검증용: 코스튬 3D 매핑·착용 상태 읽기 (테스트 전용, 게임 동작과 무관) */
+window.shP83=function(){try{const st=GLB3.st(),info=GLB3.info(),we=typeof wingEquipDef==='function'?wingEquipDef():null;return{build:BUILD,patchV:PATCH_V,cls:clsK(),style:(S.look.style|0),sex:(S.look.sex|0),costId:costOf(S.look.style).id,wing:(S.look.wing||''),wingEquip:we?we.id:'',raidOn:raidLookOn(),raidEl:raidLookEl(),heroFile:info.hk,glbV:info.glbV,heroOn:!!info.heroOn,heroAnim:info.heroAnim,heroActs:info.heroActs,heroClip:info.heroClip,glbWingId:info.wingId,glbWingOk:!!info.wingOk,headScale:info.headScale,emi:info.emi,heroLoaded:info.heroLoaded,hs:st.hs?{mk:+st.hs.mk.toFixed(2),su:st.hs.su!=null?+st.hs.su.toFixed(2):null,yaw:+st.hs.yaw.toFixed(2)}:null,hyaw:info.hyaw,rlW:info.rlW,wkW:info.wkW,aFixW:info.atkFixW,atkComp:info.atkComp,heroActT:info.heroActT,walkTs:info.walkTs,wingLoaded:info.wingLoaded};}catch(e){return{err:String(e&&e.stack||e)}}}; /* [PR #83] 검증용: 코스튬 3D 착용·클립 상태 */
 /* [PR #82] 검증용: 5종 밸런스·QOL 상수와 스킬/드래곤/심연 상태 읽기 (테스트 전용, 게임 동작과 무관) */
 window.shP82=function(){try{return{build:BUILD,patchV:PATCH_V,t:+G.time.toFixed(3),maxInv:MAXINV,invLen:S.inv.length,petInh:PET_INH,petRaid:PET_RAID,petDgv:PET_DGV,petDgvMul:PET_DGV_MUL,petM:+P.petM.toFixed(3),petInhCap:+Math.min(3,Math.sqrt(P.petM)).toFixed(3),petAtk:petStat?petStat.atk:0,petDps:PET?+petDpsOf(PET.ref).toFixed(1):0,petInhVal:PET?+petInh(PET.ref).toFixed(2):0,petInhQ:PET?+petInhQ(PET.ref,'atk').toFixed(4):0,petBaseAtk:PET?PET.ref.base.atk+((PET.ref.rbB&&PET.ref.rbB.atk)||0)+PET.ref.acc.atk:0,petAgi:PET?petStat.agi:0,petLv:PET?PET.ref.lv:0,petRb:PET?PET.ref.rb:0,pdps:+P.dps.toFixed(2),
   px:+PL.x.toFixed(1),py:+PL.y.toFixed(1),face:[+PL.face.x.toFixed(2),+PL.face.y.toFixed(2)],volley:PL.volley?PL.volley.left:0,spin:!!PL.spin,ph:!!PL.ph,
