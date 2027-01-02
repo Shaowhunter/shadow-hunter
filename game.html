@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2027.01.01-10' -->
+<!-- const BUILD='2027.01.02-1' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -590,6 +590,19 @@ button .riic.sm-ic{vertical-align:-5px}
 .s2-card b{font-size:15px;font-weight:900;color:var(--c)}
 .s2-card small{font-size:11px;color:#cfc5e4;line-height:1.35}
 .s2-card i{grid-column:1/3;font-style:normal;font-size:11px;font-weight:800;color:var(--c);opacity:.85;margin-top:4px;text-align:right}
+/* [PR #90] 🌟 시즌2 S2-1 — 항마력 칩 · 2차 전직 황금 배지 · 요구 항마력 표 · 천공 조각 천장 제작 */
+.s2badge{display:inline-block;padding:0 6px;border-radius:6px;background:linear-gradient(90deg,#5a4510,#8a6a18);border:1px solid #ffd447;color:#fff3c4;font-weight:900;font-size:11px;line-height:17px;white-space:nowrap}
+.s2mr{margin-top:6px;padding:5px 8px;border-radius:9px;background:#141024;border:1px solid #3a2d4a;line-height:1.3}
+.s2mr .s2mr-top{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12.5px}
+.s2mr b{color:#c9d8ff;font-size:14px}
+.s2mr .sub{font-size:11px;margin-top:2px}
+.s2req{display:flex;flex-direction:column;gap:3px;margin-top:6px}
+.s2req>div{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:12px;padding:4px 8px;border-radius:8px;background:#171122;border:1px solid #2e2539}
+.s2req .ok{color:#7dffb0;font-weight:800;white-space:nowrap}.s2req .no{color:#ff9a9a;font-weight:800;white-space:nowrap}
+.s2req .sub{font-size:11px}
+.s2craft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
+.s2craft .btn{min-height:44px;padding:4px 2px;font-size:12px;white-space:normal;line-height:1.25}
+.s2note{margin-top:7px;padding:6px 8px;border-radius:8px;background:#1a1226;border:1px dashed #3a2d4a;font-size:11.5px;line-height:1.5;color:#cfc5e4;word-break:keep-all}
 body.s2pv-on #hud,body.s2pv-on #hudSide,body.s2pv-on #mm,body.s2pv-on #miniChat,body.s2pv-on #joy,body.s2pv-on #ctrls,body.s2pv-on #toasts,body.s2pv-on #bossbar,body.s2pv-on #onbChip{display:none!important}
 </style>
 <div id="s2pv" class="hidden" aria-live="polite">
@@ -989,7 +1002,7 @@ const BASE_NAMES={
   amulet:['나무 부적','은 목걸이','비취 목걸이','흑요석 부적','심연의 목걸이']};
 const DEF_MUL={helm:1,armor:1.7,gloves:.7,boots:.7};
 const RAR=[{n:'일반',c:'#d6d6d6',v:1},{n:'마법',c:'#7b93ff',v:2.5},{n:'희귀',c:'#ffd447',v:6},{n:'세트',c:'#38e070',v:15},{n:'유니크',c:'#d9a256',v:20},{n:'전설',c:'#ff5a3a',v:32}];
-const STAT_LBL={atk:['공격력',''],atkPct:['공격력','%'],crit:['치명타 확률','%'],critDmg:['치명타 피해','%'],aspd:['공격 속도','%'],hp:['생명력',''],hpPct:['생명력','%'],def:['방어력',''],defPct:['방어력','%'],dr:['받는 피해 감소','%'],ms:['이동 속도','%'],ll:['생명력 흡수','%'],str:['힘',''],dex:['민첩',''],vit:['활력',''],ene:['지능',''],luk:['행운',''],mf:['아이템 발견','%'],gold:['골드 획득','%'],xp:['경험치','%'],petAtk:['드래곤 공격력','%'],petHp:['드래곤 생명력','%'],dodge:['회피','%']};
+const STAT_LBL={atk:['공격력',''],atkPct:['공격력','%'],crit:['치명타 확률','%'],critDmg:['치명타 피해','%'],aspd:['공격 속도','%'],hp:['생명력',''],hpPct:['생명력','%'],def:['방어력',''],defPct:['방어력','%'],dr:['받는 피해 감소','%'],ms:['이동 속도','%'],ll:['생명력 흡수','%'],str:['힘',''],dex:['민첩',''],vit:['활력',''],ene:['지능',''],luk:['행운',''],mf:['아이템 발견','%'],gold:['골드 획득','%'],xp:['경험치','%'],petAtk:['드래곤 공격력','%'],petHp:['드래곤 생명력','%'],dodge:['회피','%'],mr:['🛡️ 항마력','']};
 const AFX=[
   {k:'atk',s:'weapon,gloves,ring,amulet',f:l=>[1+l*.3,3+l*.8]},
   {k:'atkPct',s:'weapon,amulet,gloves',f:l=>[5,10+l*1.2]},
@@ -1010,7 +1023,7 @@ const AFX=[
   {k:'luk',s:'all',f:l=>[1,3+l*.45]},
   {k:'petAtk',s:'amulet,ring,gloves,helm',f:l=>[5,15+l]},
   {k:'dodge',s:'boots,armor',f:l=>[1,4]}];
-const ADJ={atk:'날카로운',atkPct:'잔혹한',crit:'치명적인',critDmg:'처형자의',aspd:'신속한',hp:'건강한',def:'견고한',ms:'날렵한',ll:'흡혈의',str:'강인한',dex:'민첩한',ene:'신비로운',luk:'행운의',vit:'활기찬',mf:'풍요의',gold:'탐욕의',xp:'현자의',petAtk:'조련사의',dodge:'환영의'};
+const ADJ={atk:'날카로운',atkPct:'잔혹한',crit:'치명적인',critDmg:'처형자의',aspd:'신속한',hp:'건강한',def:'견고한',ms:'날렵한',ll:'흡혈의',str:'강인한',dex:'민첩한',ene:'신비로운',luk:'행운의',vit:'활기찬',mf:'풍요의',gold:'탐욕의',xp:'현자의',petAtk:'조련사의',dodge:'환영의',mr:'천공의'};
 const RW1=['피의','폭풍','어둠의','망자의','서리','독사의','광기의','달빛','재앙의','유령','핏빛','침묵의'];
 const RW2={weapon:['송곳니','발톱','가시','칼날','독침'],helm:['왕관','가면','두건','면갑'],armor:['외피','장막','갑주','망토'],gloves:['손아귀','주먹','손길','악력'],boots:['걸음','질주','발굽','도약'],ring:['고리','인장','매듭','눈동자'],amulet:['부적','심장','눈','징표']};
 const UNIQ=[
@@ -1365,7 +1378,7 @@ function newSave(){return{v:1,sv:SV,nid:2,lv:1,xp:0,statPts:0,skillPts:0,stats:{
   skills:Object.assign(ALL_SK(),{reap:1}),skEq:{scy:{fan:'harvest'},dua:{fan:'spin'},ice:{fan:'blizzard'},thu:{fan:'storm'}},cls:'scy',ss:SEASON,gold:30,potions:5,potHi:0,potEl:0,elixirAt:0,orbs:0,look:{hair:2,outfit:0,eye:2,face:2,style:0,hs:3,sex:0,aura:'',wing:''},cos:{},wings:[],soul:0,frag:0,rfr:{water:0,fire:0,earth:0,wind:0},q:{day:'',daily:[],dbonus:0,main:0,ach:{}},st:{},dgot:{},xpr:0,
   equip:{weapon:{id:1,slot:'weapon',name:'낡은 카타르',r:0,ilvl:1,minD:5,maxD:10,st:{},icon:'🗡️'},helm:null,armor:null,gloves:null,boots:null,ring:null,amulet:null},
   presets:[{name:'사냥',items:{}},{name:'보스',items:{}},{name:'대전',items:{}}],presetIdx:-1,
-  inv:[],stash:[],pets:[],activePet:0,sup:[],dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},
+  inv:[],stash:[],pets:[],activePet:0,sup:[],dex:{},floor:1,maxFloor:1,diff:0,dUnl:0,dg:[{f:1,m:1},{f:1,m:1},{f:1,m:1}],best:[1,1,1],deep:0,hw:{w:0,f:0},rebirth:0,rbPts:0,rbUp:{atk:0,hp:0,xp:0,mf:0,gold:0,pet:0},pg:{lv:0,xp:0,pts:0,a:{}},s2:{adv:0,shards:0,craftN:0},
   opt:{ra:[1,2,0,0,0,0],raAnc:0,raRd:0,rdAgain:true,mini:true,autoNext:true,autoStat:true,preset:'scy',autoSkill:true,autoEquip:true,hq:true,c3d:true,pgAuto:true,fx:true},auto:false,kills:0,tut:0};}
 function saveGame(){if(!S)return;if(BGF>1){BGSV=1;return;}S.gold=goldRepair(S.gold);S.savedAt=Date.now();if(!ACC)ACC=newAcct();ACC.slots[ACC.cur]=S;persistAcct();ACC.savedAt=S.savedAt;cloudMarkDirty();}
 function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if(!o||typeof o!=='object'||Array.isArray(o)||o.v!==1)return null;const d=newSave(),s=Object.assign(d,o);
@@ -1388,6 +1401,8 @@ function parseSave(raw){try{const o=typeof raw==='string'?JSON.parse(raw):raw;if
       const tmpl=typeof QDAY!=='undefined'?QDAY.find(x=>x.k===q.k):null;outQ.push({k:q.k,t:(typeof q.t==='string'&&q.t)?q.t:(tmpl?tmpl.t:q.k),n:qn,p:Math.max(0,Math.min(qn,qp)),done:q.done?1:0,rw:{gold:Math.max(0,Math.round(+rw.gold||0)),soul:Math.max(0,Math.round(+rw.soul||0))}});}
     s.q.daily=outQ.slice(0,5);if(bad||s.q.daily.length<3)s.q.day='';}
   s.rebirth=clamp(s.rebirth|0,0,RB_MAX);{const g=o.pg||{};s.pg={lv:Math.max(0,g.lv|0),xp:Math.max(0,+g.xp||0),pts:Math.max(0,g.pts|0),a:{}};for(const c of PG_C)s.pg.a[c.k]=clamp((g.a||{})[c.k]|0,0,c.max); /* [PR #72] ♾️ 무한 단련을 다시 저장해요(PR #69의 환불 제거) · 이미 9,999를 넘긴 초월 레벨도 그대로 보존해요 */}
+  /* [PR #90] 🌟 시즌2 S2-1 상태 정규화: 2차 전직(0/1) · 천공 조각 · 제작 횟수 — 예전 세이브는 0부터 시작해요 */
+  s.s2=s2Norm(o.s2);
   s.pets=(Array.isArray(o.pets)?o.pets:[]).map(cleanDragon).filter(Boolean);if(!s.pets.some(p=>p.id===s.activePet))s.activePet=s.pets[0]?s.pets[0].id:0;if(Array.isArray(o.sup))supClean(s);else supAuto(s);
   s.diff=clamp(s.diff|0,0,2);s.dUnl=clamp(s.dUnl|0,0,2);if(s.diff>s.dUnl)s.diff=s.dUnl;s.dg=[0,1,2].map(d=>{const g=(o.dg||[])[d]||{};return{f:Math.max(1,g.f|0),m:Math.max(1,g.m|0)};});s.dg[s.diff]={f:s.floor,m:s.maxFloor};s.best=[0,1,2].map(d=>Math.max(1,((o.best||[])[d])|0,s.dg[d].m));s.deep=Math.max(0,o.deep|0);s.hw={w:Math.max(0,(o.hw&&o.hw.w)|0),f:Math.max(0,(o.hw&&o.hw.f)|0)};
   // [PR16] 아이템 정규화: 강화 단계 0~15, 잘못된 레이드 정보(rd)는 지우고, 강화 투자 기록(ec)은 음수 없는 정수로 보존해요
@@ -1527,6 +1542,110 @@ let S=null,P={},G=null,PL=null,PET=null,petStat=null;
 let state='title',tab='char',confirmKey=null,travel=1;
 const input={jx:0,jy:0,kx:0,ky:0,joyId:null,ox:0,oy:0};
 
+/* =====================================================================
+   [PR #90] 🌟 시즌2 「천공섬」 S2-1 기반 — 항마력(MR) · 2차 전직(초월 Lv.9,999) · 천공 조각 천장 제작
+   · 항마력 요구: 황금 성역 150 · 수정 계곡 350 · 부서진 달의 다리 600 · 진(眞) 레이드 1단계 450 · 2단계 850
+   · 요구보다 낮으면 받는 피해 증가(1.0→2.0배 선형) · 요구의 70% 미만이면 받는 피해 4배
+   · 2차 전직: 항마력 +150 · 공격력 +15% · 최대 생명력 +20% (1회 · 영구 · 되돌릴 수 없음)
+   · 시즌1 콘텐츠는 요구 항마력 0으로 취급 → s2MrDmgMult 항상 1.0 (기존 전투·밸런스 100% 그대로)
+   ===================================================================== */
+const S2_REQ={gold:150,crystal:350,moonbridge:600,raid1:450,raid2:850};
+const S2_ZONES=[['gold','🏛️','황금 성역',S2_REQ.gold],['crystal','💎','수정 계곡',S2_REQ.crystal],['moonbridge','🌉','부서진 달의 다리',S2_REQ.moonbridge],['raid1','⚔️','진(眞) 레이드 1단계',S2_REQ.raid1],['raid2','👑','진(眞) 레이드 2단계',S2_REQ.raid2]];
+const S2_ADV={scy:{n:'심연 군주',ic:'👑'},dua:{n:'월영 명궁',ic:'🌙'},ice:{n:'허공 현자',ic:'✨'},thu:{n:'황혼 집행자',ic:'⛓️'}};
+const S2_ADV_MR=150,S2_ADV_ATK=1.15,S2_ADV_HP=1.2,S2_CRAFT_COST=100,S2_CRAFT_MR=[30,55],S2_CRIT=0.7,S2_FULL_PEN=4;
+const S2_CRAFT_NAME={weapon:'천공의 성광검',helm:'천공의 성광관',armor:'천공의 성광갑주',gloves:'천공의 성광장갑',boots:'천공의 성광장화',ring:'천공의 성광반지',amulet:'천공의 성광목걸이'};
+function s2Norm(o){o=(o&&typeof o==='object'&&!Array.isArray(o))?o:{};return{adv:o.adv===1?1:0,shards:clamp(Math.round(+o.shards||0),0,1e6),craftN:clamp(Math.round(+o.craftN||0),0,1e6)};}
+function s2Of(s){s=s||S;if(!s)return s2Norm(null);s.s2=s2Norm(s.s2);return s.s2;}
+const s2Adv=()=>!!(S&&S.s2&&S.s2.adv===1);
+const s2Job=()=>S2_ADV[clsK()]||S2_ADV.scy;
+const s2Eligible=()=>!!(S&&S.pg&&(S.pg.lv|0)>=PG_MAX&&!s2Adv());
+function s2TitleMrBonus(){return 0;} /* 칭호·시스템 확장 슬롯 — S2-2 「천공의 개척자」 · S2-3 따라잡기 칭호가 여기에 붙어요 */
+function s2MrDmgMult(mr,req){req=+req||0;if(!(req>0))return 1;mr=+mr||0;if(mr>=req)return 1;const lo=req*S2_CRIT;if(mr<lo)return S2_FULL_PEN;return 1+(req-mr)/(req-lo);}
+function s2MrPct(mr,req){const m=s2MrDmgMult(mr,req);return m<=1?'✓ 충족':(m>=S2_FULL_PEN?'✗ 피해 4배':`△ 피해 ×${(Math.round(m*100)/100).toFixed(2)}`);}
+function s2Advance(){
+  if(!S)return{ok:false,why:'noS'};
+  const o=s2Of(S);if(o.adv===1)return{ok:true,already:true};
+  const pgLv=(S.pg&&S.pg.lv)|0;if(pgLv<PG_MAX)return{ok:false,why:'pg',pgLv:pgLv};
+  o.adv=1;o.at=Date.now();
+  calc();try{refreshPet();}catch(e){}
+  if(PL)PL.hp=Math.min(P.maxHp,PL.hp+Math.round(P.maxHp*.2));
+  try{hudPow();}catch(e){}try{saveGame();}catch(e){}try{cloudSoon();}catch(e){}
+  const j=s2Job();try{sfxPlay('levelup');}catch(e){}try{burst(PL.x,PL.y,40,'#ffd447');}catch(e){}
+  toast(`🌟 2차 전직 완료! ${j.ic} ${j.n} — 항마력 +150 · 공격력 +15% · 최대 생명력 +20%`,'#ffd447',true,{force:true});
+  setTimeout(()=>{try{toast('시즌2 「천공섬」 황금 성역(요구 항마력 150)에 들어갈 수 있어요','#9fe8ff',true,{force:true});}catch(e){}},1300);
+  if(state==='menu'){try{renderMenu();}catch(e){}}
+  return{ok:true,job:j.n};
+}
+function s2Craft(slotKey){
+  if(!S)return{ok:false,why:'noS'};
+  const o=s2Of(S);if(o.shards<S2_CRAFT_COST)return{ok:false,why:'shards'};
+  if(!Array.isArray(S.inv))S.inv=[];
+  if(S.inv.length>=MAXINV)return{ok:false,why:'bag'};
+  const slot=(typeof slotKey==='string'&&SLOT_KEYS.includes(slotKey))?slotKey:pick(SLOT_KEYS);
+  const il=clamp(2*(S.lv|0),10,ilCap(S));
+  const it={id:S.nid++,ilvl:il,r:2,st:{},slot:slot,icon:SLOT_ICON[slot]};
+  setBase(it,il,1.12);
+  it.st.mr=ri(S2_CRAFT_MR[0],S2_CRAFT_MR[1]);
+  it.name=S2_CRAFT_NAME[slot]||('천공의 '+SLOT_NAME[slot]);
+  o.shards-=S2_CRAFT_COST;o.craftN=(o.craftN|0)+1;
+  S.inv.push(it);
+  calc();try{saveGame();}catch(e){}
+  return{ok:true,item:it};
+}
+/* 시즌2 사냥터·진 레이드(S2-2/S2-3) 드랍 훅 — 지금은 시즌2 구역이 닫혀 있어 항상 0. 시즌1 파밍에는 절대 드랍하지 않아요 */
+const S2_DROP={mon:0,elite:0,boss:0,raid:0,mr:0};
+function s2ZoneOn(){return false;} /* S2-2에서 시즌2 구역 입장 중일 때 true */
+function s2DropCheck(tier,item){
+  if(!S||!s2ZoneOn())return 0;let got=0;
+  const p=S2_DROP[tier]||0;
+  if(p>0&&Math.random()<p){const o=s2Of(S);o.shards=Math.min(1e6,o.shards+1);got=1;}
+  if(item&&typeof item==='object'&&item.st&&!(item.st.mr>0)&&(S2_DROP.mr||0)>0&&Math.random()<S2_DROP.mr)item.st.mr=ri(8,22);
+  return got;
+}
+function s2MrChipHTML(){
+  const adv=s2Adv(),j=s2Job(),mr=P.mr||0;
+  return `<div class="s2mr" id="s2MrLine"><div class="s2mr-top"><span>🛡️ 항마력 <b>${fmt(mr)}</b></span>${adv?`<span class="s2badge">${j.ic} ${j.n}</span>`:''}</div><div class="sub">${(adv||mr>0)?`전직 ${fmt(P.mrBase||0)} + 장비 ${fmt(P.mrGear||0)} + 칭호 ${fmt(P.mrTitle||0)}`:'2차 전직(초월 9,999) · 항마력 장비로 올려요'}</div></div>`;
+}
+function s2EntryBtnHTML(){
+  const adv=s2Adv(),can=s2Eligible();
+  return `<button class="btn ${can?'gold':''} wide" data-act="s2open" style="margin-top:7px">🌟 시즌2 · 2차 전직${adv?' ✓':''}<small>${adv?`${s2Job().ic} ${s2Job().n} · 항마력 현황 · 천공 조각 천장 제작`:can?'초월 Lv.9,999 달성 — 지금 2차 전직을 할 수 있어요!':`초월 Lv.${fmt((S.pg&&S.pg.lv)|0)} / ${fmt(PG_MAX)}`}</small></button>`;
+}
+function s2Dlg(){
+  if(!S)return;
+  const o=s2Of(S),adv=s2Adv(),can=s2Eligible(),job=s2Job(),cls=clsD();
+  const pgLv=(S.pg&&S.pg.lv)|0,pct=Math.min(100,pgLv/PG_MAX*100);
+  const mr=P.mr||0,sh=o.shards,cost=S2_CRAFT_COST,full=S.inv.length>=MAXINV,enough=sh>=cost&&!full;
+  const reqRows=S2_ZONES.map(([id,ic,n,req])=>{const m=s2MrDmgMult(mr,req),ok=m<=1;return `<div><span>${ic} ${n} <span class="sub">항마력 ${req}</span></span><span class="${ok?'ok':'no'}">${s2MrPct(mr,req)}</span></div>`;}).join('');
+  const advBtn=adv?`<div class="s2note" style="border-style:solid;border-color:#b8902a;color:#ffe9a8">👑 2차 전직 완료 — <b>${job.n}</b><br>항마력 +150 · 공격력 +15% · 최대 생명력 +20%</div>`
+    :can?`<button class="btn ${confirmKey==='s2adv'?'red':'gold'} big wide" data-act="s2adv" style="margin-top:6px">${confirmKey==='s2adv'?'⚠️ 한 번 더 누르면 2차 전직 완료':'🌟 2차 전직 하기'}<small>항마력 +150 · 공격력 +15% · 최대 생명력 +20% · 1회 한정 영구</small></button>`
+    :`<button class="btn wide" data-act="s2adv" disabled style="margin-top:6px">🔒 초월 Lv.${fmt(PG_MAX)} 달성 후 2차 전직 가능<small>지금 초월 Lv.${fmt(pgLv)} · ${fmt(Math.max(0,PG_MAX-pgLv))} 남았어요</small></button>`;
+  const craftBtns=SLOT_KEYS.map(sl=>`<button class="btn" data-act="s2craft" data-k="${sl}" ${enough?'':'disabled'}>${SLOT_ICON[sl]} ${SLOT_NAME[sl]}</button>`).join('')+`<button class="btn gold" data-act="s2craft" data-k="rand" ${enough?'':'disabled'}>🎲 랜덤</button>`;
+  openModal(`<div style="text-align:center;font-size:18px;font-weight:900">🌟 시즌2 「천공섬」 · 2차 전직</div>
+  <div class="sub" style="text-align:center;margin:4px 0 10px;line-height:1.55">초월 Lv.${fmt(PG_MAX)} 달성 시 2차 전직으로 <b style="color:#ffd447">항마력 +150</b>을 받고 시즌2 「천공섬」에 들어가요.</div>
+  <div class="card" style="margin-bottom:8px">
+    <div class="row" style="padding-top:0"><b>${adv?`${job.ic} ${job.n}`:`${cls.ic} ${cls.n} → ${job.ic} ${job.n}`}</b><span class="sub">${adv?'<b style="color:#ffd447">✓ 2차 전직 완료</b>':'2차 전직 전'}</span></div>
+    <div class="sub">초월 진행도 <b>${fmt(pgLv)} / ${fmt(PG_MAX)}</b></div>
+    <div class="bar" style="height:8px;margin-top:3px"><i style="width:${pct.toFixed(1)}%;background:linear-gradient(90deg,#7de3ff,#ffd447)"></i></div>
+    ${advBtn}
+  </div>
+  <div class="card" style="margin-bottom:8px">
+    <div class="row" style="padding-top:0"><b>🛡️ 항마력</b><b style="color:#c9d8ff;font-size:18px">${fmt(mr)}</b></div>
+    <div class="sub">전직 기본 <b>+${fmt(P.mrBase||0)}</b> · 장비 <b>+${fmt(P.mrGear||0)}</b> · 칭호 <b>+${fmt(P.mrTitle||0)}</b></div>
+    <div class="s2req">${reqRows}</div>
+    <div class="s2note" style="border-color:#7a2a2a;color:#ffb3b3">⚠️ 요구 항마력보다 낮으면 받는 피해가 커지고(최대 2배), <b>70% 미만이면 받는 피해가 4배</b>가 돼요. 시즌1 던전은 지금처럼 항마력 없이 그대로예요.</div>
+  </div>
+  <div class="card" style="margin-bottom:8px">
+    <div class="row" style="padding-top:0"><b>💠 천공 조각</b><b style="color:#9fe8ff;font-size:17px">${fmt(sh)}개</b></div>
+    <div class="bar" style="height:8px;margin-top:2px"><i style="width:${Math.min(100,(sh%cost)/cost*100)}%;background:linear-gradient(90deg,#5ab4ff,#9fe8ff)"></i></div>
+    <div class="sub">천장 제작까지 <b>${fmt(sh%cost)} / ${fmt(cost)}</b>${sh>=cost?` · <b class="g">제작 가능 ${Math.floor(sh/cost)}회</b>`:''}</div>
+    <div class="sub" style="margin-top:5px;line-height:1.5">💠 <b>${fmt(cost)}개</b>로 원하는 부위의 <b>항마력 장비</b>를 확정 제작해요 — 항마력 +${S2_CRAFT_MR[0]}~${S2_CRAFT_MR[1]} · 가방 ${S.inv.length}/${MAXINV}</div>
+    <div class="s2craft">${craftBtns}</div>
+    ${enough?'':`<div class="sub" style="margin-top:5px;color:#ffd27a">${full?'가방이 가득 찼어요':'천공 조각이 조금 더 필요해요'}</div>`}
+  </div>
+  <div class="s2note">🏝️ 시즌2 사냥터(황금 성역 · 수정 계곡 · 부서진 달의 다리)와 진(眞) 레이드는 다음 업데이트에서 열려요. 그곳의 몬스터·보스가 <b>천공 조각</b>과 <b>항마력 장비</b>를 드랍해요.</div>
+  <div class="g2"><button class="btn" data-act="s2pvopen">🗺️ 시즌2 맵 구경</button><button class="btn ghost" data-act="closeModal">닫기</button></div>`);
+}
+
 /* ---------- 능력치 계산 ---------- */
 function calc(){
   const a={};const add=(k,v)=>{a[k]=(a[k]||0)+v;};
@@ -1574,6 +1693,9 @@ function calc(){
    {const cr0=P.critRaw+(U.cr||0);P.crit=Math.min(75,cr0);if(cl==='thu'&&cr0>75){P.critOvf=cr0-75;P.critDmg+=P.critOvf*1.5;}}P.critDmg+=U.cd||0;P.xpM+=(U.xp||0)/100;P.goldM+=(U.xp||0)/100;P.supDr=Math.min(25,U.dr||0);P.supBoss=U.boss||0;}
   if(_wdf){P.minD=Math.round(P.minD*(1+_wdf.atk/100));P.maxD=Math.round(P.maxD*(1+_wdf.atk/100));P.maxHp=Math.round(P.maxHp*(1+_wdf.hp/100));P.ms=Math.min(MS_CAP,P.ms*(1+(+_wdf.ms||0)/100));P.critDmg+=(+_wdf.cd||0);P.wing={id:_wdf.id,n:_wdf.n,tier:_wdf.tier,atk:_wdf.atk,hp:_wdf.hp,ms:_wdf.ms||0,cd:_wdf.cd||0,all:_wdf.all||0};}else P.wing=null;
   /* [PR #64] ⚔️ 전투 비약: 10분 동안 공격력·경험치·드랍률 +15% (S.elixirAt 만료 시각 기준) */if(typeof elixirOn==='function'&&elixirOn()){const _ek=1+ELIXIR_PCT/100;P.minD=Math.round(P.minD*_ek);P.maxD=Math.round(P.maxD*_ek);P.xpM*=_ek;P.mf+=ELIXIR_PCT;}
+  /* [PR #90] 🛡️ 항마력 = 2차 전직 기본(+150) + 장비 항마력 + 칭호 슬롯 · 2차 전직 패시브(공격력 +15% · 최대 생명력 +20%). 2차 전직 전에는 아무 값도 바뀌지 않아요 */
+  {const _s2a=!!(S&&S.s2&&S.s2.adv===1);P.mrBase=_s2a?S2_ADV_MR:0;P.mrGear=Math.round(a.mr||0);P.mrTitle=s2TitleMrBonus();P.mr=Math.max(0,P.mrBase+P.mrGear+P.mrTitle);
+    if(_s2a){P.minD=Math.round(P.minD*S2_ADV_ATK);P.maxD=Math.round(P.maxD*S2_ADV_ATK);P.maxHp=Math.round(P.maxHp*S2_ADV_HP);}}
   P.dps=((P.minD+P.maxD)/2)*(1+P.crit/100*(P.critDmg/100-1))*P.aspd;
   P.res={};for(const e of ['water','fire','earth','wind'])P.res[e]=Math.min(60,g('res_'+e));P.atkEl=['water','fire','earth','wind'].find(e=>g('el_'+e)>0)||null;
 }
@@ -1889,6 +2011,7 @@ function dropLoot(m){
   bonus*=(m.lx||1);
   for(let i=0;i<n;i++){let r=rollRar(bonus);if(m.boss&&i===0)r=Math.max(r,2);
     const it=genItem(il,r);if(r>=3&&(S.diff===2||MODE)&&Math.random()<ANC_P)makeAnc(it);G.items.push({...dropPos(m,26),item:it});
+    s2DropCheck(m.boss?'boss':m.elite?'elite':'mon',it); /* [PR #90] 시즌2 구역에서만 천공 조각·항마력 장비 드랍(지금은 항상 0) */
     if(r>=3)sfxPlay('drop');
     if(r>=3)toast(it.anc?`✦ 고대 ${RAR[r].n} 아이템이 떨어졌어요!`:`✨ ${RAR[r].n} 아이템이 떨어졌어요!`,it.anc?ANC_C:RAR[r].c,true);if(r===5)S.st.leg=(S.st.leg||0)+1;}
   if(Math.random()<(m.boss?1:m.elite?.9:Math.min(.9,.38*(m.lx||1))))G.drops.push({...dropPos(m,14),k:'gold',v:Math.max(1,Math.round(BAL.goldK*(2+m.lv*1.6)*rand(.6,1.4)*(m.boss?8:m.elite?3:1)*P.goldM*D.gold*(m.gx||1)))});
@@ -5870,9 +5993,11 @@ const GLB3=(()=>{
   const WPN_ROT={scy:[0,0,-1.10],dua:[.15,.15,-1.25],ice:[.10,0,-1.35],thu:[.05,.10,-1.15]};
   const WPN_SCL={scy:1.5,dua:1.7,ice:1.4,thu:1.55};
   /* 무기 자세 — 영웅 로컬 프레임(+Z 정면·+Y 위·+X 왼쪽)에서 무기 +Y(칼날·조준)와 +Z(평면 법선)가 향할 방향과 손에서의 위치(cm) */
-  const WPN_AIM={scy:[-.50,-.84,.20, 0,0,1], dua:[.05,.99,.05, 0,0,1], ice:[.10,.95,.25, 0,0,1], thu:[-.35,.90,.25, 0,0,-1]};
-  const WPN_AIM_L={scy:[-.50,-.84,.20, 0,0,1], dua:[-.05,.99,.05, 0,0,1], ice:[-.10,.95,.25, 0,0,1], thu:[.35,.90,.25, 0,0,1]};
-  const WPN_OFF={scy:[0,0,0],dua:[-8,0,4],ice:[-26,6,12],thu:[-4,0,2]};
+  /* [PR #90] ⚔️ 무기 4종 파지 교정 — GLB 로컬 축 실측: scy +Y=칼끝·+Z=칼면 / dua +Y=활 세로축·-X=바깥 곡선·+X=시위 / ice +Y=책 위쪽·+Z=펼친 책장 / thu +Y=자루 위·+X=큰 칼날 */
+  /*  scy=대검을 위-바깥-앞으로 비스듬히(바닥에 꽂지 않음) · dua=세워서 바깥 곡선이 앞(+Z)·시위가 뒤(-Z) · ice=책장이 앞-위(카메라/적)로 · thu=양손 대칭으로 칼날이 앞+바깥 */
+  const WPN_AIM={scy:[-.32,.90,.28, 0,0,1], dua:[.04,.99,.06, .92,0,.40], ice:[-.07,.97,.22, -.31,-.23,.93], thu:[-.24,.94,.22, -.83,-.07,-.55]};
+  const WPN_AIM_L={scy:[-.32,.90,.28, 0,0,1], dua:[-.04,.99,.06, .92,0,.40], ice:[.07,.97,.22, -.31,.23,.93], thu:[.24,.94,.22, -.83,.07,.55]};
+  const WPN_OFF={scy:[0,0,0],dua:[-18,6,6],ice:[-30,10,18],thu:[-4,0,2]};
   /* =====================================================================
      [PR #88] ⚔️ 신규 오리지널 3D 무기 4종 — Tripo 실사 GLB 정적 프롭 지연 로딩 (추가 크레딧 0)
      · scy=일식의 송곳니(흑요석 대검+진홍 용암) · dua=월영 흑궁(초승달 활+월광 활시위)
@@ -6679,7 +6804,7 @@ function s2PvMenu(){
   openModal(`<div style="text-align:center;font-size:18px;font-weight:900">🏝️ 시즌 2 「천공섬」 맛보기</div>
     <div class="sub" style="text-align:center;margin:5px 0 12px;line-height:1.65">다음 시즌에 열릴 하늘섬 3종 맵을 미리 둘러봐요.<br>구경만 하는 화면이라 기록·보상·진행도에는 아무런 영향이 없어요.</div>
     <div class="s2-grid">${cards}</div>
-    <div class="btns"><button class="btn" data-act="closeModal">닫기</button></div>`);
+    <div class="g2"><button class="btn gold" data-act="s2open">🌟 시즌2 · 2차 전직</button><button class="btn" data-act="closeModal">닫기</button></div>`);
 }
 function s2PvStart(i){
   if(!S||!G||!PL)return;
@@ -7675,8 +7800,8 @@ function hudPow(){const v=Math.round(power()/10);if(v===hud.pv)return;const old=
 function updateHUD(){
   if(!S||!PL||!G)return;
   if(((hud.pf=(hud.pf||0)+1)%12)===1)hudPow();if(hud.pf%6===2)hudExtra();
-  {const pt=pgTier();nameFit(`Lv.${S.lv}${S.pg&&S.pg.lv?` ✦${S.pg.lv}`:''} ${ttCur()?ttCur().n:pt?PG_TIER[pt-1].n:titleOf()}${S.rebirth?' ★'+Math.min(S.rebirth,5):''}`);hud.name.style.color=ttCur()?ttCur().c:pgCol(pt)||rbColor();}
-  {const bi={shade:'🌑',roar:'📯',aegis:'🔮',hawk:'🦅',reaper:'☠️',overload:'🔋'},a=[];if(elixirLeft()>0)a.push(`⚔️ 비약 ${fmtElixir(elixirLeft())}`);if(PL.hot>0)a.push(`🌿 재생 ${Math.ceil(PL.hot)}초`);if(PL.guard>0)a.push(`🛡️ 보호막 ${Math.ceil(PL.guard)}초`);for(const k in PL.bf)if(bi[k])a.push(`${bi[k]} ${Math.ceil(PL.bf[k])}초`);if(PL.frenzy>0)a.push(`⚔️ ${Math.ceil(PL.frenzy)}초`);if(PL.stealth>0)a.push(`🌫️ ${Math.ceil(PL.stealth)}초`);if(PL.dl&&PL.dl.n>0)a.push(`🌑 군세 ${PL.dl.n}중첩`);if(PL.shield>0)a.push(`🛡️ ${fmt(PL.shield)}`);
+  {const pt=pgTier(),_adv=s2Adv(),_jj=_adv?s2Job():null;nameFit(`Lv.${S.lv}${S.pg&&S.pg.lv?` ✦${S.pg.lv}`:''} ${_adv?_jj.ic+' '+_jj.n:(ttCur()?ttCur().n:pt?PG_TIER[pt-1].n:titleOf())}${S.rebirth?' ★'+Math.min(S.rebirth,5):''}`);hud.name.style.color=_adv?'#ffd447':(ttCur()?ttCur().c:pgCol(pt)||rbColor());}
+  {const bi={shade:'🌑',roar:'📯',aegis:'🔮',hawk:'🦅',reaper:'☠️',overload:'🔋'},a=[];if(s2Adv())a.push(`👑 ${s2Job().n}`);if(elixirLeft()>0)a.push(`⚔️ 비약 ${fmtElixir(elixirLeft())}`);if(PL.hot>0)a.push(`🌿 재생 ${Math.ceil(PL.hot)}초`);if(PL.guard>0)a.push(`🛡️ 보호막 ${Math.ceil(PL.guard)}초`);for(const k in PL.bf)if(bi[k])a.push(`${bi[k]} ${Math.ceil(PL.bf[k])}초`);if(PL.frenzy>0)a.push(`⚔️ ${Math.ceil(PL.frenzy)}초`);if(PL.stealth>0)a.push(`🌫️ ${Math.ceil(PL.stealth)}초`);if(PL.dl&&PL.dl.n>0)a.push(`🌑 군세 ${PL.dl.n}중첩`);if(PL.shield>0)a.push(`🛡️ ${fmt(PL.shield)}`);
    const bs=a.map(x=>`<span>${x}</span>`).join('');if(hud.bs!==bs){hud.bs=bs;$('#buffs').innerHTML=bs;}}
   hud.hpI.style.width=(PL.hp/P.maxHp*100)+'%';hud.hpB.textContent=`${fmt(PL.hp)} / ${fmt(P.maxHp)}`;
   hud.mpI.style.width=(PL.mp/P.maxMp*100)+'%';hud.mpB.textContent=`${fmt(PL.mp)} / ${fmt(P.maxMp)}`;
@@ -8047,7 +8172,7 @@ function statRows(){
 function tabChar(){
   const rows=statRows(),HINT=STAT_HINT[S.cls]||'';
   let h=`<div class="card"><div class="row"><span class="h2" style="color:${rbColor()}">${titleOf()}</span>${ttCur()?ttTag(S.look.tt):''}<span>Lv.${S.lv}${S.rebirth?` · 환생 ${S.rebirth}회`:''}</span></div>${pgTier()?`<div class="sub" style="color:${pgCol(pgTier())};font-weight:700">✦ ${PG_TIER[pgTier()-1].n} · 초월 Lv.${S.pg.lv}</div>`:''}
-  <div class="bar" style="height:8px"><i style="width:${S.lv>=MAXLV?100:S.xp/need(S.lv)*100}%;background:var(--gold)"></i></div><div class="sub">전투력 <b style="color:var(--gold)">${powerTxt()}</b> · ${S.lv>=MAXLV?`최대 레벨 ${MAXLV}`:`경험치 ${fmt(S.xp)} / ${fmt(need(S.lv))}`} · 처치 ${fmt(S.kills)}</div></div>
+  <div class="bar" style="height:8px"><i style="width:${S.lv>=MAXLV?100:S.xp/need(S.lv)*100}%;background:var(--gold)"></i></div><div class="sub">전투력 <b style="color:var(--gold)">${powerTxt()}</b> · ${S.lv>=MAXLV?`최대 레벨 ${MAXLV}`:`경험치 ${fmt(S.xp)} / ${fmt(need(S.lv))}`} · 처치 ${fmt(S.kills)}</div>${s2MrChipHTML()}${s2EntryBtnHTML()}</div>
   <div class="card"><div class="row"><b>능력치</b>${swBtn('autoStat','자동 분배')}</div>
   <div class="sub" style="margin:2px 0 6px;line-height:1.55">${CLS[S.cls].ic} <b style="color:var(--gold)">주 스탯: ${CLS[S.cls].statN}</b> — ${HINT}<br>주 스탯에 투자할 때 화력이 가장 크게 올라요. 활력(VIT)은 모든 직업의 생명력을 올리는 공통 보조 스탯이에요.</div>
   <div class="g2">${Object.entries(PRESETS).filter(([k,p])=>p.c===S.cls).map(([k,p])=>`<button class="btn ${S.opt.preset===k?'on':''}" data-act="preset" data-k="${k}">${p.n}<small>${p.d}</small></button>`).join('')}</div>
@@ -8442,7 +8567,7 @@ function tabDiff(){return `<div class="card"><div class="row" style="padding-top
     <table class="ptab"><tr><th>난이도</th><th>세트</th><th>유니크</th><th>전설</th></tr>${DIFF.map((d,i)=>`<tr><td>${d.n}</td><td>${(DR_BASE.s*100*DROP_HI[i]).toFixed(2)}%</td><td>${(DR_BASE.u*100*DROP_HI[i]).toFixed(2)}%</td><td>${(DR_BASE.lg*100*DROP_HI[i]).toFixed(2)}%</td></tr>`).join('')}</table>
     장비가 떨어질 때의 등급 확률이에요 (정예·보스와 아이템 발견 효과로 더 올라가요).`)}</div>`;}
 function tabSet(){
-  return `${sfxCard()}<div class="card"><b>게임</b>${tgToast()}${tgWtCut()}${tgOpt('autoNext','자동 사냥 중 다음 층 이동','층을 다 정리하면 포털로 이동')}${tgOpt('mini','화면에 채팅 표시','게임 화면 왼쪽 아래에 최근 대화 3줄을 보여요 (공지는 채팅 창의 공지 탭에)')}${tgF3()}<div class="row opt" data-act="s2pvopen" style="cursor:pointer"><div><b>🗺️ 시즌2 맵 구경</b><div class="sub">다음 시즌 「천공섬」 3종 맵(황금 성역 · 수정 계곡 · 부서진 달의 다리)을 미리 둘러봐요 · 기록·보상 영향 없음</div></div><span style="font-size:18px;opacity:.75">›</span></div>${tgOpt('hq','고화질 그래픽','바닥·벽 질감과 부드러운 조명 (느리면 끄세요)')}${tgOpt('fx','타격 연출','치명타·보스 타격 때 짧은 멈칫과 미세한 화면 줌 (고화질 그래픽을 끄면 함께 꺼져요)')}${S.opt.f3!==false&&!F3BAD?'':`${tgOpt('c3d','3D 드래곤','드래곤을 입체로 움직여요 (끄면 그림으로 표시)')}<div class="opt" style="cursor:default"><b>화면 해상도</b><div class="sub">낮출수록 배터리를 덜 쓰고 빨라져요</div>${segB([[1,'낮음'],[1.5,'보통'],[2,'높음']],S.opt.rs||2,'rs')}</div>`}</div>
+  return `${sfxCard()}<div class="card"><b>게임</b>${tgToast()}${tgWtCut()}${tgOpt('autoNext','자동 사냥 중 다음 층 이동','층을 다 정리하면 포털로 이동')}${tgOpt('mini','화면에 채팅 표시','게임 화면 왼쪽 아래에 최근 대화 3줄을 보여요 (공지는 채팅 창의 공지 탭에)')}${tgF3()}<div class="row opt" data-act="s2open" style="cursor:pointer"><div><b>🌟 시즌2 · 2차 전직</b><div class="sub">항마력 현황 · 2차 전직(초월 9,999) · 천공 조각 천장 제작</div></div><span style="font-size:18px;opacity:.75">›</span></div><div class="row opt" data-act="s2pvopen" style="cursor:pointer"><div><b>🗺️ 시즌2 맵 구경</b><div class="sub">다음 시즌 「천공섬」 3종 맵(황금 성역 · 수정 계곡 · 부서진 달의 다리)을 미리 둘러봐요 · 기록·보상 영향 없음</div></div><span style="font-size:18px;opacity:.75">›</span></div>${tgOpt('hq','고화질 그래픽','바닥·벽 질감과 부드러운 조명 (느리면 끄세요)')}${tgOpt('fx','타격 연출','치명타·보스 타격 때 짧은 멈칫과 미세한 화면 줌 (고화질 그래픽을 끄면 함께 꺼져요)')}${S.opt.f3!==false&&!F3BAD?'':`${tgOpt('c3d','3D 드래곤','드래곤을 입체로 움직여요 (끄면 그림으로 표시)')}<div class="opt" style="cursor:default"><b>화면 해상도</b><div class="sub">낮출수록 배터리를 덜 쓰고 빨라져요</div>${segB([[1,'낮음'],[1.5,'보통'],[2,'높음']],S.opt.rs||2,'rs')}</div>`}</div>
   <div class="card"><b>주울 때 자동 처리</b><div class="sub">지금보다 좋은 ▲ 장비와 강화·재련 장비는 항상 보관해요. 고대와 레이드 장비는 아래 줄에서 따로 정해요 (기본 보관).</div>${raHTML()}</div>
   <div class="card"><b>👤 캐릭터</b><div class="sub" style="margin:4px 0">캐릭터는 ${NSLOT}개까지 만들 수 있어요.</div><button class="btn wide" data-act="toslots">캐릭터 선택 화면으로</button></div>
   <div class="card"><b>📦 기록 옮기기</b><div class="sub" style="margin-top:4px">다른 사이트나 기기로 지금 캐릭터를 옮길 때 써요. 여기서 내보낸 코드를 복사해서, 옮길 곳의 같은 메뉴에서 ‘가져오기’에 붙여 넣으면 돼요.</div><div class="g2"><button class="btn" data-act="svexp">📤 내보내기</button><button class="btn" data-act="svimp">📥 가져오기</button></div></div>
@@ -8970,6 +9095,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2027.01.02-1',d:'2027.01.02',t:'🌟 시즌2 「천공섬」 S2-1 기반 오픈 — 항마력 · 2차 전직(초월 9,999) · 천공 조각 천장 제작 · ⚔️ 무기 4종 그립·방향 교정 (대검·활·마도서·쌍낫 정상 파지)',
+s:'다음 시즌 「천공섬」의 기반이 열렸어요. 항마력 · 2차 전직 · 천공 조각 천장 제작을 미리 만나볼 수 있고, 네 직업의 3D 무기를 손에 자연스럽게 쥐도록 방향을 바로잡았어요.',
+L:[['🌟 시즌2 「천공섬」 S2-1 오픈',['캐릭터 탭과 설정의 「🌟 시즌2 · 2차 전직」에서 항마력 현황 · 2차 전직 · 천공 조각 천장 제작을 볼 수 있어요.','시즌2 사냥터(황금 성역 · 수정 계곡 · 부서진 달의 다리)와 진(眞) 레이드는 다음 업데이트에서 열려요.']],['🛡️ 항마력',['황금 성역 150 · 수정 계곡 350 · 부서진 달의 다리 600 · 진 레이드 1단계 450 · 2단계 850의 항마력이 필요해요.','요구 항마력보다 낮으면 받는 피해가 커지고, 70% 미만이면 받는 피해가 4배가 돼요. 시즌1 던전은 지금처럼 항마력 없이 그대로예요.']],['👑 2차 전직 (초월 Lv.9,999)',['초월 Lv.9,999를 달성하면 직업별 2차 전직(심연 군주 · 월영 명궁 · 허공 현자 · 황혼 집행자)을 할 수 있어요.','2차 전직을 마치면 항마력 +150 · 공격력 +15% · 최대 생명력 +20%와 황금 칭호가 영구히 주어져요.']],['💠 천공 조각 천장 제작',['천공 조각 100개를 모으면 원하는 부위(또는 랜덤)의 항마력 장비(+30~55)를 확정으로 제작해요.','천공 조각과 항마력 장비는 다음 업데이트에 열리는 시즌2 사냥터와 진 레이드에서 드랍돼요.']],['⚔️ 무기 4종 그립·방향 교정 (대검·활·마도서·쌍낫 정상 파지)',['일식의 송곳니(대검)를 바닥에 꽂지 않고 비스듬히 위로 들고, 월영 흑궁은 세워서 활의 바깥 곡선이 앞을 향해요.','심연의 서(마도서)는 몸 옆에 떠서 펼친 책장이 앞을 보고, 황혼의 쌍낫은 양손에 똑같이 쥐어 칼날이 앞쪽과 바깥쪽을 향해요.']]]},
   {v:'2027.01.01-10',d:'2027.01.01',t:'👗 전 코스튬 맨손 리메이크 — 레이드 갑주 4색 · 서리 · 심연 · 혈월 여',
 s:'코스튬과 레이드 갑주 9종이 손에 아무것도 쥐지 않은 새 3D 모델로 다시 만들어졌어요. 이제 직업을 바꾸면 새 직업의 무기만 손에 붙고, 코스튬에 박혀 있던 옛 무기가 겹쳐 보이지 않아요.',
 L:[['👗 맨손으로 새로 만든 코스튬 9종',['레이드 갑주 4색(화염·대지·물·바람), 서리 마도 남·여, 심연의 지배자 남·여, 혈월 여 코스튬이 두 손이 빈 새 모델로 바뀌었어요.']],['⚔️ 직업 변경 시 옛 무기 겹침 제거',['코스튬을 입고 직업을 바꿔도 박혀 있던 옛 무기가 보이지 않고, 새 직업의 3D 무기만 깔끔하게 붙어요.']]]},
@@ -9197,7 +9325,7 @@ L:[['🏃 이동 모션 전면 개선',['걸을 때 양팔과 무기를 몸 옆�
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=101;
+const PATCH_V=102;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -9369,6 +9497,9 @@ function onAct0(e){
   if(TN.on&&TO_BLK.has(a)){toast('토너먼트 중에는 할 수 없어요 · 대전 탭에서 나갈 수 있어요','#ffd27a');return;}
   const ask=key=>{if(confirmKey!==key){confirmKey=key;renderMenu();return true;}confirmKey=null;return false;};
   switch(a){
+    case 's2open':s2Dlg();return;
+    case 's2adv':{if(s2Adv()){toast('이미 2차 전직을 마쳤어요','#ffd27a');s2Dlg();return;}if(!s2Eligible()){toast(`초월 Lv.${fmt(PG_MAX)}를 달성하면 2차 전직을 할 수 있어요 (지금 Lv.${fmt((S.pg&&S.pg.lv)|0)})`,'#ffd27a');return;}if(confirmKey!=='s2adv'){confirmKey='s2adv';s2Dlg();return;}confirmKey=null;const r=s2Advance();if(r&&r.ok){s2Dlg();}return;}
+    case 's2craft':{const r=s2Craft(k==='rand'?null:k);if(r&&r.ok){try{sfxPlay('drop');}catch(e){}toast(`💠 천공 조각 ${S2_CRAFT_COST}개로 ${r.item.name} 제작 완료! (항마력 +${r.item.st.mr})`,'#9fe8ff',true,{force:true});}else{toast(r&&r.why==='bag'?'가방이 가득 찼어요':'천공 조각이 부족해요','#ff9a9a');}if(state==='menu'){try{renderMenu();}catch(e){}}s2Dlg();return;}
     case 's2pvopen':s2PvMenu();return;
     case 's2pvgo':s2PvStart(+k||0);return;
     case 's2pvback':s2PvStop();return;
@@ -12069,7 +12200,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2027.01.01-10';let UPD=null;
+const BUILD='2027.01.02-1';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -12199,6 +12330,21 @@ window.shP82rf=function(id,n){try{S.soul=1e6;S.gold=1e15;let bad=0,ms=0;const va
 window.shP82rfForce=function(id,qs){const orig=Math.random;try{S.soul=1e6;S.gold=1e15;const it=findItem(id),pool=rfPool(it),st=S&&CLS[S.cls]?CLS[S.cls].stat:'',wf=a=>a.k===st?2.5:RF_CORE.includes(a.k)?1.5:1;let tot=0,before=0,hit=false;for(const a of pool){if(a.k==='ms')hit=true;else if(!hit)before+=wf(a);tot+=wf(a);}const pickVal=(before+.5)/tot,out=[];try{for(const q of qs){let c=0;Math.random=()=>{c++;if(c===1)return pickVal;if(c===2)return q;return orig();};reforge(id);out.push({q,k:it.rf.k,v:it.rf.v,top:it.rf.top});}}finally{Math.random=orig;}return out;}catch(e){Math.random=orig;return String(e)}};
 window.shP82fill=function(n){try{S.inv=[];for(let i=0;i<n;i++){const it=genItem(12,1);it.id=S.nid++;S.inv.push(it);}return S.inv.length;}catch(e){return String(e)}};
 window.shP82drop=function(n){try{for(let i=0;i<(n||1);i++){const it=genItem(12,2);G.items.push({x:PL.x+rand(-3,3),y:PL.y+rand(-3,3),item:it});}return{ground:G.items.length,inv:S.inv.length};}catch(e){return String(e)}};
+/* [PR #90] 검증용 훅 — 시즌2 S2-1(항마력·2차 전직·천공 조각)과 무기 방향 확인 */
+window.shP90=function(){try{const o=s2Of(S);return{build:BUILD,patchV:PATCH_V,pgLv:(S.pg&&S.pg.lv)|0,pgMax:PG_MAX,adv:o.adv,shards:o.shards,craftN:o.craftN,mr:P.mr,mrBase:P.mrBase,mrGear:P.mrGear,mrTitle:P.mrTitle,job:s2Job(),jobN:s2Job().n,cls:clsK(),style:(S.look&&S.look.style)|0,req:Object.assign({},S2_REQ),mrMult:Object.fromEntries(Object.entries(S2_REQ).map(([k,v])=>[k,+s2MrDmgMult(P.mr,v).toFixed(3)])),dps:+P.dps.toFixed(2),minD:P.minD,maxD:P.maxD,maxHp:P.maxHp,crit:+P.crit.toFixed(2),critDmg:Math.round(P.critDmg),aspd:+P.aspd.toFixed(3),def:P.def,dodge:+P.dodge.toFixed(2),power:+power().toFixed(2),invLen:S.inv.length,bagMax:MAXINV,zoneOn:s2ZoneOn()};}catch(e){return{err:String(e&&e.stack||e)}}};
+window.shP90set=function(o){try{o=o||{};const s2=s2Of(S);if(o.shards!=null)s2.shards=Math.max(0,Math.round(+o.shards));if(o.pg!=null){if(!S.pg)S.pg={lv:0,xp:0,pts:0,a:{}};S.pg.lv=Math.max(0,Math.round(+o.pg));}if(o.lv!=null)S.lv=Math.round(+o.lv);if(o.adv!=null)s2.adv=o.adv?1:0;if(o.cls&&CLS[o.cls]){S.cls=o.cls;}calc();try{refreshPet();}catch(e){}try{hudPow();}catch(e){}if(state==='menu')renderMenu();return window.shP90();}catch(e){return String(e)}};
+window.shP90open=function(){try{s2Dlg();return true;}catch(e){return String(e)}};
+window.shP90adv=function(){try{return s2Advance();}catch(e){return String(e)}};
+window.shP90craft=function(k){try{const r=s2Craft(k==='rand'?null:k);if(!r||!r.ok)return r;const it=r.item;return {ok:true,id:it.id,name:it.name,slot:it.slot,r:it.r,ilvl:it.ilvl,mr:it.st.mr,reqLv:reqLv(it),invLen:S.inv.length,shards:s2Of(S).shards,craftN:s2Of(S).craftN,item:it};}catch(e){return String(e)}};
+window.shP90mult=function(mr,req){try{return s2MrDmgMult(mr,req);}catch(e){return String(e)}};
+window.shP90eq=function(id){try{const ok=equipItem(id);calc();try{refreshPet();}catch(e){}try{hudPow();}catch(e){}if(state==='menu')renderMenu();return {ok:!!ok,pg:window.shP90()};}catch(e){return String(e)}};
+window.shP90rt=function(){try{saveGame();const raw=localStorage.getItem('shadow_hunter_v3');const acc=JSON.parse(raw);const ch=acc.slots[acc.cur];const ps=parseSave(ch);const s2=ps&&ps.s2||{};return{rawHasS2:!!(ch.s2),adv:s2.adv||0,shards:s2.shards||0,craftN:s2.craftN||0,bytes:raw.length};}catch(e){return String(e)}};
+window.shP90inv=function(){try{return JSON.parse(JSON.stringify(S.inv||[]));}catch(e){return String(e)}};
+window.shP90show=function(id){try{showItem(id);return document.getElementById('mcard').innerText;}catch(e){return 'ERR '+String(e)}};
+window.shP90eqid=function(){try{const o={};for(const k of SLOT_KEYS)if(S.equip&&S.equip[k])o[k]=S.equip[k].id;return o;}catch(e){return String(e)}};
+window.shP90drop=function(t){try{return s2DropCheck(t||'mon');}catch(e){return String(e)}};
+window.shP90mk=function(id,price){try{if(!ON.user){window.shP85mkEnv({uid:'u90',name:'tester',db:{},inv:[]});}return window.shP85mk('item',id,price);}catch(e){return String(e)}};
+window.shP90clean=function(it){try{const c=cleanItem(it);return c?{slot:c.slot,name:c.name,r:c.r,mr:(c.st&&c.st.mr)||0,st:c.st}:null;}catch(e){return String(e)}};
 }
 </script>
 <style id="landfix">
