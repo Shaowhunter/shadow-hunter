@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2027.01.02-2' -->
+<!-- const BUILD='2027.01.02-3' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -119,6 +119,7 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
 .sbtn.locked>span:first-child{opacity:.3}.sbtn.locked small{visibility:hidden}
 </style>
 <canvas id="c"></canvas>
+<div id="trBanner" class="hidden"><b id="trBTitle"></b><span id="trBSub"></span></div>
 <div id="hud" class="hidden">
   <div id="hTop"><div id="hName"></div><div id="hPow" title="전투력">⚔️ <b></b></div></div>
   <div class="bar" id="hpb"><i></i><b></b></div>
@@ -127,6 +128,8 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
   <div id="petLine"><span id="petIc"></span><div class="bar" id="petb"><i></i></div><span id="petLv"></span></div>
   <div class="info"><span id="hFloor"></span><span id="hGold"></span></div>
   <div id="s2hud" class="hidden"></div>
+  <div id="trhud" class="hidden"></div>
+  <div id="titleBadge" class="hidden"></div>
   <div id="bossbar" class="hidden"><div id="bossName"></div><div class="bar"><i></i></div><div id="bossSub"></div></div>
   <div id="hEff" class="hl"></div><div id="hQuest" class="hl"></div>
   <div id="buffs"></div><div id="lootLog"></div>
@@ -620,6 +623,25 @@ button .riic.sm-ic{vertical-align:-5px}
 #s2hud .s2h-row b{font-size:11.5px;color:#f4efff}
 #s2hud .s2h-chip{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;min-width:0}
 #s2hud .s2back{pointer-events:auto;flex:none;border:1px solid rgba(255,220,140,.7);background:rgba(40,28,10,.9);color:#fff3d0;font-weight:800;font-size:10.5px;border-radius:7px;padding:2px 6px;line-height:16px;white-space:nowrap}
+/* [PR #92] 👑 시즌2 S2-3 — 진(眞) 레이드 HUD · 칭호 배지 · 페이즈/축하 배너 · 황금 성역 HUD 가독성 */
+body.s2-gold #hFloor,body.s2-gold #hEff,body.s2-gold #hQuest{background:rgba(12,8,6,.62);border:1px solid rgba(255,220,140,.34);border-radius:8px;padding:2px 8px;text-shadow:0 1px 2px rgba(0,0,0,.98),0 0 6px rgba(0,0,0,.85);box-decoration-break:clone;-webkit-box-decoration-break:clone}
+#trhud{margin-top:5px;padding:4px 7px;border-radius:9px;background:rgba(16,10,20,.88);border:1px solid var(--tc,#ffd447);font-size:11px;line-height:1.35;pointer-events:none;max-width:100%}
+#trhud .s2h-row{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+#trhud .s2h-row b{font-size:11.5px;color:#fff6d8}
+#trhud .s2h-mr{margin-top:2px;display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;color:#eadfce}
+#trhud .s2h-mr b{color:#ffe9a0}
+#trhud .s2back{pointer-events:auto;flex:none;border:1px solid rgba(255,220,140,.7);background:rgba(40,28,10,.92);color:#fff3d0;font-weight:800;font-size:10.5px;border-radius:7px;padding:2px 6px;line-height:16px;white-space:nowrap}
+#titleBadge{margin-top:4px;display:inline-block;padding:1px 8px;border-radius:8px;background:rgba(30,22,8,.78);border:1px solid rgba(255,212,71,.55);color:#ffe9a8;font-size:10.5px;font-weight:800;text-shadow:0 1px 2px #000;max-width:100%}
+#titleBadge.hidden{display:none}
+#trBanner{position:fixed;left:50%;top:20%;transform:translateX(-50%);z-index:80;width:min(92vw,430px);padding:12px 16px;border-radius:14px;background:linear-gradient(180deg,rgba(28,18,8,.96),rgba(14,10,18,.96));border:2px solid var(--tc,#ffd447);box-shadow:0 0 26px rgba(255,210,90,.35);text-align:center;pointer-events:none;opacity:0}
+#trBanner.on{animation:trb 2.4s ease forwards}
+#trBanner b{display:block;font-size:18px;font-weight:900;color:var(--tc,#ffd447);text-shadow:0 1px 3px #000,0 0 12px rgba(255,210,90,.55);letter-spacing:.5px}
+#trBanner span{display:block;margin-top:4px;font-size:12.5px;font-weight:800;color:#fff3d6;line-height:1.45;word-break:keep-all}
+@keyframes trb{0%{opacity:0;transform:translateX(-50%) scale(.86)}8%{opacity:1;transform:translateX(-50%) scale(1.03)}14%{transform:translateX(-50%) scale(1)}82%{opacity:1}100%{opacity:0;transform:translateX(-50%) translateY(-8px)}}
+.trz .s2z-top{flex-wrap:wrap;align-items:flex-start}
+.trz .s2z-top .btn{margin-left:auto;flex:none}
+.trz .s2z-n{flex:1 1 150px}
+.trz .s2z-drop{font-size:10.5px}
 body.s2pv-on #hud,body.s2pv-on #hudSide,body.s2pv-on #mm,body.s2pv-on #miniChat,body.s2pv-on #joy,body.s2pv-on #ctrls,body.s2pv-on #toasts,body.s2pv-on #bossbar,body.s2pv-on #onbChip{display:none!important}
 </style>
 <div id="s2pv" class="hidden" aria-live="polite">
@@ -1369,10 +1391,10 @@ const fmtG=v=>fmt(goldRepair(v));
 const DIFF=[{n:'노말',ic:'🌙',lv:0,off:0,hp:1,dmg:1,xp:1,gold:1,mf:0,cap:30,c:'#c9a6ff'},
   {n:'나이트메어',ic:'🩸',lv:40,off:30,hp:1.28,dmg:1.18,xp:1.55,gold:1.55,mf:55,cap:30,c:'#ff7a8a'},
   {n:'헬',ic:'🔥',lv:60,off:60,hp:1.62,dmg:1.38,xp:2.3,gold:2.3,mf:130,cap:0,c:'#ffa04a'}];
-const dfD=()=>MODE==='rift'?RIFT_D:MODE==='wb'?WB_D:MODE==='raid'?RAID_D:DIFF[(S&&S.diff)||0],EF=()=>MODE==='rift'?RFT.ef:MODE==='wb'?WB.ef:MODE==='raid'?RD.ef:S.floor+dfD().off;
+const dfD=()=>MODE==='rift'?RIFT_D:MODE==='wb'?WB_D:MODE==='raid'?RAID_D:MODE==='tr'?TR_D:DIFF[(S&&S.diff)||0],EF=()=>MODE==='rift'?RFT.ef:MODE==='wb'?WB.ef:MODE==='raid'?RD.ef:MODE==='tr'?(TR?TR.ef:1):S.floor+dfD().off;
 function GP(){let g=S.maxFloor+dfD().off;for(let d=0;d<=Math.min(2,S.dUnl|0);d++){const x=S.dg&&S.dg[d];if(x)g=Math.max(g,Math.max(x.m,(S.best&&S.best[d])|0)+DIFF[d].off);}return g;}
 const gpTxt=n=>n<=30?`지하 ${n}층`:n<=60?`🩸 나이트메어 ${n-30}층`:`🔥 헬 ${n-60}층`;
-const flTxt=()=>MODE==='rift'?`🌀 균열 ${RFT.lv}단계`:MODE==='wb'?`${WB.b.i} 월드 보스`:MODE==='raid'&&RD?`${ELM[RD.e].ic} ${RAID_T[RD.t].n} 레이드`:s2ZoneOn()?`${S2_ZCFG[s2Zone()].ic} ${S2_ZCFG[s2Zone()].n} ${Math.max(1,(S.s2.zf|0))}층`:`${S.diff?DIFF[S.diff].ic+' '+DIFF[S.diff].n+' · ':''}지하 ${S.floor}층`;
+const flTxt=()=>MODE==='rift'?`🌀 균열 ${RFT.lv}단계`:MODE==='wb'?`${WB.b.i} 월드 보스`:MODE==='raid'&&RD?`${ELM[RD.e].ic} ${RAID_T[RD.t].n} 레이드`:MODE==='tr'&&TR?`${TR.ic} 진(眞) 레이드 ${TR.stg}단계`:s2ZoneOn()?`${S2_ZCFG[s2Zone()].ic} ${S2_ZCFG[s2Zone()].n} ${Math.max(1,(S.s2.zf|0))}층`:`${S.diff?DIFF[S.diff].ic+' '+DIFF[S.diff].n+' · ':''}지하 ${S.floor}층`;
 function syncDg(){S.dg[S.diff]={f:S.floor,m:S.maxFloor};}
 const diffLv=d=>DIFF[d].lv|0;
 function fixDiffLv(){let d=S.diff;while(d>0&&S.lv<diffLv(d))d--;if(d===S.diff)return false;syncDg();S.diff=d;const g=S.dg[d]||{f:1,m:1};S.floor=g.f;S.maxFloor=g.m;return true;}
@@ -1590,12 +1612,30 @@ const S2_ZONES=[['gold','🏛️','황금 성역',S2_REQ.gold],['crystal','💎'
 const S2_ADV={scy:{n:'심연 군주',ic:'👑'},dua:{n:'월영 명궁',ic:'🌙'},ice:{n:'허공 현자',ic:'✨'},thu:{n:'황혼 집행자',ic:'⛓️'}};
 const S2_ADV_MR=150,S2_ADV_ATK=1.15,S2_ADV_HP=1.2,S2_CRAFT_COST=100,S2_CRAFT_MR=[30,55],S2_CRIT=0.7,S2_FULL_PEN=4;
 const S2_CRAFT_NAME={weapon:'천공의 성광검',helm:'천공의 성광관',armor:'천공의 성광갑주',gloves:'천공의 성광장갑',boots:'천공의 성광장화',ring:'천공의 성광반지',amulet:'천공의 성광목걸이'};
-function s2Norm(o){o=(o&&typeof o==='object'&&!Array.isArray(o))?o:{};return{adv:o.adv===1?1:0,shards:clamp(Math.round(+o.shards||0),0,1e6),craftN:clamp(Math.round(+o.craftN||0),0,1e6),zone:S2_ZONE_OK[o.zone]?o.zone:'',zf:clamp(Math.round(+o.zf||1),1,9999)};}
+/* [PR #92] 👑 시즌2 S2-3 — 진(眞) 레이드 2단계 · 25/50/75% 체크포인트 · 전용 보스 3D · 칭호 버프
+   · S.s2.tr = {stg, hpPct, cp, clears1, clears2, firstClear, titleOn} — 슬롯 JSON 내부에만 저장(보안 규칙 변경 0)
+   · 기준 보스 체력: 최대 성장(초월 9,999 · 2차 전직 · 시즌1 최고급 장비) 1인 화력으로 100% 항마력에서 약 50~55분
+   · 항마력 비율(r=내 항마력/요구)에 따른 주는 피해 배수: 70% 미만 4~6시간 · 70~99% 2~2.5시간 · 100% 45~60분 · 133%+ 15~20분 */
+const S2_TR={
+ 1:{stg:1,ic:'👑',n:'천공 심판자 솔라리스',req:450,ef:450,lv:900,hp:660000000000,dmg:220000,sp:44,il:300,cc:'#ffe08a',rgba:'rgba(255,208,90,',theme:0,glb:'s2_boss_solaris_rigged.glb',fd:'lord',hz:1.35,sh:[30,45],mr:[55,95],gn:'천공 심판의',rgb:[1.45,1.16,.55]},
+ 2:{stg:2,ic:'🌙',n:'파쇄된 달의 신 엘립시스',req:850,ef:850,lv:1700,hp:726000000000,dmg:300000,sp:50,il:340,cc:'#cfd4ff',rgba:'rgba(170,150,255,',theme:2,glb:'s2_boss_ellipsis_rigged.glb',fd:'demonlord',hz:1.35,sh:[55,80],mr:[80,130],gn:'월식의',rgb:[.86,.84,1.5]}};
+const S2_TR_TITLE={1:{n:'천공의 개척자',ic:'☀️',mr:30,atk:.05},2:{n:'월식의 지배자',ic:'🌙',mr:50,atk:.08}};
+const S2_TR_GEAR_P=12.5/100; /* 진(眞) 레이드 클리어 항마력 장비 확률 */
+const TR_BOSS_H={1:250,2:270};
+const TR_D={n:'진(眞) 레이드',ic:'👑',c:'#ffe08a',off:0,hp:1,dmg:1,xp:1,gold:1,mf:100,cap:0};
+let TR=null;
+
+function s2TrNorm(t){t=(t&&typeof t==='object'&&!Array.isArray(t))?t:{};const stg=(t.stg===1||t.stg===2)?t.stg:0;const cp=(t.cp===25||t.cp===50||t.cp===75)?t.cp:100;const hpPct=clamp(Math.round((+t.hpPct||0)*10)/10,0,100);const clears1=clamp(Math.round(+t.clears1||0),0,99999),clears2=clamp(Math.round(+t.clears2||0),0,99999);return{stg,hpPct:(stg&&hpPct>0)?hpPct:(stg?cp:100),cp:stg?cp:100,clears1,clears2,firstClear:clamp(Math.round(+t.firstClear||0),0,3),titleOn:(clears1>0||clears2>0)?(t.titleOn===0?0:1):0};}
+function s2Norm(o){o=(o&&typeof o==='object'&&!Array.isArray(o))?o:{};return{adv:o.adv===1?1:0,shards:clamp(Math.round(+o.shards||0),0,1e6),craftN:clamp(Math.round(+o.craftN||0),0,1e6),zone:S2_ZONE_OK[o.zone]?o.zone:'',zf:clamp(Math.round(+o.zf||1),1,9999),tr:s2TrNorm(o.tr)};}
 function s2Of(s){s=s||S;if(!s)return s2Norm(null);s.s2=s2Norm(s.s2);return s.s2;}
 const s2Adv=()=>!!(S&&S.s2&&S.s2.adv===1);
 const s2Job=()=>S2_ADV[clsK()]||S2_ADV.scy;
 const s2Eligible=()=>!!(S&&S.pg&&(S.pg.lv|0)>=PG_MAX&&!s2Adv());
-function s2TitleMrBonus(){return 0;} /* 칭호·시스템 확장 슬롯 — S2-2 「천공의 개척자」 · S2-3 따라잡기 칭호가 여기에 붙어요 */
+function s2TrTitleTier(){try{const tr=S&&S.s2&&S.s2.tr;if(!tr||tr.titleOn!==1)return 0;return (tr.clears2>0)?2:(tr.clears1>0)?1:0;}catch(e){return 0;}}
+function s2TitleNow(){const t=s2TrTitleTier();return t?S2_TR_TITLE[t]:null;}
+function s2TitleMrBonus(){const t=s2TrTitleTier();return t?S2_TR_TITLE[t].mr:0;} /* [PR #92] 칭호 항마력 버프 — 1단계 +30 · 2단계 +50 (최고 등급 적용) */
+function s2TitleAtkBonus(){const t=s2TrTitleTier();return t?S2_TR_TITLE[t].atk:0;} /* [PR #92] 칭호 공격력 버프 — 1단계 +5% · 2단계 +8% */
+function titleBadgeSync(){try{const _tt=s2TitleNow(),tb=document.getElementById('titleBadge');if(!tb)return;const k=_tt?(_tt.n+'|'+_tt.mr+'|'+_tt.atk):'';if(tb._k!==k){tb._k=k;if(_tt){tb.classList.remove('hidden');tb.textContent=`${_tt.ic} 칭호 「${_tt.n}」 · 항마력 +${_tt.mr} · 공격력 +${Math.round(_tt.atk*100)}%`;}else tb.classList.add('hidden');}}catch(e){}}
 function s2MrDmgMult(mr,req){req=+req||0;if(!(req>0))return 1;mr=+mr||0;if(mr>=req)return 1;const lo=req*S2_CRIT;if(mr<lo)return S2_FULL_PEN;return 1+(req-mr)/(req-lo);}
 function s2MrPct(mr,req){const m=s2MrDmgMult(mr,req);return m<=1?'✓ 충족':(m>=S2_FULL_PEN?'✗ 피해 4배':`△ 피해 ×${(Math.round(m*100)/100).toFixed(2)}`);}
 function s2Advance(){
@@ -1668,6 +1708,156 @@ function s2Leave(){
   return{ok:true};
 }
 function s2NextFloor(){const o=s2Of(S),z=s2Zone();if(!z)return;o.zf=Math.min(9999,(o.zf|0)+1);genFloor();saveGame();const C=S2_ZCFG[z];toast(`🏝️ ${C.n} ${o.zf}층${o.zf%5===0?' · 보스 출현!':''}`,C.cc||'#9fe8ff',true);}
+/* =====================================================================
+   [PR #92] 👑 시즌2 S2-3 — 진(眞) 레이드 (하드코어 페이즈 체크포인트)
+   · 1단계 천공 심판자 솔라리스(요구 항마력 450) · 2단계 파쇄된 달의 신 엘립시스(850)
+   · 75% / 50% / 25% 체크포인트 자동 저장 → 쓰러지거나 새로고침해도 그 지점부터 재도전
+   · 항마력 비율에 따라 주는 피해 보정(s2TrAtkMult) · 받는 피해는 s2MrDmgMult(×4 포함)
+   ===================================================================== */
+function s2TrAtkMult(mr,req){
+  req=+req||0;if(!(req>0))return 1;const r=Math.max(0,(+mr||0))/req;
+  if(r<0.7)return 0.14+0.06*(r/0.7);          /* 150~314 vs 450: 0.16~0.20 → 약 4~5시간 */
+  if(r<1)return 0.36+0.05*((r-0.7)/0.3);      /* 315~449: 0.36~0.41 → 약 2~2.3시간 */
+  if(r<1.333)return 1+(2.9-1)*((r-1)/0.333);  /* 450~600: 1.0 → 2.9배 */
+  if(r<1.889)return 2.9+0.3*((r-1.333)/0.556);/* 600~850: 2.9 → 3.2배 → 약 15~17분 */
+  return Math.min(4.2,3.2+0.8*(r-1.889));
+}
+function trDpsEff(){let pd=0;try{const p=S.pets.find(x=>x.id===S.activePet);if(p)pd=petDpsOf(p);}catch(e){}return Math.max(1,(P&&P.dps||1)+pd);}
+function trEtaSec(stg,mr,fromPct){const C=S2_TR[stg]||S2_TR[1];const am=Math.max(.05,s2TrAtkMult(mr||0,C.req));return ((fromPct==null?100:Math.max(0,+fromPct))/100*C.hp)/(trDpsEff()*am);}
+function trEtaText(stg,mr,fromPct){const s=trEtaSec(stg,mr,fromPct);if(!(s>0))return '0분';if(s<60)return '1분 미만';if(s<3600)return Math.max(1,Math.round(s/60))+'분';if(s<86400){const hh=Math.floor(s/3600),mm=Math.round((s-hh*3600)/60)%60;return hh+'시간'+(mm?` ${mm}분`:'');}return (s/3600).toFixed(1)+'시간';}
+function trBanner(title,sub,color,ms){try{const el=document.getElementById('trBanner');if(!el)return;const b=document.getElementById('trBTitle'),s=document.getElementById('trBSub');if(b)b.textContent=title;if(s)s.textContent=sub||'';el.style.setProperty('--tc',color||'#ffd447');el.classList.remove('hidden');el.classList.remove('on');void el.offsetWidth;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove('on');el.classList.add('hidden');},ms||2200);}catch(e){}}
+function trEnter(stg){
+  stg=+stg===2?2:1;
+  if(!S)return{ok:false,why:'noS'};
+  if(!s2Adv()){toast('🔒 진(眞) 레이드는 2차 전직(초월 Lv.9,999)을 마치면 입장할 수 있어요','#ffd27a',true,{force:true});return{ok:false,why:'adv'};}
+  if(MODE){modeBlock();return{ok:false,why:'mode'};}
+  if(state==='menu'){try{closeMenu();}catch(e){}}
+  if(state!=='play')return{ok:false,why:'state'};
+  if(S2PV.on)s2PvStop();
+  const o=s2Of(S),tr=o.tr,C=S2_TR[stg];
+  if(tr.stg&&tr.stg!==stg&&tr.cp<100&&confirmKey!=='trgo'+stg){confirmKey='trgo'+stg;try{s2Dlg();}catch(e){}return{ok:false,why:'confirm'};}
+  confirmKey=null;
+  if(tr.stg!==stg){tr.stg=stg;tr.cp=100;tr.hpPct=100;}
+  try{bgStart();}catch(e){}
+  RETR=null;
+  MODE='tr';
+  TR={stg,req:C.req,name:C.n,ic:C.ic,boss:null,dead:0,endT:0,phase:1,hazT:7.5,start:Date.now()};
+  try{closeModal();}catch(e){}
+  genFloor();saveGame();
+  const m=s2MrDmgMult(P.mr||0,C.req);
+  const rp=tr.cp<100?` · 체크포인트 ${tr.cp}%에서 재개`:'';
+  const w=m>=S2_FULL_PEN?' · ⚠️ 항마력 부족: 받는 피해 ×4!':m>1?` · △ 받는 피해 ×${(Math.round(m*100)/100).toFixed(2)}`:' · ✓ 항마력 충족';
+  toast(`👑 진(眞) 레이드 ${stg}단계 「${C.n}」 시작${rp}${w}`,m>=S2_FULL_PEN?'#ff9a9a':(C.cc||'#ffe08a'),true,{force:true});
+  return{ok:true,stg,cp:tr.cp,req:C.req,mr:P.mr||0,mult:m};
+}
+function trReset(){
+  if(!S)return{ok:false,why:'noS'};
+  if(MODE){modeBlock();return{ok:false,why:'mode'};}
+  const o=s2Of(S),tr=o.tr;const was={stg:tr.stg,cp:tr.cp};tr.stg=0;tr.cp=100;tr.hpPct=100;
+  try{saveGame();}catch(e){}try{titleBadgeSync();}catch(e){}
+  return{ok:true,was};
+}
+function trCheckHp(m){
+  if(!TR||MODE!=='tr'||!S||!m||!m.tr)return;
+  const o=s2Of(S),tr=o.tr,C=S2_TR[TR.stg];
+  const pct=Math.max(0,Math.min(100,m.hp/m.maxHp*100));
+  tr.hpPct=Math.round(pct*10)/10;
+  for(const cp of[25,50,75]){
+    if(pct<=cp&&tr.cp>cp){
+      const nph=1+(100-cp)/25;
+      tr.cp=cp;TR.phase=nph;
+      m.dmg=Math.round(C.dmg*(1+0.12*(nph-1)));
+      try{sfxPlay('boss');}catch(e){}
+      try{burst(m.x,m.y,46,C.cc||'#ffd447');fxRing(m.x,m.y,160,C.rgba||'rgba(255,210,90,',.55);G.shake=Math.max(G.shake,.75);camPunch(.03,0,-4,.28);hitStop(45);}catch(e){}
+      try{trBanner(`🔥 페이즈 ${nph} 진입!`,`체크포인트 ${cp}% 저장 · 체크포인트부터 다시 도전할 수 있어요`,C.cc||'#ffd447',2300);}catch(e){}
+      try{toast(`🔥 페이즈 ${nph} 진입! 체크포인트 ${cp}% 저장 — 이제 ${cp}%부터 이어서 도전할 수 있어요`,C.cc||'#ffd447',true,{force:true});}catch(e){}
+      try{saveGame();cloudSoon();}catch(e){}
+      break;
+    }
+  }
+}
+function spawnTR(){
+  const stg=TR.stg,C=S2_TR[stg],o=s2Of(S),tr=o.tr,cx=((MW>>1)+.5)*TILE,cy=((MH>>1)+.5)*TILE;
+  const startPct=(tr.stg===stg&&tr.cp<100)?tr.cp:100;
+  TR.phase=1+(100-startPct)/25;
+  const m={fly:0,d:C.fd,ps:1,vs:1,fl:1,anim:.5,x:cx,y:cy,r:54,icon:C.ic,name:C.n,lv:C.lv,gx:1,lx:1,
+    maxHp:C.hp,hp:C.hp*startPct/100,dmg:Math.round(C.dmg*(1+0.12*(TR.phase-1))),sp:C.sp,range:0,atkCd:1.0,aggro:false,elite:false,boss:true,pet:null,hitFlash:0,poison:null,pacc:0,ptxt:0,lunge:0,
+    wt:0,wd:{x:0,y:0},xp:0,dead:false,burstT:3.5,summoned:true,tr:1,trStg:stg,s2rgb:C.rgb};
+  G.mons.push(m);G.boss=m;TR.boss=m;G.haz=[];try{bossIntro(m);}catch(e){}
+  tr.hpPct=startPct;return m;
+}
+function trPattern(){
+  if(!TR||!TR.boss||TR.boss.dead||!G)return;const b=TR.boss,C=S2_TR[TR.stg],H=G.haz||(G.haz=[]);
+  const dmg=b.dmg*C.hz,ph=TR.phase||1;
+  if(TR.stg===1){
+    for(let i=0;i<3;i++){const a=Math.random()*6.283,o=i?rand(70,150):0;H.push({k:'c',x:PL.x+Math.cos(a)*o,y:PL.y+Math.sin(a)*o,r:74,t:1.35,max:1.35,dmg,el:'fire',own:b});}
+    if(ph>=2&&Math.random()<.55)H.push({k:'ring',x:b.x,y:b.y,r0:150,r:360,t:1.8,max:1.8,dmg:dmg*.8,el:'fire',own:b});
+  }else{
+    H.push({k:'ring',x:b.x,y:b.y,r0:140,r:370,t:1.8,max:1.8,dmg,el:'water',own:b});
+    for(let i=0;i<2;i++){const a=Math.random()*6.283;H.push({k:'c',fol:1,x:PL.x+Math.cos(a)*170,y:PL.y+Math.sin(a)*170,r:66,t:2.5,max:2.5,dmg:dmg*.9,el:'water',own:b});}
+  }
+  try{addText(b.x,b.y-70,TR.stg===1?'심판의 빛!':'월식 붕괴!',C.cc||'#ffd447',15,true,96);}catch(e){}
+}
+function trTick(dt){
+  if(!TR)return true;
+  if(TR.endT>0){TR.endT-=dt;if(TR.endT<=0){trEnd('kill');return true;}}
+  if(!TR.dead){const b=TR.boss;if(b&&!b.dead){
+    const ph=1+Math.min(3,Math.floor((100-clamp(b.hp/b.maxHp*100,0,100))/25));if(ph>TR.phase)TR.phase=ph;
+    if((TR.hazT=(TR.hazT==null?7.5:TR.hazT)-dt)<=0){TR.hazT=Math.max(6.5,10.5-(TR.phase-1)*1.2);try{trPattern();}catch(e){}}
+  }}
+  try{updateHaz(dt);}catch(e){}
+  return !live();
+}
+function trDown(m){
+  if(!TR||TR.dead)return;
+  TR.dead=1;TR.endT=2.4;if(m){m.hp=0;}
+  const C=S2_TR[TR.stg];
+  try{G.shake=1;camPunch(.04,0,-5,.34);hitStop(55);burst(m?m.x:PL.x,m?m.y:PL.y,90,C.cc||'#ffd447');fxRing(m?m.x:PL.x,m?m.y:PL.y,260,C.rgba||'rgba(255,210,90,',.9);}catch(e){}
+  try{sfxPlay('victory');}catch(e){}
+  try{toast(`🏆 진(眞) 레이드 ${TR.stg}단계 「${C.n}」 클리어!`,C.cc||'#ffd447',true,{force:true});}catch(e){}
+}
+function trRollReward(stg){const C=S2_TR[stg===2?2:1];return{sh:ri(C.sh[0],C.sh[1]),gear:(Math.random()<S2_TR_GEAR_P)?{il:C.il,mr:ri(C.mr[0],C.mr[1])}:null};}
+function trEnd(why){
+  if(MODE!=='tr'||!TR)return null;
+  const stg=TR.stg||1,C=S2_TR[stg],o=s2Of(S),tr=o.tr,killed=(why==='kill');
+  const name=TR.name,ic=TR.ic,bossRef=TR.boss;
+  let rew=null,hprem=0;
+  if(killed){
+    const rw=trRollReward(stg),sh=rw.sh;o.shards=Math.min(1e6,(o.shards|0)+sh);
+    if(stg===1)tr.clears1=(tr.clears1|0)+1;else tr.clears2=(tr.clears2|0)+1;
+    tr.titleOn=1;
+    const bit=stg===1?1:2,first=!(tr.firstClear&bit);if(first)tr.firstClear=(tr.firstClear|0)|bit;
+    let gear=null,bagFull=0;
+    if(rw.gear){
+      const it=genItem(C.il,4);it.st=it.st||{};it.st.mr=rw.gear.mr;it.name=C.gn+' '+(SLOT_NAME[it.slot]||it.name);
+      if(S.inv.length<MAXINV){S.inv.push(it);gear=it;}else{bagFull=1;S.gold=goldSum(S.gold,itemValue(it));}
+    }
+    tr.stg=0;tr.cp=100;tr.hpPct=100;
+    calc();try{refreshPet();}catch(e){}try{hudPow();}catch(e){}try{titleBadgeSync();}catch(e){}
+    rew={sh,gear,bagFull,first,title:s2TitleNow()};
+  }else if(bossRef&&!bossRef.dead){hprem=clamp(bossRef.hp/bossRef.maxHp*100,0,100);tr.hpPct=Math.round(hprem*10)/10;}
+  const cpNow=tr.cp;
+  try{sfxPlay(killed?'victory':'ui');}catch(e){}
+  MODE='';TR=null;if(G)G.haz=[];try{hud.boss.classList.add('hidden');}catch(e){}
+  try{sweepLoot();}catch(e){}
+  try{fieldBack();}catch(e){}
+  try{saveGame();cloudSoon();}catch(e){}
+  if(killed){
+    const lines=[`🏆 진(眞) 레이드 ${stg}단계 「${name}」 클리어! (${stg===1?`총 ${tr.clears1}회`:`총 ${tr.clears2}회`} 클리어)`,
+      `💠 천공 조각 +${rew.sh}개 · 보유 ${fmt(o.shards)}개`];
+    if(rew.gear)lines.push(`🛡️ 항마력 장비 획득! <b>${esc(rew.gear.name)}</b> · 항마력 +${rew.gear.st.mr}`);
+    else if(rew.bagFull)lines.push('<span class="sub">가방이 가득 차서 항마력 장비가 골드로 바뀌었어요</span>');
+    if(rew.title)lines.push(`<b class="g">${rew.title.ic} 칭호 「${rew.title.n}」 — 영구 항마력 +${rew.title.mr} · 공격력 +${Math.round(rew.title.atk*100)}%</b>`);
+    if(rew.first)lines.push(`🎉 <b>최초 클리어!</b> ${esc((ON&&ON.name)||'사냥꾼')}님이 「${name}」을(를) 처음으로 쓰러뜨렸어요!`);
+    try{resModal(`${ic} 진(眞) 레이드 ${stg}단계 클리어`,stg===1?'천공 심판자 솔라리스의 심판을 넘어섰어요!':'파쇄된 달의 신 엘립시스를 다시 잠재웠어요!',lines,rew.gear?[rew.gear]:[]);}catch(e){}
+    if(rew.first)setTimeout(()=>{try{trBanner(`🏆 최초 클리어! 「${name}」`,(((ON&&ON.name)||'사냥꾼')+'님 · ')+(rew.title?rew.title.n+' 칭호 획득':'진(眞) 레이드 격파'),C.cc||'#ffd447',3200);toast(`📣 최초 클리어! ${((ON&&ON.name)||'사냥꾼')}님이 진(眞) 레이드 ${stg}단계 「${name}」을(를) 처음으로 격파했어요!`,C.cc||'#ffd447',true,{force:true});}catch(e){}},500);
+    return rew;
+  }
+  const whyTxt=why==='dead'?'쓰러졌어요':why==='etime'?'전투 시간이 끝났어요':'진(眞) 레이드에서 나왔어요';
+  try{resModal(`${ic} 진(眞) 레이드 ${stg}단계`,`${whyTxt}${hprem>0?` · 남은 체력 ${hprem.toFixed(1)}%`:''}`,
+    [`📍 체크포인트 <b>${cpNow}%</b> 저장됨 — 「🌟 시즌2 · 2차 전직」에서 체크포인트 ${cpNow}%부터 이어서 도전할 수 있어요`,'<span class="sub">진행 포기 / 초기화는 「🌟 시즌2 · 2차 전직」 모달에서 할 수 있어요</span>'],[]);}catch(e){}
+  return null;
+}
 function makeS2Mon(t,x,y,o={}){
   o=o||{};const z=s2Zone(),C=S2_ZCFG[z],e=s2ZoneEf(),lv=e*2;
   const hpM=t.hp*(o.elite?BAL.eHp:1)*(o.boss?BAL.bHp:1),dmgM=t.dmg*(o.elite?BAL.eDm:1)*(o.boss?BAL.bDm:1);
@@ -1715,8 +1905,8 @@ function s2Dlg(){
   const o=s2Of(S),adv=s2Adv(),can=s2Eligible(),job=s2Job(),cls=clsD();
   const pgLv=(S.pg&&S.pg.lv)|0,pct=Math.min(100,pgLv/PG_MAX*100);
   const mr=P.mr||0,sh=o.shards,cost=S2_CRAFT_COST,full=S.inv.length>=MAXINV,enough=sh>=cost&&!full;
-  const curZ=s2Zone();
-  const reqRows=S2_ZONES.map(([id,ic,n,req])=>{const m=s2MrDmgMult(mr,req),ok=m<=1,tail=S2_ZONE_OK[id]?'':' <span class="sub">다음 업데이트 예정</span>';return `<div><span>${ic} ${n}${tail} <span class="sub">항마력 ${req}</span></span><span class="${ok?'ok':'no'}">${s2MrPct(mr,req)}</span></div>`;}).join('');
+  const curZ=s2Zone(),tr=o.tr,trOnMode=(MODE==='tr'),trT=tr.titleOn?((tr.clears2>0)?S2_TR_TITLE[2]:(tr.clears1>0)?S2_TR_TITLE[1]:null):null;
+  const reqRows=S2_ZONES.map(([id,ic,n,req])=>{const m=s2MrDmgMult(mr,req),ok=m<=1,tail=(id==='raid1'||id==='raid2')?' <span class="sub">진(眞) 레이드</span>':'';return `<div><span>${ic} ${n}${tail} <span class="sub">항마력 ${req}</span></span><span class="${ok?'ok':'no'}">${s2MrPct(mr,req)}</span></div>`;}).join('');
   const zRows=S2_ZONE_IDS.map(id=>{
     const C=S2_ZCFG[id],LD=S2_DROP[id],req=S2_REQ[id],m=s2MrDmgMult(mr,req),inZ=curZ===id,lock=!adv;
     const badge=m>=S2_FULL_PEN?`<span class="s2w">⚠️ 피격 ×4</span>`:m>1?`<span class="s2w2">△ 피격 ×${(Math.round(m*100)/100).toFixed(2)}</span>`:`<span class="ok">✓ 충족</span>`;
@@ -1727,6 +1917,27 @@ function s2Dlg(){
       <div class="s2z-sub"><span>🛡️ 항마력 ${fmt(mr)} / ${req}</span>${badge}${inZ?'<b style="color:#9fe8ff">· 현재 사냥 중</b>':''}</div>
       <div class="s2z-drop">항마력 장비 <b>정예 ${(LD.elite*100).toFixed(1)}% · 보스 ${(LD.boss*100).toFixed(1)}%</b> (+${LD.mr[0]}~${LD.mr[1]})<br>💠 천공 조각 일반 <b>${Math.round(LD.mon*100)}%×1</b> · 정예 <b>${LD.sh.elite[0]}~${LD.sh.elite[1]}</b> · 보스 <b>${LD.sh.boss[0]}~${LD.sh.boss[1]}</b></div>
     </div>`;}).join('');
+  const trRows=[1,2].map(stg=>{
+    const C=S2_TR[stg],req=C.req,m=s2MrDmgMult(mr,req),atkM=s2TrAtkMult(mr,req),inRun=tr.stg===stg&&tr.cp<100,other=tr.stg&&tr.stg!==stg&&tr.cp<100,lock=!adv,conf=other&&confirmKey==='trgo'+stg;
+    const badge=m>=S2_FULL_PEN?`<span class="s2w">⚠️ 피격 ×4</span>`:m>1?`<span class="s2w2">△ 피격 ×${(Math.round(m*100)/100).toFixed(2)}</span>`:`<span class="ok">✓ 충족</span>`;
+    const fromPct=inRun?tr.cp:100,eta=trEtaText(stg,mr,fromPct),atkTxt=atkM<1?`주는 피해 ×${(Math.round(atkM*100)/100).toFixed(2)}`:atkM>1?`주는 피해 ×${(Math.round(atkM*100)/100).toFixed(2)} 보너스`:'주는 피해 ×1.00';
+    const btn=lock?`<button class="btn sm" data-act="s2trgo" data-k="${stg}" disabled>🔒 2차 전직 후</button>`
+      :`<button class="btn sm ${inRun?'':'gold'}" data-act="s2trgo" data-k="${stg}" ${trOnMode?'disabled':''}>${inRun?`▶ 체크포인트 ${tr.cp}%에서 재개`:'⚔️ 진 레이드 입장'}${conf?'<small>⚠️ 한 번 더 누르면 체크포인트 초기화</small>':''}</button>`;
+    const lo=Math.round(req*0.7);
+    return `<div class="s2zone trz" data-stg="${stg}">
+      <div class="s2z-top"><span class="s2z-n">${C.ic} 진(眞) 레이드 ${stg}단계 · ${C.n} <span class="sub">요구 항마력 ${req}</span></span>${btn}</div>
+      <div class="s2z-sub"><span>🛡️ 항마력 ${fmt(mr)} / ${req}</span>${badge}${inRun?`<b style="color:#9fe8ff">· 체크포인트 ${tr.cp}%</b>`:''}${trOnMode&&TR&&TR.stg===stg?'<b style="color:#9fe8ff">· 전투 중</b>':''}</div>
+      <div class="s2z-drop">📍 체크포인트 <b>25% · 50% · 75%</b> 자동 저장 · ⏱ 예상 클리어 시간 <b>${eta}</b>${inRun?` (체크포인트 ${tr.cp}%부터)`:''} · ${atkTxt}<br>보상 💠 천공 조각 <b>${C.sh[0]}~${C.sh[1]}개</b> · 🛡️ 항마력 장비 <b>12.5%</b> (+${C.mr[0]}~${C.mr[1]}) · ${stg===1?'☀️ 칭호 「천공의 개척자」':'🌙 칭호 「월식의 지배자」'}</div>
+      <div class="s2z-drop" style="color:#9fb0c8">⏳ 기준: ${lo-1} 이하 <b>4~6시간</b>(피격 ×4) · ${lo}~${req-1} <b>2~2.5시간</b> · ${req} <b>45~60분</b> · ${Math.round(req*4/3)}+ <b>15~20분</b></div>
+    </div>`;}).join('');
+  const trCard=`<div class="card" style="margin-bottom:8px" id="trCard">
+    <div class="row" style="padding-top:0"><b>👑 진(眞) 레이드</b><span class="sub">${adv?'2단계 도전 가능':'2차 전직 후'}</span></div>
+    ${trRows}
+    ${tr.cp<100?`<div class="s2note" style="border-color:#a87a2a;color:#ffe9a8">📍 진행 중인 진(眞) 레이드 <b>${tr.stg}단계 · 체크포인트 ${tr.cp}%</b>${trOnMode?' (지금 전투 중!)':''}<br>잠시 나가거나 쓰러지거나 새로고침해도 체크포인트 ${tr.cp}%부터 이어서 도전할 수 있어요.</div>`:''}
+    <div class="s2note" style="border-style:solid;border-color:${trT?'#b8902a':'#3a2d4a'};color:${trT?'#ffe9a8':'#b9aecb'}">${trT?`${trT.ic} 보유 칭호: <b>「${trT.n}」</b> — 영구 항마력 <b>+${trT.mr}</b> · 공격력 <b>+${Math.round(trT.atk*100)}%</b>${tr.clears2>0?'<br>월식의 지배자는 천공의 개척자보다 높은 등급으로 적용돼요.':''}`:`🏷️ 칭호 버프: 1단계 클리어 → ☀️ 「천공의 개척자」(항마력 +30 · 공격력 +5%) · 2단계 클리어 → 🌙 「월식의 지배자」(항마력 +50 · 공격력 +8%) — 영구 적용`}</div>
+    ${tr.cp<100&&!trOnMode?`<button class="btn wide ${confirmKey==='trreset'?'red':''}" data-act="trreset" style="margin-top:6px">${confirmKey==='trreset'?'⚠️ 한 번 더 누르면 진행 포기·초기화':'진행 포기 / 체크포인트 초기화'}<small>${tr.stg}단계 체크포인트 ${tr.cp}%를 버려요 · 칭호·클리어 기록은 그대로</small></button>`:''}
+    ${trOnMode?`<button class="btn wide gold" data-act="trexit" style="margin-top:6px">⬅ 시즌1 복귀<small>체크포인트 ${tr.cp}%를 저장한 채로 나가요</small></button>`:''}
+  </div>`;
   const advBtn=adv?`<div class="s2note" style="border-style:solid;border-color:#b8902a;color:#ffe9a8">👑 2차 전직 완료 — <b>${job.n}</b><br>항마력 +150 · 공격력 +15% · 최대 생명력 +20%</div>`
     :can?`<button class="btn ${confirmKey==='s2adv'?'red':'gold'} big wide" data-act="s2adv" style="margin-top:6px">${confirmKey==='s2adv'?'⚠️ 한 번 더 누르면 2차 전직 완료':'🌟 2차 전직 하기'}<small>항마력 +150 · 공격력 +15% · 최대 생명력 +20% · 1회 한정 영구</small></button>`
     :`<button class="btn wide" data-act="s2adv" disabled style="margin-top:6px">🔒 초월 Lv.${fmt(PG_MAX)} 달성 후 2차 전직 가능<small>지금 초월 Lv.${fmt(pgLv)} · ${fmt(Math.max(0,PG_MAX-pgLv))} 남았어요</small></button>`;
@@ -1740,6 +1951,7 @@ function s2Dlg(){
     <div class="bar" style="height:8px;margin-top:3px"><i style="width:${pct.toFixed(1)}%;background:linear-gradient(90deg,#7de3ff,#ffd447)"></i></div>
     ${advBtn}
   </div>
+  ${trCard}
   <div class="card" style="margin-bottom:8px">
     <div class="row" style="padding-top:0"><b>🏝️ 시즌2 사냥터 3구역</b><span class="sub">2차 전직 후 입장</span></div>
     ${zRows}
@@ -1758,7 +1970,7 @@ function s2Dlg(){
     <div class="s2craft">${craftBtns}</div>
     ${enough?'':`<div class="sub" style="margin-top:5px;color:#ffd27a">${full?'가방이 가득 찼어요':'천공 조각이 조금 더 필요해요'}</div>`}
   </div>
-  <div class="s2note">🏝️ 시즌2 사냥터 3구역(황금 성역 · 수정 계곡 · 부서진 달의 다리)이 열렸어요! 그곳의 몬스터·정예·보스가 <b>천공 조각</b>과 <b>항마력 장비</b>를 드랍해요. 진(眞) 레이드는 다음 업데이트에 열려요.</div>
+  <div class="s2note">🏝️ 시즌2 사냥터 3구역(황금 성역 · 수정 계곡 · 부서진 달의 다리)과 <b>진(眞) 레이드 1·2단계</b>가 열렸어요! 사냥터의 몬스터·정예·보스는 <b>천공 조각</b>과 <b>항마력 장비</b>를, 진(眞) 레이드는 대량의 천공 조각·고항마력 장비·전용 칭호를 줘요.</div>
   <div class="g2"><button class="btn" data-act="s2pvopen">🗺️ 시즌2 맵 구경</button><button class="btn ghost" data-act="closeModal">닫기</button></div>`);
 }
 /* ---------- 능력치 계산 ---------- */
@@ -1810,7 +2022,9 @@ function calc(){
   /* [PR #64] ⚔️ 전투 비약: 10분 동안 공격력·경험치·드랍률 +15% (S.elixirAt 만료 시각 기준) */if(typeof elixirOn==='function'&&elixirOn()){const _ek=1+ELIXIR_PCT/100;P.minD=Math.round(P.minD*_ek);P.maxD=Math.round(P.maxD*_ek);P.xpM*=_ek;P.mf+=ELIXIR_PCT;}
   /* [PR #90] 🛡️ 항마력 = 2차 전직 기본(+150) + 장비 항마력 + 칭호 슬롯 · 2차 전직 패시브(공격력 +15% · 최대 생명력 +20%). 2차 전직 전에는 아무 값도 바뀌지 않아요 */
   {const _s2a=!!(S&&S.s2&&S.s2.adv===1);P.mrBase=_s2a?S2_ADV_MR:0;P.mrGear=Math.round(a.mr||0);P.mrTitle=s2TitleMrBonus();P.mr=Math.max(0,P.mrBase+P.mrGear+P.mrTitle);
-    if(_s2a){P.minD=Math.round(P.minD*S2_ADV_ATK);P.maxD=Math.round(P.maxD*S2_ADV_ATK);P.maxHp=Math.round(P.maxHp*S2_ADV_HP);}}
+    if(_s2a){P.minD=Math.round(P.minD*S2_ADV_ATK);P.maxD=Math.round(P.maxD*S2_ADV_ATK);P.maxHp=Math.round(P.maxHp*S2_ADV_HP);}
+    const _tb=s2TitleAtkBonus();if(_tb>0){P.minD=Math.round(P.minD*(1+_tb));P.maxD=Math.round(P.maxD*(1+_tb));} /* [PR #92] 칭호 공격력 버프 */
+    P.title=s2TitleNow();}
   P.dps=((P.minD+P.maxD)/2)*(1+P.crit/100*(P.critDmg/100-1))*P.aspd;
   P.res={};for(const e of ['water','fire','earth','wind'])P.res[e]=Math.min(60,g('res_'+e));P.atkEl=['water','fire','earth','wind'].find(e=>g('el_'+e)>0)||null;
 }
@@ -1985,17 +2199,17 @@ function themeFor(f,d){d=d||0;const ai=shActOf(f),b=THEMES[TH_ORDER[Math.floor((
 function pickW(o){let tw=0;for(const k in o)tw+=o[k];let r=Math.random()*tw;for(const k in o){r-=o[k];if(r<=0)return k;}return Object.keys(o)[0];}
 function genFloor(){
   const md=MODE,s2zi=(!md&&s2ZoneOn())?s2ZoneIdx():-1;
-  const th=s2zi>=0?s2Theme(s2zi):md==='rift'?RFT.th:md==='wb'?themeFor(16,2):md==='raid'?themeFor({water:8,fire:16,earth:4,wind:12}[RD.e],1):themeFor(S.floor,S.diff),map=s2zi>=0?genMap(pickW(th.gm||{cave:1})):(md==='wb'||md==='raid'?genArena():genMap(!md&&S.floor%5===0&&Math.random()<.5?'radial':pickW(th.gm||{cave:1}))),prevBi=(G&&G.bi!=null)?G.bi:-1;
+  const th=s2zi>=0?s2Theme(s2zi):md==='rift'?RFT.th:md==='wb'?themeFor(16,2):md==='raid'?themeFor({water:8,fire:16,earth:4,wind:12}[RD.e],1):md==='tr'&&TR?s2Theme(S2_TR[TR.stg].theme):themeFor(S.floor,S.diff),map=s2zi>=0?genMap(pickW(th.gm||{cave:1})):(md==='wb'||md==='raid'||md==='tr'?genArena():genMap(!md&&S.floor%5===0&&Math.random()<.5?'radial':pickW(th.gm||{cave:1}))),prevBi=(G&&G.bi!=null)?G.bi:-1;
   G={map,th,bi:(th.bi|0),act:th.act||SH_ACTS[0],bdeco:[],tdecals:[],mfx:[],terr:new Uint8Array(MW*MH),time:0,mons:[],items:[],drops:[],projs:[],zones:[],fx:[],texts:[],parts:[],
     flow:new Int16Array(MW*MH),flowT:0,revealT:0,autoT:0,autoTgt:null,autoItem:null,explored:new Uint8Array(MW*MH),
     deco:new Uint8Array(MW*MH),saveT:15,capPending:false,boss:null,anyDead:false,fullT:0,corpses:[],decals:[],props:[],torch:new Map(),lights:[],amb:[],shake:0,stepT:0};
   for(let i=0;i<MW*MH;i++)G.deco[i]=(Math.random()*256)|0;
   const sx=MW>>1,sy=MH>>1;
-  PL.x=(sx+.5)*TILE;PL.y=(sy+.5)*TILE;PL.ltx=sx;PL.lty=sy;if(md==='wb'||md==='raid'){PL.y+=11*TILE;PL.lty=sy+11;}
+  PL.x=(sx+.5)*TILE;PL.y=(sy+.5)*TILE;PL.ltx=sx;PL.lty=sy;if(md==='tr'){PL.x-=3*TILE;PL.y-=2*TILE;PL.ltx=sx-3;PL.lty=sy-2;}else if(md==='wb'||md==='raid'){PL.y+=11*TILE;PL.lty=sy+11;}
   const dd=bfs(map,sx,sy,new Int16Array(MW*MH));
   let far=0,fi=sy*MW+sx;for(let i=0;i<dd.length;i++)if(dd[i]>far){far=dd[i];fi=i;}
   G.stairs={tx:fi%MW,ty:(fi/MW)|0};G.stairs.x=(G.stairs.tx+.5)*TILE;G.stairs.y=(G.stairs.ty+.5)*TILE;if(md)G.stairs={tx:0,ty:0,x:-1e5,y:-1e5};
-  {const ks=[];if(s2zi<0){if(th.terr&&md!=='wb'&&md!=='raid')ks.push([th.terr,ri(10,15)]);if(!md&&S.diff===2&&th.terr!=='lava')ks.push(['lava',ri(5,8)]);} /* [PR #62] 넓어진 맵 지형 밀도 보정 · [PR #91] 시즌2 구역은 시즌1 지형(용암 등)을 쓰지 않아요 */
+  {const ks=[];if(s2zi<0){if(th.terr&&md!=='wb'&&md!=='raid'&&md!=='tr')ks.push([th.terr,ri(10,15)]);if(!md&&S.diff===2&&th.terr!=='lava')ks.push(['lava',ri(5,8)]);} /* [PR #62] 넓어진 맵 지형 밀도 보정 · [PR #91] 시즌2 구역은 시즌1 지형(용암 등)을 쓰지 않아요 */
     const ok=[];for(let i=0;i<dd.length;i++)if(map[i]===0&&dd[i]>=7&&dd[i]<far-2)ok.push(i);
     for(const[k,nb]of ks){const code={lava:1,mud:2,ice:3}[k];for(let b=0;b<nb&&ok.length;b++){const ci=pick(ok),cx=ci%MW,cy=(ci/MW)|0,R=k==='ice'?rand(1.8,3.4):rand(1.1,2.5);
       for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy;if(x<1||y<1||x>=MW-1||y>=MH-1)continue;const i=y*MW+x;if(map[i]===0&&dd[i]>=5&&i!==fi&&dx*dx+dy*dy<=R*R*rand(.75,1.25))G.terr[i]=code;}}}}
@@ -2024,7 +2238,7 @@ function makeMon(t,x,y,o={}){
   m.hp=m.maxHp;return m;}
 function beastType(sp){return{el,n:sp.n,i:sp.i,d:sp.d,ps:sp.ps,hp:1.3,dmg:.9,sp:85,r:sp.rng?170:0,sz:16};}
 function spawnMonsters(dd,far){
-  if(MODE==='wb'){spawnWB();return;}if(MODE==='raid'){spawnRaid();return;}
+  if(MODE==='wb'){spawnWB();return;}if(MODE==='raid'){spawnRaid();return;}if(MODE==='tr'){spawnTR();return;}
   if(s2ZoneOn()){spawnS2Monsters(dd,far);return;} /* [PR #91] 🏝️ 시즌2 사냥터 전용 몬스터·보스 */
   const tiles=[];for(let i=0;i<dd.length;i++)if(dd[i]>=9&&G.map[i]===0)tiles.push(i);
   if(!tiles.length)return;
@@ -2087,6 +2301,7 @@ function bloodCol(m){const g=GORE[m.d];return g==='bone'?'#e8e0cc':g===null?'#a8
 function nearestMon(o,range){let b=null,bd=range;for(const m of G.mons){if(m.dead||m.stun>0)continue;const d=dist(m,o);if(d<bd){bd=d;b=m;}}return b;}
 function hitMon(m,d,crit,src){
   if(m.dead)return;
+  if(m.tr&&TR){d*=s2TrAtkMult(P.mr||0,TR.req);} /* [PR #92] 진(眞) 레이드 항마력 주는 피해 보정 */
   if(m.pet){if(m.stun>0)return;if(m.hp-d<=m.maxHp*.2){d=Math.max(1,m.hp-m.maxHp*.15);m.hp-=d;m.hitFlash=.12;addText(m.x,m.y,fmt(d),crit?'#ffd447':'#ffffff',crit?17:12,crit,m.r*2*(m.vs||1)+10);stunBeast(m);return;}}
   if(src==='pl'){if(S.skills.chill&&(m.slw>0||m.frz>0))d*=1+S.skills.chill*.015;if(S.skills.void_echo&&(m.slw>0||m.frz>0))d*=1+S.skills.void_echo*.012;if(S.cls==='dua'&&!m.boss)m.slw=Math.max(m.slw||0,1.2);}
   if(P.atkEl&&m.el&&src!=='pet'){if(BEATS[P.atkEl]===m.el)d*=1.6;else if(BEATS[m.el]===P.atkEl)d*=.85;}
@@ -2095,6 +2310,7 @@ function hitMon(m,d,crit,src){
   if(m.rd&&RD){if(RD.dead)return;RD.my+=Math.min(d,Math.max(0,m.hp));}
   if(m.wb&&WB){if(WB.dead)return;WB.my+=Math.min(d,Math.max(0,m.hp))/WB.unit;}
   m.hp-=d;m.hitFlash=.12;
+  if(m.tr&&m.hp>0){try{trCheckHp(m);}catch(e){}} /* [PR #92] 75/50/25% 체크포인트 */
   try{if(src==='pl'){if(crit)shTDecal(m.x,m.y,'crit',m.r);else if(m.boss)shTDecal(m.x,m.y,'boss',m.r);}}catch(e){}
   if(src==='pl')sfxPlay(crit?'crit':'hit');
   {const bigc=!!(crit&&(m.boss||m.elite));if(crit)hitStop(m.boss?42:34);else if(m.boss)hitStop(30);
@@ -2114,7 +2330,7 @@ function killMon(m){
   if(m.dead)return;m.dead=true;G.anyDead=true;const TST=MODE==='raid'&&RD&&RD.test;if(!TST)S.kills++;
   G.corpses.push({x:m.x,y:m.y,d:m.d,sc:(m.r/16)*(m.ps||1),vs:m.vs||1,yw:m._yw,fl:m.fl||1,fr:Math.floor((m.anim||0)*8)%8,t:0,dur:m.boss?1.4:.7,fly:m.fly});addDecal(m);if(m.boss)G.shake=.6;
   hitStop(m.boss?55:32);if(m.boss){camPunch(.03,0,-4,.26);try{bossVictory(m);}catch(e){}}
-  if(!TST)gainXp(m.xp);burst(m.x,m.y,m.boss?44:10,m.boss?'#ff6a4a':bloodCol(m));if(!m.wb&&!m.rd&&!TST)dropLoot(m);
+  if(!TST)gainXp(m.xp);burst(m.x,m.y,m.boss?44:10,m.boss?'#ff6a4a':bloodCol(m));if(!m.wb&&!m.rd&&!m.tr&&!TST)dropLoot(m);
   if(!TST){qEvent('kill');if(m.elite)qEvent('elite');}
   if(MODE){if(m.boss){G.boss=null;if(!TST)qEvent('boss');}modeKill(m);}
   else if(m.boss){G.boss=null;qEvent('boss');
@@ -2171,6 +2387,7 @@ function damagePlayer(d,src){
   if(Math.random()*100<P.dodge){addText(PL.x,PL.y,'회피','#bbbbbb',12,false,76);return;}
   if(src&&src.el&&P.res&&P.res[src.el])d*=1-P.res[src.el]/100;
   if(s2ZoneOn()){const _rq=s2ZoneReq();if(_rq>0)d*=s2MrDmgMult(P.mr||0,_rq);} /* [PR #91] 🛡️ 시즌2 항마력 피격 배수 실전 적용 — 시즌1에서는 s2ZoneOn()이 false라 1.0배 그대로 */
+  if(MODE==='tr'&&TR){const _rq=TR.req||0;if(_rq>0)d*=s2MrDmgMult(P.mr||0,_rq);} /* [PR #92] 👑 진(眞) 레이드 항마력 피격 배수 (70% 미만 ×4 · 미달 1→2배) */
   const df=P.def*bm().def,dr=df/(df+40+src.lv*8);d*=(1-dr)*(1-(P.supDr||0)/100)*(1-(P.dr||0)/100);if(PL.shield>0){const a=Math.min(PL.shield,d);PL.shield-=a;d-=a;if(d<=0){addText(PL.x+rand(-8,8),PL.y,'보호막','#9fe0ff',11,false,74);return;}}PL.hp-=d;PL.hurt=.2;if(src.boss)G.shake=Math.max(G.shake,.22);
   addText(PL.x+rand(-8,8),PL.y,fmt(d),'#ff6a5a',13,false,74);
   if(PL.hp<=0){PL.hp=0;die();}}
@@ -2559,7 +2776,7 @@ function autoStep(dt){const w=autoStep0(dt);G.stT=(G.stT||0)+dt;
   if(G.stT>=.4){const mv=Math.hypot(PL.x-(G.stX??PL.x),PL.y-(G.stY??PL.y));G.stuck=G.wantMv&&mv<7?(G.stuck||0)+1:0;G.stX=PL.x;G.stY=PL.y;G.stT=0;
     if(G.stuck>=4){const o=G.autoItem||G.autoTgt;if(o){(G.ban||(G.ban=new Map())).set(o,G.time+5);}G.autoItem=null;G.autoTgt=null;G.autoT=0;G.stuck=0;}}
   G.wantMv=!!(w&&(w.x||w.y));return w;}
-function autoStep0(dt){if(MODE==='raid'){const dv=hazDodge();if(dv)return dv;}const banned=o=>G.ban&&G.ban.get(o)>G.time,ok=o=>!G.stuck&&los(PL,o);
+function autoStep0(dt){if(MODE==='raid'||MODE==='tr'){const dv=hazDodge();if(dv)return dv;}const banned=o=>G.ban&&G.ban.get(o)>G.time,ok=o=>!G.stuck&&los(PL,o);
   const cT=G.autoTgt,cI=G.autoItem,tGone=cT&&(cT.dead||cT.stun>0),iGone=cI&&(cI.dead||(cI.item&&S.inv.length>=MAXINV&&!sellOK(cI.item)&&!salvOK(cI.item))||!(G.items.includes(cI)||G.drops.includes(cI))||(cI.k&&dist(cI,PL)<magR()-12));
   if((G.autoT-=dt)<=0||tGone||iGone){G.autoT=.25;let best=null,bv=1e9;
     const fv=o=>{const tx=Math.floor(o.x/TILE),ty=Math.floor(o.y/TILE);return isFloor(tx,ty)?G.flow[ty*MW+tx]:-1;};
@@ -2591,6 +2808,7 @@ function autoStep0(dt){if(MODE==='raid'){const dv=hazDodge();if(dv)return dv;}co
     else if(S.cls==='scy'){if(readySk('reap')&&nearestVis(PL,150))castSlot('strike');}
     else if(readySk('gale')){const t=nearestVis(PL,280);if(t&&dist(t,PL)>80)castSlot('strike');}}
   if(MODE==='raid'&&isRng()&&RD&&RD.boss&&!RD.boss.dead){const kv=raidKite(RD.boss);if(kv)return kv;}
+  if(MODE==='tr'&&isRng()&&TR&&TR.boss&&!TR.boss.dead){const kv=raidKite(TR.boss);if(kv)return kv;}
   const it=G.autoItem;
   if(it&&!it.dead&&(G.items.includes(it)||G.drops.includes(it))){const d=dist(it,PL);
     if(d<TILE*2&&ok(it))return norm(it.x-PL.x,it.y-PL.y);
@@ -5082,7 +5300,7 @@ const proj=(x,y,z)=>{const p=xf(V.vp,x,y,z);return p[3]<=1?[-1e4,-1e4,0]:[(p[0]*
 Z.sx=(x,y)=>proj(x,0,y)[0];Z.sy=(x,y)=>proj(x,0,y)[1];Z.dir=(x,y)=>{const a=x*V.r[0]+y*V.r[2],b=-(x*V.u[0]+y*V.u[2]),l=hyp(a,b)||1;return[a/l,b/l];};
 /* 카메라: 주인공을 부드럽게 따라가요 */
 const CAM={x:0,z:0,g:null,z0:1};
-function fieldCam(dt){const g=G;if(CAM.g!==g||hyp(PL.x-CAM.x,PL.y-CAM.z)>260){CAM.x=PL.x;CAM.z=PL.y;CAM.g=g;}const k=1-Math.exp(-dt*11);CAM.x+=(PL.x-CAM.x)*k;CAM.z+=(PL.y-CAM.z)*k;Z.yaw+=(((Z.yawT||0)-Z.yaw)*min(1,dt*10));{const zt=(Z.zoomT||1)*(MODE==='raid'||MODE==='wb'?.74:.84);Z.zoom+=(zt-Z.zoom)*min(1,dt*6);}
+function fieldCam(dt){const g=G;if(CAM.g!==g||hyp(PL.x-CAM.x,PL.y-CAM.z)>260){CAM.x=PL.x;CAM.z=PL.y;CAM.g=g;}const k=1-Math.exp(-dt*11);CAM.x+=(PL.x-CAM.x)*k;CAM.z+=(PL.y-CAM.z)*k;Z.yaw+=(((Z.yawT||0)-Z.yaw)*min(1,dt*10));{const zt=(Z.zoomT||1)*((MODE==='raid'||MODE==='wb'||MODE==='tr')?.72:.84);Z.zoom+=(zt-Z.zoom)*min(1,dt*6);}
   const as=W/H,fy=as>1?.62:.80,pit=Z.pit||.72,base=(as>1?max(H*1.02,430):min(max(H*.93,650),900))/ (2*Math.tan(fy/2))*(Z.dk||.86);const pz=(typeof FXE!=='undefined'?FXE.z:1)||1,dist=base/Z.zoom/pz,yaw=PI/4+Z.yaw;let sx=0,sy=0;if(g.shake>0){const a=min(7,g.shake*20);sx=(Math.random()*2-1)*a;sy=(Math.random()*2-1)*a;}
   const off=(as>1?26:34)*(dist/900),fx=-sin(yaw),fz=-cos(yaw);V.dist=dist;V.asp=as;V.base=base;V.hk=2*base*Math.tan(fy/2)/(H*Math.cos(pit));camera(CAM.x+cos(yaw)*sx-fx*off,46+sy,CAM.z-sin(yaw)*sx-fz*off,yaw,pit,dist,fy,as);V.f0=dist*.55;V.f1=dist*1.22;V.fx=CAM.x;V.fz=CAM.z;}
 /* ===== 몬스터 동작 ===== */
@@ -5126,7 +5344,8 @@ const ELR=[.32,.5,1.05],BSR=[1.7,.3,.17],PTR=[.25,1.2,.6],ICE=[.6,1.1,1.8]; /* [
 function monH(m){const M=mdOf(m.d),cr=(typeof CRE!=='undefined'&&CRE[m.d]||{h:36});return cr.h*(m.r/16)*(m.ps||1)*(m.vs||1)*M[3];}
 /* 큰 보스가 주인공을 가리면 살짝 비치게 */
 function frontA(m){const dx=m.x-PL.x,dz=m.y-PL.y,f=dx*sin(V.yaw)+dz*cos(V.yaw),s=abs(dx*cos(V.yaw)-dz*sin(V.yaw)),r=m.r*(m.vs||1),w=f>-r*.3&&f<r*3.4&&s<r*1.7?.52:1;m._fa=mx(m._fa??1,w,.12);return m._fa;}
-function drawMons(dt){const t=G.time;for(const m of G.mons){if(m.dead)continue;const q=mst(m,dt);m._h=0;if(!seen(m.x,40,m.y,m.boss?260:90))continue;if(isDrg(m.d)){dragon(m,m.d==='bdragon'?2:+m.d.split('_')[2]||0,drgKey(m.d),dkMon(m,m.d==='bdragon'?2:+m.d.split('_')[2]||0),(m.r/16)*(m.ps||1)*(m.vs||1),m.boss&&!m.fly?0:16,{a:frontA(m),hit:m.hitFlash>0?(m.boss?.06:.6):0,frz:m.frz>0,elite:m.elite,boss:m.boss,pet:m.pet});ringOf(m,m.r*(m.vs||1));continue;}
+function drawMons(dt){const t=G.time;for(const m of G.mons){if(m.dead)continue;const q=mst(m,dt);m._h=0;if(!seen(m.x,40,m.y,m.boss?260:90))continue;
+    if(m.tr&&GLB3.bossFrame(m,q)){const H3=TR_BOSS_H[m.trStg]||250;m._h=H3;blob(m.x,m.y,m.r*1.35,.5);ringOf(m,m.r*1.15);light(m.x,H3*.55,m.y,H3*2.6,[1.05,.82,.4],.72,.45);continue;} /* [PR #92] 진(眞) 레이드 전용 3D 보스 */if(isDrg(m.d)){dragon(m,m.d==='bdragon'?2:+m.d.split('_')[2]||0,drgKey(m.d),dkMon(m,m.d==='bdragon'?2:+m.d.split('_')[2]||0),(m.r/16)*(m.ps||1)*(m.vs||1),m.boss&&!m.fly?0:16,{a:frontA(m),hit:m.hitFlash>0?(m.boss?.06:.6):0,frz:m.frz>0,elite:m.elite,boss:m.boss,pet:m.pet});ringOf(m,m.r*(m.vs||1));continue;}
     const ms=monMesh(m.d,m.boss),H3=monH(m);m._h=H3;const M=mdOf(m.d),fl=m.fly&&M[1]!=='fly'?6:0;blob(m.x,m.y,m.r*(m.vs||1)*(m.fly?.8:1),.55);ringOf(m,m.r*(m.vs||1));if(!ms){puff(m);continue;}
     const P=poseOf(ms),fz=m.frz>0,du=m.boss?.75:.5,u=(t-q.at)/du,s={t:fz?q.ft||(q.ft=t):(q.ft=0,t),sd:q.sd,ph:q.ph,mk:fz?0:q.mk,su:u<1&&!(m.stun>0)&&!fz?.18+.82*u:-1,n:q.n,hurt:q.h*(m.boss?.35:.8),dead:0};ANIM[M[1]](P,s,M[2]);if(m.stun>0){P.rot('head',.45,sin(t*2)*.2,0);P.rot('chest',.25,0,0);}P.solve();
     const o={rim:m.boss?BSR:m.elite?ELR:m.pet?PTR:null,cr:ms.info&&ms.info.cr?1.1+.4*sin(t*3+q.sd):0,em:ms.info&&ms.info.cr?hl(ms.info.cr):V.rim,tint:fz?[.75,1,1.5]:m.s2rgb?(m.elite||m.boss?m.s2rgb:[1+(m.s2rgb[0]-1)*.55,1+(m.s2rgb[1]-1)*.55,1+(m.s2rgb[2]-1)*.55]):m.elite?[1.05,1.1,1.45]:null,a:m.boss?frontA(m):1,hit:m.hitFlash>0?[1.6,1.4,1.3,m.boss?.13:.72]:fz?[.45,.85,1.5,.42]:m.slw>0?[.3,.6,1.2,.15]:null};if(!o.tint)delete o.tint;if(!o.rim)delete o.rim;
@@ -5424,6 +5643,8 @@ const GLB3=(()=>{
   /* [PR #88] 신규 무기 GLB 4종 추가 + 코스튬 9종 손에 박혀 있던 옛 무기 제거 반영으로 캐시 버전 갱신(?v=pr88) */
   /* [PR #89] 레이드 갑주 4색·서리·심연·혈월 여 맨손 리메이크 반영으로 캐시 버전 갱신(?v=pr89) — 무기 GLB는 ?v=pr88 유지 */
   const GLB_V='?v=pr89', HEAD_SC={'scy_f_rigged.glb':.85,'scy_m_rigged.glb':.85};
+  /* [PR #92] 👑 진(眞) 레이드 전용 보스 3D 2종 — 스테이지별 GLB · 높이 */
+  const S2BOSS_FILE={1:'s2_boss_solaris_rigged.glb',2:'s2_boss_ellipsis_rigged.glb'}, BOSS_V='?v=pr92';
   /* [PR #79] 어두운 갑옷·무기가 상단 아이소메트릭 시점에서 묻히지 않게 v2 영웅 발광을 살짝 올려요 (기본 0.19) */
   /* [PR #83] 어두운 코스튬(심연·황혼·혈월)·레이드 갑주도 던전에서 묻히지 않게 발광을 0.22~0.28 로 보정 */
   const EMI={'thu_f_rigged.glb':.27,'thu_m_rigged.glb':.24,'ice_m_rigged.glb':.23,'dua_m_rigged.glb':.22,'dua_f_rigged.glb':.24,
@@ -5444,9 +5665,9 @@ const GLB3=(()=>{
   const WING_YAW_MAX=.42; /* [PR #85] 날개가 등을 떠나지 않게 카메라 쪽 회전각(yaw)을 ±24° 안으로 제한 */
   const WINGOK={moonlight:1,crimson:1,abyss:1,astral:1};
   const ST={stage:0,err:'',loadErr:'',ready:false,cvs:null,renderer:null,scene:null,cam:null,key:null,rim:null,fill:null,
-    files:new Map(),heroes:new Map(),wings:new Map(),dragon:null,
+    files:new Map(),heroes:new Map(),wings:new Map(),bosses:new Map(),dragon:null,
     try:{},hk:'',wingId:'',wt:0,
-    hs:null,ps:null,dgOn:false,heroOn:false,dgG:null,dgWrap:null,heroG:null,heroScale:110,lastT:0,lt:0,q:1,aniso:1,hyaw:null,
+    hs:null,ps:null,bs:null,bossOn:false,bossG:null,dgOn:false,heroOn:false,dgG:null,dgWrap:null,heroG:null,heroScale:110,lastT:0,lt:0,q:1,aniso:1,hyaw:null,
     vw:null,vp:null,pm:null,cw:null,C:null};
   function loadScript(src){return new Promise((res,rej)=>{try{const s=document.createElement('script');s.src=src;s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('script '+src));document.head.appendChild(s);}catch(e){rej(e);}});}
   function boot(){if(ST.stage)return;ST.stage=1;
@@ -5477,11 +5698,12 @@ const GLB3=(()=>{
     ST.key=key; ST.rim=rim; ST.fill=fill; ST.cvs=c; ST.renderer=r; ST.scene=sc; ST.cam=cam;
     ST.heroG=new T.Group(); sc.add(ST.heroG);
     ST.dgG=new T.Group(); ST.dgG.visible=false; sc.add(ST.dgG);
+    ST.bossG=new T.Group(); ST.bossG.visible=false; sc.add(ST.bossG);
     ST.ready=true;
   }
   function loadGLB(file){
     if(ST.files.has(file))return ST.files.get(file);
-    const p=new Promise((res,rej)=>{try{const L=new window.THREE.GLTFLoader(); L.load(BASE+file+GLB_V,g=>res(g),undefined,()=>rej(new Error('glb '+file)));}catch(e){rej(e);}});
+    const p=new Promise((res,rej)=>{try{const L=new window.THREE.GLTFLoader(); L.load(BASE+file+(S2BOSS_FILE[1]===file||S2BOSS_FILE[2]===file?BOSS_V:GLB_V),g=>res(g),undefined,()=>rej(new Error('glb '+file)));}catch(e){rej(e);}});
     ST.files.set(file,p); p.catch(()=>{ST.files.delete(file);ST.loadErr=file;});
     return p;
   }
@@ -6467,6 +6689,31 @@ const GLB3=(()=>{
     const ok=heroWant(); wingWant(wingId); /* [PR #85] 레이드 갑주에서도 신화 날개 표시 */
     ST.heroOn=ok; return ok;
   }
+  /* [PR #92] 👑 진(眞) 레이드 전용 보스 3D — Tripo 자동 리깅 + idle/slash/walk 클립 */
+  function prepBoss(stg,file,gltf){
+    const T=window.THREE, root=gltf.scene;
+    root.traverse(o=>{ if(o.isMesh||o.isSkinnedMesh){ o.frustumCulled=false; const ms=Array.isArray(o.material)?o.material:[o.material]; for(const m of ms){ if(!m)continue; m.envMapIntensity=1.0; m.side=T.DoubleSide; crispen(m); if(m.map){m.emissiveMap=m.map;m.emissive=new T.Color(1,1,1);m.emissiveIntensity=.28;} m.needsUpdate=true; } } });
+    root.updateMatrixWorld(true);
+    let bb=null; root.traverse(o=>{ if(o.isSkinnedMesh&&o.geometry&&!bb){ o.geometry.computeBoundingBox(); bb=o.geometry.boundingBox.clone(); } });
+    if(!bb)bb=new T.Box3().setFromObject(root);
+    const hh=Math.max(.01,bb.max.y-bb.min.y), sc=(TR_BOSS_H[stg]||250)/hh;
+    const wrap=new T.Group(); wrap.add(root);
+    root.position.y-=bb.min.y; root.position.x-=(bb.min.x+bb.max.x)/2; root.position.z-=(bb.min.z+bb.max.z)/2;
+    wrap.scale.setScalar(sc); wrap.visible=false; ST.bossG.add(wrap);
+    const rig={file,root,wrap,mixer:null,acts:{},cur:'',aWin:[0,1],ok:true,stg};
+    bindHeroAnims(rig,gltf.animations||[]);
+    ST.bosses.set(file,rig);
+  }
+  function bossFrame(m,q){
+    if(!m||!m.tr)return false;
+    if(ST.stage===0)boot();
+    if(ST.stage!==2)return false;
+    const stg=m.trStg===2?2:1,file=S2BOSS_FILE[stg];
+    if(!ST.bosses.has(file))tryOnce('boss:'+stg,file,g=>prepBoss(stg,file,g));
+    const ok=!!(ST.bosses.get(file)&&ST.bosses.get(file).ok);
+    if(ok){ST.bs={x:m.x,z:m.y,yaw:(q&&q.yaw!=null)?q.yaw:Math.atan2(PL.x-m.x,PL.y-m.y),hit:m.hitFlash>0?1:0,qAt:(q&&q.at)||0,qN:(q&&q.n)||0,_now:performance.now(),file,stg,pct:Math.max(0,Math.min(1,m.hp/m.maxHp))};ST.bossOn=true;}
+    return ok;
+  }
   function petFrame(pet,rb){
     if(ST.stage===0)boot();
     if(ST.stage!==2)return false;
@@ -6776,6 +7023,23 @@ const GLB3=(()=>{
        try{ const dp=dragonPose(ST.dragon,mv3,dgd,ak,bk,ST.dph||0,ST.dtl||0); if(dp){ST.dPh=dp.ph;ST.dTl=dp.tl;} }catch(e){ST.drErr=String(e&&e.stack||e);}
       }
     }else if(ST.dgG)ST.dgG.visible=false;
+    {const bs=ST.bs,bFresh=bs&&(now-(bs._now||0)<2500);
+     if(bFresh&&ST.bossG){const br=ST.bosses.get(bs.file)||null;
+       if(br){ST.bossG.visible=true;any=true;for(const [fk,fr] of ST.bosses)fr.wrap.visible=(fr===br);
+         const bob=Math.sin(t*1.25+bs.stg)*3.4;
+         ST.bossG.position.set(bs.x,bob,bs.z); ST.bossG.rotation.set(0,bs.yaw,0);
+         const hurt=bs.hit>0?1:0;
+         br.wrap.position.set(0,0,0);
+         br.wrap.rotation.set(Math.sin(t*.85+bs.stg)*.014+(hurt?Math.sin(now*.045)*.018:0),0,Math.sin(t*.65)*.012);
+         ST.bossG.scale.setScalar(1+Math.sin(t*1.25+bs.stg)*.006);
+         if(br.mixer&&br.acts){
+           const dtA=Math.min(.05,dt); const atk=(bs.qAt>0&&(t-bs.qAt)>=0&&(t-bs.qAt)<.45);
+           if(atk&&br.acts.attack){ if(br.cur!=='attack'){const pr=br.acts[br.cur];if(pr)pr.fadeOut(.08);const A=br.acts.attack;A.reset();A.enabled=true;A.setEffectiveWeight(1);A.fadeIn(.06).play();br.cur='attack';} }
+           else if(br.cur!=='idle'){const pr=br.acts[br.cur];if(pr)pr.fadeOut(.22);const A=br.acts.idle||br.acts.walk||br.acts.attack;if(A){A.reset();A.enabled=true;A.setEffectiveWeight(1);A.fadeIn(.22).play();br.cur=(br.acts.idle?'idle':br.acts.walk?'walk':'attack');}}
+           br.mixer.update(dtA);
+         }
+       } else ST.bossG.visible=false;
+     } else if(ST.bossG)ST.bossG.visible=false;}
     if(!any)return;
     const e=Cw.elements, lx=hFresh?hs.x:0, lz=hFresh?hs.z:0, ly=72;
     const setL=(L,fx,fy,fz)=>{ L.position.set(lx+e[0]*fx+e[4]*fy+e[8]*fz, ly+e[1]*fx+e[5]*fy+e[9]*fz, lz+e[2]*fx+e[6]*fy+e[10]*fz); L.target.position.set(lx,ly,lz); L.target.updateMatrixWorld(); };
@@ -6808,6 +7072,7 @@ const GLB3=(()=>{
     for(const [k,r] of ST.heroes)r.wrap.visible=(r===rig);
     rig.wrap.visible=true;
     if(ST.dgG)ST.dgG.visible=false;
+    if(ST.bossG)ST.bossG.visible=false;
     /* [PR #76] 미리보기도 카메라 쪽 프론트 3/4 (좌우로 살짝만 흔들어요) */
     const spin=Math.sin(t*.42)*.42+.30;
     ST.heroG.position.set(0,0,0); ST.heroG.rotation.set(0,spin,0);
@@ -6859,9 +7124,9 @@ const GLB3=(()=>{
       heroAnim:h?h.cur:'',heroActs:h?Object.keys(h.acts||{}).filter(k=>h.acts[k]):[],heroWin:h?h.aWin:null,heroActT:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].time.toFixed(2):0,heroActW:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].getEffectiveWeight().toFixed(2):0,
       heroLoaded:[...ST.heroes.keys()],wingId:ST.wingId,wingOk:!!w,wingLoaded:[...ST.wings.keys()],dragonOk:!!(ST.dragon&&ST.dragon.ok),dgOn:!!ST.dgOn,dg:ST.dragon?{h:ST.dragon.h,len:ST.dragon.len,piv:ST.dragon.piv}:null,dyaw:ST.dyaw==null?null:+ST.dyaw.toFixed(3),droll:+(ST.droll||0).toFixed(3),dmv:+(ST.dmv||0).toFixed(2),dgY:ST.dgG?+ST.dgG.position.y.toFixed(2):null,dgRotY:ST.dgG?+ST.dgG.rotation.y.toFixed(3):null,
       files:[...ST.files.keys()],hs:ST.hs?{x:ST.hs.x,z:ST.hs.z,yaw:ST.hs.yaw,mk:ST.hs.mk,su:ST.hs.su}:null,ps:ST.ps?{x:ST.ps.x,z:ST.ps.z,yaw:ST.ps.yaw}:null,
-      heroH:HERO_H,dgF:+DG_F.toFixed(3),faceOff:FACE_OFF,glbV:GLB_V,headScale:h?+(h.headScale||1):1,headBoneS:h&&h.armB&&h.armB.hd?+h.armB.hd.scale.x.toFixed(3):0,headScales:HEAD_SC,aniso:ST.aniso,expo:ST.renderer?+ST.renderer.toneMappingExposure.toFixed(2):0,hyaw:ST.hyaw==null?null:+ST.hyaw.toFixed(3),rlW:h?+(h.rlW||0).toFixed(2):0,dprQ:ST.q===undefined?1:+ST.q.toFixed(2),atkComp:+(ST.atkComp||0).toFixed(3),atkFixW:h?+(h.aFixW||0).toFixed(2):0,emi:h?+(EMI[h.file]||.19):0,hdLo:ATK_HD_LO,atkCaps:ATK_PITCH,wkW:h?+(h.wkW||0).toFixed(2):0,wkFix:h?+(h.wkFix||0).toFixed(3):0,walkCaps:WALK_PITCH,walkCb:.16,walkTs:h&&h.acts&&h.acts.walk?+h.acts.walk.timeScale.toFixed(2):0,idleCaps:{nk:IDLE_NK_MAX,hdLo:IDLE_HD_LO,hdHi:IDLE_HD_HI},wingYaw:ST.wyaw==null?null:+ST.wyaw.toFixed(3),wingYawMax:WING_YAW_MAX,wingWave:!!(w&&w.proc&&w.tiers&&w.tiers.length===3),wingEmi:w&&w.proc&&w.st?+(w.st.glow||0).toFixed(3):0,wingProc:!!(w&&w.proc),wingTiers:w&&w.tiers?w.tiers.length:0,wingMeshes:w&&w.wingMeshes?w.wingMeshes.length:0,wingHalo:!!(w&&w.haloG&&w.haloG.visible),wingAnc:ST.wingId?wingAnc(ST.wingId):false,dAk:+(ST.dAk||0).toFixed(2),dBk:+(ST.dBk||0).toFixed(2),dPh:ST.dPh==null?null:ST.dPh,dTl:ST.dTl==null?null:ST.dTl,drErr:ST.drErr||''};
+      heroH:HERO_H,dgF:+DG_F.toFixed(3),faceOff:FACE_OFF,glbV:GLB_V,headScale:h?+(h.headScale||1):1,headBoneS:h&&h.armB&&h.armB.hd?+h.armB.hd.scale.x.toFixed(3):0,headScales:HEAD_SC,aniso:ST.aniso,expo:ST.renderer?+ST.renderer.toneMappingExposure.toFixed(2):0,hyaw:ST.hyaw==null?null:+ST.hyaw.toFixed(3),rlW:h?+(h.rlW||0).toFixed(2):0,dprQ:ST.q===undefined?1:+ST.q.toFixed(2),atkComp:+(ST.atkComp||0).toFixed(3),atkFixW:h?+(h.aFixW||0).toFixed(2):0,emi:h?+(EMI[h.file]||.19):0,hdLo:ATK_HD_LO,atkCaps:ATK_PITCH,wkW:h?+(h.wkW||0).toFixed(2):0,wkFix:h?+(h.wkFix||0).toFixed(3):0,walkCaps:WALK_PITCH,walkCb:.16,walkTs:h&&h.acts&&h.acts.walk?+h.acts.walk.timeScale.toFixed(2):0,idleCaps:{nk:IDLE_NK_MAX,hdLo:IDLE_HD_LO,hdHi:IDLE_HD_HI},wingYaw:ST.wyaw==null?null:+ST.wyaw.toFixed(3),wingYawMax:WING_YAW_MAX,wingWave:!!(w&&w.proc&&w.tiers&&w.tiers.length===3),wingEmi:w&&w.proc&&w.st?+(w.st.glow||0).toFixed(3):0,wingProc:!!(w&&w.proc),wingTiers:w&&w.tiers?w.tiers.length:0,wingMeshes:w&&w.wingMeshes?w.wingMeshes.length:0,wingHalo:!!(w&&w.haloG&&w.haloG.visible),wingAnc:ST.wingId?wingAnc(ST.wingId):false,dAk:+(ST.dAk||0).toFixed(2),dBk:+(ST.dBk||0).toFixed(2),dPh:ST.dPh==null?null:ST.dPh,dTl:ST.dTl==null?null:ST.dTl,drErr:ST.drErr||'',bosses:[...ST.bosses.keys()],bossOn:!!ST.bossOn,bossStg:ST.bs?ST.bs.stg:0,bossPct:ST.bs?+(ST.bs.pct||0).toFixed(3):1,bossAnims:(ST.bs&&ST.bosses.get(ST.bs.file))?Object.keys(ST.bosses.get(ST.bs.file).acts||{}).filter(k=>ST.bosses.get(ST.bs.file).acts[k]):[],bossAct:(ST.bs&&ST.bosses.get(ST.bs.file))?ST.bosses.get(ST.bs.file).cur:''};
   }
-  return {boot,heroFrame,petFrame,draw,pvHero,pvDragon,info,st:()=>ST,disposeClassWpn};
+  return {boot,heroFrame,petFrame,bossFrame,draw,pvHero,pvDragon,info,st:()=>ST,disposeClassWpn};
 })();
 window.shP73=function(){try{return GLB3.info();}catch(e){return {err:String(e)};}};
 window.shP77=function(){try{return{build:BUILD,patchV:PATCH_V,clsRng:{scy:CLS.scy.rng,dua:CLS.dua.rng,ice:CLS.ice.rng,thu:CLS.thu.rng},wpnDua:CLS.dua.wpn,isRng:isRng(),role:CLS_ROLE,mdRng:Object.assign({},MD_RNG),mdLen:Object.assign({},MD_RLEN),mdRngR:Object.assign({},MD_RNG_R),
@@ -7940,6 +8205,9 @@ function updateHUD(){
     const el=$('#s2hud');if(el){if(!!el._on!==_s2){el._on=_s2;el.classList.toggle('hidden',!_s2);}if(_s2){const z=s2Zone(),C=S2_ZCFG[z],req=S2_REQ[z],mr=P.mr||0,m=s2MrDmgMult(mr,req),k=z+'|'+req+'|'+mr+'|'+(S.s2.zf|0);if(el._k!==k){el._k=k;el.style.setProperty('--s2c',C.cc||'#9fe8ff');
       const badge=m>=S2_FULL_PEN?`<span class="s2w">⚠️ 피격 ×4!</span>`:m>1?`<span class="s2w2">△ 피격 ×${(Math.round(m*100)/100).toFixed(2)}</span>`:`<span class="g">✓ 안전</span>`;
       el.innerHTML=`<div class="s2h-row"><span class="s2h-chip"><span>🛡️ 항마력 <b>${fmt(mr)}</b> / 요구 ${fmt(req)}</span>${badge}</span><button class="s2back" data-act="s2leave">⬅ 시즌1 복귀</button></div>`;}}}}
+  {const _gold=(s2ZoneOn()&&s2Zone()==='gold')||(MODE==='tr'&&TR&&TR.stg===1);if(hud.goldCls!==_gold){hud.goldCls=_gold;document.body.classList.toggle('s2-gold',_gold);}}
+  titleBadgeSync();
+  {try{const th=$('#trhud');if(th){const on=MODE==='tr'&&TR&&TR.boss&&!TR.boss.dead;if(!!th._on!==on){th._on=on;th.classList.toggle('hidden',!on);}if(on){const C=S2_TR[TR.stg],req=C.req,mr=P.mr||0,m=s2MrDmgMult(mr,req),pct=Math.max(0,TR.boss.hp/TR.boss.maxHp*100),eta=trEtaText(TR.stg,mr,pct),cp=s2Of(S).tr.cp,k=[TR.stg,cp,TR.phase||1,Math.round(pct),mr].join('|');if(th._k!==k){th._k=k;th.style.setProperty('--tc',C.cc||'#ffd447');const bd=m>=S2_FULL_PEN?`<span class="s2w">⚠️ 피격 ×4!</span>`:m>1?`<span class="s2w2">△ 피격 ×${(Math.round(m*100)/100).toFixed(2)}</span>`:`<span class="g">✓ 안전</span>`;th.innerHTML=`<div class="s2h-row"><span>${TR.ic} ${TR.stg}단계 · 📍 체크포인트 <b>${cp}%</b> · ⏱ <b>${eta}</b></span><button class="s2back" data-act="trexit">⬅ 시즌1 복귀</button></div><div class="s2h-mr"><span>🛡️ 항마력 <b>${fmt(mr)}</b> / 요구 ${fmt(req)}</span>${bd}<span>체력 <b>${pct.toFixed(1)}%</b> · 🔥 ${TR.phase||1}페이즈</span></div>`;}}}}catch(e){}}
   {const gt=`🪙 ${fmtG(S.gold)} · 💎 ${fmt(S.soul)}`;if(hud.gt!==gt){hud.gt=gt;hud.gold.textContent=gt;}}
   {const c=$('#chatCnt'),n=CH.unread||0;c.classList.toggle('hidden',!n);if(n)c.textContent=n>99?'99+':n;}
   if(hud.dk!==S.diff){hud.dk=S.diff;$('#diffIc').textContent=DIFF[S.diff].ic;$('#diffLb').textContent=['노말','나이트','헬'][S.diff];}
@@ -8795,11 +9063,12 @@ function autoOk(btn,box,hold,sec){acStop();sec=sec||ACF_S;const b=$(btn),bx=$(bo
 const arAuto=F=>autoOk('#arOk','#arRes',()=>AR.fight!==F||!!(F.net&&(F.net.ag||F.net.pag)));
 function resModal(title,sub,lines,items,more){if(BGN){lines=lines.concat(`<span class="sub">${BGN}</span>`);BGN='';}const ag=more&&more.e?more:null;if(menuOpen())$('#menu').classList.add('hidden');state='res';wlSync();resetJoy();
   openModal(`<div class="iname">${title}</div><div class="sub">${sub}</div><div class="cur">${lines.map(l=>`<div style="margin:2px 0">${l}</div>`).join('')}${(items||[]).map(it=>`<div style="color:${RAR[it.r].c};margin-top:3px">${icoHTML(it,'sm-ic')} ${it.en?`+${it.en} `:''}${esc(it.name)} <small class="sub">${RAR[it.r].n}</small></div>`).join('')}</div>${more?`<div class="sub" style="text-align:center;margin-top:8px;line-height:1.6;word-break:keep-all">${ag?`${more.note}<br>「나가기」를 누르지 않으면 자동으로 다시 시작해요`:more.stop}</div>`:''}<div class="btns">${ag?`<button class="btn gold" style="flex:2 1 0" data-act="rdagain" data-k="${ag.e}" data-n="${ag.t}" data-s="${ag.test?1:0}">🔁 다시 하기</button><button class="btn" style="flex:1 1 0" data-act="mdone">나가기</button>`:'<button class="btn gold" data-act="mdone">확인</button>'}</div>`);if(ag)autoOk('#mcard [data-act=rdagain]','#mcard',null,ag.sec);else autoOk('#mcard [data-act=mdone]','#mcard');}
-function modeBlock(){if(!MODE)return false;toast(MODE==='rift'?'균열 안에서는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':MODE==='raid'?'레이드 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':'월드 보스 전투 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요','#ff9a9a');return true;}
-function modeDie(){state='res';wlSync();resetJoy();const m=MODE;setTimeout(()=>{if(m==='rift')riftEnd('dead');else if(m==='raid')raidEnd('dead');else wbEnd('dead');},0);}
+function modeBlock(){if(!MODE)return false;toast(MODE==='rift'?'균열 안에서는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':MODE==='raid'?'레이드 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요':MODE==='tr'?'진(眞) 레이드 전투 중에는 할 수 없어요 · HUD의 「⬅ 시즌1 복귀」로 나갈 수 있어요':'월드 보스 전투 중에는 할 수 없어요 · 도전 탭에서 나갈 수 있어요','#ff9a9a');return true;}
+function modeDie(){state='res';wlSync();resetJoy();const m=MODE;setTimeout(()=>{if(m==='rift')riftEnd('dead');else if(m==='raid')raidEnd('dead');else if(m==='tr')trEnd('dead');else wbEnd('dead');},0);}
 function modeQuit(){const m=MODE;if(!m)return;closeMenu();if(m==='rift')riftEnd('quit');else if(m==='raid')raidEnd('quit');else wbEnd('quit');}
 function modeTick(dt){
   if(MODE==='raid')return raidTick(dt);
+  if(MODE==='tr')return trTick(dt);
   if(MODE==='rift'){if(Date.now()>=RFT.end){riftEnd('time');return true;}
     if(RFT.next>0){
       /* [PR #74] 균열 수호자 처치 뒤에는 떨어진 아이템을 모두 챙길 때까지 다음 층으로 넘어가지 않아요 (최대 8초, 넘으면 안전하게 자동 획득) */
@@ -8818,9 +9087,13 @@ function modeTick(dt){
 function modeKill(m){
   if(MODE==='rift'){if(m.rg)riftClear();else if(!RFT.guard){RFT.g+=m.elite?4:1;if(RFT.g>=RFT.need)riftGuard();}}
   else if(MODE==='wb'&&m.wb)wbDown(!WB.remote);
-  else if(MODE==='raid'&&m.rd)raidDown(!RD.remote);}
+  else if(MODE==='raid'&&m.rd)raidDown(!RD.remote);
+  else if(MODE==='tr'&&m.tr)trDown(m);}
 function bossSub(...a){const h=a.filter(Boolean).map(x=>`<span>${x}</span>`).join('');if(hud.bsh!==h){hud.bsh=h;hud.bossS.innerHTML=h;}}
 function modeHUD(){document.body.classList.toggle('mode',!!MODE);
+  if(MODE==='tr'&&TR){const b=TR.boss,C=S2_TR[TR.stg],tr=s2Of(S).tr;hud.boss.classList.remove('hidden','rift');
+    const hp=(b&&!b.dead)?Math.max(0,b.hp/b.maxHp*100):0;hud.bossN.textContent=`${TR.ic} 진(眞) 레이드 ${TR.stg}단계 · ${TR.name}${TR.dead?' · 처치!':''}`;
+    bossSub(`📍 체크포인트 ${tr.cp}%`,`🔥 페이즈 ${TR.phase||1}`,`체력 ${hp.toFixed(hp<10?2:1)}%`,`🛡️ 항마력 ${fmt(P.mr||0)} / ${C.req}`);hud.bossI.style.width=hp+'%';return true;}
   if(MODE==='raid'){const b=RD.boss,T=RAID_T[RD.t];hud.boss.classList.remove('hidden','rift');
     const hp=b?Math.max(0,b.hp/b.maxHp*100):0;hud.bossN.textContent=`${RD.test?'🧪 테스트 · ':''}${ELM[RD.e].ic} ${RD.name} · ${T.n} ${RD.k}번째`;bossSub(`⏱ ${fmtMS(RD.eEnd-Date.now())}`,`체력 ${hp.toFixed(hp<10?2:1)}%`,`내 기여 ${(RD.my/RD.pool*100).toFixed(2)}%`);hud.bossI.style.width=hp+'%';return true;}
   if(MODE==='rift'){const R=RFT,tm=fmtMS(R.end-Date.now());hud.boss.classList.remove('hidden');hud.boss.classList.add('rift');
@@ -9109,7 +9382,7 @@ function raidKite(b){const d=dist(b,PL),CR=clsD().rng*bm().rng;if(d>b.r+125)retu
 function hazIn(h,o,p=0){const d=dist(h,o);return h.k==='ring'?d>=h.r0-p&&d<=h.r+p:d<=h.r+p;}
 function updateHaz(dt){if(!G.haz)return;for(const h of G.haz){h.t-=dt;
     if(h.fol&&h.t>.5){const n=norm(PL.x-h.x,PL.y-h.y),sp=Math.min(150*dt,dist(h,PL));h.x+=n.x*sp;h.y+=n.y*sp;}
-    if(h.t<=0&&!h.done){h.done=1;burst(h.x,h.y,h.k==='ring'?30:14,ELM[h.el].c);if(hazIn(h,PL)&&RD&&RD.boss)damagePlayer(h.dmg,RD.boss);if(!live())return;}}
+    if(h.t<=0&&!h.done){h.done=1;burst(h.x,h.y,h.k==='ring'?30:14,ELM[h.el].c);if(hazIn(h,PL)&&(h.own||(typeof RD!=='undefined'&&RD&&RD.boss)))damagePlayer(h.dmg,h.own||RD.boss);if(!live())return;}}
   G.haz=G.haz.filter(h=>h.t>-.35);}
 function hazDodge(){if(!G.haz)return null;for(const h of G.haz){if(h.done||h.t<=0||!hazIn(h,PL,18))continue;
     if(h.k==='ring'){const d=dist(h,PL);return d-h.r0<h.r-d?norm(h.x-PL.x,h.y-PL.y):norm(PL.x-h.x,PL.y-h.y);}
@@ -9227,6 +9500,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2027.01.02-3',d:'2027.01.02',t:'👑 시즌2 진(眞) 레이드 오픈 — 천공 심판자 솔라리스(450) · 파쇄된 달의 신 엘립시스(850) · 25/50/75% 페이즈 체크포인트 저장 · 전용 보스 2종 · 칭호 버프(천공의 개척자·월식의 지배자) · 황금 성역 HUD 가독성 개선',
+s:'시즌2 「천공섬」의 최종 콘텐츠 진(眞) 레이드가 열렸어요. 2차 전직을 마치면 「🌟 시즌2 · 2차 전직」에서 1단계(요구 항마력 450) 천공 심판자 솔라리스와 2단계(요구 항마력 850) 파쇄된 달의 신 엘립시스에 도전할 수 있어요. 보스의 체력이 25% · 50% · 75%로 줄어들 때마다 진행도가 자동 저장되고, 클리어하면 천공 조각과 항마력 장비, 영구 칭호 버프를 받아요.',
+L:[['👑 진(眞) 레이드 2단계 개방',['1단계 천공 심판자 솔라리스(요구 항마력 450)와 2단계 파쇄된 달의 신 엘립시스(요구 항마력 850)가 열렸어요. 「🌟 시즌2 · 2차 전직」 모달에서 바로 입장할 수 있어요.','요구 항마력보다 낮으면 받는 피해가 커지고 70% 미만이면 4배가 되며, 주는 피해도 항마력에 따라 크게 달라져요. 모달과 전투 화면에 내 항마력 기준 예상 클리어 시간이 표시돼요(70% 미만 4~6시간 · 70~99% 2~2.5시간 · 100% 45~60분 · 133% 이상 15~20분).']],['🔖 25% / 50% / 75% 페이즈 체크포인트 저장',['보스 체력이 75% · 50% · 25%로 내려갈 때마다 체크포인트가 자동 저장되고 페이즈가 바뀌어요. 전화·새로고침·쓰러짐으로 전투가 끊겨도 마지막 체크포인트부터 이어서 도전할 수 있어요.','「⬅ 시즌1 복귀」로 나가도 체크포인트는 그대로 남고, 「진행 포기 / 초기화」를 두 번 눌러야 진행도가 지워져요.']],['🏷️ 전용 칭호 버프와 클리어 보상',['1단계를 클리어하면 ☀️ 「천공의 개척자」(영구 항마력 +30 · 공격력 +5%), 2단계를 클리어하면 🌙 「월식의 지배자」(영구 항마력 +50 · 공격력 +8%)를 얻어요. 더 높은 등급의 칭호가 있으면 그것이 적용돼요.','클리어할 때마다 💠 천공 조각(1단계 30~45개 · 2단계 55~80개)을 받고 12.5% 확률로 높은 항마력의 장비(+55~95 · +80~130)를 얻어요. 첫 클리어 순간에는 전용 축하 배너가 화면에 떠요.']],['✨ 황금 성역 가독성 개선',['밝은 황금빛 바닥 위에서 잘 보이지 않던 층·효과·퀘스트 안내 글자에 또렷한 그림자와 반투명 어두운 바탕을 넣었어요.']]]},
   {v:'2027.01.02-2',d:'2027.01.02',t:'🏝️ 시즌2 「천공섬」 사냥터 3구역 개방 — 황금 성역(150) · 수정 계곡(350) · 부서진 달의 다리(600) · 🛡️ 항마력 피격 배수 실전 적용 · 항마력 장비 극악 드랍 & 천공 조각 획득 오픈',
 s:'시즌2 「천공섬」의 세 사냥터(황금 성역 · 수정 계곡 · 부서진 달의 다리)가 열렸어요. 2차 전직을 마치면 입장할 수 있고, 항마력이 요구보다 낮으면 받는 피해가 커지고 70% 미만이면 4배가 돼요. 정예와 보스는 항마력 장비와 천공 조각을 드랍해요.',
 L:[['🏝️ 시즌2 사냥터 3구역 개방',['황금 성역(항마력 150) · 수정 계곡(350) · 부서진 달의 다리(600) — 2차 전직(초월 Lv.9,999)을 마치면 「🌟 시즌2 · 2차 전직」에서 바로 입장할 수 있어요.','황금 성역은 2차 전직 기본 항마력(+150)으로 바로 도전할 수 있고, 수정 계곡과 부서진 달의 다리는 항마력 장비를 갖춰 도전하는 다음 관문이에요. 사냥 중에는 HUD에 🛡️ 항마력과 요구 항마력이 표시되고, 「⬅ 시즌1 복귀」로 언제든 시즌1 던전으로 돌아와요.']],['🛡️ 항마력 피격 배수 실전 적용',['시즌2 사냥터에서는 요구 항마력보다 낮으면 받는 피해가 1.0~2.0배, 70% 미만이면 4.0배가 돼요. HUD와 입장 버튼에 ⚠️ 피격 ×4 경고가 표시돼요.','시즌1 던전·균열·레이드·대전에서는 항마력 배수가 전혀 적용되지 않아 기존 밸런스는 그대로예요.']],['💠 항마력 장비 극악 드랍 · 천공 조각 획득',['일반 몬스터도 천공 조각을 12~20% 확률로 드랍하고, 정예는 천공 조각(1~5개)과 0.8% 확률의 항마력 장비, 보스는 천공 조각(4~14개)과 4.0% 확률의 항마력 장비를 드랍해요.','드랍되는 항마력 장비는 구역마다 +20~40 · +35~65 · +55~95의 항마력을 가지며, 모은 천공 조각 100개로 원하는 부위의 항마력 장비를 확정 제작할 수 있어요.']]]},
@@ -9460,7 +9736,7 @@ L:[['🏃 이동 모션 전면 개선',['걸을 때 양팔과 무기를 몸 옆�
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=103;
+const PATCH_V=104;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -9634,6 +9910,9 @@ function onAct0(e){
   switch(a){
     case 's2open':s2Dlg();return;
     case 's2enter':{s2Enter(k);return;}
+    case 's2trgo':{const r=trEnter(+k===2?2:1);if(r&&r.ok&&state==='menu'){try{renderMenu();}catch(e){}}return;}
+    case 'trreset':{if(confirmKey!=='trreset'){confirmKey='trreset';try{s2Dlg();}catch(e){}return;}confirmKey=null;const r=trReset();if(r&&r.ok){toast('🗑️ 진(眞) 레이드 진행을 포기하고 체크포인트를 초기화했어요','#ffd27a',true,{force:true});}try{if(state==='menu')renderMenu();}catch(e){}try{s2Dlg();}catch(e){}return;}
+    case 'trexit':{if(MODE==='tr'){try{closeModal();}catch(e){}trEnd('quit');}else{toast('지금은 진(眞) 레이드 전투 중이 아니에요','#c9a6ff');}return;}
     case 's2leave':{s2Leave();return;}
     case 's2adv':{if(s2Adv()){toast('이미 2차 전직을 마쳤어요','#ffd27a');s2Dlg();return;}if(!s2Eligible()){toast(`초월 Lv.${fmt(PG_MAX)}를 달성하면 2차 전직을 할 수 있어요 (지금 Lv.${fmt((S.pg&&S.pg.lv)|0)})`,'#ffd27a');return;}if(confirmKey!=='s2adv'){confirmKey='s2adv';s2Dlg();return;}confirmKey=null;const r=s2Advance();if(r&&r.ok){s2Dlg();}return;}
     case 's2craft':{const r=s2Craft(k==='rand'?null:k);if(r&&r.ok){try{sfxPlay('drop');}catch(e){}toast(`💠 천공 조각 ${S2_CRAFT_COST}개로 ${r.item.name} 제작 완료! (항마력 +${r.item.st.mr})`,'#9fe8ff',true,{force:true});}else{toast(r&&r.why==='bag'?'가방이 가득 찼어요':'천공 조각이 부족해요','#ff9a9a');}if(state==='menu'){try{renderMenu();}catch(e){}}s2Dlg();return;}
@@ -12338,7 +12617,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2027.01.02-2';let UPD=null;
+const BUILD='2027.01.02-3';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -12494,6 +12773,23 @@ window.shP91weak=function(){try{const b=G.mons.find(m=>m.boss&&!m.dead)||G.mons.
 window.shP91set=function(o){try{o=o||{};const s2=s2Of(S);if(o.zone!==undefined){s2.zone=S2_ZONE_OK[o.zone]?o.zone:'';}if(o.zf!=null)s2.zf=clamp(Math.round(+o.zf||1),1,9999);if(o.shards!=null)s2.shards=Math.max(0,Math.round(+o.shards));if(o.adv!=null)s2.adv=o.adv?1:0;if(o.pg!=null){if(!S.pg)S.pg={lv:0,xp:0,pts:0,a:{}};S.pg.lv=Math.max(0,Math.round(+o.pg));}calc();if(o.regen!==false&&state!=='title')genFloor();return shP91();}catch(e){return String(e&&e.stack||e)}};
 window.shP91next=function(){try{nextFloor();return{zone:s2Zone(),zf:(S.s2.zf|0),th:G&&G.th?G.th.n:'',mons:G?G.mons.length:0,boss:G&&G.boss?G.boss.name:'',floor:S.floor,diff:S.diff};}catch(e){return String(e&&e.stack||e)}};
 window.shP91gear=function(zone,tier,tries){try{tries=Math.max(1,Math.min(20000,+tries||6000));const tier2=(tier==='boss'||tier==='elite')?tier:'elite';let it=null;for(let i=0;i<tries;i++){const q=genItem(s2ItemLv(),2);s2DropCheck(tier2,q);if(q.st.mr>0){it=q;break;}}if(!it)return{ok:false};S.inv.push(it);let ok=false;try{ok=!!equipItem(it.id);}catch(e){}calc();try{refreshPet();}catch(e){}return{ok,mr:it.st.mr,slot:it.slot,name:it.name,id:it.id,mrGear:P.mrGear,mrTotal:P.mr};}catch(e){return String(e&&e.stack||e)}};
+/* [PR #92] 검증용 훅 — 진(眞) 레이드 · 체크포인트 · 칭호 버프 · 보스 3D */
+window.shP92=function(){try{const o=s2Of(S),tr=o.tr,R=(MODE==='tr'&&TR)?TR:null;const gi=(()=>{try{const i=GLB3.info();return{bosses:i.bosses||[],bossOn:!!i.bossOn,bossStg:i.bossStg||0,bossAnims:i.bossAnims||[],bossAct:i.bossAct||'',bossPct:i.bossPct};}catch(e){return{err:String(e)}}})();const tb=document.getElementById('titleBadge'),th=document.getElementById('trhud'),bb=document.getElementById('bossbar');return{build:BUILD,patchV:PATCH_V,state,mode:MODE||'',adv:s2Adv(),mr:Math.round(P.mr||0),mrBase:P.mrBase||0,mrGear:P.mrGear||0,mrTitle:P.mrTitle||0,def:Math.round(P.def||0),supDr:P.supDr||0,drv:P.dr||0,guard:+(PL.guard||0).toFixed(2),shield:Math.round(PL.shield||0),inv:+(PL.inv||0).toFixed(2),dps:+P.dps.toFixed(2),minD:P.minD,maxD:P.maxD,maxHp:P.maxHp,shards:o.shards,tr:JSON.parse(JSON.stringify(tr)),title:s2TitleNow(),titleTier:s2TrTitleTier(),inTr:!!R,trEndT:R?+(R.endT||0).toFixed(2):0,trDeadF:R?R.dead:0,gt:G?+G.time.toFixed(2):0,trStg:R?R.stg:0,trReq:R?R.req:0,trPhase:R?(R.phase||1):0,trDead:R?!!R.dead:false,boss:(R&&R.boss&&!R.boss.dead)?R.boss.name:'',bossHpMax:(R&&R.boss)?Math.round(R.boss.maxHp):0,bossHp:(R&&R.boss)?Math.round(R.boss.hp):0,bossPct:(R&&R.boss)?+(R.boss.hp/R.boss.maxHp*100).toFixed(2):0,bossDmg:(R&&R.boss)?Math.round(R.boss.dmg):0,haz:(R&&G&&G.haz)?G.haz.length:0,hazOwn:(G&&G.haz&&G.haz[0])?!!G.haz[0].own:false,th:G&&G.th?G.th.n:'',thId:G&&G.th?G.th.id:'',bi:G?G.bi:-1,mons:G?G.mons.length:0,alive:G?G.mons.filter(m=>!m.dead).length:0,floor:S.floor,diff:S.diff,maxFloor:S.maxFloor,dg:JSON.parse(JSON.stringify(S.dg||[])),hud:th?th.innerText:'',hudHidden:th?th.classList.contains('hidden'):null,bossHud:bb?bb.innerText:'',bossHudHidden:bb?bb.classList.contains('hidden'):null,titleHud:tb?tb.innerText:'',titleHudHidden:tb?tb.classList.contains('hidden'):null,bodyCls:document.body.className,glb:gi,invLen:S.inv.length,lastInv:(S.inv&&S.inv.length)?JSON.parse(JSON.stringify(S.inv[S.inv.length-1])):null,onMode:(typeof modalOpen==='function')?modalOpen():!document.getElementById('modal').classList.contains('hidden'),modalTxt:(document.getElementById('mcard')||{}).innerText||'',kills:S.kills};}catch(e){return{err:String(e&&e.stack||e)}}};
+window.shP92enter=function(stg){try{return trEnter(+stg===2?2:1);}catch(e){return String(e&&e.stack||e)}};
+window.shP92dmg=function(pct){try{if(!(MODE==='tr'&&TR&&TR.boss))return{err:'notr'};const m=TR.boss;let d=m.hp-m.maxHp*clamp(+pct,0,100)/100;if(!(d>0))return{no:1,pct:+(m.hp/m.maxHp*100).toFixed(2)};d/=Math.max(.05,s2TrAtkMult(P.mr||0,TR.req));PL.stealth=0;hitMon(m,d,false,'pl');return shP92();}catch(e){return String(e&&e.stack||e)}};
+window.shP92kill=function(){try{if(!(MODE==='tr'&&TR&&TR.boss))return{err:'notr'};const m=TR.boss;let d=(m.hp+m.maxHp*.01)/Math.max(.05,s2TrAtkMult(P.mr||0,TR.req));hitMon(m,d,false,'pl');return shP92();}catch(e){return String(e&&e.stack||e)}};
+window.shP92exit=function(){try{if(MODE==='tr')trEnd('quit');return shP92();}catch(e){return String(e&&e.stack||e)}};
+window.shP92reset=function(){try{return trReset();}catch(e){return String(e)}};
+window.shP92atk=function(mr,req){try{return +s2TrAtkMult(+mr,+req).toFixed(4);}catch(e){return String(e)}};
+window.shP92eta=function(stg,mr,pct){try{return{sec:+trEtaSec(+stg,+mr,pct==null?100:+pct).toFixed(1),txt:trEtaText(+stg,+mr,pct==null?100:+pct)};}catch(e){return String(e)}};
+window.shP92set=function(o){try{o=o||{};const s2=s2Of(S);if(o.pg!=null){if(!S.pg)S.pg={lv:0,xp:0,pts:0,a:{}};S.pg.lv=Math.max(0,Math.round(+o.pg));}if(o.adv!=null)s2.adv=o.adv?1:0;if(o.shards!=null)s2.shards=Math.max(0,Math.round(+o.shards));if(o.titleOn!=null){s2.tr.titleOn=o.titleOn?1:0;}if(o.clears1!=null)s2.tr.clears1=Math.max(0,Math.round(+o.clears1));if(o.clears2!=null)s2.tr.clears2=Math.max(0,Math.round(+o.clears2));calc();try{hudPow();}catch(e){}return shP92();}catch(e){return String(e&&e.stack||e)}};
+window.shP92hit=window.shP91hit;
+window.shP92open=function(){try{s2Dlg();return true;}catch(e){return String(e&&e.stack||e)}};
+window.shP92dmgTaken=function(d,lv){try{const n=Math.max(1,+d||100),src={lv:+lv||200,el:null,name:'시험'};const h0=PL.hp,g0=PL.guard,s0=PL.shield,i0=PL.inv,dg=P.dodge;PL.inv=0;PL.guard=0;PL.shield=0;P.dodge=0;PL.hp=P.maxHp;try{damagePlayer(n,src);}finally{P.dodge=dg;PL.inv=i0;PL.guard=g0;PL.shield=s0;}const taken=P.maxHp-PL.hp;PL.hp=h0;return +taken.toFixed(3);}catch(e){return String(e&&e.stack||e)}};
+window.shP92feed=function(pct){try{if(!(MODE==='tr'&&TR&&TR.boss))return{err:'notr'};const m=TR.boss;m.maxHp=(m.maxHp||1)*1;m.hp=m.maxHp*clamp(+pct,0,100)/100;return trCheckHp(m),shP92();}catch(e){return String(e&&e.stack||e)}};
+window.shP92roll=function(stg,n){try{n=Math.max(1,Math.min(5000,+n||200));let hits=0,sum=0,mn=1e9,mx=0,lo=1e9,hi=0;for(let i=0;i<n;i++){const r=trRollReward(+stg===2?2:1);sum+=r.sh;lo=Math.min(lo,r.sh);hi=Math.max(hi,r.sh);if(r.gear){hits++;mn=Math.min(mn,r.gear.mr);mx=Math.max(mx,r.gear.mr);}}return{n,shAvg:+(sum/n).toFixed(2),shMin:lo,shMax:hi,gearHits:hits,gearRate:+(hits/n).toFixed(4),mrMin:hits?mn:0,mrMax:hits?mx:0};}catch(e){return String(e&&e.stack||e)}};
+window.shP92calm=function(){try{PL.inv=1e7;if(G&&G.haz)G.haz=[];return true;}catch(e){return String(e)}}; /* [PR #92] 검증용: 체크포인트 테스트 동안 피격 무효(기존 무적 시간 이용) */
+window.shP92force=function(){try{if(MODE==='tr'&&TR){if(TR.boss){TR.boss.hp=0;TR.boss.dead=true;}const r=trEnd('kill');return r?{ok:true,sh:r.sh,first:r.first,gear:r.gear?{name:r.gear.name,mr:r.gear.st.mr}:null,title:r.title&&r.title.n}:{ok:false};}return{ok:false,why:'notr'};}catch(e){return String(e&&e.stack||e)}};
 window.shP90mk=function(id,price){try{if(!ON.user){window.shP85mkEnv({uid:'u90',name:'tester',db:{},inv:[]});}return window.shP85mk('item',id,price);}catch(e){return String(e)}};
 window.shP90clean=function(it){try{const c=cleanItem(it);return c?{slot:c.slot,name:c.name,r:c.r,mr:(c.st&&c.st.mr)||0,st:c.st}:null;}catch(e){return String(e)}};
 }
