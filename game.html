@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2027.01.02-7' -->
+<!-- const BUILD='2027.01.02-8' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -3779,6 +3779,8 @@ const CIMG_FIT={
   /* PR #23: 신규 코스튬 3종(남/여) + 속성별 레이드 갑주 3종 — 내용 높이 54px 접지 정규화 */
   frostmage_f:{h:67.8,g:6.4},frostmage_m:{h:62.4,g:3.1},dusk_f:{h:63.8,g:4.2},dusk_m:{h:63.3,g:3.8},abyss_f:{h:61.1,g:3.8},abyss_m:{h:72.0,g:7.9},
   raid_set_water:{h:55.6,g:1.3},raid_set_earth:{h:55.3,g:1.3},raid_set_wind:{h:56.4,g:1.3},
+  /* [PR #97] 시즌2 신규 코스튬 4장(천공 성기사·월식 군주 남/여) — 240×320 팔레트 PNG, 내용 높이 290px(하단 여백 14px) 실측값 */
+  celestial_f:{h:59.6,g:2.6},celestial_m:{h:59.6,g:2.6},eclipse_f:{h:59.6,g:2.6},eclipse_m:{h:59.6,g:2.6},
   /* PR #35: 직업별 코스튬 전용 그림 — 직업 고유 무기 고정, 내용 높이 54px 접지 정규화
      [PR #36] 남은 17장(서리 마도 남 ice·thu, 황혼 암살자 8, 심연의 지배자 11)까지 51장 완비 */
   abyss_f_dua:{h:58.4,g:2.2},
@@ -3874,6 +3876,13 @@ costPut({id:'frostmage',st:8,ic:'❄️',n:'서리 마도',tag:'겨울의 군주
 costPut({id:'dusk',st:9,ic:'🗡️',n:'황혼 암살자',tag:'황혼의 칼날',desc:'해 질 녘 보랏빛 코트와 쌍단검을 든 어스름의 암살자예요.',lock:'dusk',cost:15000,meta:['#8a5cff','#ffd9a8','rgba(160,90,255,','rgba(255,225,190,','#ffb066']});
 costPut({id:'abyss',st:10,ic:'👑',n:'심연의 지배자',tag:'심연의 왕좌',desc:'흑요석 갑주와 보랏빛 공허의 왕관을 쓴 심연의 지배자예요.',lock:'abyss',cost:30,cur:'gem',meta:['#b04cff','#f2d8ff','rgba(170,70,255,','rgba(240,215,255,','#d68cff']});
 COST_ST.push(8,9,10); // 화면 순서에 신규 3종 추가
+/* [PR #97] 👗 시즌2 전용 신규 코스튬 2종(남/여 4모델) — 「천공 성기사」 · 「월식 군주」
+   · 새 스타일 번호 st 11 · 12 (기존 저장 구조 S.look.style 그대로 · 해금 잠금 없이 누구나 바로 착용 · 능력치 변동 0)
+   · 3D 모델은 COST_GLB 의 s2_celestial_{f,m}_rigged.glb · s2_eclipse_{f,m}_rigged.glb (PR #97 신규 GLB)
+   · 2D 폴백 그림은 직업별 전용 무기 그림 없이 한 장(celestial_f/m · eclipse_f/m)을 함께 써요 */
+costPut({id:'celestial',st:11,ic:'👼',n:'천공 성기사',tag:'천공섬의 수호자',desc:'백금빛 날개 갑주와 빙청 크리스털, 별의 망토를 두른 천공섬의 성기사예요.',meta:['#ffd76a','#fff7e6','rgba(255,220,130,','rgba(235,248,255,','#a4e0ff']});
+costPut({id:'eclipse',st:12,ic:'🌙',n:'월식 군주',tag:'월식의 지배자',desc:'흑요석 갑옷과 초승달 왕관, 자홍빛 리본을 두른 월식의 군주예요.',meta:['#b45cff','#f6dcff','rgba(175,90,255,','rgba(250,225,255,','#ff9fe0']});
+COST_ST.push(11,12); // 화면 순서: … 서리 마도 → 황혼 암살자 → 심연의 지배자 → 천공 성기사 → 월식 군주
 // 예전 스타일 번호(1 후드·2 전투복·3 무협복)는 0 기본으로 통합 — 기존 세이브 모습 그대로 이어짐
 const costNorm=st=>{st=st|0;if(st===1||st===2||st===3)return 0;return COST_BY_ST[st]?st:0;};
 const costOf=st=>COST_BY_ST[costNorm(st)]||COST[0];
@@ -3890,7 +3899,10 @@ const COST_CLS={
   school:{base:{},var:{f:['scy','dua','ice','thu'],m:['scy','dua','ice','thu']}},
   frostmage:{base:{},var:{f:['scy','dua','ice','thu'],m:['scy','dua','ice','thu']}},
   dusk:{base:{},var:{f:['scy','dua','ice','thu'],m:['scy','dua','ice','thu']}},
-  abyss:{base:{m:'scy'},var:{f:['scy','dua','ice','thu'],m:['dua','ice','thu']}}
+  abyss:{base:{m:'scy'},var:{f:['scy','dua','ice','thu'],m:['dua','ice','thu']}},
+  /* [PR #97] 시즌2 신규 코스튬 2종 — 3D(무기 GLB) 중심이라 2D 폴백은 직업 공용 그림 1장(costClsKey → 기본 키)을 써요 */
+  celestial:{base:{},var:{f:[],m:[]}},
+  eclipse:{base:{},var:{f:[],m:[]}}
 };
 // costClsKey(의상 id, 성별, 직업): 그 직업 고유 무기가 든 그림 키 (전용 그림이 없으면 원본 키로 대체)
 const costClsKey=(id,sx,cls)=>{sx=sx?1:0;cls=cls||'scy';const g=sx?'m':'f',cc=COST_CLS[id],base=costImgKey(id,sx);
@@ -4799,14 +4811,16 @@ const PAL={
   dusk:{a:'#3c2c2a',b:'#231a1e',cl:'#33262c',t:'#d99a4a',g:'#ffab4a',ge:1.4,cape:'#3a2540',cape2:'#ff8a3a',boot:'#2a1e1e',leg:'#2b2226'},
   frost:{a:'#cfe6f6',b:'#7fa9cc',cl:'#a9d0ea',t:'#f2fbff',g:'#6fe0ff',ge:1.7,cape:'#b9dcf2',cape2:'#eaf8ff',boot:'#dbeefa',leg:'#46607e'},
   abyss:{a:'#3a2456',b:'#1a1228',cl:'#2a1a40',t:'#8f5ce0',g:'#c24cff',ge:2.2,cape:'#2a1244',cape2:'#9a3cff',boot:'#1f1530',leg:'#251938'},
+  celestial:{a:'#e8e2d2',b:'#b9b39e',cl:'#d8d2be',t:'#ffd76a',g:'#8fd8ff',ge:1.5,cape:'#f2eee2',cape2:'#ffe6a8',boot:'#d9c98a',leg:'#3a3a4a'}, /* [PR #97] 천공 성기사 — 백금·빛 */
+  eclipse:{a:'#2e2244',b:'#171026',cl:'#241a3a',t:'#c79bff',g:'#ff7ad9',ge:2.2,cape:'#22143c',cape2:'#b45cff',boot:'#1a1230',leg:'#241a3c'}, /* [PR #97] 월식 군주 — 흑요석·보랏빛 */
   rfire:{a:'#6a1c1a',b:'#2c1212',cl:'#3a1414',t:'#ffb45c',g:'#ff6a2a',ge:2.6,cape:'#7a1a12',cape2:'#ff7a2a',boot:'#3a1614',leg:'#2c1616'},
   rwater:{a:'#1f4a7c',b:'#12243e',cl:'#17345c',t:'#9fd4ff',g:'#4ab8ff',ge:2.4,cape:'#123a6c',cape2:'#5ac8ff',boot:'#173050',leg:'#152a46'},
   rearth:{a:'#55512c',b:'#262414',cl:'#3a3820',t:'#d8c25c',g:'#a8e04a',ge:2.2,cape:'#3f4a1c',cape2:'#a8d06a',boot:'#33301c',leg:'#2c2a1a'},
   rwind:{a:'#2f6a66',b:'#16302f',cl:'#1f4a48',t:'#dff8f0',g:'#7dfff0',ge:2.3,cape:'#1f5a56',cape2:'#a0fff0',boot:'#1c3c3a',leg:'#1a3433'}};
-const STY={0:'dark',4:'school',5:'rose',6:'star',7:'blood',dusk:'dusk',frost:'frost',abyss:'abyss'};
+const STY={0:'dark',4:'school',5:'rose',6:'star',7:'blood',dusk:'dusk',frost:'frost',abyss:'abyss',celestial:'celestial',eclipse:'eclipse'};
 /* ===== 무기 ===== 손잡이 가운데가 (0,0,0), 날은 +Y */
 const WB=()=>[['root',null,0,0,0]];
-const WC={dark:['#7a3cff','#d9b8ff','#2a1c44'],rose:['#ff2a32','#ffb0b4','#260a12'],star:['#9a6bff','#fff0d0','#4a3a1c'],blood:['#ff2020','#ffb0a8','#3a080c'],school:['#7a5cff','#e6dcff','#2a2438'],dusk:['#ff8a2a','#ffe2b0','#3a2014'],frost:['#4ac8ff','#eafcff','#8fb8d8'],abyss:['#b03cff','#f0c8ff','#1a0c2c'],fire:['#ff5a1a','#ffe0a0','#4a1410'],water:['#2aa0ff','#d8f4ff','#12305a'],earth:['#8ed02a','#f4ffc0','#3a3414'],wind:['#4affe0','#f0fffa','#1c4a48']};
+const WC={dark:['#7a3cff','#d9b8ff','#2a1c44'],rose:['#ff2a32','#ffb0b4','#260a12'],star:['#9a6bff','#fff0d0','#4a3a1c'],blood:['#ff2020','#ffb0a8','#3a080c'],school:['#7a5cff','#e6dcff','#2a2438'],celestial:['#ffd76a','#fff8e0','#4a3c1c'],eclipse:['#b45cff','#f6dcff','#1a1026'],dusk:['#ff8a2a','#ffe2b0','#3a2014'],frost:['#4ac8ff','#eafcff','#8fb8d8'],abyss:['#b03cff','#f0c8ff','#1a0c2c'],fire:['#ff5a1a','#ffe0a0','#4a1410'],water:['#2aa0ff','#d8f4ff','#12305a'],earth:['#8ed02a','#f4ffc0','#3a3414'],wind:['#4affe0','#f0fffa','#1c4a48']};
 MODELS.hero=o=>{const F=!o.sex,cls=o.cls||'scy',st=o.st||0,raid=o.raid,C=raid?PAL['r'+raid]:PAL[STY[st]||'dark'],w=F?8.6:10.4,kyo=st===4&&!raid,gown=!raid&&F&&(st===7||st==='frost'||(st===0&&cls==='ice'));
   const sk=st===7&&!raid?'#f0dcdc':'#f8dcc8';
   let hc,hd,hs,ear=0;const hset=(a,b,c,e)=>{hc=a;hd=b;hs=c;ear=e;};
@@ -5425,7 +5439,7 @@ function humanPose(P,s){const mk=s.mk||0,ph=s.ph||0,t=s.t||0,su=s.su??-1,wp=s.wp
   P.rot('sk0',-.05-max(0,abs(sn)*.42*mk-.05)+b*.8,0,sw*.06);P.rot('sk2',.05+abs(sn)*.3*mk+b*2,0,sw*.06);P.rot('sk1',b,0,.06+.08*mk+sw*.12);P.rot('sk3',b,0,-.06-.08*mk+sw*.12);
   return P;}
 /* 얼굴·모양 → 모델 옵션 */
-const COSK={8:'frost',9:'dusk',10:'abyss'},WPAL={0:'dark',4:'school',5:'rose',6:'star',7:'blood',8:'frost',9:'dusk',10:'abyss'};
+const COSK={8:'frost',9:'dusk',10:'abyss',11:'celestial',12:'eclipse'},WPAL={0:'dark',4:'school',5:'rose',6:'star',7:'blood',8:'frost',9:'dusk',10:'abyss',11:'celestial',12:'eclipse'};
 function heroOpt(lk,cls,raid){let st=lk&&lk.style|0;if(st>0&&st<4)st=0;const o={cls:cls||'scy',sex:lk&&lk.sex?1:0,st:COSK[st]||st};if(raid)o.raid=raid;const pal=raid||WPAL[st]||'dark';return{o,pal,cls:o.cls,sex:o.sex};}
 const WPK={scy:'sword',dua:'bow',ice:'book',thu:'scythe'};
 const HS=new Map();
@@ -5956,9 +5970,13 @@ const GLB3=(()=>{
   for(const _ek in S2_EGLB)S2E_FILES[S2_EGLB[_ek].file]=_ek;
   /* [PR #79] 어두운 갑옷·무기가 상단 아이소메트릭 시점에서 묻히지 않게 v2 영웅 발광을 살짝 올려요 (기본 0.19) */
   /* [PR #83] 어두운 코스튬(심연·황혼·혈월)·레이드 갑주도 던전에서 묻히지 않게 발광을 0.22~0.28 로 보정 */
+  /* [PR #97] 시즌2 신규 코스튬 4종 발광(EMI) 밸런스
+     · 천공 성기사(백금·흰 망토) = 기본 .19 보다 낮춰 황금·흰 갑주가 하얗게 날아가지 않게 .15
+     · 월식 군주(흑요석·보랏빛 코트) = 어두운 갑주가 까맣게 뭉개지지 않게 .22(밝은 리본·은발 여)~.28(흑요석 남) */
   const EMI={'thu_f_rigged.glb':.27,'thu_m_rigged.glb':.24,'ice_m_rigged.glb':.23,'dua_m_rigged.glb':.22,'dua_f_rigged.glb':.24,
     'abyss_f_rigged.glb':.26,'abyss_m_rigged.glb':.26,'dusk_f_rigged.glb':.24,'dusk_m_rigged.glb':.24,'crimson_f_rigged.glb':.24,'crimson_m_rigged.glb':.24,
-    'raid_set_rigged.glb':.24,'raid_set_earth_rigged.glb':.24,'raid_set_water_rigged.glb':.24,'raid_set_wind_rigged.glb':.24};
+    'raid_set_rigged.glb':.24,'raid_set_earth_rigged.glb':.24,'raid_set_water_rigged.glb':.24,'raid_set_wind_rigged.glb':.24,
+    's2_celestial_f_rigged.glb':.15,'s2_celestial_m_rigged.glb':.15,'s2_eclipse_f_rigged.glb':.22,'s2_eclipse_m_rigged.glb':.28};
   /* [PR #83] 코스튬 id · 레이드 원소 → 3D GLB 매핑 (매칭 모델이 없으면 직업 기본 cls_f/m 로 폴백) */
   const COST_GLB={
     hongryeon:{f:'hongryeon_rigged.glb',m:'hongryeon_m_rigged.glb'},
@@ -5967,8 +5985,14 @@ const GLB3=(()=>{
     school:{f:'school_f_rigged.glb',m:'school_m_rigged.glb'},
     frostmage:{f:'frostmage_f_rigged.glb',m:'frostmage_m_rigged.glb'},
     dusk:{f:'dusk_f_rigged.glb',m:'dusk_m_rigged.glb'},
-    abyss:{f:'abyss_f_rigged.glb',m:'abyss_m_rigged.glb'}
+    abyss:{f:'abyss_f_rigged.glb',m:'abyss_m_rigged.glb'},
+    /* [PR #97] 시즌2 전용 신규 코스튬 2종 — 남/여 각각 전용 GLB */
+    celestial:{f:'s2_celestial_f_rigged.glb',m:'s2_celestial_m_rigged.glb'},
+    eclipse:{f:'s2_eclipse_f_rigged.glb',m:'s2_eclipse_m_rigged.glb'}
   };
+  /* [PR #97] 새로 들어온 시즌2 코스튬 GLB 4종에만 ?v=pr97 — 기존 코스튬(?v=pr89)·무기(?v=pr88)·시즌2 보스/정예(?v=pr92/93/94)는 그대로 */
+  const PR97_V='?v=pr97', PR97_FILES={};
+  for(const _ck of ['celestial','eclipse']){PR97_FILES[COST_GLB[_ck].f]=1;PR97_FILES[COST_GLB[_ck].m]=1;}
   const RAID_GLB={}; for(const _el in RAID_SKIN)RAID_GLB[_el]=RAID_SKIN[_el]+'_rigged.glb';
   /* [PR #85] 레이드 갑주 착용 중에도 신화 날개 펄럭임을 다시 표시해요 — PR #83의 WING_BUILT 숨김 제거(사용자 요청 · 날개 능력치는 그대로) */
   const WING_YAW_MAX=.42; /* [PR #85] 날개가 등을 떠나지 않게 카메라 쪽 회전각(yaw)을 ±24° 안으로 제한 */
@@ -6014,7 +6038,7 @@ const GLB3=(()=>{
   }
   function loadGLB(file){
     if(ST.files.has(file))return ST.files.get(file);
-    const p=new Promise((res,rej)=>{try{const L=new window.THREE.GLTFLoader(); const _ver=S2E_FILES[file]?S2_ELITE_V:((S2BOSS_FILE[1]===file||S2BOSS_FILE[2]===file)?BOSS_V:(S2Z_FILES[file]||file===SKY_FILE)?S2_EXTRA_V:GLB_V); L.load(BASE+file+_ver,g=>res(g),undefined,()=>rej(new Error('glb '+file)));}catch(e){rej(e);}});
+    const p=new Promise((res,rej)=>{try{const L=new window.THREE.GLTFLoader(); const _ver=PR97_FILES[file]?PR97_V:(S2E_FILES[file]?S2_ELITE_V:((S2BOSS_FILE[1]===file||S2BOSS_FILE[2]===file)?BOSS_V:(S2Z_FILES[file]||file===SKY_FILE)?S2_EXTRA_V:GLB_V)); ST.ver=ST.ver||{};ST.ver[file]=_ver; L.load(BASE+file+_ver,g=>res(g),undefined,()=>rej(new Error('glb '+file)));}catch(e){rej(e);}});
     ST.files.set(file,p); p.catch(()=>{ST.files.delete(file);ST.loadErr=file;});
     return p;
   }
@@ -7640,9 +7664,9 @@ const GLB3=(()=>{
       heroAnim:h?h.cur:'',heroActs:h?Object.keys(h.acts||{}).filter(k=>h.acts[k]):[],heroWin:h?h.aWin:null,heroActT:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].time.toFixed(2):0,heroActW:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].getEffectiveWeight().toFixed(2):0,
       heroLoaded:[...ST.heroes.keys()],wingId:ST.wingId,wingOk:!!w,wingLoaded:[...ST.wings.keys()],dragonOk:!!(ST.dragon&&ST.dragon.ok),dgOn:!!ST.dgOn,dg:ST.dragon?{h:ST.dragon.h,len:ST.dragon.len,piv:ST.dragon.piv}:null,dyaw:ST.dyaw==null?null:+ST.dyaw.toFixed(3),droll:+(ST.droll||0).toFixed(3),dmv:+(ST.dmv||0).toFixed(2),dgY:ST.dgG?+ST.dgG.position.y.toFixed(2):null,dgRotY:ST.dgG?+ST.dgG.rotation.y.toFixed(3):null,
       files:[...ST.files.keys()],hs:ST.hs?{x:ST.hs.x,z:ST.hs.z,yaw:ST.hs.yaw,mk:ST.hs.mk,su:ST.hs.su}:null,ps:ST.ps?{x:ST.ps.x,z:ST.ps.z,yaw:ST.ps.yaw}:null,
-      heroH:HERO_H,dgF:+DG_F.toFixed(3),faceOff:FACE_OFF,glbV:GLB_V,headScale:h?+(h.headScale||1):1,headBoneS:h&&h.armB&&h.armB.hd?+h.armB.hd.scale.x.toFixed(3):0,headScales:HEAD_SC,aniso:ST.aniso,expo:ST.renderer?+ST.renderer.toneMappingExposure.toFixed(2):0,hyaw:ST.hyaw==null?null:+ST.hyaw.toFixed(3),rlW:h?+(h.rlW||0).toFixed(2):0,dprQ:ST.q===undefined?1:+ST.q.toFixed(2),atkComp:+(ST.atkComp||0).toFixed(3),atkFixW:h?+(h.aFixW||0).toFixed(2):0,emi:h?+(EMI[h.file]||.19):0,hdLo:ATK_HD_LO,atkCaps:ATK_PITCH,wkW:h?+(h.wkW||0).toFixed(2):0,wkFix:h?+(h.wkFix||0).toFixed(3):0,walkCaps:WALK_PITCH,walkCb:.16,walkTs:h&&h.acts&&h.acts.walk?+h.acts.walk.timeScale.toFixed(2):0,idleCaps:{nk:IDLE_NK_MAX,hdLo:IDLE_HD_LO,hdHi:IDLE_HD_HI},wingYaw:ST.wyaw==null?null:+ST.wyaw.toFixed(3),wingYawMax:WING_YAW_MAX,wingWave:!!(w&&w.proc&&w.tiers&&w.tiers.length===3),wingEmi:w&&w.proc&&w.st?+(w.st.glow||0).toFixed(3):0,wingProc:!!(w&&w.proc),wingTiers:w&&w.tiers?w.tiers.length:0,wingMeshes:w&&w.wingMeshes?w.wingMeshes.length:0,wingHalo:!!(w&&w.haloG&&w.haloG.visible),wingAnc:ST.wingId?wingAnc(ST.wingId):false,dAk:+(ST.dAk||0).toFixed(2),dBk:+(ST.dBk||0).toFixed(2),dPh:ST.dPh==null?null:ST.dPh,dTl:ST.dTl==null?null:ST.dTl,drErr:ST.drErr||'',bosses:[...ST.bosses.keys()],bossOn:!!ST.bossOn,bossStg:ST.bs?ST.bs.stg:0,bossPct:ST.bs?+(ST.bs.pct||0).toFixed(3):1,bossAnims:(ST.bs&&ST.bosses.get(ST.bs.file))?Object.keys(ST.bosses.get(ST.bs.file).acts||{}).filter(k=>ST.bosses.get(ST.bs.file).acts[k]):[],bossAct:(ST.bs&&ST.bosses.get(ST.bs.file))?ST.bosses.get(ST.bs.file).cur:'',skyOk:!!(ST.sky&&ST.sky.ok),skyOn:!!ST.skyOn,skyCur:ST.sky?ST.sky.cur:'',skyActs:ST.sky&&ST.sky.acts?Object.keys(ST.sky.acts).filter(k=>ST.sky.acts[k]):[],skyClips:ST.sky?ST.sky.clip:'',skyScale:ST.skyG?+ST.skyG.scale.x.toFixed(3):0,skyHover:ST.skyG?+ST.skyG.position.y.toFixed(2):0,bossKey:ST.bs?ST.bs.key:'',bossZone:ST.bs?(ST.bs.zone||''):'',bossYaw:(ST.bsYaw==null||!isFinite(ST.bsYaw))?null:+ST.bsYaw.toFixed(3),bossRotY:ST.bossG?+ST.bossG.rotation.y.toFixed(3):null,bossH:ST.bs?ST.bs.h:0,bossVis:!!(ST.bossG&&ST.bossG.visible),bossAt:ST.bs?+ST.bs.qAt.toFixed(2):0,gtG:ST.bsYaw?1:0,eliteOn:!!ST.eOn,eliteVis:!!(ST.eglG&&ST.eglG.visible),eLoaded:[...ST.ePool.keys()],eliteCount:ST.eState?ST.eState.size:0,elite:(()=>{const e=ST.ePick;return e?{key:e.key,zone:e.zone,file:e.file,h:e.h,cur:e.rig?e.rig.cur:'',yaw:+e.yaw.toFixed(3),rawYaw:+e.rawYaw.toFixed(3),yawFix:e.yawFix,sy:e.sy==null?null:+e.sy.toFixed(3),rotY:e.rig?+e.rig.wrap.rotation.y.toFixed(3):null,vis:!!(e.rig&&e.rig.wrap.visible),anims:e.rig?Object.keys(e.rig.acts||{}).filter(k=>e.rig.acts[k]):[],procProwl:!!(e.rig&&e.rig.procProwl),mixer:!!(e.rig&&e.rig.mixer)}:null;})(),eliteList:[...ST.eState.values()].filter(e=>performance.now()-(e._now||0)<2500).map(e=>({key:e.key,zone:e.zone,file:e.file,h:e.h,cur:e.rig?e.rig.cur:'',yaw:+e.yaw.toFixed(3),rawYaw:+e.rawYaw.toFixed(3),yawFix:e.yawFix,sy:e.sy==null?null:+e.sy.toFixed(3)}))};
+      heroH:HERO_H,dgF:+DG_F.toFixed(3),faceOff:FACE_OFF,glbV:GLB_V,headScale:h?+(h.headScale||1):1,headBoneS:h&&h.armB&&h.armB.hd?+h.armB.hd.scale.x.toFixed(3):0,headScales:HEAD_SC,aniso:ST.aniso,expo:ST.renderer?+ST.renderer.toneMappingExposure.toFixed(2):0,hyaw:ST.hyaw==null?null:+ST.hyaw.toFixed(3),ver:Object.assign({},ST.ver||{}),rlW:h?+(h.rlW||0).toFixed(2):0,dprQ:ST.q===undefined?1:+ST.q.toFixed(2),atkComp:+(ST.atkComp||0).toFixed(3),atkFixW:h?+(h.aFixW||0).toFixed(2):0,emi:h?+(EMI[h.file]||.19):0,hdLo:ATK_HD_LO,atkCaps:ATK_PITCH,wkW:h?+(h.wkW||0).toFixed(2):0,wkFix:h?+(h.wkFix||0).toFixed(3):0,walkCaps:WALK_PITCH,walkCb:.16,walkTs:h&&h.acts&&h.acts.walk?+h.acts.walk.timeScale.toFixed(2):0,idleCaps:{nk:IDLE_NK_MAX,hdLo:IDLE_HD_LO,hdHi:IDLE_HD_HI},wingYaw:ST.wyaw==null?null:+ST.wyaw.toFixed(3),wingYawMax:WING_YAW_MAX,wingWave:!!(w&&w.proc&&w.tiers&&w.tiers.length===3),wingEmi:w&&w.proc&&w.st?+(w.st.glow||0).toFixed(3):0,wingProc:!!(w&&w.proc),wingTiers:w&&w.tiers?w.tiers.length:0,wingMeshes:w&&w.wingMeshes?w.wingMeshes.length:0,wingHalo:!!(w&&w.haloG&&w.haloG.visible),wingAnc:ST.wingId?wingAnc(ST.wingId):false,dAk:+(ST.dAk||0).toFixed(2),dBk:+(ST.dBk||0).toFixed(2),dPh:ST.dPh==null?null:ST.dPh,dTl:ST.dTl==null?null:ST.dTl,drErr:ST.drErr||'',bosses:[...ST.bosses.keys()],bossOn:!!ST.bossOn,bossStg:ST.bs?ST.bs.stg:0,bossPct:ST.bs?+(ST.bs.pct||0).toFixed(3):1,bossAnims:(ST.bs&&ST.bosses.get(ST.bs.file))?Object.keys(ST.bosses.get(ST.bs.file).acts||{}).filter(k=>ST.bosses.get(ST.bs.file).acts[k]):[],bossAct:(ST.bs&&ST.bosses.get(ST.bs.file))?ST.bosses.get(ST.bs.file).cur:'',skyOk:!!(ST.sky&&ST.sky.ok),skyOn:!!ST.skyOn,skyCur:ST.sky?ST.sky.cur:'',skyActs:ST.sky&&ST.sky.acts?Object.keys(ST.sky.acts).filter(k=>ST.sky.acts[k]):[],skyClips:ST.sky?ST.sky.clip:'',skyScale:ST.skyG?+ST.skyG.scale.x.toFixed(3):0,skyHover:ST.skyG?+ST.skyG.position.y.toFixed(2):0,bossKey:ST.bs?ST.bs.key:'',bossZone:ST.bs?(ST.bs.zone||''):'',bossYaw:(ST.bsYaw==null||!isFinite(ST.bsYaw))?null:+ST.bsYaw.toFixed(3),bossRotY:ST.bossG?+ST.bossG.rotation.y.toFixed(3):null,bossH:ST.bs?ST.bs.h:0,bossVis:!!(ST.bossG&&ST.bossG.visible),bossAt:ST.bs?+ST.bs.qAt.toFixed(2):0,gtG:ST.bsYaw?1:0,eliteOn:!!ST.eOn,eliteVis:!!(ST.eglG&&ST.eglG.visible),eLoaded:[...ST.ePool.keys()],eliteCount:ST.eState?ST.eState.size:0,elite:(()=>{const e=ST.ePick;return e?{key:e.key,zone:e.zone,file:e.file,h:e.h,cur:e.rig?e.rig.cur:'',yaw:+e.yaw.toFixed(3),rawYaw:+e.rawYaw.toFixed(3),yawFix:e.yawFix,sy:e.sy==null?null:+e.sy.toFixed(3),rotY:e.rig?+e.rig.wrap.rotation.y.toFixed(3):null,vis:!!(e.rig&&e.rig.wrap.visible),anims:e.rig?Object.keys(e.rig.acts||{}).filter(k=>e.rig.acts[k]):[],procProwl:!!(e.rig&&e.rig.procProwl),mixer:!!(e.rig&&e.rig.mixer)}:null;})(),eliteList:[...ST.eState.values()].filter(e=>performance.now()-(e._now||0)<2500).map(e=>({key:e.key,zone:e.zone,file:e.file,h:e.h,cur:e.rig?e.rig.cur:'',yaw:+e.yaw.toFixed(3),rawYaw:+e.rawYaw.toFixed(3),yawFix:e.yawFix,sy:e.sy==null?null:+e.sy.toFixed(3)}))};
   }
-  return {boot,heroFrame,petFrame,bossFrame,draw,pvHero,pvDragon,pvSky,info,st:()=>ST,disposeClassWpn};
+  return {boot,heroFrame,petFrame,bossFrame,draw,pvHero,pvDragon,pvSky,info,st:()=>ST,disposeClassWpn,/* [PR #97] 검증용 읽기 전용 노출 */costGlb:COST_GLB,emi:EMI,pr97V:PR97_V,pr97Files:PR97_FILES};
 })();
 window.shP73=function(){try{return GLB3.info();}catch(e){return {err:String(e)};}};
 window.shP77=function(){try{return{build:BUILD,patchV:PATCH_V,clsRng:{scy:CLS.scy.rng,dua:CLS.dua.rng,ice:CLS.ice.rng,thu:CLS.thu.rng},wpnDua:CLS.dua.wpn,isRng:isRng(),role:CLS_ROLE,mdRng:Object.assign({},MD_RNG),mdLen:Object.assign({},MD_RLEN),mdRngR:Object.assign({},MD_RNG_R),
@@ -10047,6 +10071,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2027.01.02-8',d:'2027.01.02',t:'👗 시즌2 전용 신규 코스튬 2종(남/여 4모델) 추가 — 「천공 성기사」 · 「월식 군주」 · ⚔️ 신규 코스튬 전 직업 3D 무기·6날개·고유 공격 모션 완벽 호환',
+s:'시즌2 「천공섬」을 테마로 한 신규 코스튬 「천공 성기사」와 「월식 군주」가 남녀 각각 추가됐어요. 네 직업 모두 새 코스튬을 입고 직업 전용 3D 무기를 들고 싸우며, 6날개와 직업 고유 공격 동작도 그대로 어울려요.',
+L:[['👗 시즌2 테마 신규 코스튬 「천공 성기사」 · 「월식 군주」',['백금·빙청 크리스털 날개 갑주의 「천공 성기사」와 흑요석·보랏빛 초승달의 「월식 군주」가 남녀 각각 추가됐어요.','[캐릭터] → [외형]에서 누구나 바로 골라 입을 수 있고, 능력치는 하나도 달라지지 않아요.']],['⚔️ 전 직업 3D 무기 · 6날개 · 고유 공격 모션 호환',['암흑기사 · 그림자궁수 · 심연술사 · 사슬사신 모두 새 코스튬에서 직업 전용 3D 무기를 들고 싸워요.','신화 6날개와 직업 고유 공격 동작, 공격 이펙트도 새 코스튬 위에서 그대로 어울려요.']]]},
   {v:'2027.01.02-7',d:'2027.01.02',t:'⚔️ 4직업 고유 공격 이펙트 & 타격음 차별화 (검기·월영 화살·한손 마법진·쌍낫 교차) · 📖 진(眞) 레이드·칭호 도감 및 공략 안내 추가 · ✨ 스킬 버튼 아케인 글로우 업그레이드 · ⚡ 미사용 옛 날개 파일 12.2MB 정리',
 s:'네 직업의 기본 공격마다 전용 이펙트와 타격음이 붙어 손맛이 살아나고, 시즌2 모달에서 진(眞) 레이드와 칭호 도감을 한눈에 볼 수 있어요. 스킬 버튼은 직업 색 아케인 글로우와 유리 질감으로 더 화려해졌고, 쓰지 않던 옛 날개 파일 12.2MB를 덜어 게임이 더 가벼워졌어요.',
 L:[['⚔️ 4직업 고유 공격 이펙트 & 타격음',['암흑기사는 진홍빛 검기와 충격파, 그림자궁수는 월영 화살 궤적과 착탄 파동, 심연술사는 한손 마법진과 에너지 구체, 사슬사신은 보라·금빛 쌍낫 교차 베기가 터져요.','직업마다 기본 공격 소리도 묵직한 금속 베기 · 시위 튕김 · 수정 차임 · 쌍낫 베기로 다르게 들려요.']],['📖 진(眞) 레이드 · 칭호 도감',['시즌2 모달의 「📖 진(眞) 레이드 · 칭호 도감」에서 두 단계의 요구 항마력(450 · 850), 25/50/75% 체크포인트, 칭호(천공의 개척자 · 월식의 지배자) 보유 상태와 공략 팁을 확인할 수 있어요.','요구 항마력 70% 미만일 때 받는 피해 ×4 경고도 한눈에 보여요.']],['✨ 스킬 버튼 아케인 글로우 업그레이드',['아래쪽 스킬 버튼에 직업 색 아케인 글로우 링과 유리 베벨 하이라이트가 더해지고, 궁극기와 사용 준비가 끝난 스킬은 회전하는 룬 테두리로 빛나요.','쿨타임 스윕과 준비 완료 순간 반짝임도 더 또렷하고 빨라졌어요.']],['⚡ 미사용 옛 날개 파일 12.2MB 정리',['지금은 쓰지 않는 예전 날개 파일 4개(12.2MB)를 덜어내 배포 용량을 줄였어요. 게임 화면과 조작은 달라지지 않아요.']]]},
@@ -10295,7 +10322,7 @@ L:[['🏃 이동 모션 전면 개선',['걸을 때 양팔과 무기를 몸 옆�
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=108;
+const PATCH_V=109;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -13178,7 +13205,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2027.01.02-7';let UPD=null;
+const BUILD='2027.01.02-8';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -13284,6 +13311,28 @@ window.shP88=function(o){try{const st=GLB3.st(); if(!o)return window.shP87info()
   if(o.noGlb!=null){st.noWpnGlb=!!o.noGlb; const rig=st.heroes.get(st.hk); if(rig)GLB3.disposeClassWpn(rig); return window.shP87info();}
   return window.shP87info();}catch(e){return {err:String(e&&e.stack||e)}}};
 window.shP83=function(){try{const st=GLB3.st(),info=GLB3.info(),we=typeof wingEquipDef==='function'?wingEquipDef():null;return{build:BUILD,patchV:PATCH_V,cls:clsK(),style:(S.look.style|0),sex:(S.look.sex|0),costId:costOf(S.look.style).id,wing:(S.look.wing||''),wingEquip:we?we.id:'',raidOn:raidLookOn(),raidEl:raidLookEl(),heroFile:info.hk,glbV:info.glbV,heroOn:!!info.heroOn,heroAnim:info.heroAnim,heroActs:info.heroActs,heroClip:info.heroClip,glbWingId:info.wingId,glbWingOk:!!info.wingOk,headScale:info.headScale,emi:info.emi,heroLoaded:info.heroLoaded,hs:st.hs?{mk:+st.hs.mk.toFixed(2),su:st.hs.su!=null?+st.hs.su.toFixed(2):null,yaw:+st.hs.yaw.toFixed(2)}:null,hyaw:info.hyaw,rlW:info.rlW,wkW:info.wkW,aFixW:info.atkFixW,atkComp:info.atkComp,heroActT:info.heroActT,walkTs:info.walkTs,wingLoaded:info.wingLoaded};}catch(e){return{err:String(e&&e.stack||e)}}}; /* [PR #83] 검증용: 코스튬 3D 착용·클립 상태 */
+/* [PR #97] 검증용 훅 — 시즌2 신규 코스튬 2종(카탈로그·3D 매핑·발광·미리보기) 상태 읽기 (테스트 전용, 게임 동작과 무관) */
+window.shP97=function(o){try{const st=GLB3.st(),info=GLB3.info();const rig=(st.heroes&&st.heroes.get(st.hk))||null;
+  const cat=COST_ST.map(s=>{const c=COST_BY_ST[s];return c?{st:c.st,id:c.id,ic:c.ic,n:c.n,tag:c.tag,lock:!!c.lock,cost:c.cost==null?null:c.cost,cur:c.cur||'gold',img:c.img||null,glb:GLB3.costGlb[c.id]||null,desc:c.desc||''}:null;}).filter(Boolean);
+  const cur=costOf(S&&S.look?S.look.style:0);
+  const r={build:BUILD,patchV:PATCH_V,style:(S&&S.look?S.look.style:0)|0,costId:cur.id,costName:cur.n,sex:(S&&S.look?(S.look.sex|0):0),cls:clsK(),cat:cat,
+    lockKeys:STYLES.filter(c=>c.lock).map(c=>c.id),freeIds:STYLES.filter(c=>!c.lock).map(c=>c.id),
+    glbMap:JSON.parse(JSON.stringify(GLB3.costGlb)),emi:JSON.parse(JSON.stringify(GLB3.emi)),pr97V:GLB3.pr97V,pr97Files:Object.keys(GLB3.pr97Files),glbV:info.glbV,vers:info.ver||{},
+    heroFile:info.hk,heroOn:!!info.heroOn,heroAnim:info.heroAnim,heroActs:info.heroActs||[],heroClip:info.heroClip,heroLoaded:info.heroLoaded||[],heroEmi:(rig&&GLB3.emi[rig.file])||0,
+    heroH:info.heroH,headScale:info.headScale,wingId:info.wingId,wingOk:!!info.wingOk,wingTiers:info.wingTiers||0,wingHalo:!!info.wingHalo,
+    files:info.files||[],loadErr:info.loadErr||'',err:info.err||'',
+    catalog:{celestial:costOf(11),eclipse:costOf(12)},costNorm:(v)=>{try{return costNorm(v);}catch(e){return -1;}},
+    fits:{celestial_f:cimgFit('celestial_f'),celestial_m:cimgFit('celestial_m'),eclipse_f:cimgFit('eclipse_f'),eclipse_m:cimgFit('eclipse_m')},
+    cimgOk:{celestial_f:!!cimgOK('celestial_f'),celestial_m:!!cimgOK('celestial_m'),eclipse_f:!!cimgOK('eclipse_f'),eclipse_m:!!cimgOK('eclipse_m')},
+    cimgSrc:{celestial_f:cimgSrc('celestial_f'),celestial_m:cimgSrc('celestial_m'),eclipse_f:cimgSrc('eclipse_f'),eclipse_m:cimgSrc('eclipse_m')},
+    cardSrc:(()=>{const out={};for(const c of STYLES){if(c.id!=='celestial'&&c.id!=='eclipse')continue;out[c.id]={f:cimgSrc(costClsKey(c.id,0,clsK())),m:cimgSrc(costClsKey(c.id,1,clsK()))};}return out;})(),
+    look:(()=>{try{const pv=document.getElementById('lookPrev');return{lookPrev:!!pv,glbPv:false};}catch(e){return{err:String(e)}}})()
+  };
+  if(o&&o.look){try{return Object.assign(r,{costBySt:Object.fromEntries(Object.entries(COST_BY_ST).map(([k,c])=>[k,{id:c.id,n:c.n,st:c.st,lock:!!c.lock}]))});}catch(e){}}
+  return r;}catch(e){return {err:String(e&&e.stack||e)}}};
+/* [PR #97] 검증용 훅 — 외형 탭 열기 / 코스튬·성별 선택 / 미리보기 캔버스 확인 */
+window.shP97look=function(o){try{o=o||{};if(o.style!=null){const c=costOf(o.style);if(!c||c.st!==(o.style|0))return {ok:false,why:'badstyle'};S.look.style=c.st;}if(o.sex!=null)S.look.sex=o.sex?1:0;if(o.wing!==undefined){S.look.wing=o.wing;}if(o.cls&&CLS[o.cls])S.cls=o.cls;calc();try{saveGame();}catch(e){}try{if(state==='menu')renderMenu();}catch(e){}try{hudPow();}catch(e){}return Object.assign({ok:true},window.shP97());}catch(e){return {err:String(e&&e.stack||e)}}};
+window.shP97open=function(tab){try{openMenu(tab||'char');return true;}catch(e){return String(e)}};
 /* [PR #82] 검증용: 5종 밸런스·QOL 상수와 스킬/드래곤/심연 상태 읽기 (테스트 전용, 게임 동작과 무관) */
 window.shP82=function(){try{return{build:BUILD,patchV:PATCH_V,t:+G.time.toFixed(3),maxInv:MAXINV,invLen:S.inv.length,petInh:PET_INH,petRaid:PET_RAID,petDgv:PET_DGV,petDgvMul:PET_DGV_MUL,petM:+P.petM.toFixed(3),petInhCap:+Math.min(3,Math.sqrt(P.petM)).toFixed(3),petAtk:petStat?petStat.atk:0,petDps:PET?+petDpsOf(PET.ref).toFixed(1):0,petInhVal:PET?+petInh(PET.ref).toFixed(2):0,petInhQ:PET?+petInhQ(PET.ref,'atk').toFixed(4):0,petBaseAtk:PET?PET.ref.base.atk+((PET.ref.rbB&&PET.ref.rbB.atk)||0)+PET.ref.acc.atk:0,petAgi:PET?petStat.agi:0,petLv:PET?PET.ref.lv:0,petRb:PET?PET.ref.rb:0,pdps:+P.dps.toFixed(2),
   px:+PL.x.toFixed(1),py:+PL.y.toFixed(1),face:[+PL.face.x.toFixed(2),+PL.face.y.toFixed(2)],volley:PL.volley?PL.volley.left:0,spin:!!PL.spin,ph:!!PL.ph,
