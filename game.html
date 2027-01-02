@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2027.01.02-1' -->
+<!-- const BUILD='2027.01.02-2' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -126,6 +126,7 @@ body.ps #toasts,body.ps #miniChat{display:none!important}#psave{position:fixed;i
   <div class="bar" id="xpb"><i></i></div>
   <div id="petLine"><span id="petIc"></span><div class="bar" id="petb"><i></i></div><span id="petLv"></span></div>
   <div class="info"><span id="hFloor"></span><span id="hGold"></span></div>
+  <div id="s2hud" class="hidden"></div>
   <div id="bossbar" class="hidden"><div id="bossName"></div><div class="bar"><i></i></div><div id="bossSub"></div></div>
   <div id="hEff" class="hl"></div><div id="hQuest" class="hl"></div>
   <div id="buffs"></div><div id="lootLog"></div>
@@ -603,6 +604,22 @@ button .riic.sm-ic{vertical-align:-5px}
 .s2craft{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-top:7px}
 .s2craft .btn{min-height:44px;padding:4px 2px;font-size:12px;white-space:normal;line-height:1.25}
 .s2note{margin-top:7px;padding:6px 8px;border-radius:8px;background:#1a1226;border:1px dashed #3a2d4a;font-size:11.5px;line-height:1.5;color:#cfc5e4;word-break:keep-all}
+/* [PR #91] 🏝️ 시즌2 S2-2 — 사냥터 입장 카드 · 드랍 정보 · HUD 항마력 칩 · 시즌1 복귀 */
+.s2zone{padding:9px 10px;border-radius:11px;border:1px solid #3a2d4a;background:#151020;margin-top:6px}
+.s2zone .s2z-top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+.s2zone .s2z-n{font-size:13.5px;font-weight:900;color:#f4efff;min-width:0}
+.s2zone .s2z-top .btn{flex:none;min-height:38px;padding:6px 10px;font-size:12px;white-space:nowrap}
+.s2zone .s2z-top .btn small{display:block;font-size:10px;font-weight:800;line-height:1.2}
+.s2zone .s2z-sub{font-size:11.5px;font-weight:700;color:#d7cdea;margin-top:3px;display:flex;flex-wrap:wrap;gap:3px 6px;align-items:center}
+.s2zone .s2z-drop{font-size:11px;color:#b9aecb;line-height:1.45;margin-top:3px;word-break:keep-all}
+.s2zone .s2z-drop b{color:#ffe08a}
+.s2w{display:inline-block;padding:0 6px;border-radius:6px;background:#3a1218;border:1px solid #a83a3a;color:#ff9a9a;font-weight:900;font-size:11px;line-height:17px;white-space:nowrap}
+.s2w2{display:inline-block;padding:0 6px;border-radius:6px;background:#3a2a10;border:1px solid #a87a2a;color:#ffcf8a;font-weight:900;font-size:11px;line-height:17px;white-space:nowrap}
+#s2hud{margin-top:5px;padding:4px 7px;border-radius:9px;background:rgba(14,10,24,.84);border:1px solid var(--s2c,#9fe8ff);font-size:11px;line-height:1.3;pointer-events:none;max-width:100%}
+#s2hud .s2h-row{display:flex;align-items:center;justify-content:space-between;gap:5px;min-width:0}
+#s2hud .s2h-row b{font-size:11.5px;color:#f4efff}
+#s2hud .s2h-chip{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;min-width:0}
+#s2hud .s2back{pointer-events:auto;flex:none;border:1px solid rgba(255,220,140,.7);background:rgba(40,28,10,.9);color:#fff3d0;font-weight:800;font-size:10.5px;border-radius:7px;padding:2px 6px;line-height:16px;white-space:nowrap}
 body.s2pv-on #hud,body.s2pv-on #hudSide,body.s2pv-on #mm,body.s2pv-on #miniChat,body.s2pv-on #joy,body.s2pv-on #ctrls,body.s2pv-on #toasts,body.s2pv-on #bossbar,body.s2pv-on #onbChip{display:none!important}
 </style>
 <div id="s2pv" class="hidden" aria-live="polite">
@@ -1355,11 +1372,11 @@ const DIFF=[{n:'노말',ic:'🌙',lv:0,off:0,hp:1,dmg:1,xp:1,gold:1,mf:0,cap:30,
 const dfD=()=>MODE==='rift'?RIFT_D:MODE==='wb'?WB_D:MODE==='raid'?RAID_D:DIFF[(S&&S.diff)||0],EF=()=>MODE==='rift'?RFT.ef:MODE==='wb'?WB.ef:MODE==='raid'?RD.ef:S.floor+dfD().off;
 function GP(){let g=S.maxFloor+dfD().off;for(let d=0;d<=Math.min(2,S.dUnl|0);d++){const x=S.dg&&S.dg[d];if(x)g=Math.max(g,Math.max(x.m,(S.best&&S.best[d])|0)+DIFF[d].off);}return g;}
 const gpTxt=n=>n<=30?`지하 ${n}층`:n<=60?`🩸 나이트메어 ${n-30}층`:`🔥 헬 ${n-60}층`;
-const flTxt=()=>MODE==='rift'?`🌀 균열 ${RFT.lv}단계`:MODE==='wb'?`${WB.b.i} 월드 보스`:MODE==='raid'&&RD?`${ELM[RD.e].ic} ${RAID_T[RD.t].n} 레이드`:`${S.diff?DIFF[S.diff].ic+' '+DIFF[S.diff].n+' · ':''}지하 ${S.floor}층`;
+const flTxt=()=>MODE==='rift'?`🌀 균열 ${RFT.lv}단계`:MODE==='wb'?`${WB.b.i} 월드 보스`:MODE==='raid'&&RD?`${ELM[RD.e].ic} ${RAID_T[RD.t].n} 레이드`:s2ZoneOn()?`${S2_ZCFG[s2Zone()].ic} ${S2_ZCFG[s2Zone()].n} ${Math.max(1,(S.s2.zf|0))}층`:`${S.diff?DIFF[S.diff].ic+' '+DIFF[S.diff].n+' · ':''}지하 ${S.floor}층`;
 function syncDg(){S.dg[S.diff]={f:S.floor,m:S.maxFloor};}
 const diffLv=d=>DIFF[d].lv|0;
 function fixDiffLv(){let d=S.diff;while(d>0&&S.lv<diffLv(d))d--;if(d===S.diff)return false;syncDg();S.diff=d;const g=S.dg[d]||{f:1,m:1};S.floor=g.f;S.maxFloor=g.m;return true;}
-function setDiff(d){if(d===S.diff||d>S.dUnl||modeBlock())return;if(S.lv<diffLv(d)){toast(`🔒 ${DIFF[d].n}은(는) Lv.${diffLv(d)}부터 들어갈 수 있어요`,'#ff9a9a');return;}RETR=null;syncDg();S.diff=d;const g=S.dg[d]||{f:1,m:1};S.floor=g.f;S.maxFloor=g.m;travel=S.floor;genFloor();saveGame();toast(`${DIFF[d].ic} ${DIFF[d].n} · 지하 ${S.floor}층 · ${G.th.n}`,DIFF[d].c,true);}
+function setDiff(d){if(d===S.diff||d>S.dUnl||modeBlock())return;if(S.lv<diffLv(d)){toast(`🔒 ${DIFF[d].n}은(는) Lv.${diffLv(d)}부터 들어갈 수 있어요`,'#ff9a9a');return;}RETR=null;{const _o=s2Of(S);if(_o.zone){_o.zone='';_o.zf=1;}}syncDg();S.diff=d;const g=S.dg[d]||{f:1,m:1};S.floor=g.f;S.maxFloor=g.m;travel=S.floor;genFloor();saveGame();toast(`${DIFF[d].ic} ${DIFF[d].n} · 지하 ${S.floor}층 · ${G.th.n}`,DIFF[d].c,true);}
 /* ---------- [PR #75] 🔁 장비 프리셋 3칸 (사냥·보스·대전) — 아이템 객체 복제 없이 장비 ID만 보관 ---------- */
 const PRESET_DEF=['사냥','보스','대전'],PRESET_MARK=['①','②','③'],PRESET_N=3;
 function presetClean(src){
@@ -1550,11 +1567,30 @@ const input={jx:0,jy:0,kx:0,ky:0,joyId:null,ox:0,oy:0};
    · 시즌1 콘텐츠는 요구 항마력 0으로 취급 → s2MrDmgMult 항상 1.0 (기존 전투·밸런스 100% 그대로)
    ===================================================================== */
 const S2_REQ={gold:150,crystal:350,moonbridge:600,raid1:450,raid2:850};
+/* [PR #91] 🏝️ 시즌2 「천공섬」 S2-2 — 사냥터 3구역 실제 개방 · 항마력 피격 배수 실전 적용 · 항마력 장비 극악 드랍 · 천공 조각 획득 */
+const S2_ZONE_OK={gold:1,crystal:1,moonbridge:1};
+const S2_ZONE_IDS=['gold','crystal','moonbridge'];
+const S2_ZCFG={
+ gold:{n:'황금 성역',ic:'🏛️',cc:'#ffe08a',ef:150,il:190,xp:1.7,gold:1.5,drop:2.2,rgb:[1.45,1.16,.55],ring:[2.2,1.72,.52]},
+ crystal:{n:'수정 계곡',ic:'💎',cc:'#7ff0e0',ef:230,il:220,xp:2.1,gold:1.8,drop:2.6,rgb:[.55,1.36,1.42],ring:[.38,1.9,2.05]},
+ moonbridge:{n:'부서진 달의 다리',ic:'🌉',cc:'#cfe0ff',ef:320,il:250,xp:2.6,gold:2.2,drop:3.0,rgb:[.86,.84,1.5],ring:[.92,.86,2.2]}};
+/* 드랍표: mon=일반 천공 조각 확률(1개) · elite=0.8% · boss=4.0% 항마력 장비 · sh=등급별 천공 조각 수량 · mr=항마력 범위 */
+const S2_DROP={
+ gold:{mon:.14,elite:.008,boss:.04,sh:{mon:[1,1],elite:[1,2],boss:[4,6]},mr:[20,40]},
+ crystal:{mon:.15,elite:.008,boss:.04,sh:{mon:[1,1],elite:[2,3],boss:[6,9]},mr:[35,65]},
+ moonbridge:{mon:.18,elite:.008,boss:.04,sh:{mon:[1,1],elite:[3,5],boss:[10,14]},mr:[55,95]}};
+const S2_MONS={
+ gold:{norm:[{d:'garg',n:'황금 수호자',i:'🗿',hp:1.4,dmg:1.1,sp:82,sz:17},{d:'bknight',n:'성광 기사',i:'⚔️',hp:1.7,dmg:1.35,sp:78,sz:18},{d:'crow',n:'성광 까마귀',i:'🐦',hp:.8,dmg:.9,sp:118,sz:14,fly:1},{d:'dokk',n:'황금 도깨비',i:'👹',hp:1.9,dmg:1.4,sp:66,sz:19}],
+  elite:{d:'demon',n:'태양 사도',i:'🌞',hp:1.35,dmg:1.3,sp:86,sz:18},boss:{d:'lord',n:'태양의 군주 솔라스',i:'👑',hp:1,dmg:1,sp:62,sz:34}},
+ crystal:{norm:[{d:'lgolem',n:'수정 골렘',i:'💎',hp:2.4,dmg:1.5,sp:48,sz:21},{d:'spider',n:'청록 결정거미',i:'🕷️',hp:.9,dmg:1.05,sp:95,sz:15},{d:'wraith',n:'서리 망령',i:'👻',hp:1.05,dmg:1.15,sp:78,sz:16,fly:1,r:210},{d:'scorp',n:'수정 전갈',i:'🦂',hp:1.25,dmg:1.2,sp:88,sz:16}],
+  elite:{d:'dr_ice_3',n:'서리 결정룡',i:'🐉',hp:1.5,dmg:1.35,sp:80,sz:20},boss:{d:'bdragon',n:'서리 결정룡왕 크리스탈론',i:'🐲',hp:1,dmg:1,sp:58,sz:36}},
+ moonbridge:{norm:[{d:'bknight',n:'월영 기사',i:'⚔️',hp:1.7,dmg:1.35,sp:78,sz:18},{d:'wraith',n:'은빛 망령',i:'👻',hp:1.05,dmg:1.15,sp:80,sz:16,fly:1,r:210},{d:'crow',n:'별추적자',i:'🐦',hp:.85,dmg:1.0,sp:120,sz:14,fly:1},{d:'dokk',n:'달그림자 도깨비',i:'👹',hp:1.9,dmg:1.4,sp:68,sz:19}],
+  elite:{d:'wolf',n:'파쇄된 월영수',i:'🐺',hp:1.6,dmg:1.4,sp:104,sz:21},boss:{d:'demonlord',n:'달의 파수꾼 세라프',i:'👼',hp:1,dmg:1,sp:58,sz:34}}};
 const S2_ZONES=[['gold','🏛️','황금 성역',S2_REQ.gold],['crystal','💎','수정 계곡',S2_REQ.crystal],['moonbridge','🌉','부서진 달의 다리',S2_REQ.moonbridge],['raid1','⚔️','진(眞) 레이드 1단계',S2_REQ.raid1],['raid2','👑','진(眞) 레이드 2단계',S2_REQ.raid2]];
 const S2_ADV={scy:{n:'심연 군주',ic:'👑'},dua:{n:'월영 명궁',ic:'🌙'},ice:{n:'허공 현자',ic:'✨'},thu:{n:'황혼 집행자',ic:'⛓️'}};
 const S2_ADV_MR=150,S2_ADV_ATK=1.15,S2_ADV_HP=1.2,S2_CRAFT_COST=100,S2_CRAFT_MR=[30,55],S2_CRIT=0.7,S2_FULL_PEN=4;
 const S2_CRAFT_NAME={weapon:'천공의 성광검',helm:'천공의 성광관',armor:'천공의 성광갑주',gloves:'천공의 성광장갑',boots:'천공의 성광장화',ring:'천공의 성광반지',amulet:'천공의 성광목걸이'};
-function s2Norm(o){o=(o&&typeof o==='object'&&!Array.isArray(o))?o:{};return{adv:o.adv===1?1:0,shards:clamp(Math.round(+o.shards||0),0,1e6),craftN:clamp(Math.round(+o.craftN||0),0,1e6)};}
+function s2Norm(o){o=(o&&typeof o==='object'&&!Array.isArray(o))?o:{};return{adv:o.adv===1?1:0,shards:clamp(Math.round(+o.shards||0),0,1e6),craftN:clamp(Math.round(+o.craftN||0),0,1e6),zone:S2_ZONE_OK[o.zone]?o.zone:'',zf:clamp(Math.round(+o.zf||1),1,9999)};}
 function s2Of(s){s=s||S;if(!s)return s2Norm(null);s.s2=s2Norm(s.s2);return s.s2;}
 const s2Adv=()=>!!(S&&S.s2&&S.s2.adv===1);
 const s2Job=()=>S2_ADV[clsK()]||S2_ADV.scy;
@@ -1592,14 +1628,78 @@ function s2Craft(slotKey){
   calc();try{saveGame();}catch(e){}
   return{ok:true,item:it};
 }
-/* 시즌2 사냥터·진 레이드(S2-2/S2-3) 드랍 훅 — 지금은 시즌2 구역이 닫혀 있어 항상 0. 시즌1 파밍에는 절대 드랍하지 않아요 */
-const S2_DROP={mon:0,elite:0,boss:0,raid:0,mr:0};
-function s2ZoneOn(){return false;} /* S2-2에서 시즌2 구역 입장 중일 때 true */
+/* [PR #91] 🏝️ 시즌2 「천공섬」 S2-2 — 사냥터 3구역 실제 개방 · 항마력 피격 배수 실전 · 극악 항마력 장비/천공 조각 드랍
+   · S.s2.zone(''|'gold'|'crystal'|'moonbridge') · S.s2.zf(구역 층, 1~) — 슬롯 JSON 안에만 저장(규칙 변경 0)
+   · 시즌1에 있을 때는 s2ZoneOn()이 false라 전투·드랍·경험치 어느 것도 바뀌지 않아요 */
+function s2ZoneOn(){try{return !!(S&&S.s2&&S2_ZONE_OK[S.s2.zone]&&!MODE);}catch(e){return false;}}
+function s2Zone(){return s2ZoneOn()?S.s2.zone:'';}
+function s2ZoneIdx(){const z=s2Zone();return z?S2_ZONE_IDS.indexOf(z):-1;}
+function s2ZoneReq(){const z=s2Zone();return z?S2_REQ[z]:0;}
+function s2ZoneName(z){const c=S2_ZCFG[z||s2Zone()];return c?c.n:'';}
+function s2ZoneEf(){const z=s2Zone();if(!z)return 0;const c=S2_ZCFG[z],zf=Math.max(1,(S.s2&&S.s2.zf)|0);return c.ef+(zf-1)*3;}
+function s2ItemLv(){const z=s2Zone();if(!z)return EF()*2;const c=S2_ZCFG[z],zf=Math.max(1,(S.s2&&S.s2.zf)|0);return c.il+Math.min(30,(zf-1)*2);}
+function s2Enter(zid){
+  if(!S)return{ok:false,why:'noS'};
+  if(!s2Adv()){toast('🔒 시즌2 「천공섬」은 2차 전직(초월 Lv.9,999)을 마치면 입장할 수 있어요','#ffd27a',true,{force:true});return{ok:false,why:'adv'};}
+  if(!S2_ZCFG[zid]||!S2_ZONE_OK[zid])return{ok:false,why:'zone'};
+  if(MODE){modeBlock();return{ok:false,why:'mode'};}
+  if(state==='menu'){try{closeMenu();}catch(e){}}
+  if(state!=='play')return{ok:false,why:'state'};
+  if(S2PV.on)s2PvStop();
+  const o=s2Of(S);o.zone=zid;o.zf=1;
+  try{closeModal();}catch(e){}
+  RETR=null;
+  genFloor();saveGame();
+  const C=S2_ZCFG[zid],req=S2_REQ[zid],m=s2MrDmgMult(P.mr||0,req);
+  const w=m>=S2_FULL_PEN?` · ⚠️ 항마력 부족: 받는 피해 ×4!`:m>1?` · △ 받는 피해 ×${(Math.round(m*100)/100).toFixed(2)}`:` · ✓ 항마력 충족`;
+  toast(`🏝️ 시즌2 「${C.n}」 입장 — 요구 항마력 ${req}${w}`,m>=S2_FULL_PEN?'#ff9a9a':(C.cc||'#9fe8ff'),true,{force:true});
+  return{ok:true,zone:zid,zf:1,req,mult:m,mr:P.mr||0};
+}
+function s2Leave(){
+  if(!S)return{ok:false,why:'noS'};
+  if(!s2ZoneOn()){toast('이미 시즌1 던전에 있어요','#c9a6ff');return{ok:false,why:'off'};}
+  if(MODE){modeBlock();return{ok:false,why:'mode'};}
+  if(state==='menu'){try{closeMenu();}catch(e){}}
+  if(S2PV.on)s2PvStop();
+  const o=s2Of(S);o.zone='';o.zf=1;RETR=null;
+  try{closeModal();}catch(e){}
+  genFloor();saveGame();
+  toast(`↩️ 시즌1 던전으로 복귀 — ${flTxt()} · ${G.th.n}`,dfD().c,true,{force:true});
+  return{ok:true};
+}
+function s2NextFloor(){const o=s2Of(S),z=s2Zone();if(!z)return;o.zf=Math.min(9999,(o.zf|0)+1);genFloor();saveGame();const C=S2_ZCFG[z];toast(`🏝️ ${C.n} ${o.zf}층${o.zf%5===0?' · 보스 출현!':''}`,C.cc||'#9fe8ff',true);}
+function makeS2Mon(t,x,y,o={}){
+  o=o||{};const z=s2Zone(),C=S2_ZCFG[z],e=s2ZoneEf(),lv=e*2;
+  const hpM=t.hp*(o.elite?BAL.eHp:1)*(o.boss?BAL.bHp:1),dmgM=t.dmg*(o.elite?BAL.eDm:1)*(o.boss?BAL.bDm:1);
+  const m={fly:t.fly||0,d:t.d||'skel',ps:t.ps||1,vs:o.boss?((t.sz||16)>40?GIANT_SCALE:BOSS_SCALE):MON_SCALE,fl:1,anim:Math.random(),x,y,r:o.boss?32:Math.round(t.sz*(o.elite?1.15:1)),icon:t.i,name:(o.elite?'정예 ':'')+t.n,lv,gx:t.gold||1,lx:t.loot||1,
+    maxHp:Math.round((12+lv*10)*(1+lv*BAL.hpG)*BAL.hpK*hpM*deepHp(e)),
+    dmg:(2+lv*1.5)*(1+lv*BAL.dmG/(1+lv/BAL.dmCap))*BAL.dmK*dmgM*deepDm(e),sp:t.sp*(o.elite?1.08:1),range:t.r||0,
+    atkCd:rand(.3,1.2),aggro:false,elite:!!o.elite,boss:!!o.boss,pet:null,hitFlash:0,poison:null,pacc:0,ptxt:0,lunge:0,
+    wt:rand(0,2),wd:{x:0,y:0},xp:(6+e*6)*C.xp*(t.xp||1)*(o.elite?BAL.eXp:1)*(o.boss?BAL.bXp:1),dead:false,burstT:3.5,summoned:false,s2z:z,s2rgb:C.rgb};
+  m.hp=m.maxHp;return m;
+}
+function spawnS2Monsters(dd,far){
+  const z=s2Zone(),C=S2_MONS[z];if(!C)return;
+  const zf=Math.max(1,(S.s2.zf|0)),tiles=[];for(let i=0;i<dd.length;i++)if(dd[i]>=9&&G.map[i]===0)tiles.push(i);
+  if(!tiles.length)return;
+  const place=(ti,fn)=>{const tx=ti%MW,ty=(ti/MW)|0;for(let k=0;k<6;k++){const ox=tx+ri(-1,1),oy=ty+ri(-1,1);if(isFloor(ox,oy))return fn((ox+.5)*TILE+rand(-8,8),(oy+.5)*TILE+rand(-8,8));}return fn((tx+.5)*TILE,(ty+.5)*TILE);};
+  const packs=Math.round(13+Math.min(8,Math.floor(zf/2)));
+  for(let p=0;p<packs;p++){const ti=pick(tiles),elite=Math.random()<Math.min(.4,.12+zf*.006),n=ri(3,5)+(elite?1:0),tt=pick(C.norm);
+    for(let k=0;k<n;k++)place(ti,(x,y)=>G.mons.push(makeS2Mon(k===0&&elite?C.elite:tt,x,y,{elite:k===0&&elite})));}
+  if(zf%5===0){const near=tiles.filter(i=>dd[i]>=far-6&&dd[i]<far),ti=near.length?pick(near):pick(tiles);
+    const boss=makeS2Mon(C.boss,(ti%MW+.5)*TILE,(((ti/MW)|0)+.5)*TILE,{boss:true});G.mons.push(boss);G.boss=boss;}
+}
+const S2D={sh:0,mr:0};
 function s2DropCheck(tier,item){
-  if(!S||!s2ZoneOn())return 0;let got=0;
-  const p=S2_DROP[tier]||0;
-  if(p>0&&Math.random()<p){const o=s2Of(S);o.shards=Math.min(1e6,o.shards+1);got=1;}
-  if(item&&typeof item==='object'&&item.st&&!(item.st.mr>0)&&(S2_DROP.mr||0)>0&&Math.random()<S2_DROP.mr)item.st.mr=ri(8,22);
+  S2D.sh=0;S2D.mr=0;
+  if(!S||!s2ZoneOn())return 0;
+  const D=S2_DROP[s2Zone()];if(!D)return 0;
+  const t=(tier==='boss'||tier==='elite')?tier:'mon';let got=0;
+  if(t==='mon'){if(Math.random()<D.mon)got=1;}
+  else{const rg=D.sh[t];got=ri(rg[0],rg[1]);}
+  if(got>0){const o=s2Of(S);o.shards=Math.min(1e6,o.shards+got);S2D.sh=got;}
+  const mp=t==='boss'?D.boss:t==='elite'?D.elite:0;
+  if(item&&typeof item==='object'&&item.st&&!(item.st.mr>0)&&mp>0&&Math.random()<mp){item.st.mr=ri(D.mr[0],D.mr[1]);S2D.mr=item.st.mr;}
   return got;
 }
 function s2MrChipHTML(){
@@ -1615,18 +1715,34 @@ function s2Dlg(){
   const o=s2Of(S),adv=s2Adv(),can=s2Eligible(),job=s2Job(),cls=clsD();
   const pgLv=(S.pg&&S.pg.lv)|0,pct=Math.min(100,pgLv/PG_MAX*100);
   const mr=P.mr||0,sh=o.shards,cost=S2_CRAFT_COST,full=S.inv.length>=MAXINV,enough=sh>=cost&&!full;
-  const reqRows=S2_ZONES.map(([id,ic,n,req])=>{const m=s2MrDmgMult(mr,req),ok=m<=1;return `<div><span>${ic} ${n} <span class="sub">항마력 ${req}</span></span><span class="${ok?'ok':'no'}">${s2MrPct(mr,req)}</span></div>`;}).join('');
+  const curZ=s2Zone();
+  const reqRows=S2_ZONES.map(([id,ic,n,req])=>{const m=s2MrDmgMult(mr,req),ok=m<=1,tail=S2_ZONE_OK[id]?'':' <span class="sub">다음 업데이트 예정</span>';return `<div><span>${ic} ${n}${tail} <span class="sub">항마력 ${req}</span></span><span class="${ok?'ok':'no'}">${s2MrPct(mr,req)}</span></div>`;}).join('');
+  const zRows=S2_ZONE_IDS.map(id=>{
+    const C=S2_ZCFG[id],LD=S2_DROP[id],req=S2_REQ[id],m=s2MrDmgMult(mr,req),inZ=curZ===id,lock=!adv;
+    const badge=m>=S2_FULL_PEN?`<span class="s2w">⚠️ 피격 ×4</span>`:m>1?`<span class="s2w2">△ 피격 ×${(Math.round(m*100)/100).toFixed(2)}</span>`:`<span class="ok">✓ 충족</span>`;
+    const warn=m>=S2_FULL_PEN?'피격 ×4 경고':m>1?`피격 ×${(Math.round(m*100)/100).toFixed(2)}`:'' ;
+    const btn=lock?`<button class="btn sm" data-act="s2enter" data-k="${id}" disabled>🔒 2차 전직 후</button>`:`<button class="btn sm ${inZ?'':'gold'}" data-act="s2enter" data-k="${id}">${inZ?'🔄 다시 시작':'⚔️ 입장하기'}${warn?`<small>${warn}</small>`:''}</button>`;
+    return `<div class="s2zone">
+      <div class="s2z-top"><span class="s2z-n">${C.ic} ${C.n} <span class="sub">요구 항마력 ${req}</span></span>${btn}</div>
+      <div class="s2z-sub"><span>🛡️ 항마력 ${fmt(mr)} / ${req}</span>${badge}${inZ?'<b style="color:#9fe8ff">· 현재 사냥 중</b>':''}</div>
+      <div class="s2z-drop">항마력 장비 <b>정예 ${(LD.elite*100).toFixed(1)}% · 보스 ${(LD.boss*100).toFixed(1)}%</b> (+${LD.mr[0]}~${LD.mr[1]})<br>💠 천공 조각 일반 <b>${Math.round(LD.mon*100)}%×1</b> · 정예 <b>${LD.sh.elite[0]}~${LD.sh.elite[1]}</b> · 보스 <b>${LD.sh.boss[0]}~${LD.sh.boss[1]}</b></div>
+    </div>`;}).join('');
   const advBtn=adv?`<div class="s2note" style="border-style:solid;border-color:#b8902a;color:#ffe9a8">👑 2차 전직 완료 — <b>${job.n}</b><br>항마력 +150 · 공격력 +15% · 최대 생명력 +20%</div>`
     :can?`<button class="btn ${confirmKey==='s2adv'?'red':'gold'} big wide" data-act="s2adv" style="margin-top:6px">${confirmKey==='s2adv'?'⚠️ 한 번 더 누르면 2차 전직 완료':'🌟 2차 전직 하기'}<small>항마력 +150 · 공격력 +15% · 최대 생명력 +20% · 1회 한정 영구</small></button>`
     :`<button class="btn wide" data-act="s2adv" disabled style="margin-top:6px">🔒 초월 Lv.${fmt(PG_MAX)} 달성 후 2차 전직 가능<small>지금 초월 Lv.${fmt(pgLv)} · ${fmt(Math.max(0,PG_MAX-pgLv))} 남았어요</small></button>`;
   const craftBtns=SLOT_KEYS.map(sl=>`<button class="btn" data-act="s2craft" data-k="${sl}" ${enough?'':'disabled'}>${SLOT_ICON[sl]} ${SLOT_NAME[sl]}</button>`).join('')+`<button class="btn gold" data-act="s2craft" data-k="rand" ${enough?'':'disabled'}>🎲 랜덤</button>`;
   openModal(`<div style="text-align:center;font-size:18px;font-weight:900">🌟 시즌2 「천공섬」 · 2차 전직</div>
   <div class="sub" style="text-align:center;margin:4px 0 10px;line-height:1.55">초월 Lv.${fmt(PG_MAX)} 달성 시 2차 전직으로 <b style="color:#ffd447">항마력 +150</b>을 받고 시즌2 「천공섬」에 들어가요.</div>
+  ${curZ?`<button class="btn wide gold" data-act="s2leave" style="margin-bottom:8px">⬅ 시즌1 던전 복귀<small>지금 ${S2_ZCFG[curZ].ic} ${S2_ZCFG[curZ].n} ${Math.max(1,(o.zf|0))}층에서 사냥 중</small></button>`:''}
   <div class="card" style="margin-bottom:8px">
     <div class="row" style="padding-top:0"><b>${adv?`${job.ic} ${job.n}`:`${cls.ic} ${cls.n} → ${job.ic} ${job.n}`}</b><span class="sub">${adv?'<b style="color:#ffd447">✓ 2차 전직 완료</b>':'2차 전직 전'}</span></div>
     <div class="sub">초월 진행도 <b>${fmt(pgLv)} / ${fmt(PG_MAX)}</b></div>
     <div class="bar" style="height:8px;margin-top:3px"><i style="width:${pct.toFixed(1)}%;background:linear-gradient(90deg,#7de3ff,#ffd447)"></i></div>
     ${advBtn}
+  </div>
+  <div class="card" style="margin-bottom:8px">
+    <div class="row" style="padding-top:0"><b>🏝️ 시즌2 사냥터 3구역</b><span class="sub">2차 전직 후 입장</span></div>
+    ${zRows}
   </div>
   <div class="card" style="margin-bottom:8px">
     <div class="row" style="padding-top:0"><b>🛡️ 항마력</b><b style="color:#c9d8ff;font-size:18px">${fmt(mr)}</b></div>
@@ -1642,10 +1758,9 @@ function s2Dlg(){
     <div class="s2craft">${craftBtns}</div>
     ${enough?'':`<div class="sub" style="margin-top:5px;color:#ffd27a">${full?'가방이 가득 찼어요':'천공 조각이 조금 더 필요해요'}</div>`}
   </div>
-  <div class="s2note">🏝️ 시즌2 사냥터(황금 성역 · 수정 계곡 · 부서진 달의 다리)와 진(眞) 레이드는 다음 업데이트에서 열려요. 그곳의 몬스터·보스가 <b>천공 조각</b>과 <b>항마력 장비</b>를 드랍해요.</div>
+  <div class="s2note">🏝️ 시즌2 사냥터 3구역(황금 성역 · 수정 계곡 · 부서진 달의 다리)이 열렸어요! 그곳의 몬스터·정예·보스가 <b>천공 조각</b>과 <b>항마력 장비</b>를 드랍해요. 진(眞) 레이드는 다음 업데이트에 열려요.</div>
   <div class="g2"><button class="btn" data-act="s2pvopen">🗺️ 시즌2 맵 구경</button><button class="btn ghost" data-act="closeModal">닫기</button></div>`);
 }
-
 /* ---------- 능력치 계산 ---------- */
 function calc(){
   const a={};const add=(k,v)=>{a[k]=(a[k]||0)+v;};
@@ -1722,7 +1837,7 @@ function resetAcc(p){const sp=SPEC[p.sp],L=p.lv-1;for(const k of DSTAT)p.acc[k]=
 
 /* ---------- 아이템 ---------- */
 const DROP_HI=[1,1.6,2.5],DR_BASE={s:.007,u:.0035,lg:.0006};
-function rarRates(bonus){const m=(1+P.mf/100)*bonus,h=(MODE==='rift'?1.8:MODE==='wb'?2.2:MODE==='raid'?2.5:DROP_HI[S.diff])*Math.sqrt(1+P.mf/100)*bonus;return{lg:DR_BASE.lg*h,u:DR_BASE.u*h,s:DR_BASE.s*h,ra:.1*Math.pow(m,.7),mg:.3*Math.pow(m,.4)};}
+function rarRates(bonus){const m=(1+P.mf/100)*bonus,h=(MODE==='rift'?1.8:MODE==='wb'?2.2:MODE==='raid'?2.5:(s2ZoneOn()?S2_ZCFG[s2Zone()].drop:DROP_HI[S.diff]))*Math.sqrt(1+P.mf/100)*bonus;return{lg:DR_BASE.lg*h,u:DR_BASE.u*h,s:DR_BASE.s*h,ra:.1*Math.pow(m,.7),mg:.3*Math.pow(m,.4)};}
 function rollRar(bonus){const q=rarRates(bonus),r=Math.random();let c=q.lg;if(r<c)return 5;if(r<(c+=q.u))return 4;if(r<(c+=q.s))return 3;if(r<(c+=q.ra))return 2;if(r<c+q.mg)return 1;return 0;}
 function setBase(it,l,m){
   if(it.slot==='weapon'){const mn=Math.max(2,Math.round((3+l*1.1)*rand(.85,1.15)*m));it.minD=mn;it.maxD=Math.round(mn*rand(1.7,2.2))+2;}
@@ -1869,7 +1984,8 @@ function themeFor(f,d){d=d||0;const ai=shActOf(f),b=THEMES[TH_ORDER[Math.floor((
   t=shActApplyTheme(t,ai);THC.set(key,t);return t;}
 function pickW(o){let tw=0;for(const k in o)tw+=o[k];let r=Math.random()*tw;for(const k in o){r-=o[k];if(r<=0)return k;}return Object.keys(o)[0];}
 function genFloor(){
-  const md=MODE,th=md==='rift'?RFT.th:md==='wb'?themeFor(16,2):md==='raid'?themeFor({water:8,fire:16,earth:4,wind:12}[RD.e],1):themeFor(S.floor,S.diff),map=md==='wb'||md==='raid'?genArena():genMap(!md&&S.floor%5===0&&Math.random()<.5?'radial':pickW(th.gm||{cave:1})),prevBi=(G&&G.bi!=null)?G.bi:-1;
+  const md=MODE,s2zi=(!md&&s2ZoneOn())?s2ZoneIdx():-1;
+  const th=s2zi>=0?s2Theme(s2zi):md==='rift'?RFT.th:md==='wb'?themeFor(16,2):md==='raid'?themeFor({water:8,fire:16,earth:4,wind:12}[RD.e],1):themeFor(S.floor,S.diff),map=s2zi>=0?genMap(pickW(th.gm||{cave:1})):(md==='wb'||md==='raid'?genArena():genMap(!md&&S.floor%5===0&&Math.random()<.5?'radial':pickW(th.gm||{cave:1}))),prevBi=(G&&G.bi!=null)?G.bi:-1;
   G={map,th,bi:(th.bi|0),act:th.act||SH_ACTS[0],bdeco:[],tdecals:[],mfx:[],terr:new Uint8Array(MW*MH),time:0,mons:[],items:[],drops:[],projs:[],zones:[],fx:[],texts:[],parts:[],
     flow:new Int16Array(MW*MH),flowT:0,revealT:0,autoT:0,autoTgt:null,autoItem:null,explored:new Uint8Array(MW*MH),
     deco:new Uint8Array(MW*MH),saveT:15,capPending:false,boss:null,anyDead:false,fullT:0,corpses:[],decals:[],props:[],torch:new Map(),lights:[],amb:[],shake:0,stepT:0};
@@ -1879,7 +1995,7 @@ function genFloor(){
   const dd=bfs(map,sx,sy,new Int16Array(MW*MH));
   let far=0,fi=sy*MW+sx;for(let i=0;i<dd.length;i++)if(dd[i]>far){far=dd[i];fi=i;}
   G.stairs={tx:fi%MW,ty:(fi/MW)|0};G.stairs.x=(G.stairs.tx+.5)*TILE;G.stairs.y=(G.stairs.ty+.5)*TILE;if(md)G.stairs={tx:0,ty:0,x:-1e5,y:-1e5};
-  {const ks=[];if(th.terr&&md!=='wb'&&md!=='raid')ks.push([th.terr,ri(10,15)]);if(!md&&S.diff===2&&th.terr!=='lava')ks.push(['lava',ri(5,8)]); /* [PR #62] 넓어진 맵 지형 밀도 보정 */
+  {const ks=[];if(s2zi<0){if(th.terr&&md!=='wb'&&md!=='raid')ks.push([th.terr,ri(10,15)]);if(!md&&S.diff===2&&th.terr!=='lava')ks.push(['lava',ri(5,8)]);} /* [PR #62] 넓어진 맵 지형 밀도 보정 · [PR #91] 시즌2 구역은 시즌1 지형(용암 등)을 쓰지 않아요 */
     const ok=[];for(let i=0;i<dd.length;i++)if(map[i]===0&&dd[i]>=7&&dd[i]<far-2)ok.push(i);
     for(const[k,nb]of ks){const code={lava:1,mud:2,ice:3}[k];for(let b=0;b<nb&&ok.length;b++){const ci=pick(ok),cx=ci%MW,cy=(ci/MW)|0,R=k==='ice'?rand(1.8,3.4):rand(1.1,2.5);
       for(let dy=-4;dy<=4;dy++)for(let dx=-4;dx<=4;dx++){const x=cx+dx,y=cy+dy;if(x<1||y<1||x>=MW-1||y>=MH-1)continue;const i=y*MW+x;if(map[i]===0&&dd[i]>=5&&i!==fi&&dx*dx+dy*dy<=R*R*rand(.75,1.25))G.terr[i]=code;}}}}
@@ -1909,6 +2025,7 @@ function makeMon(t,x,y,o={}){
 function beastType(sp){return{el,n:sp.n,i:sp.i,d:sp.d,ps:sp.ps,hp:1.3,dmg:.9,sp:85,r:sp.rng?170:0,sz:16};}
 function spawnMonsters(dd,far){
   if(MODE==='wb'){spawnWB();return;}if(MODE==='raid'){spawnRaid();return;}
+  if(s2ZoneOn()){spawnS2Monsters(dd,far);return;} /* [PR #91] 🏝️ 시즌2 사냥터 전용 몬스터·보스 */
   const tiles=[];for(let i=0;i<dd.length;i++)if(dd[i]>=9&&G.map[i]===0)tiles.push(i);
   if(!tiles.length)return;
   const EFv=EF(),types=MON.filter(t=>t.f<=EFv);let pool=types.filter(t=>!G.th.mons||G.th.mons.includes(t.d));pool=(pool.length>=3?pool:types).slice(-5);
@@ -1928,13 +2045,13 @@ function reveal(){
     if(x<0||y<0||x>=MW||y>=MH)continue;const i=y*MW+x;
     if(!G.explored[i]){G.explored[i]=1;if(G.map[i]===0){const tr=G.terr&&G.terr[i];if(tr){mmb.fillStyle=['','#d0602a','#5e7a3a','#a8d8f0'][tr];mmb.fillRect(x*2,y*2,2,2);mmb.fillStyle='#8f7fa8';}else mmb.fillRect(x*2,y*2,2,2);}}}}
 const bossAlive=()=>G.boss&&!G.boss.dead;
-function nextFloor(){if(MODE)return;const D=dfD();grantFloorDragon(S.floor);
+function nextFloor(){if(MODE)return;if(s2ZoneOn()){s2NextFloor();return;}const D=dfD();grantFloorDragon(S.floor);
   if(D.cap&&S.floor>=D.cap){genFloor();saveGame();const nx=DIFF[S.diff+1];toast(S.dUnl>S.diff?`${D.n} 마지막 층이에요 · 메뉴 → 모험 → 난이도에서 ${nx.n}(으)로 갈 수 있어요`:`${D.n} 마지막 층이에요 · 보스를 잡으면 ${nx.n}이(가) 열려요`,D.c,true);return;}
   S.floor++;S.maxFloor=Math.max(S.maxFloor,S.floor);syncDg();
   if(S.diff===2){hwUp();if(S.floor===rbHell()&&S.lv>=rbLv()&&S.rebirth<RB_MAX&&S.maxFloor===S.floor)setTimeout(()=>toast(`🔥 이번 생 헬 ${rbHell()}층 달성! 메뉴 → 캐릭터 → 환생에서 환생할 수 있어요`,'#ff9ff0',true),600);deepCheck();}
   genFloor();qEvent('floor');saveGame();try{wtCutFloorChanged();}catch(e){}
   toast(`${flTxt()} · ${G.th.n}${S.floor%5===0?' · 보스 출현!':''}`,D.c,true);}
-function goFloor(n){if(modeBlock())return;RETR=null;S.floor=n;syncDg();genFloor();saveGame();try{wtCutFloorChanged();}catch(e){}toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);}
+function goFloor(n){if(modeBlock())return;RETR=null;{const _o=s2Of(S);if(_o.zone){_o.zone='';_o.zf=1;}}S.floor=n;syncDg();genFloor();saveGame();try{wtCutFloorChanged();}catch(e){}toast(`${flTxt()} · ${G.th.n}`,dfD().c,true);}
 
 /* ---------- 펫 ---------- */
 function spawnPet(){const p=S.pets.find(x=>x.id===S.activePet);if(!p){PET=null;S.activePet=0;return;}
@@ -2000,21 +2117,30 @@ function killMon(m){
   if(!TST)gainXp(m.xp);burst(m.x,m.y,m.boss?44:10,m.boss?'#ff6a4a':bloodCol(m));if(!m.wb&&!m.rd&&!TST)dropLoot(m);
   if(!TST){qEvent('kill');if(m.elite)qEvent('elite');}
   if(MODE){if(m.boss){G.boss=null;if(!TST)qEvent('boss');}modeKill(m);}
-  else if(m.boss){G.boss=null;qEvent('boss');if(S.floor>=30)grantFloorDragon(30);toast('보스 처치! 포털이 열렸어요','#ff9b5a',true);
-    {const D=dfD();if(D.cap&&S.floor>=D.cap&&S.diff<2&&S.dUnl<=S.diff){S.dUnl=S.diff+1;const nx=DIFF[S.dUnl];setTimeout(()=>toast(`${nx.ic} ${nx.n} 난이도가 열렸어요!${S.lv<nx.lv?` Lv.${nx.lv}부터 들어갈 수 있어요`:' 메뉴 → 모험 → 난이도'}`,nx.c,true),900);}}saveGame();}
+  else if(m.boss){G.boss=null;qEvent('boss');
+    if(s2ZoneOn()){toast('보스 처치! 다음 층으로 가는 길이 열렸어요','#ff9b5a',true);}
+    else{if(S.floor>=30)grantFloorDragon(30);toast('보스 처치! 포털이 열렸어요','#ff9b5a',true);
+    {const D=dfD();if(D.cap&&S.floor>=D.cap&&S.diff<2&&S.dUnl<=S.diff){S.dUnl=S.diff+1;const nx=DIFF[S.dUnl];setTimeout(()=>toast(`${nx.ic} ${nx.n} 난이도가 열렸어요!${S.lv<nx.lv?` Lv.${nx.lv}부터 들어갈 수 있어요`:' 메뉴 → 모험 → 난이도'}`,nx.c,true),900);}}}saveGame();}
   if(S.skills&&S.skills.dark_legion&&PL&&!TST){PL.dl={n:Math.min(5,(PL.dl?PL.dl.n:0)+1),t:4};}
   if(G.autoTgt===m){G.autoTgt=null;G.autoT=0;}}
 function dropPos(m,sp){for(let k=0;k<5;k++){const x=m.x+rand(-sp,sp),y=m.y+rand(-sp,sp);if(!solidAt(x,y))return{x,y};}return{x:m.x,y:m.y};}
 function dropLoot(m){
-  const D=dfD(),il=EF()*2+(m.boss?2:0);let n=0,bonus=1;
+  const s2z=s2ZoneOn()?s2Zone():'',D=s2z?null:dfD(),il=s2z?s2ItemLv()+(m.boss?2:0):EF()*2+(m.boss?2:0);let n=0,bonus=1;
   if(m.rg){n=ri(1,2);bonus*=3;}else if(m.boss){n=ri(3,5);bonus*=4;}else if(m.elite){n=Math.random()<.75?ri(1,2):0;bonus*=2;}else n=Math.random()<Math.min(.5,.11*(m.lx||1))?1:0;
   bonus*=(m.lx||1);
+  const made=[];
   for(let i=0;i<n;i++){let r=rollRar(bonus);if(m.boss&&i===0)r=Math.max(r,2);
-    const it=genItem(il,r);if(r>=3&&(S.diff===2||MODE)&&Math.random()<ANC_P)makeAnc(it);G.items.push({...dropPos(m,26),item:it});
-    s2DropCheck(m.boss?'boss':m.elite?'elite':'mon',it); /* [PR #90] 시즌2 구역에서만 천공 조각·항마력 장비 드랍(지금은 항상 0) */
+    const it=genItem(il,r);if(r>=3&&(S.diff===2||MODE||s2z)&&Math.random()<ANC_P)makeAnc(it);G.items.push({...dropPos(m,26),item:it});made.push(it);
     if(r>=3)sfxPlay('drop');
     if(r>=3)toast(it.anc?`✦ 고대 ${RAR[r].n} 아이템이 떨어졌어요!`:`✨ ${RAR[r].n} 아이템이 떨어졌어요!`,it.anc?ANC_C:RAR[r].c,true);if(r===5)S.st.leg=(S.st.leg||0)+1;}
-  if(Math.random()<(m.boss?1:m.elite?.9:Math.min(.9,.38*(m.lx||1))))G.drops.push({...dropPos(m,14),k:'gold',v:Math.max(1,Math.round(BAL.goldK*(2+m.lv*1.6)*rand(.6,1.4)*(m.boss?8:m.elite?3:1)*P.goldM*D.gold*(m.gx||1)))});
+  /* [PR #91] 🏝️ 시즌2 구역에서만 — 정예 0.8% · 보스 4.0% 항마력 장비 / 천공 조각 드랍 (시즌1에서는 s2DropCheck가 항상 0) */
+  if(s2z){const tier=m.boss?'boss':m.elite?'elite':'mon';let tgt=made[0]||null,tmp=null;
+    if(!tgt&&tier!=='mon'){tmp=genItem(il,2);tgt=tmp;}
+    s2DropCheck(tier,tgt);
+    if(tmp&&S2D.mr>0)G.items.push({...dropPos(m,26),item:tmp});
+    if(S2D.sh>0){addText(m.x,m.y-8,`💠 천공 조각 +${S2D.sh}`,'#9fe8ff',13,true,46);if(tier==='boss')toast(`💠 천공 조각 +${S2D.sh}개 획득!`,'#9fe8ff',true);}
+    if(S2D.mr>0&&tgt){try{sfxPlay('drop');}catch(e){}toast(`🛡️ 항마력 장비 획득! ${tgt.name} · 항마력 +${S2D.mr}`,'#ffd447',true);}}
+  if(Math.random()<(m.boss?1:m.elite?.9:Math.min(.9,.38*(m.lx||1))))G.drops.push({...dropPos(m,14),k:'gold',v:Math.max(1,Math.round(BAL.goldK*(2+m.lv*1.6)*rand(.6,1.4)*(m.boss?8:m.elite?3:1)*P.goldM*(s2z?S2_ZCFG[s2z].gold:D.gold)*(m.gx||1)))});
   if(Math.random()<(m.boss?1:m.elite?.2:.04))G.drops.push({...dropPos(m,14),k:'pot',v:1});
   if(Math.random()<(m.boss?.5:m.elite?.05:.004))G.drops.push({...dropPos(m,14),k:'soul',v:m.boss?ri(1,3):1});
   if(m.boss||(m.elite&&Math.random()<.06))G.drops.push({...dropPos(m,14),k:'soul',v:m.boss?2:1});
@@ -2027,7 +2153,7 @@ function addXpRaw(x){S.xp+=x;let n=0;while(S.lv<MAXLV&&S.xp>=need(S.lv)){S.xp-=n
 const XG_FREE=30,XG_K=0.025;
 function xpGapM(pen){if(MODE||S.lv>=MAXLV)return pen;const gap=EF()-S.lv;return gap<=XG_FREE?pen:Math.min(pen,Math.max(0.25,1.3-(gap-XG_FREE)*XG_K));}
 function gainXp(raw){
-  const pen=clamp(1-(S.lv-EF()*2-5)*.08,.2,1.3),pp=xpGapM(pen);
+  const pen=s2ZoneOn()?1:clamp(1-(S.lv-EF()*2-5)*.08,.2,1.3),pp=s2ZoneOn()?1:xpGapM(pen);
   const xm=pgOn()?PG_XPM:XPRB[Math.min(RB_MAX,S.rebirth)];{const v=raw*P.xpM*pp*xm;if(S.lv<MAXLV){S.xp+=v;EFFX+=v;}else if(pgOn()){pgAdd(v);EFFX+=v;}}XPR.a+=raw*P.xpM*pp*xm;
   while(S.lv<MAXLV&&S.xp>=need(S.lv)){S.xp-=need(S.lv);S.lv++;S.statPts+=5;S.skillPts+=1;try{wtCutArm('2');}catch(e){}if(S.opt.autoStat)autoAlloc();if(S.opt.autoSkill)autoSkill();syncFree();calc();refreshPet();PL.hp=P.maxHp;PL.mp=P.maxMp;
     sfxPlay('levelup');R3.joyT=performance.now()/1000+1.8;toast(`레벨 업! Lv.${S.lv}${S.opt.autoStat&&S.opt.autoSkill?' · 능력치·스킬 자동 분배':` · ${S.opt.autoStat?'능력치 자동':'능력치 +5'} · ${S.opt.autoSkill?'스킬 자동':'스킬 +1'}`}`,'#ffd447');burst(PL.x,PL.y,24,'#ffd447');
@@ -2044,6 +2170,7 @@ function damagePlayer(d,src){
   if(PL.guard>0){addText(PL.x+rand(-8,8),PL.y,'보호막','#9fe0ff',11,false,74);return;} /* [PR #64] 🌟 영약 2초 보호막 */
   if(Math.random()*100<P.dodge){addText(PL.x,PL.y,'회피','#bbbbbb',12,false,76);return;}
   if(src&&src.el&&P.res&&P.res[src.el])d*=1-P.res[src.el]/100;
+  if(s2ZoneOn()){const _rq=s2ZoneReq();if(_rq>0)d*=s2MrDmgMult(P.mr||0,_rq);} /* [PR #91] 🛡️ 시즌2 항마력 피격 배수 실전 적용 — 시즌1에서는 s2ZoneOn()이 false라 1.0배 그대로 */
   const df=P.def*bm().def,dr=df/(df+40+src.lv*8);d*=(1-dr)*(1-(P.supDr||0)/100)*(1-(P.dr||0)/100);if(PL.shield>0){const a=Math.min(PL.shield,d);PL.shield-=a;d-=a;if(d<=0){addText(PL.x+rand(-8,8),PL.y,'보호막','#9fe0ff',11,false,74);return;}}PL.hp-=d;PL.hurt=.2;if(src.boss)G.shake=Math.max(G.shake,.22);
   addText(PL.x+rand(-8,8),PL.y,fmt(d),'#ff6a5a',13,false,74);
   if(PL.hp<=0){PL.hp=0;die();}}
@@ -2542,8 +2669,9 @@ function updateMons(dt){
       if(m.wd.x||m.wd.y)moveDir(m,m.wd,m.sp*.3,dt);continue;}
     const d=dist(m,tgt);
     if(m.boss&&(m.burstT-=dt)<=0){m.burstT=4.5;G.shake=Math.max(G.shake,.18);camPunch(.014,0,-3,.2);for(let i=0;i<14;i++){const a=i/14*6.283+G.time;G.projs.push({x:m.x,y:m.y,vx:Math.cos(a)*200,vy:Math.sin(a)*200,r:7,life:2.5,from:'mon',dmg:m.dmg*.55,src:m,color:'#ff5a3a'});}}
-    if(m.boss&&!m.summoned&&m.hp<m.maxHp*.5){m.summoned=true;const pool=MON.filter(t=>t.f<=EF());
-      for(let i=0;i<4;i++){const s=makeMon(pick(pool),m.x+rand(-40,40),m.y+rand(-40,40));s.aggro=true;collideWalls(s);G.mons.push(s);}
+    if(m.boss&&!m.summoned&&m.hp<m.maxHp*.5){m.summoned=true;
+      if(s2ZoneOn()){const C=S2_MONS[s2Zone()];for(let i=0;i<4;i++){const s=makeS2Mon(pick(C.norm),m.x+rand(-40,40),m.y+rand(-40,40));s.aggro=true;collideWalls(s);G.mons.push(s);}}
+      else{const pool=MON.filter(t=>t.f<=EF());for(let i=0;i<4;i++){const s=makeMon(pick(pool),m.x+rand(-40,40),m.y+rand(-40,40));s.aggro=true;collideWalls(s);G.mons.push(s);}}
       toast(`${m.name}이(가) 부하를 불렀어요!`,'#ff9b5a');}
     if(m.range>0){
       if(d>m.range*.75){const dir=(tgt===PL&&d>TILE*1.6&&flowDir(m))||norm(tgt.x-m.x,tgt.y-m.y);moveDir(m,dir,m.sp*slw*(!m.fly&&terrAt(m)===2?.55:1),dt);}
@@ -5001,13 +5129,13 @@ function frontA(m){const dx=m.x-PL.x,dz=m.y-PL.y,f=dx*sin(V.yaw)+dz*cos(V.yaw),s
 function drawMons(dt){const t=G.time;for(const m of G.mons){if(m.dead)continue;const q=mst(m,dt);m._h=0;if(!seen(m.x,40,m.y,m.boss?260:90))continue;if(isDrg(m.d)){dragon(m,m.d==='bdragon'?2:+m.d.split('_')[2]||0,drgKey(m.d),dkMon(m,m.d==='bdragon'?2:+m.d.split('_')[2]||0),(m.r/16)*(m.ps||1)*(m.vs||1),m.boss&&!m.fly?0:16,{a:frontA(m),hit:m.hitFlash>0?(m.boss?.06:.6):0,frz:m.frz>0,elite:m.elite,boss:m.boss,pet:m.pet});ringOf(m,m.r*(m.vs||1));continue;}
     const ms=monMesh(m.d,m.boss),H3=monH(m);m._h=H3;const M=mdOf(m.d),fl=m.fly&&M[1]!=='fly'?6:0;blob(m.x,m.y,m.r*(m.vs||1)*(m.fly?.8:1),.55);ringOf(m,m.r*(m.vs||1));if(!ms){puff(m);continue;}
     const P=poseOf(ms),fz=m.frz>0,du=m.boss?.75:.5,u=(t-q.at)/du,s={t:fz?q.ft||(q.ft=t):(q.ft=0,t),sd:q.sd,ph:q.ph,mk:fz?0:q.mk,su:u<1&&!(m.stun>0)&&!fz?.18+.82*u:-1,n:q.n,hurt:q.h*(m.boss?.35:.8),dead:0};ANIM[M[1]](P,s,M[2]);if(m.stun>0){P.rot('head',.45,sin(t*2)*.2,0);P.rot('chest',.25,0,0);}P.solve();
-    const o={rim:m.boss?BSR:m.elite?ELR:m.pet?PTR:null,cr:ms.info&&ms.info.cr?1.1+.4*sin(t*3+q.sd):0,em:ms.info&&ms.info.cr?hl(ms.info.cr):V.rim,tint:fz?[.75,1,1.5]:m.elite?[1.05,1.1,1.45]:null,a:m.boss?frontA(m):1,hit:m.hitFlash>0?[1.6,1.4,1.3,m.boss?.13:.72]:fz?[.45,.85,1.5,.42]:m.slw>0?[.3,.6,1.2,.15]:null};if(!o.tint)delete o.tint;if(!o.rim)delete o.rim;
+    const o={rim:m.boss?BSR:m.elite?ELR:m.pet?PTR:null,cr:ms.info&&ms.info.cr?1.1+.4*sin(t*3+q.sd):0,em:ms.info&&ms.info.cr?hl(ms.info.cr):V.rim,tint:fz?[.75,1,1.5]:m.s2rgb?(m.elite||m.boss?m.s2rgb:[1+(m.s2rgb[0]-1)*.55,1+(m.s2rgb[1]-1)*.55,1+(m.s2rgb[2]-1)*.55]):m.elite?[1.05,1.1,1.45]:null,a:m.boss?frontA(m):1,hit:m.hitFlash>0?[1.6,1.4,1.3,m.boss?.13:.72]:fz?[.45,.85,1.5,.42]:m.slw>0?[.3,.6,1.2,.15]:null};if(!o.tint)delete o.tint;if(!o.rim)delete o.rim;
     actor(ms,P.B,trs(m.x,fl,m.y,q.yaw,H3/ms.h),o);if(m.boss){light(m.x,H3*.7,m.y,H3*2.6,[1,.24,.14],.55,.4);}if(m.d==='lantern')light(m.x+sin(q.yaw)*16,44,m.y+cos(q.yaw)*16,120,[.3,1,.85],.6);if(m.poison&&(frameN+(q.sd*9|0))%5===0)bfx(m.x+sin(t*9+q.sd)*m.r,20+(t*40+q.sd*9)%30,m.y+cos(t*7)*m.r,2.6,0,[.5,1.6,.3],1);if(m.dgVuln>0&&(frameN+(q.sd*7|0))%4===0)bfx(m.x+sin(t*11+q.sd)*m.r*.8,H3*.45+(t*34+q.sd*11)%(H3*.7),m.y+cos(t*9+q.sd)*m.r*.8,3.4,0,[2.4,1.05,.3],1);}
   for(const c of G.corpses)corpse(c,t);}
 function puff(m){const t=G.time;for(let i=0;i<3;i++)bfx(m.x+sin(t*2+i*2)*7,22+i*10,m.y+cos(t*2+i*2)*7,20,14,[.5,.3,.9],.6,.2);}
 /* [PR #76] 접지 그림자: 넓고 부드러운 반그림자 + 발밑에 꽉 붙는 진한 코어 */
 function blob(x,z,r,a){gfx(x,z,r*1.42,r*1.42,1,[0,0,0],a,0,0,0,.5);gfx(x,z,r*.70,r*.70,1,[0,0,0],Math.min(.95,a*1.12),0,0,0,.5);}
-function ringOf(m,r){if(!(m.elite||m.boss||m.pet))return;const c=m.boss?[2.2,.4,.25]:m.elite?[.4,.8,2.4]:m.stun>0?[2,1.7,.4]:[.4,2,.9];gfx(m.x,m.y,r+9,r+9,m.boss?9:2,c,m.boss?.75:.85,m.boss?.5:.6,0,G.time*.3);if(m.boss)gfx(m.x,m.y,r*2.3,r*2.3,0,c,.16);}
+function ringOf(m,r){if(!(m.elite||m.boss||m.pet)){if(m.s2z&&S2_ZCFG[m.s2z])gfx(m.x,m.y,r+7,r+7,0,S2_ZCFG[m.s2z].ring,.26,.5,0,G.time*.25);return;}const c=(m.s2z&&(m.boss||m.elite)&&S2_ZCFG[m.s2z])?S2_ZCFG[m.s2z].ring:(m.boss?[2.2,.4,.25]:m.elite?[.4,.8,2.4]:m.stun>0?[2,1.7,.4]:[.4,2,.9]);gfx(m.x,m.y,r+9,r+9,m.boss?9:2,c,m.boss?.75:.85,m.boss?.5:.6,0,G.time*.3);if(m.boss)gfx(m.x,m.y,r*2.3,r*2.3,0,c,.16);}
 function corpse(c,t){const k=min(1,c.t/c.dur);if(!seen(c.x,20,c.y,120))return;const ds=max(0,(k-.35)/.65)*1.15;if(isDrg(c.d)){const q=min(1,k*2.1);dragon(c,2,drgKey(c.d),{t:c.t*.6,fp:1.2+c.t*3*(1-q),mv:0,gnd:q,ph:0,u:-1,hurt:max(0,1-k*3),down:q*q*(3-2*q)},c.sc*(c.vs||1),0,{ds,hit:k<.15?.7:0,yw:c.yw});return;}
   const M=mdOf(c.d),ms=monMesh(c.d,c.dur>1);if(!ms)return;const m={d:c.d,r:16*c.sc,ps:1,vs:c.vs};if(!c._3){let b=null,bd=1e9;c._3={yaw:atan2(PL.x-c.x,PL.y-c.y),sd:(c.x+c.y)%9};}const P=poseOf(ms);ANIM[M[1]](P,{t:t,sd:c._3.sd,ph:1,mk:0,su:-1,n:0,hurt:0,dead:min(1,k*2.2)},M[2]);P.solve();const H3=monH(m);
   actor(ms,P.B,trs(c.x,0,c.y,c._3.yaw,H3/ms.h),{ds,em:c.dur>1?[1.2,.5,2.2]:[1.6,.75,.35],hit:k<.12?[1.6,1.4,1.2,.7]:null,cr:0,ns:ds>.5});if(ds>.05&&ds<1)for(let i=0;i<3;i++){const f=(k*3+i*.33)%1,a=i*2.1+c.x;bfx(c.x+cos(a)*c.sc*16,f*H3*1.1,c.y+sin(a)*c.sc*16,3+c.sc,0,c.dur>1?[1,.45,2]:[1.6,.8,.35],(1-f)*.9);}}
@@ -7808,7 +7936,11 @@ function updateHUD(){
   hud.xpI.style.width=(S.lv>=MAXLV?(pgOn()?S.pg.xp/pgNeed(S.pg.lv)*100:100):S.xp/need(S.lv)*100)+'%';{const pc=S.lv>=MAXLV&&pgOn();if(hud.pgc!==pc){hud.pgc=pc;hud.xpI.style.background=pc?'linear-gradient(90deg,#7de3ff,#e6a8ff)':'';}}
   if(PET){hud.petLine.style.display='';hud.petIc.textContent=SPEC[PET.ref.sp].i;hud.petI.style.width=(PET.dead>0?0:PET.hp/PET.maxHp*100)+'%';hud.petLv.textContent=PET.dead>0?`기절 ${Math.ceil(PET.dead)}초`:`Lv.${PET.ref.lv}`;}
   else hud.petLine.style.display='none';
-  hud.floor.textContent=`${flTxt()} · ${MODE&&BGW?`🏃 지하 ${S.floor}층`:G.th.n}`;{const gt=`🪙 ${fmtG(S.gold)} · 💎 ${fmt(S.soul)}`;if(hud.gt!==gt){hud.gt=gt;hud.gold.textContent=gt;}}
+  {const _s2=s2ZoneOn();hud.floor.textContent=_s2?`${S2_ZCFG[s2Zone()].ic} ${G.th.n} ${Math.max(1,(S.s2.zf|0))}층`:`${flTxt()} · ${MODE&&BGW?`🏃 지하 ${S.floor}층`:G.th.n}`;
+    const el=$('#s2hud');if(el){if(!!el._on!==_s2){el._on=_s2;el.classList.toggle('hidden',!_s2);}if(_s2){const z=s2Zone(),C=S2_ZCFG[z],req=S2_REQ[z],mr=P.mr||0,m=s2MrDmgMult(mr,req),k=z+'|'+req+'|'+mr+'|'+(S.s2.zf|0);if(el._k!==k){el._k=k;el.style.setProperty('--s2c',C.cc||'#9fe8ff');
+      const badge=m>=S2_FULL_PEN?`<span class="s2w">⚠️ 피격 ×4!</span>`:m>1?`<span class="s2w2">△ 피격 ×${(Math.round(m*100)/100).toFixed(2)}</span>`:`<span class="g">✓ 안전</span>`;
+      el.innerHTML=`<div class="s2h-row"><span class="s2h-chip"><span>🛡️ 항마력 <b>${fmt(mr)}</b> / 요구 ${fmt(req)}</span>${badge}</span><button class="s2back" data-act="s2leave">⬅ 시즌1 복귀</button></div>`;}}}}
+  {const gt=`🪙 ${fmtG(S.gold)} · 💎 ${fmt(S.soul)}`;if(hud.gt!==gt){hud.gt=gt;hud.gold.textContent=gt;}}
   {const c=$('#chatCnt'),n=CH.unread||0;c.classList.toggle('hidden',!n);if(n)c.textContent=n>99?'99+':n;}
   if(hud.dk!==S.diff){hud.dk=S.diff;$('#diffIc').textContent=DIFF[S.diff].ic;$('#diffLb').textContent=['노말','나이트','헬'][S.diff];}
   hud.pot.textContent=potDrinkable();hud.potCd.style.setProperty('--p',(Math.max(0,PL.potCd)*100)+'%'); /* [PR #64] 물약 버튼 숫자 = 마실 수 있는 물약(영약·상급·일반) 합계 */
@@ -9095,6 +9227,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2027.01.02-2',d:'2027.01.02',t:'🏝️ 시즌2 「천공섬」 사냥터 3구역 개방 — 황금 성역(150) · 수정 계곡(350) · 부서진 달의 다리(600) · 🛡️ 항마력 피격 배수 실전 적용 · 항마력 장비 극악 드랍 & 천공 조각 획득 오픈',
+s:'시즌2 「천공섬」의 세 사냥터(황금 성역 · 수정 계곡 · 부서진 달의 다리)가 열렸어요. 2차 전직을 마치면 입장할 수 있고, 항마력이 요구보다 낮으면 받는 피해가 커지고 70% 미만이면 4배가 돼요. 정예와 보스는 항마력 장비와 천공 조각을 드랍해요.',
+L:[['🏝️ 시즌2 사냥터 3구역 개방',['황금 성역(항마력 150) · 수정 계곡(350) · 부서진 달의 다리(600) — 2차 전직(초월 Lv.9,999)을 마치면 「🌟 시즌2 · 2차 전직」에서 바로 입장할 수 있어요.','황금 성역은 2차 전직 기본 항마력(+150)으로 바로 도전할 수 있고, 수정 계곡과 부서진 달의 다리는 항마력 장비를 갖춰 도전하는 다음 관문이에요. 사냥 중에는 HUD에 🛡️ 항마력과 요구 항마력이 표시되고, 「⬅ 시즌1 복귀」로 언제든 시즌1 던전으로 돌아와요.']],['🛡️ 항마력 피격 배수 실전 적용',['시즌2 사냥터에서는 요구 항마력보다 낮으면 받는 피해가 1.0~2.0배, 70% 미만이면 4.0배가 돼요. HUD와 입장 버튼에 ⚠️ 피격 ×4 경고가 표시돼요.','시즌1 던전·균열·레이드·대전에서는 항마력 배수가 전혀 적용되지 않아 기존 밸런스는 그대로예요.']],['💠 항마력 장비 극악 드랍 · 천공 조각 획득',['일반 몬스터도 천공 조각을 12~20% 확률로 드랍하고, 정예는 천공 조각(1~5개)과 0.8% 확률의 항마력 장비, 보스는 천공 조각(4~14개)과 4.0% 확률의 항마력 장비를 드랍해요.','드랍되는 항마력 장비는 구역마다 +20~40 · +35~65 · +55~95의 항마력을 가지며, 모은 천공 조각 100개로 원하는 부위의 항마력 장비를 확정 제작할 수 있어요.']]]},
   {v:'2027.01.02-1',d:'2027.01.02',t:'🌟 시즌2 「천공섬」 S2-1 기반 오픈 — 항마력 · 2차 전직(초월 9,999) · 천공 조각 천장 제작 · ⚔️ 무기 4종 그립·방향 교정 (대검·활·마도서·쌍낫 정상 파지)',
 s:'다음 시즌 「천공섬」의 기반이 열렸어요. 항마력 · 2차 전직 · 천공 조각 천장 제작을 미리 만나볼 수 있고, 네 직업의 3D 무기를 손에 자연스럽게 쥐도록 방향을 바로잡았어요.',
 L:[['🌟 시즌2 「천공섬」 S2-1 오픈',['캐릭터 탭과 설정의 「🌟 시즌2 · 2차 전직」에서 항마력 현황 · 2차 전직 · 천공 조각 천장 제작을 볼 수 있어요.','시즌2 사냥터(황금 성역 · 수정 계곡 · 부서진 달의 다리)와 진(眞) 레이드는 다음 업데이트에서 열려요.']],['🛡️ 항마력',['황금 성역 150 · 수정 계곡 350 · 부서진 달의 다리 600 · 진 레이드 1단계 450 · 2단계 850의 항마력이 필요해요.','요구 항마력보다 낮으면 받는 피해가 커지고, 70% 미만이면 받는 피해가 4배가 돼요. 시즌1 던전은 지금처럼 항마력 없이 그대로예요.']],['👑 2차 전직 (초월 Lv.9,999)',['초월 Lv.9,999를 달성하면 직업별 2차 전직(심연 군주 · 월영 명궁 · 허공 현자 · 황혼 집행자)을 할 수 있어요.','2차 전직을 마치면 항마력 +150 · 공격력 +15% · 최대 생명력 +20%와 황금 칭호가 영구히 주어져요.']],['💠 천공 조각 천장 제작',['천공 조각 100개를 모으면 원하는 부위(또는 랜덤)의 항마력 장비(+30~55)를 확정으로 제작해요.','천공 조각과 항마력 장비는 다음 업데이트에 열리는 시즌2 사냥터와 진 레이드에서 드랍돼요.']],['⚔️ 무기 4종 그립·방향 교정 (대검·활·마도서·쌍낫 정상 파지)',['일식의 송곳니(대검)를 바닥에 꽂지 않고 비스듬히 위로 들고, 월영 흑궁은 세워서 활의 바깥 곡선이 앞을 향해요.','심연의 서(마도서)는 몸 옆에 떠서 펼친 책장이 앞을 보고, 황혼의 쌍낫은 양손에 똑같이 쥐어 칼날이 앞쪽과 바깥쪽을 향해요.']]]},
@@ -9325,7 +9460,7 @@ L:[['🏃 이동 모션 전면 개선',['걸을 때 양팔과 무기를 몸 옆�
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=102;
+const PATCH_V=103;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -9498,6 +9633,8 @@ function onAct0(e){
   const ask=key=>{if(confirmKey!==key){confirmKey=key;renderMenu();return true;}confirmKey=null;return false;};
   switch(a){
     case 's2open':s2Dlg();return;
+    case 's2enter':{s2Enter(k);return;}
+    case 's2leave':{s2Leave();return;}
     case 's2adv':{if(s2Adv()){toast('이미 2차 전직을 마쳤어요','#ffd27a');s2Dlg();return;}if(!s2Eligible()){toast(`초월 Lv.${fmt(PG_MAX)}를 달성하면 2차 전직을 할 수 있어요 (지금 Lv.${fmt((S.pg&&S.pg.lv)|0)})`,'#ffd27a');return;}if(confirmKey!=='s2adv'){confirmKey='s2adv';s2Dlg();return;}confirmKey=null;const r=s2Advance();if(r&&r.ok){s2Dlg();}return;}
     case 's2craft':{const r=s2Craft(k==='rand'?null:k);if(r&&r.ok){try{sfxPlay('drop');}catch(e){}toast(`💠 천공 조각 ${S2_CRAFT_COST}개로 ${r.item.name} 제작 완료! (항마력 +${r.item.st.mr})`,'#9fe8ff',true,{force:true});}else{toast(r&&r.why==='bag'?'가방이 가득 찼어요':'천공 조각이 부족해요','#ff9a9a');}if(state==='menu'){try{renderMenu();}catch(e){}}s2Dlg();return;}
     case 's2pvopen':s2PvMenu();return;
@@ -9746,6 +9883,7 @@ addEventListener('pointermove',e=>{if(GS3&&GS3.m){F3.yawT=GS3.y0-(e.clientX-GS3.
 {const up=e=>{if(GS3&&GS3.m&&(e.button===2||e.type!=='pointerup')){GS3=null;return;}if(GP3.delete(e.pointerId)&&GS3&&GP3.size<2){if(!GS3.mv&&e.timeStamp-GS3.t<350){f3Zoom(1);F3.yawT=Math.round((F3.yawT||0)/TAU)*TAU;}GS3=null;}};addEventListener('pointerup',up);addEventListener('pointercancel',up);}
 cv.addEventListener('wheel',e=>{if(!F3.on||state!=='play')return;e.preventDefault();f3Zoom((F3.zoomT||1)*Math.exp(-e.deltaY*.0011));},{passive:false});cv.addEventListener('contextmenu',e=>e.preventDefault());
 function bindBtn(el,fn){el.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(state==='play'){sfxPlay('ui');fn();}});}
+$('#hud').addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-act]');if(b)onAct(e);}); /* [PR #91] HUD 시즌2 칩 · 「⬅ 시즌1 복귀」 */
 bindBtn(skBtn.strike,cast1);bindBtn(skBtn.fan,cast2);bindBtn(skBtn.smoke,cast3);bindBtn(skBtn.buff,cast4);bindBtn(skBtn.ult,cast5);bindBtn($('#potBtn'),usePotion);
 bindBtn(hud.auto,toggleAuto);bindBtn(hud.stair,()=>{if(dist(G.stairs,PL)<80&&!bossAlive())nextFloor();});
 function setMore(open){const s=$('#hudSide'),b=$('#moreBtn'),d=$('#hudDrawer');const on=open==null?!s.classList.contains('open'):!!open;if(s.classList.contains('open')===on)return;s.classList.toggle('open',on);b.classList.toggle('open',on);b.setAttribute('aria-expanded',on?'true':'false');d.setAttribute('aria-hidden',on?'false':'true');$('#moreIc').textContent=on?'✕':'⋯';if(on)updateMoreDot();}
@@ -9785,10 +9923,10 @@ function startGame(save){bgReset();MODE='';RFT=null;WB=null;RD=null;effReset();f
   try{arWk();attSync();}catch(e){}
   saveGame();}
 /* 쓰러졌을 때 잃는 골드와 물러날지 정하고(dieInfo), 부활하면서 반영해요(dieDone) — 화면에서 쓰러질 때와 뒤에서 쓰러질 때가 같아요 */
-function dieInfo(){const lost=Math.floor(Math.min(goldRepair(S.gold)*.1,80*(2+EF()*3.2)*P.goldM*dfD().gold)),f=S.floor;DLOG=DLOG.filter(x=>x.d===S.diff&&x.f===f&&GT-x.t<600);DLOG.push({t:GT,d:S.diff,f});return{lost,f,back:S.auto&&DLOG.length>=2&&f>1,t:5};}
-function dieDone(o){o=o||BGD;BGD=null;S.gold=goldSum(S.gold,-o.lost);if(o.back){RETR={d:S.diff,f:o.f-1,t:300};DLOG=[];S.floor=Math.max(1,o.f-2);syncDg();}calc();genFloor();saveGame();}
+function dieInfo(){if(s2ZoneOn()){const lost=Math.floor(Math.min(goldRepair(S.gold)*.05,80*(2+s2ZoneEf()*3.2)*P.goldM));return{lost,f:S.floor,back:false,s2:1,t:5};}const lost=Math.floor(Math.min(goldRepair(S.gold)*.1,80*(2+EF()*3.2)*P.goldM*dfD().gold)),f=S.floor;DLOG=DLOG.filter(x=>x.d===S.diff&&x.f===f&&GT-x.t<600);DLOG.push({t:GT,d:S.diff,f});return{lost,f,back:S.auto&&DLOG.length>=2&&f>1,t:5};}
+function dieDone(o){o=o||BGD;BGD=null;S.gold=goldSum(S.gold,-o.lost);if(o.s2){RETR=null;calc();genFloor();saveGame();return;} /* [PR #91] 시즌2 구역에서 쓰러지면 같은 구역·같은 층에서 다시 시작 */if(o.back){RETR={d:S.diff,f:o.f-1,t:300};DLOG=[];S.floor=Math.max(1,o.f-2);syncDg();}calc();genFloor();saveGame();}
 function die(){if(BGF){if(!BGD){BGD=dieInfo();PL.hp=1;}return;}if(menuOpen()){$('#menu').classList.add('hidden');closeModal();}if(MODE){modeDie();return;}state='dead';wlSync();resetJoy();const DI=dieInfo(),{lost,back}=DI;
-  $('#deadTxt').textContent=back?`${flTxt()}은(는) 아직 버거워요. 자동 사냥이 두 층 아래에서 장비를 모으고 5분 뒤 다시 도전해요. 골드 ${fmt(lost)}을(를) 잃어요.`:`${flTxt()}을(를) 새로 시작해요. 골드 ${fmt(lost)}을(를) 잃어요.`;$('#dead').classList.remove('hidden');
+  $('#deadTxt').textContent=DI.s2?`${flTxt()}에서 쓰러졌어요. 같은 구역에서 다시 시작해요. 골드 ${fmt(lost)}을(를) 잃어요.`:(back?`${flTxt()}은(는) 아직 버거워요. 자동 사냥이 두 층 아래에서 장비를 모으고 5분 뒤 다시 도전해요. 골드 ${fmt(lost)}을(를) 잃어요.`:`${flTxt()}을(를) 새로 시작해요. 골드 ${fmt(lost)}을(를) 잃어요.`);$('#dead').classList.remove('hidden');
   $('#reviveBtn').onclick=()=>{$('#dead').classList.add('hidden');state='play';dieDone(DI);wlSync();};
   {const b=$('#reviveBtn');clearTimeout(DIE_T);b.textContent='부활하기';if(S.auto){let n=5;const tk=()=>{if(state!=='dead')return;if(n<=0){b.textContent='부활하기';b.onclick();return;}b.textContent=`부활하기 · ${n}초 뒤 자동`;n--;DIE_T=setTimeout(tk,1000);};tk();}}}
 let DIE_T=0;
@@ -12200,7 +12338,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2027.01.02-1';let UPD=null;
+const BUILD='2027.01.02-2';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -12343,6 +12481,19 @@ window.shP90inv=function(){try{return JSON.parse(JSON.stringify(S.inv||[]));}cat
 window.shP90show=function(id){try{showItem(id);return document.getElementById('mcard').innerText;}catch(e){return 'ERR '+String(e)}};
 window.shP90eqid=function(){try{const o={};for(const k of SLOT_KEYS)if(S.equip&&S.equip[k])o[k]=S.equip[k].id;return o;}catch(e){return String(e)}};
 window.shP90drop=function(t){try{return s2DropCheck(t||'mon');}catch(e){return String(e)}};
+/* [PR #91] 검증용 훅 — 시즌2 S2-2 사냥터 3구역 · 항마력 피해 배수 · 드랍 시뮬레이션 */
+window.shP91=function(){try{const z=s2Zone();return{build:BUILD,patchV:PATCH_V,state,mode:MODE||'',adv:s2Adv(),zone:z,zf:Math.max(1,(S&&S.s2&&S.s2.zf)|0),on:s2ZoneOn(),req:z?S2_REQ[z]:0,mr:P.mr||0,mult:+s2MrDmgMult(P.mr||0,z?S2_REQ[z]:0).toFixed(4),th:G&&G.th?G.th.n:'',bi:G?G.bi:-1,thId:G&&G.th?G.th.id:'',mons:G?G.mons.length:0,monsAlive:G?G.mons.filter(m=>!m.dead).length:0,names:G?[...new Set(G.mons.map(m=>m.name))]:[],elites:G?G.mons.filter(m=>m.elite&&!m.dead).map(m=>m.name).slice(0,2):[],boss:G&&G.boss&&!G.boss.dead?G.boss.name:'',bossHp:G&&G.boss?Math.round(G.boss.maxHp):0,monHp:G&&G.mons[0]?Math.round(G.mons[0].maxHp):0,monXp:G&&G.mons[0]?Math.round(G.mons[0].xp):0,monLv:G&&G.mons[0]?G.mons[0].lv:0,shards:s2Of(S).shards,zones:S2_ZONE_IDS.map(id=>({id,n:S2_ZCFG[id].n,req:S2_REQ[id],mr:S2_DROP[id].mr,elite:S2_DROP[id].elite,boss:S2_DROP[id].boss,mon:S2_DROP[id].mon,sh:S2_DROP[id].sh})),floor:S.floor,diff:S.diff,maxFloor:S.maxFloor,dg:JSON.parse(JSON.stringify(S.dg||[])),dps:+P.dps.toFixed(2),maxHp:P.maxHp,mrGear:P.mrGear||0,mrBase:P.mrBase||0,invLen:S.inv.length,pet:!!PET,auto:!!S.auto,hud:(document.getElementById('s2hud')||{}).innerText||'',hudHidden:document.getElementById('s2hud')?document.getElementById('s2hud').classList.contains('hidden'):null,floorTxt:(document.getElementById('hFloor')||{}).innerText||'',s1floor:S.floor,kills:S.kills,dUnl:S.dUnl};}catch(e){return {err:String(e&&e.stack||e)}}};
+window.shP91enter=function(z){try{return s2Enter(z||'gold');}catch(e){return String(e&&e.stack||e)}};
+window.shP91leave=function(){try{return s2Leave();}catch(e){return String(e&&e.stack||e)}};
+window.shP91hit=function(d,lv){try{const n=Math.max(1,+d||100),src={lv:+lv||200,el:null,name:'시험'};const h0=PL.hp,g0=PL.guard,s0=PL.shield,i0=PL.inv,dg=P.dodge;PL.inv=0;PL.guard=0;PL.shield=0;P.dodge=0;PL.hp=P.maxHp;try{damagePlayer(n,src);}finally{P.dodge=dg;PL.inv=i0;PL.guard=g0;PL.shield=s0;}const taken=P.maxHp-PL.hp;PL.hp=h0;return +taken.toFixed(3);}catch(e){return String(e&&e.stack||e)}};
+window.shP91drop=function(t,n){try{n=Math.max(1,Math.min(50000,+n||10000));const tier=(t==='boss'||t==='elite')?t:'mon',sh0=s2Of(S).shards;let hits=0,sum=0,mrH=0,mrMin=1e9,mrMax=0;if(!s2ZoneOn())return{on:false,n,tier,hits:0,mrH:0};const D=S2_DROP[s2Zone()];for(let i=0;i<n;i++){const it={st:{}};const g=s2DropCheck(tier,it);if(g>0){hits++;sum+=g;}if(it.st.mr>0){mrH++;if(it.st.mr<mrMin)mrMin=it.st.mr;if(it.st.mr>mrMax)mrMax=it.st.mr;}}s2Of(S).shards=sh0;return{on:true,n,tier,zone:s2Zone(),hits,hitRate:+(hits/n).toFixed(4),sum,mrH,mrRate:+(mrH/n).toFixed(5),mrMin:mrH?mrMin:0,mrMax:mrH?mrMax:0,sh:D.sh,mr:D.mr};}catch(e){return {err:String(e&&e.stack||e)}}};
+window.shP91kills=function(n){try{n=Math.max(1,Math.min(300,+n||50));let sh0=s2Of(S).shards;for(let i=0;i<n;i++){const m=G.mons.find(x=>!x.dead);if(!m)break;m.hp=1;hitMon(m,999999,false,'pl');}return{shards:s2Of(S).shards-sh0,ground:G.items.length,invLen:S.inv.length,on:s2ZoneOn(),guest:G.mons.length};}catch(e){return String(e&&e.stack||e)}};
+window.shP91killpl=function(){try{PL.inv=0;PL.guard=0;PL.shield=0;const d=P.dodge;P.dodge=0;PL.hp=1;try{damagePlayer(1e9,{lv:200,el:null,name:'시험',boss:false});}finally{P.dodge=d;}return{state,zone:s2Zone(),zf:(S.s2.zf|0),hp:Math.round(PL.hp),maxHp:P.maxHp};}catch(e){return String(e&&e.stack||e)}};
+window.shP91revive=function(){try{const b=document.getElementById('reviveBtn');if(state!=='dead')return{state,no:1};b.click();return{state,zone:s2Zone(),zf:(S.s2.zf|0),hp:Math.round(PL.hp),maxHp:P.maxHp,th:G&&G.th?G.th.n:'',mons:G?G.mons.length:0,floor:S.floor,diff:S.diff};}catch(e){return String(e&&e.stack||e)}};
+window.shP91weak=function(){try{const b=G.mons.find(m=>m.boss&&!m.dead)||G.mons.find(m=>!m.dead);if(!b)return{no:1};b.hp=Math.max(1,b.maxHp*.4);b.aggro=true;return{name:b.name,boss:!!b.boss,hp:Math.round(b.hp),maxHp:Math.round(b.maxHp),mons:G.mons.length};}catch(e){return String(e&&e.stack||e)}};
+window.shP91set=function(o){try{o=o||{};const s2=s2Of(S);if(o.zone!==undefined){s2.zone=S2_ZONE_OK[o.zone]?o.zone:'';}if(o.zf!=null)s2.zf=clamp(Math.round(+o.zf||1),1,9999);if(o.shards!=null)s2.shards=Math.max(0,Math.round(+o.shards));if(o.adv!=null)s2.adv=o.adv?1:0;if(o.pg!=null){if(!S.pg)S.pg={lv:0,xp:0,pts:0,a:{}};S.pg.lv=Math.max(0,Math.round(+o.pg));}calc();if(o.regen!==false&&state!=='title')genFloor();return shP91();}catch(e){return String(e&&e.stack||e)}};
+window.shP91next=function(){try{nextFloor();return{zone:s2Zone(),zf:(S.s2.zf|0),th:G&&G.th?G.th.n:'',mons:G?G.mons.length:0,boss:G&&G.boss?G.boss.name:'',floor:S.floor,diff:S.diff};}catch(e){return String(e&&e.stack||e)}};
+window.shP91gear=function(zone,tier,tries){try{tries=Math.max(1,Math.min(20000,+tries||6000));const tier2=(tier==='boss'||tier==='elite')?tier:'elite';let it=null;for(let i=0;i<tries;i++){const q=genItem(s2ItemLv(),2);s2DropCheck(tier2,q);if(q.st.mr>0){it=q;break;}}if(!it)return{ok:false};S.inv.push(it);let ok=false;try{ok=!!equipItem(it.id);}catch(e){}calc();try{refreshPet();}catch(e){}return{ok,mr:it.st.mr,slot:it.slot,name:it.name,id:it.id,mrGear:P.mrGear,mrTotal:P.mr};}catch(e){return String(e&&e.stack||e)}};
 window.shP90mk=function(id,price){try{if(!ON.user){window.shP85mkEnv({uid:'u90',name:'tester',db:{},inv:[]});}return window.shP85mk('item',id,price);}catch(e){return String(e)}};
 window.shP90clean=function(it){try{const c=cleanItem(it);return c?{slot:c.slot,name:c.name,r:c.r,mr:(c.st&&c.st.mr)||0,st:c.st}:null;}catch(e){return String(e)}};
 }
