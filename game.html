@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2027.01.01-9' -->
+<!-- const BUILD='2027.01.01-10' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -5171,7 +5171,8 @@ const GLB3=(()=>{
   /* [PR #84] 홍련(여) v2 히어로 비율(~4.5등신) 새 모델로 교체 · Head 0.85 보정에서 제외(남은 2종만 0.85 유지) */
   /* [PR #85] 날개 세이더·드래곤 본 애니·자세 보정이 반영되도록 캐시 버전 갱신(?v=pr85) */
   /* [PR #88] 신규 무기 GLB 4종 추가 + 코스튬 9종 손에 박혀 있던 옛 무기 제거 반영으로 캐시 버전 갱신(?v=pr88) */
-  const GLB_V='?v=pr88', HEAD_SC={'scy_f_rigged.glb':.85,'scy_m_rigged.glb':.85};
+  /* [PR #89] 레이드 갑주 4색·서리·심연·혈월 여 맨손 리메이크 반영으로 캐시 버전 갱신(?v=pr89) — 무기 GLB는 ?v=pr88 유지 */
+  const GLB_V='?v=pr89', HEAD_SC={'scy_f_rigged.glb':.85,'scy_m_rigged.glb':.85};
   /* [PR #79] 어두운 갑옷·무기가 상단 아이소메트릭 시점에서 묻히지 않게 v2 영웅 발광을 살짝 올려요 (기본 0.19) */
   /* [PR #83] 어두운 코스튬(심연·황혼·혈월)·레이드 갑주도 던전에서 묻히지 않게 발광을 0.22~0.28 로 보정 */
   const EMI={'thu_f_rigged.glb':.27,'thu_m_rigged.glb':.24,'ice_m_rigged.glb':.23,'dua_m_rigged.glb':.22,'dua_f_rigged.glb':.24,
@@ -8969,6 +8970,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2027.01.01-10',d:'2027.01.01',t:'👗 전 코스튬 맨손 리메이크 — 레이드 갑주 4색 · 서리 · 심연 · 혈월 여',
+s:'코스튬과 레이드 갑주 9종이 손에 아무것도 쥐지 않은 새 3D 모델로 다시 만들어졌어요. 이제 직업을 바꾸면 새 직업의 무기만 손에 붙고, 코스튬에 박혀 있던 옛 무기가 겹쳐 보이지 않아요.',
+L:[['👗 맨손으로 새로 만든 코스튬 9종',['레이드 갑주 4색(화염·대지·물·바람), 서리 마도 남·여, 심연의 지배자 남·여, 혈월 여 코스튬이 두 손이 빈 새 모델로 바뀌었어요.']],['⚔️ 직업 변경 시 옛 무기 겹침 제거',['코스튬을 입고 직업을 바꿔도 박혀 있던 옛 무기가 보이지 않고, 새 직업의 3D 무기만 깔끔하게 붙어요.']]]},
   {v:'2027.01.01-9',d:'2027.01.01',t:'⚔️ 신규 오리지널 3D 무기 4종 — 일식의 송곳니 · 월영 흑궁 · 심연의 서 · 황혼의 쌍낫',
 s:'코스튬과 레이드 갑주를 입으면 직업마다 새로 만든 오리지널 3D 무기가 손에 붙어요. 암흑기사의 일식의 송곳니, 그림자궁수의 월영 흑궁, 심연술사의 심연의 서, 사슬사신의 황혼의 쌍낫이 실사 3D 모델로 빛나요.',
 L:[['⚔️ 신규 오리지널 3D 무기 4종',['암흑기사 · 일식의 송곳니 — 흑요석 대검에 진홍빛 용암 혈관이 맥동해요.','그림자궁수 · 월영 흑궁 — 초승달 흑궁과 얼음 결정 팁, 월광 활시위가 빛나요.','심연술사 · 심연의 서 — 궤도 룬 고리와 서리 수정이 떠 있는 부유 마도서예요.','사슬사신 · 황혼의 쌍낫 — 양손에 쥔 초승달 낫 두 자루와 금빛 룬 사슬이 흔들려요.']]]},
@@ -9193,7 +9197,7 @@ L:[['🏃 이동 모션 전면 개선',['걸을 때 양팔과 무기를 몸 옆�
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=100;
+const PATCH_V=101;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -12065,7 +12069,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2027.01.01-9';let UPD=null;
+const BUILD='2027.01.01-10';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
