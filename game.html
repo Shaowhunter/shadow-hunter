@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<!-- const BUILD='2027.01.02-4' -->
+<!-- const BUILD='2027.01.02-5' -->
 <link rel="icon" href="favicon.ico">
 <meta charset="utf-8">
 <meta http-equiv="Cache-Control" content="no-cache">
@@ -1630,6 +1630,12 @@ const S2_ZGLB={
  crystal:{k:'crystallon',file:'s2_zone_crystallon_rigged.glb',h:214,yaw:Math.PI},
  moonbridge:{k:'seraph',file:'s2_zone_seraph_rigged.glb',h:198,yaw:Math.PI}};
 const S2_SKY_FILE='s2_pet_skydragon_rigged.glb', S2_SKY_H=78, S2_DAILY_SHARDS=10;
+/* [PR #94] 👹 시즌2 정예 전용 3D 3종 — 구역별 정예 몬스터 3D 키·파일·화면 높이(px)·모델 정면 보정(yaw=π: Tripo 모델 정면이 -Z)
+   · 보스보다 작은 크기(보스 192/214/198 vs 정예 148/156/150) · 기존 S2 슬롯/보안 규칙 변경 0 */
+const S2_EGLB={
+ gold:{k:'sunapostle',file:'s2_elite_sunapostle_rigged.glb',h:148,yaw:Math.PI},
+ crystal:{k:'frostwyrm',file:'s2_elite_frostwyrm_rigged.glb',h:156,yaw:Math.PI},
+ moonbridge:{k:'moonbeast',file:'s2_elite_moonbeast_rigged.glb',h:150,yaw:Math.PI}};
 const TR_D={n:'진(眞) 레이드',ic:'👑',c:'#ffe08a',off:0,hp:1,dmg:1,xp:1,gold:1,mf:100,cap:0};
 let TR=null;
 
@@ -1850,12 +1856,14 @@ function trEnd(why){
   if(MODE!=='tr'||!TR)return null;
   const stg=TR.stg||1,C=S2_TR[stg],o=s2Of(S),tr=o.tr,killed=(why==='kill');
   const name=TR.name,ic=TR.ic,bossRef=TR.boss;
-  let rew=null,hprem=0;
+  let rew=null,hprem=0,firstEver=false; /* [PR #94] 최초 토벌(clears 0→1) 판별 */
   if(killed){
     const rw=trRollReward(stg),sh=rw.sh;o.shards=Math.min(1e6,(o.shards|0)+sh);
+    const prevC=stg===1?(tr.clears1|0):(tr.clears2|0); /* [PR #94] 최초 토벌(0→1) 판별 */
     if(stg===1)tr.clears1=(tr.clears1|0)+1;else tr.clears2=(tr.clears2|0)+1;
     tr.titleOn=1;
     const bit=stg===1?1:2,first=!(tr.firstClear&bit);if(first)tr.firstClear=(tr.firstClear|0)|bit;
+    firstEver=(prevC===0); /* [PR #94] 이 단계를 처음 격파했을 때만 전체 채팅 공지 */
     let gear=null,bagFull=0;
     if(rw.gear){
       const it=genItem(C.il,4);it.st=it.st||{};it.st.mr=rw.gear.mr;it.name=C.gn+' '+(SLOT_NAME[it.slot]||it.name);
@@ -1880,6 +1888,7 @@ function trEnd(why){
     if(rew.first)lines.push(`🎉 <b>최초 클리어!</b> ${esc((ON&&ON.name)||'사냥꾼')}님이 「${name}」을(를) 처음으로 쓰러뜨렸어요!`);
     try{resModal(`${ic} 진(眞) 레이드 ${stg}단계 클리어`,stg===1?'천공 심판자 솔라리스의 심판을 넘어섰어요!':'파쇄된 달의 신 엘립시스를 다시 잠재웠어요!',lines,rew.gear?[rew.gear]:[]);}catch(e){}
     if(rew.first)setTimeout(()=>{try{trBanner(`🏆 최초 클리어! 「${name}」`,(((ON&&ON.name)||'사냥꾼')+'님 · ')+(rew.title?rew.title.n+' 칭호 획득':'진(眞) 레이드 격파'),C.cc||'#ffd447',3200);toast(`📣 최초 클리어! ${((ON&&ON.name)||'사냥꾼')}님이 진(眞) 레이드 ${stg}단계 「${name}」을(를) 처음으로 격파했어요!`,C.cc||'#ffd447',true,{force:true});}catch(e){}},500);
+    if(firstEver){try{trAnnounceFirst(stg);}catch(e){}} /* [PR #94] 📣 최초 토벌 전체 채팅 축하 공지 */
     return rew;
   }
   const whyTxt=why==='dead'?'쓰러졌어요':why==='etime'?'전투 시간이 끝났어요':'진(眞) 레이드에서 나왔어요';
@@ -1894,7 +1903,7 @@ function makeS2Mon(t,x,y,o={}){
     maxHp:Math.round((12+lv*10)*(1+lv*BAL.hpG)*BAL.hpK*hpM*deepHp(e)),
     dmg:(2+lv*1.5)*(1+lv*BAL.dmG/(1+lv/BAL.dmCap))*BAL.dmK*dmgM*deepDm(e),sp:t.sp*(o.elite?1.08:1),range:t.r||0,
     atkCd:rand(.3,1.2),aggro:false,elite:!!o.elite,boss:!!o.boss,pet:null,hitFlash:0,poison:null,pacc:0,ptxt:0,lunge:0,
-    wt:rand(0,2),wd:{x:0,y:0},xp:(6+e*6)*C.xp*(t.xp||1)*(o.elite?BAL.eXp:1)*(o.boss?BAL.bXp:1),dead:false,burstT:3.5,summoned:false,s2z:z,s2rgb:C.rgb,s2zb:(o.boss&&S2_ZGLB[z])?z:''};
+    wt:rand(0,2),wd:{x:0,y:0},xp:(6+e*6)*C.xp*(t.xp||1)*(o.elite?BAL.eXp:1)*(o.boss?BAL.bXp:1),dead:false,burstT:3.5,summoned:false,s2z:z,s2rgb:C.rgb,s2zb:(o.boss&&S2_ZGLB[z])?z:'',s2eb:(o.elite&&S2_EGLB[z])?z:''};
   m.hp=m.maxHp;return m;
 }
 function spawnS2Monsters(dd,far){
@@ -5390,7 +5399,7 @@ function monH(m){const M=mdOf(m.d),cr=(typeof CRE!=='undefined'&&CRE[m.d]||{h:36
 /* 큰 보스가 주인공을 가리면 살짝 비치게 */
 function frontA(m){const dx=m.x-PL.x,dz=m.y-PL.y,f=dx*sin(V.yaw)+dz*cos(V.yaw),s=abs(dx*cos(V.yaw)-dz*sin(V.yaw)),r=m.r*(m.vs||1),w=f>-r*.3&&f<r*3.4&&s<r*1.7?.52:1;m._fa=mx(m._fa??1,w,.12);return m._fa;}
 function drawMons(dt){const t=G.time;for(const m of G.mons){if(m.dead)continue;const q=mst(m,dt);m._h=0;if(!seen(m.x,40,m.y,m.boss?260:90))continue;
-    if((m.tr||m.s2zb)&&GLB3.bossFrame(m,q)){const ZB=m.s2zb?S2_ZGLB[m.s2zb]:null;const H3=m.tr?(TR_BOSS_H[m.trStg]||295):((ZB&&ZB.h)||190);m._h=H3;blob(m.x,m.y,m.r*1.35,.5);ringOf(m,m.r*1.15);light(m.x,H3*.55,m.y,H3*2.6,ZB?(m.s2rgb||[1.05,.82,.4]):[1.05,.82,.4],.72,.45);continue;} /* [PR #92·#93] 진(眞) 레이드·시즌2 구역 보스 전용 3D */ /* [PR #92] 진(眞) 레이드 전용 3D 보스 */if(isDrg(m.d)){dragon(m,m.d==='bdragon'?2:+m.d.split('_')[2]||0,drgKey(m.d),dkMon(m,m.d==='bdragon'?2:+m.d.split('_')[2]||0),(m.r/16)*(m.ps||1)*(m.vs||1),m.boss&&!m.fly?0:16,{a:frontA(m),hit:m.hitFlash>0?(m.boss?.06:.6):0,frz:m.frz>0,elite:m.elite,boss:m.boss,pet:m.pet});ringOf(m,m.r*(m.vs||1));continue;}
+    if((m.tr||m.s2zb)&&GLB3.bossFrame(m,q)){const ZB=m.s2zb?S2_ZGLB[m.s2zb]:null;const H3=m.tr?(TR_BOSS_H[m.trStg]||295):((ZB&&ZB.h)||190);m._h=H3;blob(m.x,m.y,m.r*1.35,.5);ringOf(m,m.r*1.15);light(m.x,H3*.55,m.y,H3*2.6,ZB?(m.s2rgb||[1.05,.82,.4]):[1.05,.82,.4],.72,.45);continue;}if(m.s2eb&&GLB3.bossFrame(m,q)){const ZE=S2_EGLB[m.s2eb];const H3=m.s2eb?(ZE&&ZE.h)||150:0;m._h=H3;blob(m.x,m.y,m.r*1.05,.5);ringOf(m,m.r*1.15);light(m.x,H3*.55,m.y,H3*2.6,m.s2rgb||[1.05,.82,.4],.55,.45);continue;} /* [PR #94] 👹 시즌2 정예 전용 3D */ /* [PR #92·#93] 진(眞) 레이드·시즌2 구역 보스 전용 3D */ /* [PR #92] 진(眞) 레이드 전용 3D 보스 */if(isDrg(m.d)){dragon(m,m.d==='bdragon'?2:+m.d.split('_')[2]||0,drgKey(m.d),dkMon(m,m.d==='bdragon'?2:+m.d.split('_')[2]||0),(m.r/16)*(m.ps||1)*(m.vs||1),m.boss&&!m.fly?0:16,{a:frontA(m),hit:m.hitFlash>0?(m.boss?.06:.6):0,frz:m.frz>0,elite:m.elite,boss:m.boss,pet:m.pet});ringOf(m,m.r*(m.vs||1));continue;}
     const ms=monMesh(m.d,m.boss),H3=monH(m);m._h=H3;const M=mdOf(m.d),fl=m.fly&&M[1]!=='fly'?6:0;blob(m.x,m.y,m.r*(m.vs||1)*(m.fly?.8:1),.55);ringOf(m,m.r*(m.vs||1));if(!ms){puff(m);continue;}
     const P=poseOf(ms),fz=m.frz>0,du=m.boss?.75:.5,u=(t-q.at)/du,s={t:fz?q.ft||(q.ft=t):(q.ft=0,t),sd:q.sd,ph:q.ph,mk:fz?0:q.mk,su:u<1&&!(m.stun>0)&&!fz?.18+.82*u:-1,n:q.n,hurt:q.h*(m.boss?.35:.8),dead:0};ANIM[M[1]](P,s,M[2]);if(m.stun>0){P.rot('head',.45,sin(t*2)*.2,0);P.rot('chest',.25,0,0);}P.solve();
     const o={rim:m.boss?BSR:m.elite?ELR:m.pet?PTR:null,cr:ms.info&&ms.info.cr?1.1+.4*sin(t*3+q.sd):0,em:ms.info&&ms.info.cr?hl(ms.info.cr):V.rim,tint:fz?[.75,1,1.5]:m.s2rgb?(m.elite||m.boss?m.s2rgb:[1+(m.s2rgb[0]-1)*.55,1+(m.s2rgb[1]-1)*.55,1+(m.s2rgb[2]-1)*.55]):m.elite?[1.05,1.1,1.45]:null,a:m.boss?frontA(m):1,hit:m.hitFlash>0?[1.6,1.4,1.3,m.boss?.13:.72]:fz?[.45,.85,1.5,.42]:m.slw>0?[.3,.6,1.2,.15]:null};if(!o.tint)delete o.tint;if(!o.rim)delete o.rim;
@@ -5693,6 +5702,9 @@ const GLB3=(()=>{
   /* [PR #93] 🐉 시즌2 S2-4 — 구역 보스 3D 3종 + 신화 펫 「천공룡」 (모델 정면이 로컬 -Z → yawFix π) */
   const S2_EXTRA_V='?v=pr93', SKY_FILE='s2_pet_skydragon_rigged.glb', SKY_YAW=0, S2Z_FILES={}; /* 천공룡은 정면이 +Z (보스 리그와 반대) */
   for(const _zk in S2_ZGLB)S2Z_FILES[S2_ZGLB[_zk].file]=_zk;
+  /* [PR #94] 👹 시즌2 정예 전용 3D 3종 — 새 파일만 ?v=pr94 (기존 ?v=pr88·pr89·pr92·pr93 유지) */
+  const S2_ELITE_V='?v=pr94', S2E_FILES={};
+  for(const _ek in S2_EGLB)S2E_FILES[S2_EGLB[_ek].file]=_ek;
   /* [PR #79] 어두운 갑옷·무기가 상단 아이소메트릭 시점에서 묻히지 않게 v2 영웅 발광을 살짝 올려요 (기본 0.19) */
   /* [PR #83] 어두운 코스튬(심연·황혼·혈월)·레이드 갑주도 던전에서 묻히지 않게 발광을 0.22~0.28 로 보정 */
   const EMI={'thu_f_rigged.glb':.27,'thu_m_rigged.glb':.24,'ice_m_rigged.glb':.23,'dua_m_rigged.glb':.22,'dua_f_rigged.glb':.24,
@@ -5716,7 +5728,7 @@ const GLB3=(()=>{
     files:new Map(),heroes:new Map(),wings:new Map(),bosses:new Map(),dragon:null,sky:null,skyG:null,skyOn:false,skyYaw:null,bsYaw:null,bsKey:'',
     try:{},hk:'',wingId:'',wt:0,
     hs:null,ps:null,bs:null,bossOn:false,bossG:null,dgOn:false,heroOn:false,dgG:null,dgWrap:null,heroG:null,heroScale:110,lastT:0,lt:0,q:1,aniso:1,hyaw:null,
-    vw:null,vp:null,pm:null,cw:null,C:null};
+    vw:null,vp:null,pm:null,cw:null,C:null,eglG:null,eState:new Map(),ePool:new Map(),eOn:false,ePick:null};
   function loadScript(src){return new Promise((res,rej)=>{try{const s=document.createElement('script');s.src=src;s.async=true;s.onload=()=>res();s.onerror=()=>rej(new Error('script '+src));document.head.appendChild(s);}catch(e){rej(e);}});}
   function boot(){if(ST.stage)return;ST.stage=1;
     loadScript(BASE+'three.min.js').then(()=>loadScript(BASE+'GLTFLoader.js')).then(()=>{initGL();ST.stage=2;}).catch(e=>{ST.stage=-1;ST.err=String(e&&e.message||e);});}
@@ -5748,11 +5760,12 @@ const GLB3=(()=>{
     ST.dgG=new T.Group(); ST.dgG.visible=false; sc.add(ST.dgG);
     ST.bossG=new T.Group(); ST.bossG.visible=false; sc.add(ST.bossG);
     ST.skyG=new T.Group(); ST.skyG.visible=false; sc.add(ST.skyG);
+    ST.eglG=new T.Group(); ST.eglG.visible=false; sc.add(ST.eglG);
     ST.ready=true;
   }
   function loadGLB(file){
     if(ST.files.has(file))return ST.files.get(file);
-    const p=new Promise((res,rej)=>{try{const L=new window.THREE.GLTFLoader(); const _ver=(S2BOSS_FILE[1]===file||S2BOSS_FILE[2]===file)?BOSS_V:(S2Z_FILES[file]||file===SKY_FILE)?S2_EXTRA_V:GLB_V; L.load(BASE+file+_ver,g=>res(g),undefined,()=>rej(new Error('glb '+file)));}catch(e){rej(e);}});
+    const p=new Promise((res,rej)=>{try{const L=new window.THREE.GLTFLoader(); const _ver=S2E_FILES[file]?S2_ELITE_V:((S2BOSS_FILE[1]===file||S2BOSS_FILE[2]===file)?BOSS_V:(S2Z_FILES[file]||file===SKY_FILE)?S2_EXTRA_V:GLB_V); L.load(BASE+file+_ver,g=>res(g),undefined,()=>rej(new Error('glb '+file)));}catch(e){rej(e);}});
     ST.files.set(file,p); p.catch(()=>{ST.files.delete(file);ST.loadErr=file;});
     return p;
   }
@@ -6756,7 +6769,60 @@ const GLB3=(()=>{
     if(!rig.acts.idle&&rig.acts.walk){ rig.procProwl=true; rig.acts.walk.timeScale=.55; } /* [PR #93] 크리스탈론 — 사족보행 걷기 클립 1종을 느린 배회 대기로 */
     ST.bosses.set(file,rig);
   }
+  /* [PR #94] 👹 시즌2 정예 전용 3D — 보스 리그와 같은 방식으로 만들고, 동시에 여러 마리가 보이면 스켈레톤만 복제(지오·재질 공유)해 함께 그려요 */
+  function makeEliteRig(pool,wrap){
+    const rig={file:pool.file,root:wrap.children[0],wrap,mixer:null,acts:{},cur:'',aWin:[0,1],ok:true,key:pool.key,h:pool.h,yawFix:pool.yawFix,procProwl:false};
+    bindHeroAnims(rig,pool.anims||[]);
+    if(!rig.acts.idle&&rig.acts.walk){ rig.procProwl=true; rig.acts.walk.timeScale=.55; }
+    return rig;
+  }
+  function cloneSkinnedWrap(src){
+    const T=window.THREE, cw=src.clone(true);
+    const a=[],b=[]; src.traverse(o=>a.push(o)); cw.traverse(o=>b.push(o));
+    const map=new Map(); for(let i=0;i<a.length;i++)map.set(a[i],b[i]);
+    for(let i=0;i<a.length;i++){ const o=a[i],c=b[i];
+      if(o.isSkinnedMesh&&o.skeleton){ const sk=o.skeleton, nb=sk.bones.map(x=>map.get(x)||x), ns=new T.Skeleton(nb,sk.boneInverses); c.bind(ns,o.bindMatrix); c.frustumCulled=false; }
+    }
+    return cw;
+  }
+  function prepElite(E,gltf){
+    const T=window.THREE, root=gltf.scene;
+    root.traverse(o=>{ if(o.isMesh||o.isSkinnedMesh){ o.frustumCulled=false; const ms=Array.isArray(o.material)?o.material:[o.material]; for(const m of ms){ if(!m)continue; m.envMapIntensity=1.0; m.side=T.DoubleSide; crispen(m); if(m.map){m.emissiveMap=m.map;m.emissive=new T.Color(1,1,1);m.emissiveIntensity=.30;} m.needsUpdate=true; } } });
+    root.updateMatrixWorld(true);
+    let bb=null; root.traverse(o=>{ if(o.isSkinnedMesh&&o.geometry&&!bb){ o.geometry.computeBoundingBox(); bb=o.geometry.boundingBox.clone(); } });
+    if(!bb)bb=new T.Box3().setFromObject(root);
+    const hh=Math.max(.01,bb.max.y-bb.min.y), sc=(E.h||150)/hh;
+    const wrap=new T.Group(); wrap.add(root);
+    root.position.y-=bb.min.y; root.position.x-=(bb.min.x+bb.max.x)/2; root.position.z-=(bb.min.z+bb.max.z)/2;
+    wrap.scale.setScalar(sc); wrap.visible=false; ST.eglG.add(wrap);
+    const pool={file:E.file,key:E.k,h:E.h||150,yawFix:(E.yaw==null?Math.PI:E.yaw),wrap,anims:gltf.animations||[],insts:[]};
+    pool.insts.push({rig:makeEliteRig(pool,wrap),usedBy:null});
+    ST.ePool.set(E.file,pool);
+  }
+  function eliteFrame(m,q){
+    if(!m||!m.s2eb)return false;
+    const E=S2_EGLB[m.s2eb]; if(!E)return false;
+    if(ST.stage===0)boot();
+    if(ST.stage!==2)return false;
+    const pool=ST.ePool.get(E.file);
+    if(!pool){ tryOnce('elite:'+E.k,E.file,g=>prepElite(E,g)); return false; }
+    const now=performance.now();
+    let es=ST.eState.get(m);
+    if(!es||es.file!==E.file||!es.inst){
+      let inst=null;
+      for(const it of pool.insts){ if(it.usedBy){ const u=ST.eState.get(it.usedBy); if(u&&now-(u._now||0)<3000)continue; ST.eState.delete(it.usedBy); it.usedBy=null; } if(!inst)inst=it; }
+      if(!inst&&pool.insts.length<4){ const cw=cloneSkinnedWrap(pool.wrap); cw.visible=false; ST.eglG.add(cw); inst={rig:makeEliteRig(pool,cw),usedBy:null}; pool.insts.push(inst); }
+      if(!inst)return false;
+      inst.usedBy=m;
+      es={file:E.file,inst,rig:inst.rig,key:E.k,zone:m.s2eb,h:pool.h,yawFix:pool.yawFix,stg:0,_now:0};
+      ST.eState.set(m,es);
+    }
+    const faceYaw=(q&&q.yaw!=null)?q.yaw:Math.atan2(PL.x-m.x,PL.y-m.y);
+    es.x=m.x; es.z=m.y; es.yaw=faceYaw+es.yawFix; es.rawYaw=faceYaw; es.hit=m.hitFlash>0?1:0; es.qAt=(q&&q.at)||0; es.qN=(q&&q.n)||0; es._now=now;
+    return true;
+  }
   function bossFrame(m,q){
+    if(m&&m.s2eb&&!m.tr&&!m.s2zb)return eliteFrame(m,q); /* [PR #94] 👹 시즌2 정예 전용 3D */
     if(!m||(!m.tr&&!m.s2zb))return false;
     if(ST.stage===0)boot();
     if(ST.stage!==2)return false;
@@ -7152,6 +7218,30 @@ const GLB3=(()=>{
          }
        } else ST.bossG.visible=false;
      } else if(ST.bossG)ST.bossG.visible=false;}
+    /* [PR #94] 👹 시즌2 정예 전용 3D — 보스와 같은 시선·애니메이션 규칙(대기 3/4 · 공격 순간 플레이어 정면) */
+    {let anyE=false, ePick=null;
+     for(const [m,es] of Array.from(ST.eState)){
+       const fresh=(now-(es._now||0)<2500)&&!m.dead;
+       if(!fresh){ es.rig.wrap.visible=false; if(es.inst&&es.inst.usedBy===m)es.inst.usedBy=null; ST.eState.delete(m); continue; }
+       const rig=es.rig; rig.wrap.visible=true; anyE=true; any=true; if(!ePick)ePick=es;
+       const atk=(es.qAt>0&&(t-es.qAt)>=0&&(t-es.qAt)<.55);
+       let want=es.yaw;
+       if(!atk){ const cy0=Math.atan2(Cw.elements[8],Cw.elements[10])+FACE_OFF; want=es.yaw+camYawDiff(cy0,es.yaw)*.55; }
+       if(es.sy==null||Math.abs(camYawDiff(want,es.sy))>2.4)es.sy=want; else es.sy+=camYawDiff(want,es.sy)*Math.min(1,dt*(atk?10:5.5));
+       const bob=Math.sin(t*1.25+(es.z||0)*.01)*2.2, swK=es.zone==='crystal'?1.8:1;
+       rig.wrap.position.set(es.x,bob,es.z); rig.wrap.rotation.set(0,es.sy,0);
+       const hurt=es.hit>0?1:0;
+       rig.root.rotation.set(Math.sin(t*.85+(es.z||0)*.01)*.014*swK+(hurt?Math.sin(now*.045)*.018:0),0,Math.sin(t*.65)*.012*swK);
+       if(rig.mixer&&rig.acts){
+         const dtA=Math.min(.05,dt);
+         if(atk&&rig.acts.attack){ if(rig.cur!=='attack'){const pr=rig.acts[rig.cur];if(pr)pr.fadeOut(.08);const A=rig.acts.attack;A.reset();A.enabled=true;A.setEffectiveWeight(1);A.fadeIn(.06).play();rig.cur='attack';} }
+         else if(rig.procProwl){ if(rig.cur!=='walk'&&rig.acts.walk){const pr=rig.acts[rig.cur];if(pr)pr.fadeOut(.2);const A=rig.acts.walk;A.reset();A.enabled=true;A.setEffectiveWeight(1);A.fadeIn(.2).play();rig.cur='walk';} if(rig.acts.walk)rig.acts.walk.timeScale=.55; }
+         else if(rig.cur!=='idle'){const pr=rig.acts[rig.cur];if(pr)pr.fadeOut(.22);const A=rig.acts.idle||rig.acts.walk||rig.acts.attack;if(A){A.reset();A.enabled=true;A.setEffectiveWeight(1);A.fadeIn(.22).play();rig.cur=(rig.acts.idle?'idle':rig.acts.walk?'walk':'attack');}}
+         rig.mixer.update(dtA);
+       }
+     }
+     if(ST.eglG)ST.eglG.visible=anyE;
+     ST.eOn=anyE; ST.ePick=ePick;}
     if(!any)return;
     const e=Cw.elements, lx=hFresh?hs.x:0, lz=hFresh?hs.z:0, ly=72;
     const setL=(L,fx,fy,fz)=>{ L.position.set(lx+e[0]*fx+e[4]*fy+e[8]*fz, ly+e[1]*fx+e[5]*fy+e[9]*fz, lz+e[2]*fx+e[6]*fy+e[10]*fz); L.target.position.set(lx,ly,lz); L.target.updateMatrixWorld(); };
@@ -7258,7 +7348,7 @@ const GLB3=(()=>{
       heroAnim:h?h.cur:'',heroActs:h?Object.keys(h.acts||{}).filter(k=>h.acts[k]):[],heroWin:h?h.aWin:null,heroActT:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].time.toFixed(2):0,heroActW:(h&&h.acts&&h.acts[h.cur])?+h.acts[h.cur].getEffectiveWeight().toFixed(2):0,
       heroLoaded:[...ST.heroes.keys()],wingId:ST.wingId,wingOk:!!w,wingLoaded:[...ST.wings.keys()],dragonOk:!!(ST.dragon&&ST.dragon.ok),dgOn:!!ST.dgOn,dg:ST.dragon?{h:ST.dragon.h,len:ST.dragon.len,piv:ST.dragon.piv}:null,dyaw:ST.dyaw==null?null:+ST.dyaw.toFixed(3),droll:+(ST.droll||0).toFixed(3),dmv:+(ST.dmv||0).toFixed(2),dgY:ST.dgG?+ST.dgG.position.y.toFixed(2):null,dgRotY:ST.dgG?+ST.dgG.rotation.y.toFixed(3):null,
       files:[...ST.files.keys()],hs:ST.hs?{x:ST.hs.x,z:ST.hs.z,yaw:ST.hs.yaw,mk:ST.hs.mk,su:ST.hs.su}:null,ps:ST.ps?{x:ST.ps.x,z:ST.ps.z,yaw:ST.ps.yaw}:null,
-      heroH:HERO_H,dgF:+DG_F.toFixed(3),faceOff:FACE_OFF,glbV:GLB_V,headScale:h?+(h.headScale||1):1,headBoneS:h&&h.armB&&h.armB.hd?+h.armB.hd.scale.x.toFixed(3):0,headScales:HEAD_SC,aniso:ST.aniso,expo:ST.renderer?+ST.renderer.toneMappingExposure.toFixed(2):0,hyaw:ST.hyaw==null?null:+ST.hyaw.toFixed(3),rlW:h?+(h.rlW||0).toFixed(2):0,dprQ:ST.q===undefined?1:+ST.q.toFixed(2),atkComp:+(ST.atkComp||0).toFixed(3),atkFixW:h?+(h.aFixW||0).toFixed(2):0,emi:h?+(EMI[h.file]||.19):0,hdLo:ATK_HD_LO,atkCaps:ATK_PITCH,wkW:h?+(h.wkW||0).toFixed(2):0,wkFix:h?+(h.wkFix||0).toFixed(3):0,walkCaps:WALK_PITCH,walkCb:.16,walkTs:h&&h.acts&&h.acts.walk?+h.acts.walk.timeScale.toFixed(2):0,idleCaps:{nk:IDLE_NK_MAX,hdLo:IDLE_HD_LO,hdHi:IDLE_HD_HI},wingYaw:ST.wyaw==null?null:+ST.wyaw.toFixed(3),wingYawMax:WING_YAW_MAX,wingWave:!!(w&&w.proc&&w.tiers&&w.tiers.length===3),wingEmi:w&&w.proc&&w.st?+(w.st.glow||0).toFixed(3):0,wingProc:!!(w&&w.proc),wingTiers:w&&w.tiers?w.tiers.length:0,wingMeshes:w&&w.wingMeshes?w.wingMeshes.length:0,wingHalo:!!(w&&w.haloG&&w.haloG.visible),wingAnc:ST.wingId?wingAnc(ST.wingId):false,dAk:+(ST.dAk||0).toFixed(2),dBk:+(ST.dBk||0).toFixed(2),dPh:ST.dPh==null?null:ST.dPh,dTl:ST.dTl==null?null:ST.dTl,drErr:ST.drErr||'',bosses:[...ST.bosses.keys()],bossOn:!!ST.bossOn,bossStg:ST.bs?ST.bs.stg:0,bossPct:ST.bs?+(ST.bs.pct||0).toFixed(3):1,bossAnims:(ST.bs&&ST.bosses.get(ST.bs.file))?Object.keys(ST.bosses.get(ST.bs.file).acts||{}).filter(k=>ST.bosses.get(ST.bs.file).acts[k]):[],bossAct:(ST.bs&&ST.bosses.get(ST.bs.file))?ST.bosses.get(ST.bs.file).cur:'',skyOk:!!(ST.sky&&ST.sky.ok),skyOn:!!ST.skyOn,skyCur:ST.sky?ST.sky.cur:'',skyActs:ST.sky&&ST.sky.acts?Object.keys(ST.sky.acts).filter(k=>ST.sky.acts[k]):[],skyClips:ST.sky?ST.sky.clip:'',skyScale:ST.skyG?+ST.skyG.scale.x.toFixed(3):0,skyHover:ST.skyG?+ST.skyG.position.y.toFixed(2):0,bossKey:ST.bs?ST.bs.key:'',bossZone:ST.bs?(ST.bs.zone||''):'',bossYaw:(ST.bsYaw==null||!isFinite(ST.bsYaw))?null:+ST.bsYaw.toFixed(3),bossRotY:ST.bossG?+ST.bossG.rotation.y.toFixed(3):null,bossH:ST.bs?ST.bs.h:0,bossVis:!!(ST.bossG&&ST.bossG.visible),bossAt:ST.bs?+ST.bs.qAt.toFixed(2):0,gtG:ST.bsYaw?1:0};
+      heroH:HERO_H,dgF:+DG_F.toFixed(3),faceOff:FACE_OFF,glbV:GLB_V,headScale:h?+(h.headScale||1):1,headBoneS:h&&h.armB&&h.armB.hd?+h.armB.hd.scale.x.toFixed(3):0,headScales:HEAD_SC,aniso:ST.aniso,expo:ST.renderer?+ST.renderer.toneMappingExposure.toFixed(2):0,hyaw:ST.hyaw==null?null:+ST.hyaw.toFixed(3),rlW:h?+(h.rlW||0).toFixed(2):0,dprQ:ST.q===undefined?1:+ST.q.toFixed(2),atkComp:+(ST.atkComp||0).toFixed(3),atkFixW:h?+(h.aFixW||0).toFixed(2):0,emi:h?+(EMI[h.file]||.19):0,hdLo:ATK_HD_LO,atkCaps:ATK_PITCH,wkW:h?+(h.wkW||0).toFixed(2):0,wkFix:h?+(h.wkFix||0).toFixed(3):0,walkCaps:WALK_PITCH,walkCb:.16,walkTs:h&&h.acts&&h.acts.walk?+h.acts.walk.timeScale.toFixed(2):0,idleCaps:{nk:IDLE_NK_MAX,hdLo:IDLE_HD_LO,hdHi:IDLE_HD_HI},wingYaw:ST.wyaw==null?null:+ST.wyaw.toFixed(3),wingYawMax:WING_YAW_MAX,wingWave:!!(w&&w.proc&&w.tiers&&w.tiers.length===3),wingEmi:w&&w.proc&&w.st?+(w.st.glow||0).toFixed(3):0,wingProc:!!(w&&w.proc),wingTiers:w&&w.tiers?w.tiers.length:0,wingMeshes:w&&w.wingMeshes?w.wingMeshes.length:0,wingHalo:!!(w&&w.haloG&&w.haloG.visible),wingAnc:ST.wingId?wingAnc(ST.wingId):false,dAk:+(ST.dAk||0).toFixed(2),dBk:+(ST.dBk||0).toFixed(2),dPh:ST.dPh==null?null:ST.dPh,dTl:ST.dTl==null?null:ST.dTl,drErr:ST.drErr||'',bosses:[...ST.bosses.keys()],bossOn:!!ST.bossOn,bossStg:ST.bs?ST.bs.stg:0,bossPct:ST.bs?+(ST.bs.pct||0).toFixed(3):1,bossAnims:(ST.bs&&ST.bosses.get(ST.bs.file))?Object.keys(ST.bosses.get(ST.bs.file).acts||{}).filter(k=>ST.bosses.get(ST.bs.file).acts[k]):[],bossAct:(ST.bs&&ST.bosses.get(ST.bs.file))?ST.bosses.get(ST.bs.file).cur:'',skyOk:!!(ST.sky&&ST.sky.ok),skyOn:!!ST.skyOn,skyCur:ST.sky?ST.sky.cur:'',skyActs:ST.sky&&ST.sky.acts?Object.keys(ST.sky.acts).filter(k=>ST.sky.acts[k]):[],skyClips:ST.sky?ST.sky.clip:'',skyScale:ST.skyG?+ST.skyG.scale.x.toFixed(3):0,skyHover:ST.skyG?+ST.skyG.position.y.toFixed(2):0,bossKey:ST.bs?ST.bs.key:'',bossZone:ST.bs?(ST.bs.zone||''):'',bossYaw:(ST.bsYaw==null||!isFinite(ST.bsYaw))?null:+ST.bsYaw.toFixed(3),bossRotY:ST.bossG?+ST.bossG.rotation.y.toFixed(3):null,bossH:ST.bs?ST.bs.h:0,bossVis:!!(ST.bossG&&ST.bossG.visible),bossAt:ST.bs?+ST.bs.qAt.toFixed(2):0,gtG:ST.bsYaw?1:0,eliteOn:!!ST.eOn,eliteVis:!!(ST.eglG&&ST.eglG.visible),eLoaded:[...ST.ePool.keys()],eliteCount:ST.eState?ST.eState.size:0,elite:(()=>{const e=ST.ePick;return e?{key:e.key,zone:e.zone,file:e.file,h:e.h,cur:e.rig?e.rig.cur:'',yaw:+e.yaw.toFixed(3),rawYaw:+e.rawYaw.toFixed(3),yawFix:e.yawFix,sy:e.sy==null?null:+e.sy.toFixed(3),rotY:e.rig?+e.rig.wrap.rotation.y.toFixed(3):null,vis:!!(e.rig&&e.rig.wrap.visible),anims:e.rig?Object.keys(e.rig.acts||{}).filter(k=>e.rig.acts[k]):[],procProwl:!!(e.rig&&e.rig.procProwl),mixer:!!(e.rig&&e.rig.mixer)}:null;})(),eliteList:[...ST.eState.values()].filter(e=>performance.now()-(e._now||0)<2500).map(e=>({key:e.key,zone:e.zone,file:e.file,h:e.h,cur:e.rig?e.rig.cur:'',yaw:+e.yaw.toFixed(3),rawYaw:+e.rawYaw.toFixed(3),yawFix:e.yawFix,sy:e.sy==null?null:+e.sy.toFixed(3)}))};
   }
   return {boot,heroFrame,petFrame,bossFrame,draw,pvHero,pvDragon,pvSky,info,st:()=>ST,disposeClassWpn};
 })();
@@ -9376,6 +9466,23 @@ async function chatPost(t,sys){if(!ON.user||!ON.db||ON.ro)return;
   const m={uid:ON.user.uid,name:ON.name,text:String(t).slice(0,100),at:Date.now(),ss:SEASON,lv:S.lv,cls:S.cls,sys};if(S.pg&&S.pg.lv&&!ON.chLite)m.pg=Math.min(100000,S.pg.lv);
   try{await tmo(ON.db.collection('chat').doc().set(m));}catch(e){if(/permission/.test(e.code||'')){if('pg' in m){ON.chLite=1;delete m.pg;try{await tmo(ON.db.collection('chat').doc().set(m));return;}catch(e2){}}delete m.sys;try{await tmo(ON.db.collection('chat').doc().set(m));}catch(e2){}}}}
 function chatSys(id,text,at){if(CH.sys.some(x=>x.id===id))return;CH.sys.push({id,sys:1,text,at});CH.sys=CH.sys.filter(x=>x.at>Date.now()-6*3600e3);if(!chatSee('sys'))CH.nu++;if(state==='menu'&&tab==='chat')chatRender();}
+/* [PR #94] 📣 진(眞) 레이드 최초 토벌 — 기존 chat 쓰기 경로(chatPost)로 전체 채팅 공지에 1회만 올려요. 실패해도 게임엔 지장 없음 */
+const TR_ANN_FIRST={};
+function trAnnounceFirst(stg){
+  try{
+    if(stg!==1&&stg!==2)return false;
+    if(TR_ANN_FIRST[stg])return false;
+    const L=stg===2?{ic:'🌙',s:'진(眞) 레이드 2단계',b:'파쇄된 달의 신 엘립시스'}:{ic:'👑',s:'진(眞) 레이드 1단계',b:'천공 심판자 솔라리스'};
+    const nm=String((ON&&ON.name)||'').replace(/\s+/g,' ').trim().slice(0,12)||'사냥꾼';
+    const msg=`${L.ic} [최초 토벌] ${nm}님이 ${L.s} 「${L.b}」를 클리어했습니다!`;
+    TR_ANN_FIRST[stg]=1;
+    try{ if(typeof chatPost==='function')chatPost(msg,'tr'); }catch(e){}
+    try{ const my=(ON&&ON.user&&ON.user.uid)||'', ex=(CH.msgs||[]).some(m=>m.text===msg&&m.sys);
+      if(!ex){CH.msgs.push({id:'trann'+stg,uid:my,name:nm,text:msg,at:Date.now(),ss:SEASON,lv:(S&&S.lv)||1,cls:(S&&S.cls)||'scy',sys:'tr'});CH.msgs=chatKeep(CH.msgs);try{chatRender();miniChat();}catch(e){}}
+    }catch(e){}
+    return true;
+  }catch(e){return false;}
+}
 let WBCLK=0;
 function moreAlertLv(){if(!S)return 0;try{const w=wbWin(),now=Date.now();if(w.active&&!wbDeadNow(w)||wbClaimOK()||riftPrevOK())return 1;if((!w.active&&w.next-now<=10*60e3)||(S.raid&&raidClaims().length>0))return 2;}catch(e){}return 0;}
 function updateMoreDot(){const d=$('#moreDot');if(!d)return;const lv=moreAlertLv();if(hud.ml===lv)return;hud.ml=lv;d.classList.toggle('off',!lv);d.classList.toggle('gold',lv===2);}
@@ -9634,6 +9741,9 @@ function tabChal(){const w=wbWin(),now=Date.now(),on=!!(ON.user&&ON.db&&ON.loade
   return h+riftRankHTML();}
 /* ---------- 패치노트 ---------- */
 const PATCHES=[
+  {v:'2027.01.02-5',d:'2027.01.02',t:'👹 시즌2 정예 전용 3D 3종 추가 (태양 사도 · 서리 결정룡 · 파쇄된 월영수) · 📣 진(眞) 레이드 최초 토벌 전체 채팅 축하 공지 · ⚡ 모바일 로딩·메모리 최적화',
+s:'시즌2 세 구역의 정예 몬스터가 각 구역 전용 3D 모습으로 등장해요. 진(眞) 레이드를 처음 격파하면 전체 채팅에 축하 공지가 올라가고, 필요한 모습만 그때그때 불러와 모바일 부담도 줄였어요.',
+L:[['👹 시즌2 정예 전용 3D 3종',['황금 성역의 태양 사도, 수정 계곡의 서리 결정룡, 부서진 달의 다리의 파쇄된 월영수가 각 구역 전용 모습으로 등장해요.','정예 몬스터도 대기 · 이동 · 공격 동작으로 움직이고, 보스보다 작은 크기로 등장해요.']],['📣 진(眞) 레이드 최초 토벌 전체 채팅 공지',['진(眞) 레이드 1단계와 2단계를 처음 격파하면 전체 채팅 공지에 축하 소식이 올라가요.','한 단계마다 처음 격파할 때 한 번만 올라가요.']],['⚡ 모바일 로딩 · 메모리 최적화',['필요한 모습만 그때그때 불러와서 처음 들어갈 때와 오래 켜 둘 때의 부담을 줄였어요.','바꾸지 않은 모습은 다시 받지 않아 로딩이 더 빨라요.']]]},
   {v:'2027.01.02-4',d:'2027.01.02',t:'🐉 시즌2 전용 보스 3종(솔라스·크리스탈론·세라프) & 신화 펫 「천공룡」 추가 · 🎁 후발대 지원: 일일 천공 조각 보급(+10개) 오픈 · 👑 진(眞) 레이드 보스(솔라리스·엘립시스) 정면 시선·크기 튜닝',
 s:'시즌2 「천공섬」 세 구역의 5층 보스가 각 구역 전용 모습으로 등장하고, 2차 전직 기념 신화 펫 「천공룡」 외형을 입을 수 있어요. 사냥이 어려운 후발대를 위해 매일 천공 조각 10개를 받는 일일 보급도 열렸어요.',
 L:[['👑 시즌2 구역 보스 3종',['황금 성역 5층의 태양의 군주 솔라스, 수정 계곡 5층의 서리 결정룡왕 크리스탈론, 부서진 달의 다리 5층의 달의 파수꾼 세라프가 각 구역 전용 모습으로 등장해요.','보스마다 대기 · 이동 · 공격 동작으로 움직여요.']],['🐉 신화 펫 「천공룡」',['2차 전직을 마치면 「🌟 시즌2 · 2차 전직」에서 신화 펫 천공룡 외형을 켜고 끌 수 있어요.','외형만 바뀌고 드래곤 능력치와 전투 방식은 그대로예요.']],['🎁 일일 천공 조각 보급',['2차 전직 후 하루 한 번(매일 0시 초기화) 천공 조각 10개를 받아요.','매일 받으면 10일 만에 천공 조각 100개로 원하는 항마력 장비를 확정 제작할 수 있어요.']],['👑 진(眞) 레이드 보스 정면 시선 · 크기 조정',['진(眞) 레이드 보스 솔라리스와 엘립시스가 플레이어 쪽을 바라보며 더 크게 등장해요.']]]},
@@ -9873,7 +9983,7 @@ L:[['🏃 이동 모션 전면 개선',['걸을 때 양팔과 무기를 몸 옆�
     ['📈 고스펙 사냥 화력',['그림자 이도류는 민첩(DEX)이 치명타 피해에도 기여하도록 하고, 뇌전 술사는 행운(LUK)의 공격력·치명타 피해 효율을 올려 고스펙에서도 주 스탯이 계속 힘을 발휘해요.','초월·고대 장비 구간에서 네 직업의 기본 공격 화력 격차를 크게 줄였어요.']],
     ['❄️ 스킬 화력',['빙결 술사의 혹한·눈보라 위력을 조정하고, 직업별 주요 스킬 배율을 다듬어 스킬을 섞어 쓰는 화력을 네 직업 비슷하게 맞췄어요.']]]}
 ];
-const PATCH_V=105;
+const PATCH_V=106;
 function tabPatch(){if((S.pv|0)<PATCH_V){S.pv=PATCH_V;saveGame();}
   return PATCHES.map((p,i)=>`<div class="card${i===0?' act':''}"><div class="row"><b>${p.t}</b><span class="sub" style="white-space:nowrap;flex:none">${p.d}</span></div><div class="sub">빌드 ${p.v}</div>
     ${p.L.map(([hd,items])=>`<div class="pn"><b>${hd}</b><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`).join('')}</div>`).join('');}
@@ -12756,7 +12866,7 @@ function shTestMonPose(boss,fr){try{ /* [PR #63] 🚶 검증용: 몬스터를 �
   for(let y=0;y<dh;y++)for(let x=0;x<dw;x++){if(d.data[(y*dw+x)*4+3]>60){if(y<y0)y0=y;if(y>y1)y1=y;}}
   ctx.restore();return {y0:100+y0/dpr,y1:100+y1/dpr,h:(y1-y0+1)/dpr};}catch(e){return {err:String(e)};}}
 /* ---------- 새 버전 자동 반영 (홈페이지판) ---------- */
-const BUILD='2027.01.02-4';let UPD=null;
+const BUILD='2027.01.02-5';let UPD=null;
 const updBase=()=>location.origin+location.pathname,updSrc=()=>window.__SH_SRC?new URL(window.__SH_SRC,updBase()).href:updBase();
 function applyUpd(){try{if(S&&!(typeof MY_LOCK!=='undefined'&&MY_LOCK))saveGame();}catch(e){}if(window.__SH_SRC)location.reload();else location.replace(updBase()+'?v='+encodeURIComponent(UPD||Date.now()));}
 /* 새 버전 확인은 파일 앞부분만 받아서 해요 (데이터 절약) */
@@ -12933,6 +13043,14 @@ window.shP93bring=function(dx,dy){try{if(!G||!G.boss)return false;const nx=PL.x+
 window.shP93setup=function(){try{if(!G||!G.boss)return false;G.boss.maxHp=1e15;G.boss.hp=G.boss.maxHp;for(const m of G.mons){if(m!==G.boss&&!m.dead){m.dead=true;m.hp=0;}}S.auto=0;PL.inv=1e7;return{boss:Math.round(G.boss.hp),mons:G.mons.filter(m=>!m.dead).length,auto:!!S.auto};}catch(e){return String(e)}};
 window.shP93bossatk=function(){try{const m=G&&G.boss;if(!m)return false;m.atkCd=(m.atkCd||0)+3;return true;}catch(e){return String(e)}};
 window.shP93petshow=function(o){try{if(o&&o.killOthers){for(const m of G.mons){if(!m.boss&&!m.dead){m.dead=true;m.hp=0;}}}return{mons:G?G.mons.filter(m=>!m.dead).length:0};}catch(e){return String(e)}};
+window.shP94spawn=function(z,dx,dy){try{const zz=(z&&S2_MONS[z])?z:s2Zone();if(!zz)return{err:'nozone'};const C=S2_MONS[zz];const x=PL.x+(dx==null?70:+dx),y=PL.y+(dy==null?10:+dy);const m=makeS2Mon(C.elite,x,y,{elite:true});m.hp=m.maxHp=1e12;m.aggro=false;m.boss=false;G.mons.push(m);window.__p94m=m;return{ok:true,zone:zz,name:m.name,s2eb:m.s2eb||'',x:Math.round(x),y:Math.round(y)};}catch(e){return String(e&&e.stack||e)}};
+window.shP94elite=function(){try{const i=GLB3.info();return{on:!!i.eliteOn,vis:!!i.eliteVis,loaded:i.eLoaded||[],count:i.eliteCount||0,elite:i.elite||null,list:i.eliteList||[]};}catch(e){return String(e&&e.stack||e)}};
+window.shP94many=function(n,dx,dy){try{const zz=window.__p94m&&window.__p94m.s2eb||s2Zone();const C=S2_MONS[zz];if(!C)return{err:'nozone'};n=Math.max(1,Math.min(6,+n||2));let c=0;for(let i=0;i<n;i++){const m=makeS2Mon(C.elite,PL.x+(dx==null?60+ (i+1)*36:dx+i*36),PL.y+(dy==null?10+i*18:dy),{elite:true});m.hp=m.maxHp=1e12;m.aggro=false;G.mons.push(m);c++;}return{ok:true,zone:zz,added:c};}catch(e){return String(e&&e.stack||e)}};
+window.shP94calm=function(){try{if(!window.__p94m||window.__p94m.dead)return{ok:false};const mx=window.__p94m;for(const m of G.mons){if(m!==mx&&!m.dead){m.dead=true;m.hp=0;}}PL.inv=1e7;S.auto=0;mx.aggro=false;return{ok:true,left:G.mons.filter(m=>!m.dead).length};}catch(e){return String(e)}};
+window.shP94atk=function(){try{const m=window.__p94m;if(!m||m.dead)return false;m.atkCd=(m.atkCd||0)+3;return true;}catch(e){return String(e)}};
+window.shP94move=function(dx,dy){try{const m=window.__p94m;if(!m)return false;m.x=PL.x+(dx==null?56:+dx);m.y=PL.y+(dy==null?8:+dy);return{x:Math.round(m.x),y:Math.round(m.y)};}catch(e){return String(e)}};
+window.shP94ann=function(stg){try{return trAnnounceFirst(+stg===2?2:1);}catch(e){return String(e)}};
+window.shP94chat=function(){try{return{msgs:(CH.msgs||[]).map(m=>({id:m.id,uid:m.uid,name:m.name,text:m.text,sys:m.sys||'',at:m.at,ss:m.ss,lv:m.lv,cls:m.cls})),tab:CH.tab,sys:window.__p94post||[]};}catch(e){return String(e&&e.stack||e)}};
 window.shP92dmgTaken=function(d,lv){try{const n=Math.max(1,+d||100),src={lv:+lv||200,el:null,name:'시험'};const h0=PL.hp,g0=PL.guard,s0=PL.shield,i0=PL.inv,dg=P.dodge;PL.inv=0;PL.guard=0;PL.shield=0;P.dodge=0;PL.hp=P.maxHp;try{damagePlayer(n,src);}finally{P.dodge=dg;PL.inv=i0;PL.guard=g0;PL.shield=s0;}const taken=P.maxHp-PL.hp;PL.hp=h0;return +taken.toFixed(3);}catch(e){return String(e&&e.stack||e)}};
 window.shP92feed=function(pct){try{if(!(MODE==='tr'&&TR&&TR.boss))return{err:'notr'};const m=TR.boss;m.maxHp=(m.maxHp||1)*1;m.hp=m.maxHp*clamp(+pct,0,100)/100;return trCheckHp(m),shP92();}catch(e){return String(e&&e.stack||e)}};
 window.shP92roll=function(stg,n){try{n=Math.max(1,Math.min(5000,+n||200));let hits=0,sum=0,mn=1e9,mx=0,lo=1e9,hi=0;for(let i=0;i<n;i++){const r=trRollReward(+stg===2?2:1);sum+=r.sh;lo=Math.min(lo,r.sh);hi=Math.max(hi,r.sh);if(r.gear){hits++;mn=Math.min(mn,r.gear.mr);mx=Math.max(mx,r.gear.mr);}}return{n,shAvg:+(sum/n).toFixed(2),shMin:lo,shMax:hi,gearHits:hits,gearRate:+(hits/n).toFixed(4),mrMin:hits?mn:0,mrMax:hits?mx:0};}catch(e){return String(e&&e.stack||e)}};
